@@ -73,7 +73,9 @@ main.motif-page{max-width:1060px}
 .m-occ{display:inline-flex;flex-wrap:wrap;gap:4px;margin-top:5px}
 .occ-btn{background:transparent;border:1px solid var(--rule);border-radius:4px;padding:2px 6px;font:11px/1.2 ui-monospace,monospace;color:var(--muted);cursor:pointer}
 .occ-btn:hover,.occ-btn.is-sel{border-color:var(--gold);color:var(--gold);background:light-dark(rgba(131,107,38,.09),rgba(233,206,128,.10))}
-.m-contour{width:100%;height:44px;border-radius:5px;border:1px solid light-dark(rgba(45,44,30,.10),rgba(255,255,255,.09));background:light-dark(rgba(45,44,30,.03),rgba(255,255,255,.025));cursor:pointer}
+.m-contour{width:100%;height:44px;border-radius:5px;border:1px solid light-dark(rgba(45,44,30,.10),rgba(255,255,255,.09));background:light-dark(rgba(45,44,30,.03),rgba(255,255,255,.025));overflow:hidden;cursor:pointer;transition:border-color .15s,background .15s}
+.m-contour:hover{border-color:light-dark(rgba(131,107,38,.45),rgba(233,206,128,.45))}
+.m-row.is-playing .m-contour{border-color:var(--gold);background:light-dark(rgba(131,107,38,.05),rgba(233,206,128,.045))}
 .m-contour canvas{display:block;width:100%;height:100%}
 .m-open{font-size:13px;color:var(--gold);white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
 .empty-msg{padding:34px 16px;text-align:center;color:var(--muted);border-bottom:1px solid var(--rule);font-size:14px}
@@ -294,8 +296,14 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
     let activeGain = null;
     let activeSources = [];
     let stopTimer = null;
+    let rollRaf = null;
     let playingKey = null;
+    let playStartAt = 0;
+    let playSpan = EXCERPT_SEC;
+    let liveRoll = null;
     let playReqId = 0;
+    const DARK_VOICES = ['#e9ce80', '#8acfc3', '#d9a8c1', '#a6b7eb', '#e8a17b', '#b5c888', '#d1b2ff'];
+    const LIGHT_VOICES = ['#9c7518', '#1f7a6c', '#a34474', '#3c5cb8', '#b8562b', '#527323', '#7a4ec2'];
 
     function ensureAudio() {
         if (!audioCtx) {
@@ -381,6 +389,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
     function stopExcerpt() {
         playReqId++;
         if (stopTimer) { clearTimeout(stopTimer); stopTimer = null; }
+        if (rollRaf) { cancelAnimationFrame(rollRaf); rollRaf = null; }
         if (activeGain && audioCtx) {
             try {
                 const now = audioCtx.currentTime;
@@ -391,10 +400,17 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
         for (const s of activeSources) {
             try { s.stop(audioCtx ? audioCtx.currentTime + 0.05 : 0); } catch {}
         }
+        const prevKey = playingKey;
         activeSources = [];
         activeGain = null;
         playingKey = null;
+        liveRoll = null;
         syncPlayingUI();
+        if (prevKey) {
+            const row = resultsEl.querySelector(`.m-row[data-key="${prevKey}"]`);
+            const c = row?.querySelector('.m-contour canvas');
+            if (c && c._win) drawMiniContour(c, c._win);
+        }
     }
 
     function syncPlayingUI() {
@@ -409,7 +425,92 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
         }
     }
 
-    async function playMatchExcerpt(pieceIdx, startSec, rowKey) {
+    function drawLiveRoll(canvas, roll, elapsed) {
+        if (!canvas || !roll || !roll.notes.length) return;
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        if (!w || !h) return;
+        const d = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+        if (canvas.width !== Math.round(w * d) || canvas.height !== Math.round(h * d)) {
+            canvas.width = Math.round(w * d);
+            canvas.height = Math.round(h * d);
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(d, 0, 0, d, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const light = isLight();
+        const colors = light ? LIGHT_VOICES : DARK_VOICES;
+        const gold = light ? '#836b26' : '#e9ce80';
+        const padX = 5, padY = 5;
+        const innerW = Math.max(10, w - padX * 2);
+        const innerH = Math.max(8, h - padY * 2);
+        const span = roll.span;
+        const range = Math.max(12, roll.hi - roll.lo);
+        const mid = (roll.lo + roll.hi) / 2;
+        const lo = mid - range / 2;
+        const barH = Math.max(2, Math.min(3.8, innerH / Math.max(10, range * 0.55)));
+
+        const frac = Math.max(0, Math.min(1, elapsed / span));
+        const playX = padX + frac * innerW;
+
+        // Subtle gold light wash behind the playhead (matching works.html)
+        ctx.fillStyle = light ? 'rgba(131,107,38,0.10)' : 'rgba(233,206,128,0.09)';
+        ctx.fillRect(0, 0, playX, h);
+
+        // Soft highlight band where the matched motif occurs in the excerpt
+        if (roll.matchEndRel > roll.matchStartRel) {
+            const mx0 = padX + (roll.matchStartRel / span) * innerW;
+            const mx1 = padX + (roll.matchEndRel / span) * innerW;
+            ctx.fillStyle = light ? 'rgba(131,107,38,0.11)' : 'rgba(233,206,128,0.10)';
+            ctx.fillRect(mx0, 0, Math.max(4, mx1 - mx0), h);
+        }
+
+        const activeNotes = [];
+        for (const n of roll.notes) {
+            const x = padX + (n.rel / span) * innerW;
+            const nw = Math.max(2.2, (n.dur / span) * innerW);
+            const y = padY + (1 - (n.pitch - lo) / range) * (innerH - barH);
+            const color = colors[n.voice % colors.length];
+            if (n.rel <= elapsed && n.rel + Math.max(0.09, n.dur) >= elapsed) {
+                activeNotes.push([x, y, nw, color]);
+                continue;
+            }
+            ctx.globalAlpha = n.rel + n.dur < elapsed ? 0.32 : 0.62;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.roundRect(x, y, nw, barH, 1.2);
+            ctx.fill();
+        }
+
+        if (activeNotes.length) {
+            ctx.save();
+            ctx.globalAlpha = 1;
+            ctx.shadowBlur = light ? 4 : 7;
+            for (const [x, y, nw, color] of activeNotes) {
+                ctx.fillStyle = color;
+                ctx.shadowColor = color;
+                ctx.beginPath();
+                ctx.roundRect(x, y - 0.7, Math.max(3, nw), barH + 1.4, 1.5);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        // Crisp vertical gold playhead line + top dot
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = gold;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(playX, 0);
+        ctx.lineTo(playX, h);
+        ctx.stroke();
+        ctx.fillStyle = gold;
+        ctx.beginPath();
+        ctx.arc(playX, 2.5, 2, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    async function playMatchExcerpt(pieceIdx, startSec, rowKey, spanNotes = 4) {
         if (playingKey === rowKey) { stopExcerpt(); return; }
         const req = ++playReqId;
         stopExcerpt();
@@ -437,6 +538,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
             const instruments = written?.instruments ?? handIds.map(() => 'piano');
 
             const slice = [];
+            let lo = 127, hi = 0, maxEnd = 0;
             for (let i = 0; i < rawNotes.length; i++) {
                 const [t0, pitch, dur, hand, vel] = rawNotes[i];
                 if (t0 >= toSec) break;
@@ -444,10 +546,18 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
                 const rel = Math.max(0, t0 - fromSec);
                 const cDur = Math.min(dur - (t0 < fromSec ? fromSec - t0 : 0), EXCERPT_SEC - rel);
                 if (cDur <= 0.01) continue;
-                const inst = instruments[handToV.get(hand) ?? 0] ?? 'piano';
+                const voice = handToV.get(hand) ?? 0;
+                const inst = instruments[voice] ?? 'piano';
                 const lvl = noteLevels ? noteLevels[i] : (vel ?? 82) / 100;
-                slice.push({ rel, pitch, dur: cDur, inst, lvl, skip: t0 < fromSec ? fromSec - t0 : 0 });
+                if (pitch < lo) lo = pitch;
+                if (pitch > hi) hi = pitch;
+                if (rel + cDur > maxEnd) maxEnd = rel + cDur;
+                slice.push({ rel, pitch, dur: cDur, voice, inst, lvl, skip: t0 < fromSec ? fromSec - t0 : 0 });
             }
+            if (lo > hi) { lo = 60; hi = 72; }
+            const actualSpan = Math.min(EXCERPT_SEC, Math.max(2.5, maxEnd));
+            const matchStartRel = Math.max(0, startSec - fromSec);
+            const matchEndRel = Math.min(actualSpan, matchStartRel + Math.max(0.8, spanNotes * 0.28));
 
             const neededLibs = [...new Set(slice.map(n => LIB_FOR[n.inst] || 'piano'))];
             await Promise.all(neededLibs.map(loadBank));
@@ -474,6 +584,9 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
             master.connect(limiter);
             activeGain = master;
             const startAt = audioCtx.currentTime + 0.04;
+            playStartAt = startAt;
+            playSpan = actualSpan;
+            liveRoll = { span: actualSpan, lo, hi, notes: slice, matchStartRel, matchEndRel };
             activeSources = [];
 
             for (const { n, root, entry, k } of bound) {
@@ -502,12 +615,22 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
             }
 
             audioStatusEl.textContent = `Playing at ${formatClock(startSec)}`;
+            const tick = () => {
+                if (req !== playReqId || playingKey !== rowKey || !audioCtx || !liveRoll) return;
+                const elapsed = Math.max(0, Math.min(playSpan, audioCtx.currentTime - playStartAt));
+                const row = resultsEl.querySelector(`.m-row[data-key="${rowKey}"]`);
+                const c = row?.querySelector('.m-contour canvas');
+                if (c) drawLiveRoll(c, liveRoll, elapsed);
+                if (elapsed < playSpan) rollRaf = requestAnimationFrame(tick);
+            };
+            rollRaf = requestAnimationFrame(tick);
+
             stopTimer = setTimeout(() => {
                 if (req === playReqId) {
                     stopExcerpt();
                     audioStatusEl.textContent = '';
                 }
-            }, (EXCERPT_SEC + 0.35) * 1000);
+            }, (actualSpan + 0.35) * 1000);
         } catch (err) {
             if (req === playReqId) {
                 stopExcerpt();
@@ -856,7 +979,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
             playBtn.setAttribute('aria-pressed', 'false');
             playBtn.setAttribute('aria-label', `Play ${p[1]} at ${formatClock(occ.sec)}`);
             playBtn.textContent = '▶';
-            playBtn.addEventListener('click', () => playMatchExcerpt(m.pi, occ.sec, rowKey));
+            playBtn.addEventListener('click', () => playMatchExcerpt(m.pi, occ.sec, rowKey, occ.spanNotes));
 
             const main = document.createElement('div');
             main.className = 'm-main';
@@ -892,7 +1015,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
                     ob.addEventListener('click', () => {
                         m.selectedOcc = oi;
                         renderResults();
-                        playMatchExcerpt(m.pi, o.sec, `${m.pi}:${oi}`);
+                        playMatchExcerpt(m.pi, o.sec, `${m.pi}:${oi}`, o.spanNotes);
                     });
                     occRow.append(ob);
                 });
@@ -903,9 +1026,11 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
             contourBox.className = 'm-contour';
             contourBox.title = `Click to hear ${p[1]} at ${formatClock(occ.sec)}`;
             const c = document.createElement('canvas');
+            const win = extractWindowPitches(tracks[m.pi], occ.noteIdx, occ.spanNotes);
+            c._win = win;
             contourBox.append(c);
-            contourBox.addEventListener('click', () => playMatchExcerpt(m.pi, occ.sec, rowKey));
-            canvasesToDraw.push([c, extractWindowPitches(tracks[m.pi], occ.noteIdx, occ.spanNotes)]);
+            contourBox.addEventListener('click', () => playMatchExcerpt(m.pi, occ.sec, rowKey, occ.spanNotes));
+            canvasesToDraw.push([c, win]);
 
             const openLink = document.createElement('a');
             openLink.className = 'm-open';
