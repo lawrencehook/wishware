@@ -34,7 +34,8 @@ for (const part of voices) {
     }
 }
 if (!Number.isFinite(lowest)) { lowest = 60; highest = 72; }
-const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),play=document.querySelector('#play'),seek=document.querySelector('#seek'),speed=document.querySelector('#speed'),bar=document.querySelector('#bar');
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),play=document.querySelector('#play'),seek=document.querySelector('#seek'),speed=document.querySelector('#speed'),bar=document.querySelector('#bar'),liveBpmEl=document.querySelector('#live-bpm');
+let lastLiveBpm = null;
 seek.max = totalBeats;
 
 function scoreSeconds(beat) {
@@ -455,7 +456,7 @@ play.onclick = async () => {
     piece.onPlay?.();
     schedule();
 };
-seek.oninput=()=>{const target=Number(seek.value);change(()=>offset=target);};speed.onchange=()=>change();
+seek.oninput=()=>{const target=Number(seek.value);change(()=>offset=target);};speed.addEventListener('change',()=>change());
 names.forEach((name,v)=>{const b=document.createElement('button'),dot=document.createElement('i');dot.style.background=`light-dark(${lightColors[v % lightColors.length]}, ${colors[v % colors.length]})`;b.append(dot,name);b.setAttribute('aria-pressed','true');b.title='Toggle '+name.toLowerCase()+' voice';b.onclick=()=>change(()=>{enabled[v]=!enabled[v];b.setAttribute('aria-pressed',enabled[v])});document.querySelector('.voices').append(b)});
 
 function clockText(seconds) {
@@ -689,7 +690,9 @@ function render(){
      return;
  }
  if(running&&t>=totalBeats){stop();return;}
- if(document.activeElement!==seek||running||scrubbing)seek.value=t;showMeasure(t);lens?.draw(t,enabled);
+ if(document.activeElement!==seek||running||scrubbing)seek.value=t;showMeasure(t);
+ if(liveBpmEl&&!liveBpmEl.hidden){const seg=tempoMap.findLast(e=>e.beat<=t)??tempoMap[0];const curSpeed=running?playbackSpeed:(Number(speed.value)||1);const live=Math.max(1,Math.round((60/seg.secondsPerBeat)*curSpeed));if(live!==lastLiveBpm){lastLiveBpm=live;liveBpmEl.textContent='· '+live+' BPM';}}
+ lens?.draw(t,enabled);
  const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(3,Math.max(2,devicePixelRatio||1));if(!w||!h)return;if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
  const light=document.documentElement.dataset.theme==='light';
  const palette=light?lightColors:colors;
