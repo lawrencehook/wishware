@@ -1,4 +1,4 @@
-// Popularity ordering for Wishware's 964-work catalog (read by music/build.js).
+// Popularity ordering for Wishware's 1,001-work catalog (read by music/build.js).
 //
 // 1. TOP_WORKS lists the most universally recognized individual pieces in rank order,
 //    synthesized from streaming/YouTube reach (see music/README.md) and standard
@@ -11,6 +11,7 @@ const TOP_WORKS = [
     // Tier 1 — Universal household icons (1–25)
     'beethoven-fur-elise-woo-59:0',                     // Für Elise
     'beethoven-sonata-14:0',                            // “Moonlight” Sonata (I. Adagio sostenuto)
+    'vivaldi-spring:0',                                 // The Four Seasons — Spring (I. Allegro)
     'pachelbel-canon-in-d:0',                           // Canon in D
     'debussy-suite-bergamasque:2',                      // Clair de lune
     'chopin-three-nocturnes-op-9:1',                    // Nocturne in E-flat major, Op. 9 No. 2
@@ -31,6 +32,8 @@ const TOP_WORKS = [
     'liszt-liebestraume-s-541:0',                       // Liebestraum No. 3
     'tchaikovsky-dance-of-the-sugar-plum-fairy:0',      // Dance of the Sugar Plum Fairy
     'grieg-morning-mood:0',                             // Morning Mood (Peer Gynt)
+    'vivaldi-winter:0',                                 // The Four Seasons — Winter (I. Allegro non molto)
+    'saint-saens-the-swan:0',                           // The Swan (Carnival of the Animals)
     'schubert-ave-maria-d-839:0',                       // Ave Maria, D. 839
     'tchaikovsky-waltz-of-the-flowers:0',               // Waltz of the Flowers
     'joplin-the-entertainer:0',                         // The Entertainer
@@ -58,6 +61,16 @@ const TOP_WORKS = [
     'tchaikovsky-dance-of-the-little-swans:0',          // Dance of the Little Swans
     'schumann-kinderszenen:6',                          // Träumerei (Kinderszenen)
     'handel-passacaglia-hwv-432:0',                     // Passacaglia in G minor, HWV 432
+    'vivaldi-summer:2',                                 // The Four Seasons — Summer (III. Presto)
+    'faure-pavane-op-50:0',                             // Pavane, Op. 50
+    'schubert-piano-trio-no-2-andante:0',               // Piano Trio No. 2: II. Andante con moto
+    'vivaldi-winter:1',                                 // The Four Seasons — Winter (II. Largo)
+    'vivaldi-autumn:0',                                 // The Four Seasons — Autumn (I. Allegro)
+    'saint-saens-danse-macabre:0',                      // Danse macabre (piano theme)
+    'beethoven-emperor-adagio:0',                       // Piano Concerto No. 5 (“Emperor”): II. Adagio
+    'faure-apres-un-reve:0',                            // Après un rêve, Op. 7 No. 1
+    'purcell-funeral-march:0',                          // Music for the Funeral of Queen Mary: March
+    'purcell-cold-song:0',                              // The Cold Song (“What Power art thou”)
     'chopin-24-preludes-op-28:14',                      // “Raindrop” Prelude, Op. 28 No. 15
     'chopin-etudes-op-10-selections:8',                 // “Revolutionary” Étude, Op. 10 No. 12
     'holst-jupiter:0',                                  // The Planets: Jupiter
@@ -146,6 +159,7 @@ const COMPOSER_VIEWS = {
     chopin: 1077682,
     bach: 1041768,
     tchaikovsky: 838364,
+    vivaldi: 785000,
     liszt: 547170,
     rachmaninoff: 528117,
     debussy: 474446,
@@ -159,11 +173,15 @@ const COMPOSER_VIEWS = {
     mendelssohn: 330880,
     prokofiev: 300455,
     schumann: 297685,
+    'saint-saens': 242000,
     joplin: 258660,
     holst: 248427,
     schoenberg: 230827,
+    'clara-schumann': 224000,
+    faure: 215000,
     grieg: 206734,
     bartok: 206002,
+    purcell: 162000,
     mussorgsky: 151824,
     scriabin: 147199,
     pachelbel: 134986,

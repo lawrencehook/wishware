@@ -1098,4 +1098,138 @@ module.exports = {
     ],
     'boulanger-3-morceaux':
         'Opening Lili Boulanger’s 1914 Trois morceaux pour piano, D’un vieux jardin evokes a quiet, overgrown garden in shifting modal harmonies.',
+
+    // Antonio Vivaldi
+    'vivaldi-spring': {
+        all: [
+            'Opening The Four Seasons (published 1725), Spring pairs buoyant E-major ritornellos with birdcalls, murmuring streams, a brief thunderstorm, and a rustic siciliana.',
+            'The Four Seasons (Vivaldi)',
+        ],
+        0: [
+            'The radiant E-major Allegro that opens The Four Seasons: bright ritornellos frame solo violin birdsong, murmuring brooks, and a sudden flash of thunder and lightning.',
+            'The Four Seasons (Vivaldi)',
+        ],
+        1: [
+            'A hushed C-sharp-minor Largo where Vivaldi omits the bass entirely: the solo violin sings for a sleeping goatherd over rustling violins and the viola’s steady barking dog.',
+            'The Four Seasons (Vivaldi)',
+        ],
+        2: [
+            'A lilting 12/8 pastoral dance over drone basses, evoking nymphs and shepherds dancing beneath the spring sky.',
+            'The Four Seasons (Vivaldi)',
+        ],
+    },
+    'vivaldi-summer': {
+        all: [
+            'The most dramatic of The Four Seasons: languid G-minor heat gives way to cuckoo and turtledove calls, ominous north winds, and a furious Presto hailstorm.',
+            'The Four Seasons (Vivaldi)',
+        ],
+        2: [
+            'Vivaldi’s famous “Summer Storm” — relentless unison scales and tearing solo violin arpeggios depicting thunder, lightning, and hail flattening the crops.',
+            'The Four Seasons (Vivaldi)',
+        ],
+    },
+    'vivaldi-autumn': [
+        'Celebrating the wine harvest in F major: tipsy peasant dances give way to a hushed, shifting D-minor slumber before horn-like calls launch the final hunt.',
+        'The Four Seasons (Vivaldi)',
+    ],
+    'vivaldi-winter': {
+        all: [
+            'Built around biting F-minor dissonances and chattering teeth, Winter contrasts shivering string tremolos with a warm E-flat-major Largo beside the fire.',
+            'The Four Seasons (Vivaldi)',
+        ],
+        0: [
+            'Ice-cold stacked dissonances enter one voice at a time to depict shivering in the freezing wind, broken by furious solo violin gusts and stamping feet.',
+            'The Four Seasons (Vivaldi)',
+        ],
+        1: [
+            'A serene E-flat-major cantabile for solo violin accompanied by delicate pizzicato raindrops outside the window.',
+            'The Four Seasons (Vivaldi)',
+        ],
+    },
+
+    // Henry Purcell
+    'purcell-funeral-march': [
+        'Composed for Queen Mary II’s state funeral in Westminster Abbey in March 1695 — and played again eight months later at Purcell’s own funeral. Its stark dotted march later became iconic in Wendy Carlos’s score for A Clockwork Orange.',
+        'Music for the Funeral of Queen Mary',
+    ],
+    'purcell-cold-song': [
+        'The Cold Genius’s famous aria from King Arthur (1691): stark pulsing chords climb chromatically as Winter shivers awake, reluctant to rise from the frost.',
+        'King Arthur (opera)',
+    ],
+    'purcell-fairest-isle': [
+        'Venus’s lyrical air praising Britain in Act V of King Arthur (1691), set to John Dryden’s verse in a poised, dance-like triple meter.',
+        'King Arthur (opera)',
+    ],
+
+    // Clara Schumann
+    'clara-schumann-polonaises-op-1': [
+        'Composed in 1829–30 and published in 1831 when Clara Wieck was eleven years old, these four sparkling polonaises already show her command of keyboard brilliance and harmonic surprise.',
+        'Quatre Polonaises',
+    ],
+
+    // Camille Saint-Saëns
+    'saint-saens-the-swan': [
+        'The thirteenth movement of The Carnival of the Animals (1886) and the only one Saint-Saëns allowed to be published during his lifetime: a serene cello melody gliding over rippling piano arpeggios.',
+        'The Carnival of the Animals',
+    ],
+    'saint-saens-danse-macabre': [
+        'Composed in 1874, Saint-Saëns’s Halloween tone poem opens with Death tuning a scordatura violin at midnight before sweeping the skeletons into a swirling G-minor waltz.',
+        'Danse macabre (Saint-Saëns)',
+    ],
+    'saint-saens-romance-op-36': [
+        'Written in 1874 for horn (or cello) and piano, this warm F-major Romance unfolds in a single arching lyrical breath over gently pulsing chords.',
+        'Romance, Op. 36 (Saint-Saëns)',
+    ],
+
+    // Gabriel Fauré
+    'faure-pavane-op-50': [
+        'Composed in 1887 and dedicated to his patron Countess Élisabeth Greffulhe, Fauré’s F-sharp-minor Pavane fuses courtly Renaissance poise with bittersweet Belle Époque harmony.',
+        'Pavane (Fauré)',
+    ],
+    'faure-apres-un-reve': [
+        'Published in 1878, Après un rêve (“After a Dream”) sets a poignant Tuscan poem about awakening from a radiant vision of love, its soaring vocal line equally famous in Pablo Casals’s cello transcription.',
+        'Après un rêve',
+    ],
+
+    // Flagship additions to existing composers
+    'haydn-sonata-hob-xvi-52': [
+        'Composed in London in 1794 for the virtuoso Therese Jansen, Hob. XVI:52 is Haydn’s final and grandest keyboard sonata — pairing an orchestral E-flat-major Allegro with an audaciously remote E-major Adagio and a witty Presto finale.',
+        'Piano Sonata Hob. XVI/52',
+    ],
+    'beethoven-emperor-adagio': [
+        'The radiant B-major slow movement of Beethoven’s Fifth Piano Concerto (“Emperor,” 1809), moving from a hushed hymn-like opening into luminous descending keyboard figurations.',
+        'Piano Concerto No. 5 (Beethoven)',
+    ],
+    'schubert-piano-trio-no-2-andante': [
+        'Written in November 1827, the haunting C-minor funeral march of Schubert’s Second Piano Trio draws on a Swedish folk song (“The Sun Is Setting”) and became immortalized in Stanley Kubrick’s Barry Lyndon.',
+        'Piano Trio No. 2 (Schubert)',
+    ],
+    'brahms-scherzo-op-4': [
+        'Composed in 1851 when Brahms was eighteen, this fiery E-flat-minor Scherzo was one of the works he played for Robert and Clara Schumann in Düsseldorf in 1853, prompting Schumann’s famous “Neue Bahnen” essay.',
+        'Scherzo in E-flat minor (Brahms)',
+    ],
+    'debussy-pour-le-piano-sarabande': [
+        'The modal, grave centerpiece of Pour le piano (1901), moving in solemn parallel ninth chords that look back to Rameau while opening the door to twentieth-century French harmony.',
+        'Pour le piano',
+    ],
+    'debussy-ballade':
+        'Composed in 1890 and originally titled Ballade slave, this lush early work blends Russian-inflected melancholy with shimmering pentatonic cascades.',
+    'ravel-oiseaux-tristes': [
+        'The second movement of Miroirs (1905), depicting “birds lost in the torpor of a very dark forest during the hottest hours of summer” — the piece Ravel considered the most characteristic of his keyboard style.',
+        'Miroirs (Ravel)',
+    ],
+    'ravel-ma-mere-l-oye': [
+        'Written in 1908–10 for the young children of his friends Ida and Cipa Godebski, the Mother Goose Suite turns Perrault’s fairy tales into translucent, miniature masterpieces.',
+        'Ma mère l’Oye',
+    ],
+    'rachmaninoff-polka-italienne':
+        'Written in Italy around 1906 after Rachmaninoff heard a street organ playing beneath his hotel window in Florence — a breezy, tongue-in-cheek salon showcase.',
+    'prokofiev-visions-fugitives-no-2': [
+        'The dreamy, chromatically drifting second miniature from Prokofiev’s Visions fugitives, Op. 22 (1915–17).',
+        'Visions fugitives',
+    ],
+    'prokofiev-visions-fugitives-no-3': [
+        'A crisp, sardonic third miniature from Prokofiev’s Visions fugitives, Op. 22 (1915–17).',
+        'Visions fugitives',
+    ],
 };

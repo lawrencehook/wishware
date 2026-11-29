@@ -20,9 +20,14 @@ module.exports = {
     sections: [
         {
             title: 'Miroirs',
-            count: '3 of 5',
+            count: '4 of 5',
             from: 'ravel-miroirs-nos-3-and-4',
-            rows: [[['ravel-noctuelles', 0], 'Noctuelles', 'No. 1', 1], ['Une barque sur l’océan', 'No. 3', 3], ['Alborada del gracioso', 'No. 4', 4]],
+            rows: [
+                [['ravel-noctuelles', 0], 'Noctuelles', 'No. 1', 1],
+                [['ravel-oiseaux-tristes', 0], 'Oiseaux tristes', 'No. 2', 2],
+                ['Une barque sur l’océan', 'No. 3', 3],
+                ['Alborada del gracioso', 'No. 4', 4],
+            ],
         },
         {
             title: 'Gaspard de la nuit, M. 55',
@@ -39,6 +44,7 @@ module.exports = {
                 ['ravel-pavane-pour-une-infante-defunte', 'Pavane pour une infante défunte', 'M. 19 · G major'],
                 ['ravel-jeux-d-eau-m-30', 'Jeux d’eau', 'M. 30 · E major'],
                 ['ravel-sonatine-m-40', 'Sonatine', 'M. 40 · played through'],
+                ['ravel-ma-mere-l-oye', 'Ma mère l’Oye', 'M. 60 · Mother Goose Suite (piano)'],
                 ['ravel-le-tombeau-de-couperin-m-68', 'Le tombeau de Couperin', 'M. 68 · played through'],
             ],
         },

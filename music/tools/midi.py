@@ -149,24 +149,29 @@ def convert(entry, work):
                 'D': 'F', 'G': 'Bb', 'C': 'Eb', 'F': 'Ab', 'Bb': 'Db', 'Eb': 'Gb', 'Ab': 'Cb'}
     keys = sorted({tick: sharps(relative[key[:-1]] if key.endswith('m') else key) for tick, key in keys}.items()) or [(0, 0)]
 
-    # Hands.
-    upper = entry.get('upper')
-    if upper is None:
-        named = [bool(UPPER.search(n)) - bool(LOWER.search(n)) for n, _ in tracks]
-        if len(tracks) == 2 and 0 in named:
-            upper = [0]
-        elif all(named) and len(set(named)) == 2:
-            upper = [i for i, side in enumerate(named) if side > 0]
-        else:
-            means = [sum(note[1] for note in notes) / len(notes) for _, notes in tracks]
-            middle = (max(means) + min(means)) / 2
-            upper = [i for i, mean in enumerate(means) if mean >= middle]
-    if len(tracks) == 1:
-        notes = [(start, pitch, length, 0 if pitch >= 60 else 1, velocity) for start, pitch, length, velocity in tracks[0][1]]
-    else:
-        notes = [(start, pitch, length, 0 if i in upper else 1, velocity)
+    # Hands (or multi-voice ensemble when `entry['voices']` is given).
+    if entry.get('voices'):
+        notes = [(start, pitch, length, i, velocity)
                  for i, (_, part) in enumerate(tracks) for start, pitch, length, velocity in part]
-    print('      tracks:', ', '.join('%s=%s' % (name or '?', 'upper' if i in upper else 'lower') for i, (name, _) in enumerate(tracks)))
+        print('      voices:', ', '.join('%d:%s' % (i, name or '?') for i, (name, _) in enumerate(tracks)))
+    else:
+        upper = entry.get('upper')
+        if upper is None:
+            named = [bool(UPPER.search(n)) - bool(LOWER.search(n)) for n, _ in tracks]
+            if len(tracks) == 2 and 0 in named:
+                upper = [0]
+            elif all(named) and len(set(named)) == 2:
+                upper = [i for i, side in enumerate(named) if side > 0]
+            else:
+                means = [sum(note[1] for note in notes) / len(notes) for _, notes in tracks]
+                middle = (max(means) + min(means)) / 2
+                upper = [i for i, mean in enumerate(means) if mean >= middle]
+        if len(tracks) == 1:
+            notes = [(start, pitch, length, 0 if pitch >= 60 else 1, velocity) for start, pitch, length, velocity in tracks[0][1]]
+        else:
+            notes = [(start, pitch, length, 0 if i in upper else 1, velocity)
+                     for i, (_, part) in enumerate(tracks) for start, pitch, length, velocity in part]
+        print('      tracks:', ', '.join('%s=%s' % (name or '?', 'upper' if i in upper else 'lower') for i, (name, _) in enumerate(tracks)))
     notes.sort()
 
     pickup = entry.get('pickup')
@@ -252,7 +257,11 @@ def convert(entry, work):
     notation = {'bars': bars, 'tempo': tempo}
     if linear:
         notation['linear'] = linear  # for each measure heard, its number in the edition played once through
-    return {'name': entry['name'], 'notes': rows}, notation
+    movement = {'name': entry['name'], 'notes': rows}
+    for key in ('voices', 'gain', 'legato', 'seating'):
+        if key in entry:
+            movement[key] = entry[key]
+    return movement, notation
 
 
 def main():

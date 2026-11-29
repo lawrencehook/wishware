@@ -18,6 +18,8 @@ module.exports = {
             title: 'Piano works',
             rows: [
                 ['prokofiev-toccata-op-11', 'Toccata', 'Op. 11 · D minor'],
+                ['prokofiev-visions-fugitives-no-2', 'Andante', 'Visions fugitives, Op. 22 No. 2'],
+                ['prokofiev-visions-fugitives-no-3', 'Allegretto', 'Visions fugitives, Op. 22 No. 3'],
                 ['prokofiev-visions-fugitives-op-22', 'Ridicolosamente', 'Visions fugitives, Op. 22 No. 10'],
             ],
         },

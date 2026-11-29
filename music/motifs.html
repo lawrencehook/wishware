@@ -103,7 +103,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
         <a class="atlas-link" href="quiz.html">Drop the Needle →</a>
       </div>
     </div>
-    <p class="motif-sub">Tap a short melody on the keyboard—or pick a famous motif—to search all 964 scores regardless of key and jump directly to the matching moment.</p>
+    <p class="motif-sub">Tap a short melody on the keyboard—or pick a famous motif—to search all 1,001 scores regardless of key and jump directly to the matching moment.</p>
   </header>
 
   <section class="builder-card" aria-label="Motif keyboard">
@@ -147,7 +147,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
   </section>
 
   <div class="status-bar">
-    <span id="status-count">Enter at least 3 notes to search all 964 works.</span>
+    <span id="status-count">Enter at least 3 notes to search all 1,001 works.</span>
     <span id="audio-status" role="status"></span>
   </div>
 
@@ -724,7 +724,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
         if (!has) {
             const span = document.createElement('span');
             span.className = 'seq-empty';
-            span.textContent = 'Tap 3 or more notes on the keyboard above to search across all 964 scores.';
+            span.textContent = 'Tap 3 or more notes on the keyboard above to search across all ' + (window.ATLAS ? window.ATLAS.pieces.length.toLocaleString() : '1,001') + ' scores.';
             seqNotesEl.append(span);
             return;
         }

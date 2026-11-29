@@ -4474,5 +4474,694 @@
    "name": "Gigue in D major",
    "midi": "https://www.mutopiaproject.org/ftp/PachelbelJ/PachelbelGigue/PachelbelGigue.mid"
   }
+ ],
+ "vivaldi-spring": [
+  {
+   "name": "I. Allegro",
+   "midi": "https://www.mutopiaproject.org/ftp/VivaldiA/O8/spring/spring-mids.zip#spring-score.mid",
+   "pickup": 0.5,
+   "voices": {
+    "names": [
+     "Solo violin",
+     "Violin I",
+     "Violin II",
+     "Viola",
+     "Continuo"
+    ],
+    "groups": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "instruments": [
+     "soloViolin",
+     "violin",
+     "violin",
+     "viola",
+     "cello"
+    ]
+   },
+   "gain": 0.7,
+   "legato": true,
+   "seating": {
+    "soloViolin": -0.12,
+    "violin": -0.45,
+    "viola": 0.25,
+    "cello": 0.35
+   }
+  },
+  {
+   "name": "II. Largo e pianissimo sempre",
+   "midi": "https://www.mutopiaproject.org/ftp/VivaldiA/O8/spring/spring-mids.zip#spring-score-1.mid",
+   "pickup": 0,
+   "voices": {
+    "names": [
+     "Solo violin",
+     "Violin I",
+     "Violin II",
+     "Viola"
+    ],
+    "groups": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "instruments": [
+     "soloViolin",
+     "violin",
+     "violin",
+     "viola"
+    ]
+   },
+   "gain": 0.7,
+   "legato": true,
+   "seating": {
+    "soloViolin": -0.12,
+    "violin": -0.45,
+    "viola": 0.25
+   }
+  },
+  {
+   "name": "III. Allegro pastorale",
+   "midi": "https://www.mutopiaproject.org/ftp/VivaldiA/O8/spring/spring-mids.zip#spring-score-2.mid",
+   "pickup": 0,
+   "voices": {
+    "names": [
+     "Solo violin",
+     "Violin I",
+     "Violin II",
+     "Viola",
+     "Continuo"
+    ],
+    "groups": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "instruments": [
+     "soloViolin",
+     "violin",
+     "violin",
+     "viola",
+     "cello"
+    ]
+   },
+   "gain": 0.7,
+   "legato": true,
+   "seating": {
+    "soloViolin": -0.12,
+    "violin": -0.45,
+    "viola": 0.25,
+    "cello": 0.35
+   }
+  }
+ ],
+ "vivaldi-summer": [
+  {
+   "name": "I. Allegro non molto",
+   "midi": "https://www.mutopiaproject.org/ftp/VivaldiA/O8/summer/summer-mids.zip#summer-score.mid",
+   "voices": {
+    "names": [
+     "Solo violin",
+     "Violin I",
+     "Violin II",
+     "Viola",
+     "Continuo"
+    ],
+    "groups": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "instruments": [
+     "soloViolin",
+     "violin",
+     "violin",
+     "viola",
+     "cello"
+    ]
+   },
+   "gain": 0.7,
+   "legato": true,
+   "seating": {
+    "soloViolin": -0.12,
+    "violin": -0.45,
+    "viola": 0.25,
+    "cello": 0.35
+   }
+  },
+  {
+   "name": "II. Adagio e piano – Presto e forte",
+   "midi": "https://www.mutopiaproject.org/ftp/VivaldiA/O8/summer/summer-mids.zip#summer-score-1.mid",
+   "voices": {
+    "names": [
+     "Solo violin",
+     "Violin I",
+     "Violin II",
+     "Viola",
+     "Continuo"
+    ],
+    "groups": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "instruments": [
+     "soloViolin",
+     "violin",
+     "violin",
+     "viola",
+     "cello"
+    ]
+   },
+   "gain": 0.7,
+   "legato": true,
+   "seating": {
+    "soloViolin": -0.12,
+    "violin": -0.45,
+    "viola": 0.25,
+    "cello": 0.35
+   }
+  },
+  {
+   "name": "III. Presto",
+   "midi": "https://www.mutopiaproject.org/ftp/VivaldiA/O8/summer/summer-mids.zip#summer-score-2.mid",
+   "voices": {
+    "names": [
+     "Solo violin",
+     "Violin I",
+     "Violin II",
+     "Viola",
+     "Continuo"
+    ],
+    "groups": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "instruments": [
+     "soloViolin",
+     "violin",
+     "violin",
+     "viola",
+     "cello"
+    ]
+   },
+   "gain": 0.7,
+   "legato": true,
+   "seating": {
+    "soloViolin": -0.12,
+    "violin": -0.45,
+    "viola": 0.25,
+    "cello": 0.35
+   }
+  }
+ ],
+ "vivaldi-autumn": [
+  {
+   "name": "I. Allegro",
+   "midi": "https://www.mutopiaproject.org/ftp/VivaldiA/O8/autumn/autumn-mids.zip#autumn-score.mid",
+   "voices": {
+    "names": [
+     "Solo violin",
+     "Violin I",
+     "Violin II",
+     "Viola",
+     "Continuo"
+    ],
+    "groups": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "instruments": [
+     "soloViolin",
+     "violin",
+     "violin",
+     "viola",
+     "cello"
+    ]
+   },
+   "gain": 0.7,
+   "legato": true,
+   "seating": {
+    "soloViolin": -0.12,
+    "violin": -0.45,
+    "viola": 0.25,
+    "cello": 0.35
+   }
+  },
+  {
+   "name": "II. Adagio molto",
+   "midi": "https://www.mutopiaproject.org/ftp/VivaldiA/O8/autumn/autumn-mids.zip#autumn-score-1.mid",
+   "voices": {
+    "names": [
+     "Solo violin",
+     "Violin I",
+     "Violin II",
+     "Viola",
+     "Continuo"
+    ],
+    "groups": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "instruments": [
+     "soloViolin",
+     "violin",
+     "violin",
+     "viola",
+     "cello"
+    ]
+   },
+   "gain": 0.7,
+   "legato": true,
+   "seating": {
+    "soloViolin": -0.12,
+    "violin": -0.45,
+    "viola": 0.25,
+    "cello": 0.35
+   }
+  },
+  {
+   "name": "III. Allegro",
+   "midi": "https://www.mutopiaproject.org/ftp/VivaldiA/O8/autumn/autumn-mids.zip#autumn-score-2.mid",
+   "voices": {
+    "names": [
+     "Solo violin",
+     "Violin I",
+     "Violin II",
+     "Viola",
+     "Continuo"
+    ],
+    "groups": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "instruments": [
+     "soloViolin",
+     "violin",
+     "violin",
+     "viola",
+     "cello"
+    ]
+   },
+   "gain": 0.7,
+   "legato": true,
+   "seating": {
+    "soloViolin": -0.12,
+    "violin": -0.45,
+    "viola": 0.25,
+    "cello": 0.35
+   }
+  }
+ ],
+ "vivaldi-winter": [
+  {
+   "name": "I. Allegro non molto",
+   "midi": "https://www.mutopiaproject.org/ftp/VivaldiA/O8/winter/winter-mids.zip#winter-score.mid",
+   "voices": {
+    "names": [
+     "Solo violin",
+     "Violin I",
+     "Violin II",
+     "Viola",
+     "Continuo"
+    ],
+    "groups": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "instruments": [
+     "soloViolin",
+     "violin",
+     "violin",
+     "viola",
+     "cello"
+    ]
+   },
+   "gain": 0.7,
+   "legato": true,
+   "seating": {
+    "soloViolin": -0.12,
+    "violin": -0.45,
+    "viola": 0.25,
+    "cello": 0.35
+   }
+  },
+  {
+   "name": "II. Largo",
+   "midi": "https://www.mutopiaproject.org/ftp/VivaldiA/O8/winter/winter-mids.zip#winter-score-1.mid",
+   "voices": {
+    "names": [
+     "Solo violin",
+     "Violin I",
+     "Violin II",
+     "Viola",
+     "Continuo"
+    ],
+    "groups": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "instruments": [
+     "soloViolin",
+     "violin",
+     "violin",
+     "viola",
+     "cello"
+    ]
+   },
+   "gain": 0.7,
+   "legato": true,
+   "seating": {
+    "soloViolin": -0.12,
+    "violin": -0.45,
+    "viola": 0.25,
+    "cello": 0.35
+   }
+  },
+  {
+   "name": "III. Allegro",
+   "midi": "https://www.mutopiaproject.org/ftp/VivaldiA/O8/winter/winter-mids.zip#winter-score-2.mid",
+   "voices": {
+    "names": [
+     "Solo violin",
+     "Violin I",
+     "Violin II",
+     "Viola",
+     "Continuo"
+    ],
+    "groups": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "instruments": [
+     "soloViolin",
+     "violin",
+     "violin",
+     "viola",
+     "cello"
+    ]
+   },
+   "gain": 0.7,
+   "legato": true,
+   "seating": {
+    "soloViolin": -0.12,
+    "violin": -0.45,
+    "viola": 0.25,
+    "cello": 0.35
+   }
+  }
+ ],
+ "purcell-funeral-march": [
+  {
+   "name": "March (Music for the Funeral of Queen Mary)",
+   "midi": "https://vivace-music.org/library/music-for-the-funeral-of-queen-mary-march-purcell-piano/musicxml/music-for-the-funeral-of-queen-mary-march-purcell.mxl"
+  }
+ ],
+ "purcell-fairest-isle": [
+  {
+   "name": "Fairest Isle",
+   "midi": "https://www.mutopiaproject.org/ftp/PurcellH/FairestIsle/FairestIsle.mid",
+   "voices": {
+    "names": [
+     "Soprano",
+     "Alto",
+     "Tenor",
+     "Bass"
+    ],
+    "groups": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "instruments": [
+     "violin",
+     "violin",
+     "viola",
+     "cello"
+    ]
+   },
+   "gain": 0.72,
+   "legato": true,
+   "seating": {
+    "violin": -0.35,
+    "viola": 0.15,
+    "cello": 0.35
+   }
+  }
+ ],
+ "purcell-cold-song": [
+  {
+   "name": "The Cold Song (“What Power art thou”)",
+   "midi": "https://www.mutopiaproject.org/ftp/PurcellH/Z628/WhatPowerArtThou/WhatPowerArtThou.mid",
+   "voices": {
+    "names": [
+     "Cold Genius",
+     "Harpsichord"
+    ],
+    "groups": [
+     0,
+     1,
+     1
+    ],
+    "instruments": [
+     "cello",
+     "harpsichord",
+     "harpsichord"
+    ]
+   },
+   "gain": 0.75,
+   "seating": {
+    "cello": -0.18,
+    "harpsichord": 0.14
+   }
+  }
+ ],
+ "clara-schumann-polonaises-op-1": [
+  {
+   "name": "Polonaise No. 1 in D major",
+   "midi": "https://vivace-music.org/library/polonaise-in-d-major-op-1-no-1-clara-schumann-piano/musicxml/polonaise_op1n1.mxl"
+  },
+  {
+   "name": "Polonaise No. 2 in C major",
+   "midi": "https://vivace-music.org/library/polonaise-in-c-major-op-1-no-2-clara-schumann-piano/musicxml/polonaise_op1n2.mxl"
+  },
+  {
+   "name": "Polonaise No. 3 in D major",
+   "midi": "https://vivace-music.org/library/polonaise-in-d-major-op-1-no-3-clara-schumann-piano/musicxml/polonaise_op1n3.mxl"
+  },
+  {
+   "name": "Polonaise No. 4 in B-flat major",
+   "midi": "https://vivace-music.org/library/polonaise-in-b-flat-major-op-1-no-4-clara-schumann-piano/musicxml/polonaise_op1n4.mxl"
+  }
+ ],
+ "saint-saens-the-swan": [
+  {
+   "name": "The Swan (Le Cygne)",
+   "midi": "https://vivace-music.org/library/the-swan-le-cygne-saint-saens-cello-piano/musicxml/the-swan-le-cygne-saint-saens.mxl",
+   "voices": {
+    "names": [
+     "Solo cello",
+     "Piano"
+    ],
+    "groups": [
+     0,
+     1,
+     1
+    ],
+    "instruments": [
+     "cello",
+     "piano",
+     "piano"
+    ]
+   },
+   "gain": 0.78,
+   "seating": {
+    "cello": -0.18,
+    "piano": 0.12
+   }
+  }
+ ],
+ "saint-saens-danse-macabre": [
+  {
+   "name": "Danse macabre (piano theme)",
+   "midi": "https://vivace-music.org/library/danse-macabre-saint-saens-easy-piano/musicxml/danse-macabre-saint-saens.mxl"
+  }
+ ],
+ "saint-saens-romance-op-36": [
+  {
+   "name": "Romance in F major, Op. 36",
+   "midi": "https://www.mutopiaproject.org/ftp/Saint-SaensC/O36/SaintSaensRomance/SaintSaensRomance.mid",
+   "voices": {
+    "names": [
+     "Solo",
+     "Piano"
+    ],
+    "groups": [
+     0,
+     1,
+     1
+    ],
+    "instruments": [
+     "cello",
+     "piano",
+     "piano"
+    ]
+   },
+   "gain": 0.78,
+   "seating": {
+    "cello": -0.18,
+    "piano": 0.12
+   }
+  }
+ ],
+ "faure-pavane-op-50": [
+  {
+   "name": "Pavane, Op. 50",
+   "midi": "https://www.mutopiaproject.org/ftp/FaureG/O50/GF_pavane50/GF_pavane50.mid"
+  }
+ ],
+ "faure-apres-un-reve": [
+  {
+   "name": "Après un rêve, Op. 7 No. 1",
+   "midi": "https://www.mutopiaproject.org/ftp/FaureG/O7/apres/apres.mid",
+   "voices": {
+    "names": [
+     "Melody",
+     "Piano"
+    ],
+    "groups": [
+     0,
+     1,
+     1
+    ],
+    "instruments": [
+     "soloViolin",
+     "piano",
+     "piano"
+    ]
+   },
+   "gain": 0.78,
+   "seating": {
+    "soloViolin": -0.16,
+    "piano": 0.12
+   }
+  }
+ ],
+ "haydn-sonata-hob-xvi-52": [
+  {
+   "name": "Allegro",
+   "midi": "https://raw.githubusercontent.com/craigsapp/haydn-piano-sonatas/master/kern/sonata62-1.krn"
+  },
+  {
+   "name": "Adagio",
+   "midi": "https://raw.githubusercontent.com/craigsapp/haydn-piano-sonatas/master/kern/sonata62-2.krn"
+  },
+  {
+   "name": "Finale: Presto",
+   "midi": "https://raw.githubusercontent.com/craigsapp/haydn-piano-sonatas/master/kern/sonata62-3.krn"
+  }
+ ],
+ "debussy-pour-le-piano-sarabande": [
+  {
+   "name": "Sarabande",
+   "midi": "https://vivace-music.org/library/sarabande-debussy-piano/musicxml/sarabande-debussy.mxl"
+  }
+ ],
+ "debussy-ballade": [
+  {
+   "name": "Ballade (Ballade slave)",
+   "midi": "https://vivace-music.org/library/ballade-ballade-slave-debussy-piano/musicxml/ballade-ballade-slave-debussy.mxl"
+  }
+ ],
+ "ravel-oiseaux-tristes": [
+  {
+   "name": "Oiseaux tristes",
+   "midi": "https://raw.githubusercontent.com/DCMLab/ravel_piano/main/notes/Ravel_-_Miroirs_II._Oiseaux_tristes.notes.tsv",
+   "tempo": {
+    "0": 54
+   }
+  }
+ ],
+ "ravel-ma-mere-l-oye": [
+  {
+   "name": "Ma mère l’Oye",
+   "midi": "https://vivace-music.org/library/ma-mere-l-oye-ravel-piano/musicxml/ma-mere-l-oye-ravel.mxl",
+   "upper": [
+    0,
+    1
+   ]
+  }
+ ],
+ "brahms-scherzo-op-4": [
+  {
+   "name": "Scherzo in E-flat minor, Op. 4",
+   "midi": "https://vivace-music.org/library/scherzo-in-e-flat-minor-for-piano-op-4-brahms/musicxml/scherzo.mxl"
+  }
+ ],
+ "beethoven-emperor-adagio": [
+  {
+   "name": "Piano Concerto No. 5 (“Emperor”): II. Adagio",
+   "midi": "https://vivace-music.org/library/piano-concerto-no-5-emperor-adagio-beethoven/musicxml/piano-concerto-no-5-emperor-adagio-beethoven.mxl"
+  }
+ ],
+ "schubert-piano-trio-no-2-andante": [
+  {
+   "name": "Piano Trio No. 2: II. Andante con moto",
+   "midi": "https://vivace-music.org/library/andante-con-moto-piano-trio-no-2-d-929-schubert/musicxml/andante-con-moto-piano-trio-no-2-d-929-schubert.mxl"
+  }
+ ],
+ "prokofiev-visions-fugitives-no-2": [
+  {
+   "name": "Visions fugitives, Op. 22 No. 2 (Andante)",
+   "midi": "https://vivace-music.org/library/visions-fugitives-op-22-no-2-prokofiev-piano/musicxml/visions22-2.mxl",
+   "upper": [
+    0,
+    1
+   ]
+  }
+ ],
+ "prokofiev-visions-fugitives-no-3": [
+  {
+   "name": "Visions fugitives, Op. 22 No. 3 (Allegretto)",
+   "midi": "https://vivace-music.org/library/visions-fugitives-op-22-no-3-prokofiev-piano/musicxml/visions22-3.mxl"
+  }
+ ],
+ "rachmaninoff-polka-italienne": [
+  {
+   "name": "Polka italienne",
+   "midi": "https://vivace-music.org/library/polka-italienne-rachmaninoff-piano/musicxml/polka-italienne-rachmaninoff.mxl"
+  }
  ]
 }
