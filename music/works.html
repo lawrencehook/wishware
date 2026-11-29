@@ -11,6 +11,7 @@ main.works-page{max-width:1180px}
 .works-head{margin:12px 0 24px;padding-bottom:20px;border-bottom:1px solid var(--rule)}
 .works-head .title{margin:0 0 12px;padding:0;border:0;font-size:clamp(44px,6.8vw,82px)}
 .works-sub{max-width:74ch;margin:0;color:var(--muted);font-size:15px}
+.works-note{max-width:74ch;margin:8px 0 0;color:var(--muted);font-size:13px;opacity:.88}
 
 .era-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .era-chip{display:inline-flex;align-items:center;gap:7px;background:light-dark(#e3e9e9,#141c1b);border:1px solid var(--rule);color:var(--ink);font:12.5px/1 "Instrument Sans",system-ui,sans-serif;padding:7px 11px;cursor:pointer;transition:border-color .15s,background .15s}
@@ -92,6 +93,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   </div>
   <h1 class="title">All Works</h1>
   <p class="works-sub" id="works-sub">Every playable piece in the catalog, ordered by popularity from universal icons to deep-catalog discoveries. Click ▶ to audition any work for 10 seconds with recorded instrument samples, or open its full piano roll and score.</p>
+  <p class="works-note">Note: Popularity rankings are approximate and subjective — combining an editorial ordering of the top 124 widely recognized pieces with composer Wikipedia readership and catalog prominence for deeper works.</p>
 </header>
 
 <div class="era-bar" id="era-bar" role="group" aria-label="Filter by era"></div>
@@ -134,7 +136,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <div class="works-list" id="works-list"></div>
 <div class="pager" id="pager" hidden></div>
 
-<p class="method-note">Popularity ordering ranks the catalog’s 124 most widely recognized pieces by listener and repertoire reach, followed by deep-catalog works ordered using each composer’s annual Wikipedia readership, featured-shelf curation, piece notes, and movement position.</p>
+<p class="method-note">Popularity ordering is approximate and subjective: the top 124 pieces are ordered editorially by general listener and repertoire familiarity, while the remaining works are ranked heuristically using each composer’s annual Wikipedia readership, featured-shelf placement, piece notes, and movement position.</p>
 
 <footer>
   <a href="index.html">← All composers</a>
