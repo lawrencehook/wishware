@@ -142,6 +142,7 @@
                     const dur = p[5];
                     const hasSheet = !!p[10];
                     const year = p[11];
+                    const popRank = p[12] || (idx + 1);
                     const titleNorm = norm(title);
                     const subNorm = norm(sub);
                     const folderNorm = norm(folder);
@@ -158,6 +159,7 @@
                         clock: formatClock(dur),
                         hasSheet,
                         year,
+                        popRank,
                         href: `piece.html?c=${comp.id}&p=${folder}&m=${mvt}`,
                         titleNorm,
                         titleWords: titleNorm ? titleNorm.split(' ') : [],
@@ -240,11 +242,14 @@
                         if (w.year != null && String(w.year) === tok) score += 14;
                     }
                     if (w.hasSheet) score += 3;
+                    score += Math.max(0, 12 - Math.log2(w.popRank));
                 }
                 matchedWorks.push({ item: w, score });
             }
             if (tokens.length) {
-                matchedWorks.sort((a, b) => b.score - a.score || a.item.idx - b.item.idx);
+                matchedWorks.sort((a, b) => b.score - a.score || a.item.popRank - b.item.popRank || a.item.idx - b.item.idx);
+            } else {
+                matchedWorks.sort((a, b) => a.item.popRank - b.item.popRank);
             }
         }
 
@@ -825,12 +830,21 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
         foot.className = 'ms-dlg-foot';
         const hint = document.createElement('span');
         hint.innerHTML = '<kbd>↑</kbd> <kbd>↓</kbd> navigate · <kbd>Enter</kbd> open · <kbd>Esc</kbd> close';
+        const links = document.createElement('span');
+        links.style.display = 'inline-flex';
+        links.style.gap = '14px';
+        const worksLink = document.createElement('a');
+        worksLink.href = 'works.html';
+        worksLink.textContent = 'All works →';
+        worksLink.style.textDecoration = 'underline';
+        worksLink.style.textUnderlineOffset = '3px';
         const allLink = document.createElement('a');
         allLink.href = 'index.html';
         allLink.textContent = 'All composers →';
         allLink.style.textDecoration = 'underline';
         allLink.style.textUnderlineOffset = '3px';
-        foot.append(hint, allLink);
+        links.append(worksLink, allLink);
+        foot.append(hint, links);
 
         dialog.append(head, body, foot);
         document.body.append(dialog);
