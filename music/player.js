@@ -93,6 +93,15 @@ let startSeconds = 0, playbackSpeed = 1;
 let nextNote = [], raf = null, playRequest = 0;
 const playing = new Set();
 
+// Practice loop [loopA, loopB] in beats (null when unset).
+let loopA = null, loopB = null, loopActive = false;
+// Live piano-roll drag-scrub state (audible forward & backward at pointer speed).
+let scrubbing = false, scrubLeft = 0, scrubSpan = 16, scrubWasRunning = false;
+let scrubMoved = false, scrubStartX = 0, scrubPrevX = 0, scrubBeat = 0, scrubTargetBeat = 0;
+let shiftLoopDrag = false, shiftAnchorBeat = 0;
+let viewLeft = 0, viewSpan = 16, viewW = 800;
+let prepPromise = null;
+
 async function prepareInstrument() {
     if (!audio) {
         audio = new AudioContext();
@@ -100,29 +109,33 @@ async function prepareInstrument() {
     }
     await audio.resume();
     if (samples.size) return;
-    const neededBanks = new Set(instruments.map(instrument => libraryFor[instrument]));
-    await Promise.all([...neededBanks].map(loadBank));
-    const decoded = new Map();
-    const notes = new Map();
-    for (const [voice, part] of voices.entries()) {
-        const instrument = instruments[voice];
-        const bank = banks[libraryFor[instrument]][instrument];
-        const roots = Object.keys(bank).map(Number);
-        for (const pitch of new Set(part.flatMap(n => n.pitches))) {
-            const root = roots.reduce((best, r) => Math.abs(pitch-r) < Math.abs(pitch-best) ? r : best);
-            const key = instrument + root;
-            const sample = bank[root];
-            if (!decoded.has(key)) {
-                const bytes = Uint8Array.from(atob(sample.data || sample), char => char.charCodeAt(0));
-                decoded.set(key, audio.decodeAudioData(bytes.buffer));
+    if (prepPromise) return prepPromise;
+    prepPromise = (async () => {
+        const neededBanks = new Set(instruments.map(instrument => libraryFor[instrument]));
+        await Promise.all([...neededBanks].map(loadBank));
+        const decoded = new Map();
+        const notes = new Map();
+        for (const [voice, part] of voices.entries()) {
+            const instrument = instruments[voice];
+            const bank = banks[libraryFor[instrument]][instrument];
+            const roots = Object.keys(bank).map(Number);
+            for (const pitch of new Set(part.flatMap(n => n.pitches))) {
+                const root = roots.reduce((best, r) => Math.abs(pitch-r) < Math.abs(pitch-best) ? r : best);
+                const key = instrument + root;
+                const sample = bank[root];
+                if (!decoded.has(key)) {
+                    const bytes = Uint8Array.from(atob(sample.data || sample), char => char.charCodeAt(0));
+                    decoded.set(key, audio.decodeAudioData(bytes.buffer));
+                }
+                notes.set(instrument + pitch, {key, root, loopStart:sample.loopStart, loopEnd:sample.loopEnd});
             }
-            notes.set(instrument + pitch, {key, root, loopStart:sample.loopStart, loopEnd:sample.loopEnd});
         }
-    }
-    await Promise.all(decoded.values());
-    for (const [key, note] of notes) {
-        samples.set(key, {...note, buffer: await decoded.get(note.key)});
-    }
+        await Promise.all(decoded.values());
+        for (const [key, note] of notes) {
+            samples.set(key, {...note, buffer: await decoded.get(note.key)});
+        }
+    })().finally(() => { prepPromise = null; });
+    return prepPromise;
 }
 
 // Join adjacent pitches of a bowed phrase.
@@ -179,8 +192,113 @@ function sound(pitch, when, duration, age, instrument, level, fadeIn, fadeOut) {
 }
 
 function position() {
+    if (scrubbing) return scrubBeat;
     if (!running) return offset;
     return Math.min(totalBeats, scoreBeat(startSeconds + Math.max(0, audio.currentTime - start) * playbackSpeed));
+}
+
+function measureIndexAt(beat) {
+    if (!measures) return -1;
+    return Math.max(0, bars.findLastIndex(b => b <= beat + 0.01));
+}
+function measureEndBeat(index) {
+    return index + 1 < measures ? bars[index + 1] : totalBeats;
+}
+function snapRangeToMeasures(a, b) {
+    const lo = Math.max(0, Math.min(a, b));
+    const hi = Math.min(totalBeats, Math.max(a, b));
+    if (!measures) return [lo, hi];
+    const iA = measureIndexAt(lo);
+    const iB = measureIndexAt(hi);
+    return [bars[iA], measureEndBeat(iB)];
+}
+
+const loopBtn = document.querySelector('#loop-toggle');
+function formatBeatTag(beat) {
+    if (measures) return piece.label(measureIndexAt(beat));
+    return clockText(scoreSeconds(beat));
+}
+function updateLoopUI() {
+    if (!loopBtn) return;
+    if (loopActive && loopA !== null && loopB !== null) {
+        const aTag = measures ? piece.label(measureIndexAt(loopA)) : clockText(scoreSeconds(loopA));
+        const bIdx = measures ? Math.max(measureIndexAt(loopA), measureIndexAt(Math.max(loopA, loopB - 0.02))) : -1;
+        const bTag = measures ? piece.label(bIdx).replace('m. ', '') : clockText(scoreSeconds(loopB));
+        loopBtn.textContent = aTag === 'm. ' + bTag || aTag === bTag ? `Loop ${aTag} ×` : `Loop ${aTag}–${bTag} ×`;
+        loopBtn.setAttribute('aria-pressed', 'true');
+        loopBtn.title = 'Click to clear loop (or press L)';
+    } else if (loopA !== null) {
+        loopBtn.textContent = `Loop ${formatBeatTag(loopA)}–?`;
+        loopBtn.setAttribute('aria-pressed', 'true');
+        loopBtn.title = 'Seek to end point and click again to set B (Shift-drag on roll or Shift-click sheet also sets A–B)';
+    } else {
+        loopBtn.textContent = 'Loop A–B';
+        loopBtn.setAttribute('aria-pressed', 'false');
+        loopBtn.title = 'Set an A–B practice loop (or Shift-drag on piano roll / Shift-click sheet music)';
+    }
+}
+function setLoop(a, b) {
+    if (a === null || b === null || b - a < 0.05) {
+        loopA = loopB = null;
+        loopActive = false;
+    } else {
+        loopA = Math.max(0, a);
+        loopB = Math.min(totalBeats, b);
+        loopActive = true;
+    }
+    updateLoopUI();
+    render();
+}
+function clearLoop() {
+    loopA = loopB = null;
+    loopActive = false;
+    updateLoopUI();
+    render();
+}
+if (loopBtn) {
+    loopBtn.onclick = () => {
+        if (loopActive) { clearLoop(); return; }
+        const cur = position();
+        if (loopA === null) {
+            loopA = measures ? bars[measureIndexAt(cur)] : cur;
+            loopB = null;
+            updateLoopUI();
+            render();
+        } else {
+            const [a, b] = snapRangeToMeasures(loopA, cur);
+            if (b - a < 0.05) { clearLoop(); return; }
+            setLoop(a, b);
+            change(() => { offset = loopA; });
+        }
+    };
+    updateLoopUI();
+}
+
+function scrubSoundBetween(prevBeat, nextBeat) {
+    if (!audio || !samples.size || prevBeat === nextBeat) return;
+    const forward = nextBeat > prevBeat;
+    const lo = forward ? prevBeat : nextBeat;
+    const hi = forward ? nextBeat : prevBeat;
+    const now = audio.currentTime + 0.004;
+    let triggered = 0;
+    const MAX_PER_FRAME = 10;
+    for (let v = 0; v < voices.length; v++) {
+        if (!enabled[groups[v]]) continue;
+        const notes = voices[v];
+        const instrument = instruments[v];
+        for (let i = 0; i < notes.length; i++) {
+            const n = notes[i];
+            if (n.t > hi) break;
+            const crossed = forward ? (n.t > lo && n.t <= hi) : (n.t >= lo && n.t < hi);
+            if (!crossed) continue;
+            const secDur = Math.max(0.14, Math.min(0.62, scoreSeconds(n.t + n.length) - scoreSeconds(n.t)));
+            for (let k = 0; k < n.pitches.length; k++) {
+                if (triggered >= MAX_PER_FRAME) return;
+                sound(n.pitches[k], now, secDur, 0, instrument, (n.levels?.[k] ?? n.level ?? 0.78) * 0.92, 0, 0);
+                triggered++;
+            }
+        }
+    }
 }
 
 function release(note) {
@@ -195,15 +313,18 @@ function release(note) {
 
 function pump() {
     const deadline = audio.currentTime + .18;
+    const loopCap = loopActive && loopB !== null ? loopB : totalBeats;
     voices.forEach((notes, voice) => {
         while (nextNote[voice] < notes.length) {
             const index = nextNote[voice];
             const n = notes[index];
+            if (loopActive && n.t >= loopCap - .001) break;
             const onset = start + (scoreSeconds(n.t) - startSeconds) / playbackSpeed;
             if (onset > deadline) break;
             nextNote[voice]++;
             const when = Math.max(onset, start, audio.currentTime);
-            const duration = start + (scoreSeconds(n.t + n.length) - startSeconds) / playbackSpeed - when;
+            const noteEndBeat = loopActive ? Math.min(n.t + n.length, loopCap) : n.t + n.length;
+            const duration = start + (scoreSeconds(noteEndBeat) - startSeconds) / playbackSpeed - when;
             if (duration <= 0 || !enabled[groups[voice]]) continue;
             const fadeIn = bowOverlap(notes[index - 1], n, voice);
             const fadeOut = bowOverlap(n, notes[index + 1], voice);
@@ -271,7 +392,8 @@ play.onclick = async () => {
         play.disabled = false;
     }
     if (id !== playRequest) return;
-    if (offset >= totalBeats) offset = 0;
+    if (loopActive && (offset < loopA || offset >= loopB - .01)) offset = loopA;
+    else if (offset >= totalBeats) offset = 0;
     piece.onPlay?.();
     schedule();
 };
@@ -285,21 +407,49 @@ const staff = document.querySelector('#staff');
 const paper = document.querySelector('.paper');
 const engraving = document.querySelector('#engraving');
 const highlight = document.querySelector('#measure-highlight');
+const hoverRect = document.querySelector('#measure-hover');
+const loopRect = document.querySelector('#measure-loop');
 document.querySelector('.sheet:not(.recording)').hidden = !sheet;
 if (sheet) engraving.setAttribute('width', sheet.width);
-let imageFile, lastMeasure = -1;
+let imageFile, lastMeasure = -1, currentSystemBar = null;
+function updateSheetLoopRect() {
+    if (!sheet || !loopRect) return;
+    if (!loopActive || !currentSystemBar || !measures) {
+        loopRect.setAttribute('width', '0');
+        return;
+    }
+    const iA = measureIndexAt(loopA);
+    const iB = Math.max(iA, measureIndexAt(Math.max(loopA, loopB - 0.02)));
+    let minX = Infinity, maxX = -Infinity;
+    for (let i = iA; i <= iB; i++) {
+        const b = sheet.bars[sheet.printed(i)];
+        if (b && b.file === currentSystemBar.file && b.y === currentSystemBar.y) {
+            if (b.x < minX) minX = b.x;
+            if (b.x + b.width > maxX) maxX = b.x + b.width;
+        }
+    }
+    if (minX < maxX) {
+        loopRect.setAttribute('x', minX);
+        loopRect.setAttribute('y', currentSystemBar.y);
+        loopRect.setAttribute('width', maxX - minX);
+        loopRect.setAttribute('height', currentSystemBar.h);
+    } else {
+        loopRect.setAttribute('width', '0');
+    }
+}
 function showMeasure(t) {
     if (!measures) {
         bar.textContent = clockText(scoreSeconds(t)) + ' / ' + clockText(scoreSeconds(totalBeats));
         return;
     }
     const index = Math.max(0, bars.findLastIndex(beat => beat <= t));
-    if (index === lastMeasure) return;
+    if (index === lastMeasure) { updateSheetLoopRect(); return; }
     lastMeasure = index;
     const label = piece.label(index);
     bar.textContent = label + ' / ' + piece.lastLabel;
     if (!sheet) return;
     const {file, imageHeight, y, h, x, width} = sheet.bars[sheet.printed(index)];
+    currentSystemBar = {file, y, h};
     if (file !== imageFile) {
         imageFile = file;
         engraving.setAttribute('href', file);
@@ -311,6 +461,7 @@ function showMeasure(t) {
     highlight.setAttribute('y', y);
     highlight.setAttribute('width', width);
     highlight.setAttribute('height', h);
+    updateSheetLoopRect();
     const scale = staff.clientWidth / sheet.viewWidth;
     const left = (x - sheet.left) * scale, right = (x - sheet.left + width) * scale;
     if (left < paper.scrollLeft || right > paper.scrollLeft + paper.clientWidth) {
@@ -318,13 +469,101 @@ function showMeasure(t) {
     }
 }
 
+// Hit-test printed measures on the currently visible staff system.
+function sheetMeasureAt(clientX) {
+    if (!sheet || !currentSystemBar || !measures) return null;
+    const rect = staff.getBoundingClientRect();
+    if (!rect.width) return null;
+    const svgX = sheet.left + ((clientX - rect.left) / rect.width) * sheet.viewWidth;
+    const curIdx = Math.max(0, lastMeasure);
+    let best = null, bestDist = Infinity;
+    for (let i = 0; i < measures; i++) {
+        const b = sheet.bars[sheet.printed(i)];
+        if (!b || b.file !== currentSystemBar.file || b.y !== currentSystemBar.y) continue;
+        if (svgX >= b.x && svgX <= b.x + b.width) {
+            const dist = Math.abs(i - curIdx);
+            if (dist < bestDist) { bestDist = dist; best = { index: i, bar: b }; }
+        }
+    }
+    return best;
+}
+if (sheet && staff) {
+    staff.style.cursor = 'pointer';
+    staff.addEventListener('pointermove', e => {
+        const hit = sheetMeasureAt(e.clientX);
+        if (hoverRect) {
+            if (hit) {
+                hoverRect.setAttribute('x', hit.bar.x);
+                hoverRect.setAttribute('y', hit.bar.y);
+                hoverRect.setAttribute('width', hit.bar.width);
+                hoverRect.setAttribute('height', hit.bar.h);
+            } else {
+                hoverRect.setAttribute('width', '0');
+            }
+        }
+    });
+    staff.addEventListener('pointerleave', () => {
+        if (hoverRect) hoverRect.setAttribute('width', '0');
+    });
+    staff.addEventListener('click', e => {
+        const hit = sheetMeasureAt(e.clientX);
+        if (!hit) return;
+        if (e.shiftKey) {
+            const anchorBeat = loopA !== null ? loopA : bars[Math.max(0, lastMeasure)];
+            const [a, b] = snapRangeToMeasures(anchorBeat, bars[hit.index]);
+            setLoop(a, b);
+            change(() => { offset = a; });
+        } else {
+            change(() => { offset = bars[hit.index]; });
+        }
+    });
+}
+
 const lens = typeof createHarmonyLens === 'function' ? createHarmonyLens(piece, () => render()) : null;
 function render(){
- const t=Math.max(0,position());if(running&&t>=totalBeats){stop();return;}if(document.activeElement!==seek||running)seek.value=t;showMeasure(t);lens?.draw(t,enabled);
+ const t=Math.max(0,position());
+ if(running && loopActive && loopB !== null && t >= loopB){
+     stop();
+     offset = loopA;
+     schedule();
+     return;
+ }
+ if(running&&t>=totalBeats){stop();return;}
+ if(document.activeElement!==seek||running||scrubbing)seek.value=t;showMeasure(t);lens?.draw(t,enabled);
  const w=canvas.clientWidth,h=canvas.clientHeight,d=devicePixelRatio||1;if(!w||!h)return;if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
  const light=document.documentElement.dataset.theme==='light';
  const palette=light?lightColors:colors;
- const span=w<600?piece.span/2:piece.span,left=Math.max(0,Math.min(totalBeats-span,t-span*.38)),x=b=>12+(b-left)*(w-24)/span,y=p=>h-44-(p-lowest)*(h-80)/(highest-lowest||1);
+ const span=scrubbing ? scrubSpan : (w<600?piece.span/2:piece.span);
+ const left=scrubbing ? scrubLeft : Math.max(0,Math.min(totalBeats-span,t-span*.38));
+ viewLeft=left; viewSpan=span; viewW=w;
+ const x=b=>12+(b-left)*(w-24)/span,y=p=>h-44-(p-lowest)*(h-80)/(highest-lowest||1);
+ // A-B practice loop band on the piano roll
+ if(loopA !== null){
+     const gold=light?'#836b26':'#e9ce80';
+     const xa=x(loopA);
+     if(loopActive && loopB !== null){
+         const xb=x(loopB);
+         const rx=Math.max(0,xa), rw=Math.min(w,xb)-rx;
+         if(rw>0){
+             ctx.fillStyle=light?'rgba(131,107,38,0.11)':'rgba(233,206,128,0.09)';
+             ctx.fillRect(rx,15,rw,h-47);
+         }
+         ctx.strokeStyle=gold;ctx.lineWidth=1.5;ctx.globalAlpha=.85;
+         if(xa>=0&&xa<=w){ctx.beginPath();ctx.moveTo(xa,15);ctx.lineTo(xa,h-32);ctx.stroke();}
+         if(xb>=0&&xb<=w){ctx.beginPath();ctx.moveTo(xb,15);ctx.lineTo(xb,h-32);ctx.stroke();}
+         ctx.fillStyle=gold;ctx.font='600 10px ui-monospace,monospace';
+         if(xa>=0&&xa<=w-12)ctx.fillText('A',xa+4,12);
+         if(xb>=12&&xb<=w)ctx.fillText('B',xb-10,12);
+         ctx.globalAlpha=1;
+     } else if(xa>=0&&xa<=w){
+         ctx.strokeStyle=gold;ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.globalAlpha=.85;
+         ctx.beginPath();ctx.moveTo(xa,15);ctx.lineTo(xa,h-32);ctx.stroke();
+         ctx.setLineDash([]);
+         ctx.fillStyle=gold;ctx.font='600 10px ui-monospace,monospace';
+         ctx.fillText('A',xa+4,12);
+         ctx.globalAlpha=1;
+     }
+ }
  ctx.font='11px monospace';
  let lastLabelRight=-Infinity;
  for(let i=0;i<measures;i++){const xx=x(bars[i]);if(xx<0)continue;if(xx>w)break;const lbl=piece.label(i).replace('m. ', '');const lw=ctx.measureText(lbl).width;if(xx+4>=lastLabelRight+6){ctx.fillStyle=light?'#4b5450':'#647371';ctx.fillText(lbl,xx+4,h-12);lastLabelRight=xx+4+lw;}ctx.fillStyle=light?'rgba(30,44,42,.18)':'#1d2929';ctx.fillRect(xx,18,1,h-48)}
@@ -337,7 +576,7 @@ function render(){
         const xx=x(n.t);
         if(xx>w+25) break;
         if(xx < -30){ prev=n; continue; }
-        const active=running && t>=n.t && t<n.t+n.length;
+        const active=(running||scrubbing) && t>=n.t && t<n.t+n.length;
         n.pitches.forEach((pitch,i)=>{
             const yy=y(pitch);
             if(prev && Math.abs(prev.t+prev.length-n.t)<.004){
@@ -354,8 +593,113 @@ function render(){
         });
         prev=n;
     }
- });ctx.globalAlpha=light?.65:.5;ctx.fillStyle=light?'#2d2c1e':'#eeeedd';ctx.fillRect(x(t),15,1,h-47);ctx.globalAlpha=1;
+ });ctx.globalAlpha=scrubbing?.95:(light?.65:.5);ctx.fillStyle=scrubbing?(light?'#836b26':'#e9ce80'):(light?'#2d2c1e':'#eeeedd');ctx.fillRect(x(t),15,scrubbing?2:1,h-47);ctx.globalAlpha=1;
 }
+
+// Click to seek, drag to scrub audibly forward/backward at pointer speed, Shift-drag to set an A-B loop.
+function beatFromClientX(clientX, leftOverride, spanOverride) {
+    const rect = canvas.getBoundingClientRect();
+    const lx = clientX - rect.left;
+    const span = spanOverride ?? viewSpan;
+    const left = leftOverride ?? viewLeft;
+    const w = rect.width || viewW;
+    return Math.max(0, Math.min(totalBeats, left + ((lx - 12) / Math.max(1, w - 24)) * span));
+}
+canvas.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    canvas.setPointerCapture(e.pointerId);
+    const rect = canvas.getBoundingClientRect();
+    const lx = e.clientX - rect.left;
+    const clickedBeat = beatFromClientX(e.clientX);
+
+    if (e.shiftKey) {
+        shiftLoopDrag = true;
+        shiftAnchorBeat = clickedBeat;
+        const [a, b] = snapRangeToMeasures(clickedBeat, clickedBeat);
+        setLoop(a, b);
+        return;
+    }
+
+    scrubWasRunning = running;
+    if (running) stop();
+    scrubbing = true;
+    scrubMoved = false;
+    scrubStartX = lx;
+    scrubPrevX = lx;
+    scrubLeft = viewLeft;
+    scrubSpan = viewSpan;
+    scrubBeat = clickedBeat;
+    scrubTargetBeat = clickedBeat;
+    canvas.classList.add('is-scrubbing');
+    piece.onPlay?.();
+    // Warm up real instrument samples immediately so scrubbing plays live audio.
+    prepareInstrument().catch(() => {});
+    offset = scrubBeat;
+    render();
+});
+canvas.addEventListener('pointermove', e => {
+    if (shiftLoopDrag) {
+        const curBeat = beatFromClientX(e.clientX);
+        const [a, b] = snapRangeToMeasures(shiftAnchorBeat, curBeat);
+        setLoop(a, b);
+        return;
+    }
+    if (!scrubbing) return;
+    const rect = canvas.getBoundingClientRect();
+    const lx = e.clientX - rect.left;
+    const w = Math.max(1, rect.width - 24);
+    if (!scrubMoved && Math.abs(lx - scrubStartX) >= 5) {
+        scrubMoved = true;
+    }
+    const dx = lx - scrubPrevX;
+    scrubPrevX = lx;
+    const prevBeat = scrubBeat;
+    const nextBeat = Math.max(0, Math.min(totalBeats, prevBeat + (dx / w) * scrubSpan));
+    scrubBeat = nextBeat;
+    offset = nextBeat;
+
+    // Gentle camera pan if scrubbing close to the left or right canvas edge
+    const rel = (nextBeat - scrubLeft) / scrubSpan;
+    if (rel > 0.84) {
+        scrubLeft = Math.min(Math.max(0, totalBeats - scrubSpan), nextBeat - scrubSpan * 0.84);
+    } else if (rel < 0.16) {
+        scrubLeft = Math.max(0, nextBeat - scrubSpan * 0.16);
+    }
+
+    if (scrubMoved) {
+        scrubSoundBetween(prevBeat, nextBeat);
+    }
+    render();
+});
+function finishCanvasPointer(e) {
+    if (shiftLoopDrag) {
+        shiftLoopDrag = false;
+        if (loopActive && loopA !== null) {
+            change(() => { offset = loopA; });
+        }
+        return;
+    }
+    if (!scrubbing) return;
+    const finalBeat = scrubBeat;
+    const wasMoved = scrubMoved;
+    const shouldResume = scrubWasRunning;
+    scrubbing = false;
+    scrubMoved = false;
+    canvas.classList.remove('is-scrubbing');
+    offset = finalBeat;
+    if (shouldResume && offset < totalBeats) {
+        schedule();
+    } else {
+        if (!wasMoved) {
+            // Simple click while paused: audition the chord at that exact beat if samples are ready
+            scrubSoundBetween(Math.max(0, finalBeat - 0.04), finalBeat + 0.04);
+        }
+        play.textContent = offset >= totalBeats ? 'Replay' : 'Play';
+        render();
+    }
+}
+canvas.addEventListener('pointerup', finishCanvasPointer);
+canvas.addEventListener('pointercancel', finishCanvasPointer);
 function animate(){
     raf=null;
     render();
@@ -383,6 +727,22 @@ document.addEventListener('keydown', e => {
             target = Math.max(0, Math.min(totalBeats, scoreBeat(scoreSeconds(cur) + dir * 5)));
         }
         change(() => { offset = target; });
+    } else if (e.key === '[') {
+        e.preventDefault();
+        const cur = position();
+        const a = measures ? bars[measureIndexAt(cur)] : cur;
+        if (loopB !== null && loopB > a) setLoop(a, loopB);
+        else { loopA = a; loopB = null; loopActive = false; updateLoopUI(); render(); }
+    } else if (e.key === ']') {
+        e.preventDefault();
+        const cur = position();
+        const anchor = loopA !== null ? loopA : 0;
+        const [a, b] = snapRangeToMeasures(anchor, cur);
+        setLoop(a, b);
+    } else if (e.key.toLowerCase() === 'l') {
+        e.preventDefault();
+        if (loopActive || loopA !== null) clearLoop();
+        else if (loopBtn) loopBtn.click();
     }
 });
 render();
