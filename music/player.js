@@ -636,16 +636,18 @@ function render(){
  const nowSec=scoreSeconds(t);
  const motionOk=!reducedMotion?.matches;
 
- // Atmospheric stage backdrop (subtle recessed depth gradient + hairline inset rim)
+ // Atmospheric stage backdrop (calm uniform recessed wash + hairline inset rim)
  const stageGrad=ctx.createLinearGradient(0,14,0,h-30);
  if(light){
-     stageGrad.addColorStop(0,'rgba(45,44,30,0.045)');
-     stageGrad.addColorStop(0.48,'rgba(255,255,255,0.24)');
-     stageGrad.addColorStop(1,'rgba(45,44,30,0.055)');
+     stageGrad.addColorStop(0,'rgba(45,44,30,0.042)');
+     stageGrad.addColorStop(0.14,'rgba(45,44,30,0.014)');
+     stageGrad.addColorStop(0.86,'rgba(45,44,30,0.014)');
+     stageGrad.addColorStop(1,'rgba(45,44,30,0.048)');
  } else {
-     stageGrad.addColorStop(0,'rgba(0,0,0,0.26)');
-     stageGrad.addColorStop(0.48,'rgba(36,52,52,0.17)');
-     stageGrad.addColorStop(1,'rgba(0,0,0,0.32)');
+     stageGrad.addColorStop(0,'rgba(0,0,0,0.24)');
+     stageGrad.addColorStop(0.16,'rgba(18,28,30,0.12)');
+     stageGrad.addColorStop(0.84,'rgba(18,28,30,0.12)');
+     stageGrad.addColorStop(1,'rgba(0,0,0,0.28)');
  }
  ctx.fillStyle=stageGrad;
  ctx.beginPath();
@@ -736,9 +738,17 @@ function render(){
             const depthBoost=0.88 + Math.min(1.1, lvl) * 0.18;
             const r=(active && on ? dotR*1.16 : dotR)*depthBoost;
 
-            // Smooth S-curve connector trimmed cleanly to bead rims (never pokes inside the translucent circle)
+            // Smooth S-curve connector trimmed cleanly to bead rims (connects to nearest pitch across chord size changes)
             if(prev && Math.abs(prev.t+prev.length-n.t)<.004){
-                const pi=Math.min(i,prev.pitches.length-1);
+                let pi = i;
+                if (prev.pitches.length !== n.pitches.length) {
+                    pi = 0;
+                    let bestDist = Math.abs(prev.pitches[0] - pitch);
+                    for (let k = 1; k < prev.pitches.length; k++) {
+                        const dist = Math.abs(prev.pitches[k] - pitch);
+                        if (dist < bestDist) { bestDist = dist; pi = k; }
+                    }
+                }
                 const px0=x(prev.t);
                 const py0=y(prev.pitches[pi]);
                 const prevDotR=Math.min(piece.dotMax,3.7+Math.sqrt(prev.length)*4.1)*piece.dotScale;
@@ -761,16 +771,20 @@ function render(){
                 }
             }
 
-            // Sheer translucent glass sustain ribbon (only for sustained notes; tucked behind right rim of bead)
-            if(ribW > r*2.05){
+            // Sheer tapering sustain ribbon (only for genuinely held notes; gently fades like acoustic decay)
+            if(ribW > r*3.6){
                 const rx0=Math.max(-6,xx + r*0.65);
                 const rx1=Math.min(w+6,xEnd);
                 const rw=rx1-rx0;
                 if(rw>2){
                     const ry=yy-ribbonH/2;
-                    // Airy translucent body
-                    ctx.fillStyle=color;
-                    ctx.globalAlpha=on ? (active ? .26 : past ? .10 : .17) : .04;
+                    const baseA=on ? (active ? .28 : past ? .10 : .19) : .04;
+                    const ribGrad=ctx.createLinearGradient(rx0,0,rx1,0);
+                    ribGrad.addColorStop(0,rgbaStr(rgb,baseA));
+                    ribGrad.addColorStop(0.72,rgbaStr(rgb,baseA*0.68));
+                    ribGrad.addColorStop(1,rgbaStr(rgb,baseA*0.20));
+                    ctx.globalAlpha=1;
+                    ctx.fillStyle=ribGrad;
                     ctx.beginPath();
                     ctx.roundRect(rx0,ry,rw,ribbonH,ribbonH/2);
                     ctx.fill();
@@ -778,16 +792,21 @@ function render(){
                     if(active && on && px>rx0){
                         const litW=Math.min(rx1,px)-rx0;
                         if(litW>1){
-                            ctx.globalAlpha=.52;
+                            ctx.fillStyle=color;
+                            ctx.globalAlpha=.48;
                             ctx.beginPath();
                             ctx.roundRect(rx0,ry,litW,ribbonH,ribbonH/2);
                             ctx.fill();
                         }
                     }
-                    // Whisper-thin top white opacity edge
-                    if(on && rw>5){
-                        ctx.globalAlpha=active ? .48 : past ? .10 : .26;
-                        ctx.fillStyle='#ffffff';
+                    // Whisper-thin tapering top white sheen
+                    if(on && rw>8){
+                        const topGrad=ctx.createLinearGradient(rx0,0,rx1,0);
+                        const ta=active ? .45 : past ? .08 : .24;
+                        topGrad.addColorStop(0,`rgba(255,255,255,${ta})`);
+                        topGrad.addColorStop(1,'rgba(255,255,255,0)');
+                        ctx.globalAlpha=1;
+                        ctx.fillStyle=topGrad;
                         ctx.fillRect(rx0+ribbonH*0.35,ry+0.5,Math.max(1,rw-ribbonH*0.7),0.85);
                     }
                 }
