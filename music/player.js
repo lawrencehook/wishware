@@ -791,14 +791,16 @@ function render(){
             const lvl=n.levels?.[i] ?? n.level ?? .78;
             const depthBoost=0.86 + Math.min(1.1, lvl) * 0.20;
 
-            // Smooth S-curve connector between adjacent voice notes
+            // Smooth S-curve connector between adjacent voice notes (spans [prev.t, n.t])
             if(prev && Math.abs(prev.t+prev.length-n.t)<.004){
                 const px0=x(prev.t);
                 const py0=y(prev.pitches[Math.min(i,prev.pitches.length-1)]);
                 const mx=(px0+xx)/2;
+                const connPast=n.t<=t;
+                const connActive=(running||scrubbing) && t>=prev.t && t<n.t;
                 ctx.strokeStyle=color;
-                ctx.lineWidth=active?2.1:1.35;
-                ctx.globalAlpha=on ? (active ? .80 : past ? .22 : .44) : .07;
+                ctx.lineWidth=connActive?2.0:1.3;
+                ctx.globalAlpha=on ? (connActive ? .72 : connPast ? .18 : .42) : .07;
                 ctx.beginPath();
                 ctx.moveTo(px0,py0);
                 ctx.bezierCurveTo(mx,py0,mx,yy,xx,yy);
