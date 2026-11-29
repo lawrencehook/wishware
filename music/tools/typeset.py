@@ -11,13 +11,17 @@ where they do not line up is skipped and reported.
 Needs: Python with verovio, and rsvg-convert, magick and cwebp on the path.
 """
 import argparse
+import io
 import json
 import re
+import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 
+from PIL import Image
 import verovio
 
 HERE = Path(__file__).resolve().parent
@@ -65,12 +69,30 @@ def layout(svg):
     return round(view[3] * scale), systems
 
 
+def decode_score(url, work):
+    raw = fetch(url, work)
+    if url.lower().endswith('.mxl'):
+        with zipfile.ZipFile(io.BytesIO(raw)) as zf:
+            # Find rootfile from META-INF/container.xml, or first non-META-INF .xml/.musicxml
+            target = None
+            if 'META-INF/container.xml' in zf.namelist():
+                root = ET.fromstring(zf.read('META-INF/container.xml'))
+                for el in root.iter():
+                    if el.tag.endswith('rootfile') and el.get('full-path'):
+                        target = el.get('full-path')
+                        break
+            if not target:
+                target = next(n for n in zf.namelist() if not n.startswith('META-INF/') and n.lower().endswith(('.xml', '.musicxml')))
+            return zf.read(target).decode('utf-8', 'replace')
+    return raw.decode('utf-8', 'replace')
+
+
 def typeset(folder, index, url, work, notation):
     toolkit = verovio.toolkit()
     toolkit.setOptions({'pageWidth': 2100, 'pageHeight': 2970, 'scale': 100, 'header': 'none', 'footer': 'none',
                         'pageMarginTop': 60, 'pageMarginBottom': 60, 'pageMarginLeft': 70, 'pageMarginRight': 70,
                         'spacingSystem': 14, 'justifyVertically': False})
-    if not toolkit.loadData(fetch(url, work).decode('utf-8', 'replace')):
+    if not toolkit.loadData(decode_score(url, work)):
         return 'Verovio could not read the score'
     pages = []
     for page in range(1, toolkit.getPageCount() + 1):
@@ -93,14 +115,26 @@ def typeset(folder, index, url, work, notation):
     astray = [number for number, start in starts.items() if min(abs(start - begin) for begin in printed) > 0.02]
     # A last measure that only holds the end of the final notes is shown on the last one engraved.
     astray = [number for number in astray if number < len(starts) - 2 or starts[number] < printed[-1]]
-    if missing or astray:
+    direct_index = False
+    if (missing or astray) and not missing and len(printed) in (len(starts), len(starts) - 1) and len(printed) >= 8:
+        # Fermatas or cadenzas can shift Verovio's cumulative qstamp while every measure index stays 1:1.
+        pairs = min(len(printed), len(starts)) - 1
+        matched = sum(
+            1 for i in range(pairs)
+            if abs((printed[i + 1] - printed[i]) - (starts[i + 1] - starts[i])) <= 0.05
+        )
+        if matched >= pairs * 0.90:
+            direct_index = True
+    if not direct_index and (missing or astray):
         return '%d of %d measures do not start where an engraved measure does' % (len(missing) + len(astray), len(starts))
-    place = lambda start: max(i for i, begin in enumerate(printed) if begin <= start + 0.02)
+    place = (lambda idx: min(idx, len(printed) - 1)) if direct_index else (lambda idx: max(i for i, begin in enumerate(printed) if begin <= starts[idx] + 0.02))
 
     out = MUSIC / 'notation' / folder
     out.mkdir(parents=True, exist_ok=True)
     for old in out.glob('%d-*.webp' % index):
         old.unlink()
+    use_cli = all(shutil.which(cmd) for cmd in ('rsvg-convert', 'magick', 'cwebp'))
+    resvg_py = None if use_cli else __import__('resvg_py')
     systems, bars = [], []
     for number, (svg, height, found) in enumerate(pages, 1):
         # Crop each page to its music, and split the space between systems evenly.
@@ -108,17 +142,28 @@ def typeset(folder, index, url, work, notation):
         bottom = min(height, round(found[-1][1] + 70))
         edges = [top] + [round((a[1] + b[0]) / 2) for a, b in zip(found, found[1:])] + [bottom]
         file = '%s/%d-%d.webp' % (folder, index, number)
-        source, png = work / 'typeset.svg', work / 'typeset.png'
-        source.write_text(svg, encoding='utf-8')
-        subprocess.run(['rsvg-convert', '-w', str(WIDTH), '-b', 'white', str(source), '-o', str(png)], check=True)
-        subprocess.run(['magick', str(png), '-crop', '%dx%d+0+%d' % (WIDTH, bottom - top, top), '+repage',
-                        '-colorspace', 'Gray', '-posterize', '6', str(png)], check=True)
-        subprocess.run(['cwebp', '-quiet', '-lossless', str(png), '-o', str(MUSIC / 'notation' / file)], check=True)
+        out_webp = MUSIC / 'notation' / file
+        if use_cli:
+            source, png = work / 'typeset.svg', work / 'typeset.png'
+            source.write_text(svg, encoding='utf-8')
+            subprocess.run(['rsvg-convert', '-w', str(WIDTH), '-b', 'white', str(source), '-o', str(png)], check=True)
+            subprocess.run(['magick', str(png), '-crop', '%dx%d+0+%d' % (WIDTH, bottom - top, top), '+repage',
+                            '-colorspace', 'Gray', '-posterize', '6', str(png)], check=True)
+            subprocess.run(['cwebp', '-quiet', '-lossless', str(png), '-o', str(out_webp)], check=True)
+        else:
+            png_bytes = resvg_py.svg_to_bytes(svg_string=svg, width=WIDTH, background='white')
+            img = Image.open(io.BytesIO(png_bytes)).convert('L')
+            crop_b = min(img.height, bottom)
+            crop_t = min(top, max(0, crop_b - 1))
+            img = img.crop((0, crop_t, min(WIDTH, img.width), crop_b))
+            # Quantize softly to 6 gray levels for tiny lossless WebP, matching magick -posterize 6
+            img = img.point(lambda v: int(round(v / 51)) * 51)
+            img.save(out_webp, 'WEBP', lossless=True, quality=100)
         for (_, _, measures), y, below in zip(found, edges, edges[1:]):
             for x, width, _ in measures:
                 bars.append([len(systems), round(x), round(width)])
             systems.append({'file': file, 'imageHeight': bottom - top, 'y': y - top, 'h': below - y})
-    play = [[bar[0], place(starts[linear[i]])] for i, bar in enumerate(heard)]
+    play = [[bar[0], place(linear[i])] for i, bar in enumerate(heard)]
     data = {'width': WIDTH, 'pdf': re.sub(r'raw\.githubusercontent\.com/([^/]+/[^/]+)/', r'github.com/\1/blob/', url),
             'pickup': notation['bars'][0][1] == 0, 'full': True, 'systems': systems, 'bars': bars, 'play': play}
     (out / ('%d.js' % index)).write_text(
@@ -144,19 +189,23 @@ def main():
     done = skipped = 0
     for folder in args.folders or imports:
         entries = imports[folder]
-        if not any(entry['midi'].endswith('.krn') for entry in entries):
+        if not any(entry['midi'].lower().endswith(('.krn', '.mxl', '.xml')) for entry in entries):
             continue
         found = notations(folder)
         for index, entry in enumerate(entries):
             target = MUSIC / 'notation' / folder / ('%d.js' % index)
-            if not entry['midi'].endswith('.krn') or (target.exists() and not target.read_text(encoding='utf-8').startswith(MARK)):
+            if not entry['midi'].lower().endswith(('.krn', '.mxl', '.xml')) or (target.exists() and not target.read_text(encoding='utf-8').startswith(MARK)):
                 continue
-            problem = typeset(folder, index, entry['midi'], args.work, found[index])
+            try:
+                problem = typeset(folder, index, entry['midi'], args.work, found[index])
+            except Exception as exc:
+                problem = str(exc)
             if problem:
                 skipped += 1
                 print('skip  %s %d (%s): %s' % (folder, index, entry['name'], problem))
             else:
                 done += 1
+                print('ok    %s %d (%s)' % (folder, index, entry['name']))
     print('%d movements engraved, %d skipped' % (done, skipped))
 
 

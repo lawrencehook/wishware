@@ -25,6 +25,7 @@ Usage: python music/engrave.py --work <scratch dir for downloads> <folder> [<fol
 """
 import argparse
 import json
+import shutil
 import subprocess
 import urllib.request
 from pathlib import Path
@@ -277,10 +278,20 @@ def engrave(folder, index, url, notes, notation, work, debug):
         old.unlink()
     # "<url>#<first>-<last>" keeps only those pages, for an edition that prints several movements together.
     first, _, last = url.partition('#')[2].partition('-')
-    subprocess.run(['gs', '-q', '-dSAFER', '-dNOPAUSE', '-dBATCH', '-sDEVICE=pnggray', '-r%d' % DPI,
-                    *(['-dFirstPage=' + first, '-dLastPage=' + last] if last else []),
-                    '-dTextAlphaBits=4', '-dGraphicsAlphaBits=4',
-                    '-sOutputFile=' + str(pdf.parent / ('%d-%%d.png' % index)), str(pdf)], check=True)
+    if shutil.which('gs'):
+        subprocess.run(['gs', '-q', '-dSAFER', '-dNOPAUSE', '-dBATCH', '-sDEVICE=pnggray', '-r%d' % DPI,
+                        *(['-dFirstPage=' + first, '-dLastPage=' + last] if last else []),
+                        '-dTextAlphaBits=4', '-dGraphicsAlphaBits=4',
+                        '-sOutputFile=' + str(pdf.parent / ('%d-%%d.png' % index)), str(pdf)], check=True)
+    else:
+        import pypdfium2 as pdfium
+        doc = pdfium.PdfDocument(str(pdf))
+        p_start = int(first) - 1 if last else 0
+        p_end = min(len(doc), int(last)) if last else len(doc)
+        for out_idx, p_idx in enumerate(range(p_start, p_end), 1):
+            bitmap = doc[p_idx].render(scale=DPI / 72.0)
+            bitmap.to_pil().convert('L').save(pdf.parent / ('%d-%d.png' % (index, out_idx)))
+        doc.close()
     pages = sorted(pdf.parent.glob('%d-*.png' % index), key=lambda p: int(p.stem.split('-')[1]))
 
     long = LONG.get((folder, index), {})
@@ -432,9 +443,13 @@ def engrave(folder, index, url, notes, notation, work, debug):
 
     out = HERE / 'notation' / folder
     out.mkdir(parents=True, exist_ok=True)
+    has_cwebp = shutil.which('cwebp') is not None
     for page_number, page, _ in images:
-        subprocess.run(['cwebp', '-quiet', '-lossless', str(page), '-o',
-                        str(out / ('%d-%d.webp' % (index, page_number)))], check=True)
+        target_webp = out / ('%d-%d.webp' % (index, page_number))
+        if has_cwebp:
+            subprocess.run(['cwebp', '-quiet', '-lossless', str(page), '-o', str(target_webp)], check=True)
+        else:
+            Image.open(page).convert('L').save(target_webp, 'WEBP', lossless=True, quality=100)
     data = {'width': images[0][2], 'pdf': url, 'pickup': notation['bars'][0][1] == 0,
             'systems': systems, 'bars': bars, 'play': play}
     (out / ('%d.js' % index)).write_text(
@@ -471,7 +486,7 @@ def main():
     pdfs = {folder: {int(k): v for k, v in entry.items() if k != 'all'} | (
         {0: entry['all']} if 'all' in entry else {}) for folder, entry in found.items()}
     listing = HERE / 'tools' / 'imports.json'
-    imports = json.loads(listing.read_text())
+    imports = json.loads(listing.read_text(encoding='utf-8'))
     for folder in args.folders:
         parts = movements(folder)
         for index, (name, notes, notation) in enumerate(parts):
@@ -487,10 +502,10 @@ def main():
                     ', repeats ' + json.dumps(plan) if plan else ''))
                 if plan and args.repeats and folder in imports:
                     imports[folder][index]['order'] = plan
-            except ValueError as error:
+            except (ValueError, Exception) as error:
                 print('FAIL  ' + label + ': ' + str(error))
     if args.repeats:
-        listing.write_text(json.dumps(imports, indent=1, ensure_ascii=False))
+        listing.write_text(json.dumps(imports, indent=1, ensure_ascii=False), encoding='utf-8')
 
 
 main()
