@@ -1,4 +1,4 @@
-// Composer Lifespan Timeline & 758-Piece Sound Map (music/atlas.html).
+// Composer Lifespan Timeline & Sound Map (music/atlas.html).
 (() => {
     if (typeof MUSIC_ATLAS === 'undefined') return;
 
@@ -397,8 +397,10 @@
     // -------------------------------------------------------------------------
     // Section 1: Composer Lifespan Timeline
     // -------------------------------------------------------------------------
-    const TL_MIN = 1675;
-    const TL_MAX = 1962;
+    const MIN_BIRTH = Math.min(...composers.map((c) => c.birth));
+    const MAX_DEATH = Math.max(...composers.map((c) => c.death));
+    const TL_MIN = Math.floor((MIN_BIRTH - 6) / 10) * 10;
+    const TL_MAX = Math.ceil((MAX_DEATH + 6) / 10) * 10;
     const TL_ROW_H = 21;
     const TL_TOP = 26;
     const TL_BOTTOM = 16;
@@ -419,7 +421,7 @@
     }
     function xToYear(x, layout) {
         const raw = TL_MIN + ((x - layout.padL) / layout.plotW) * (TL_MAX - TL_MIN);
-        return Math.round(Math.max(1685, Math.min(1953, raw)));
+        return Math.round(Math.max(MIN_BIRTH, Math.min(MAX_DEATH, raw)));
     }
 
     function updateTimelineReadout() {
@@ -458,7 +460,7 @@
         timelineCtx.font = '11px ui-monospace, monospace';
         timelineCtx.textBaseline = 'top';
         timelineCtx.textAlign = 'center';
-        for (let yr = 1700; yr <= 1950; yr += 50) {
+        for (let yr = Math.ceil(TL_MIN / 50) * 50; yr <= TL_MAX; yr += 50) {
             const x = yearToX(yr, layout);
             timelineCtx.strokeStyle = tok.grid;
             timelineCtx.lineWidth = 1;

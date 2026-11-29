@@ -40,6 +40,36 @@ module.exports = {
             rows: [['Waldesrauschen', 'No. 1 · D-flat major'], ['Gnomenreigen', 'No. 2 · F-sharp minor']],
         },
         {
+            title: 'Années de pèlerinage: Première année (Suisse), S. 160',
+            count: '9 works',
+            from: 'liszt-annees-de-pelerinage-1',
+            rows: [
+                ['Chapelle de Guillaume Tell', 'No. 1 · C major'],
+                ['Au lac de Wallenstadt', 'No. 2 · A-flat major'],
+                ['Pastorale', 'No. 3 · E major'],
+                ['Au bord d’une source', 'No. 4 · A-flat major'],
+                ['Orage', 'No. 5 · C minor'],
+                ['Vallée d’Obermann', 'No. 6 · E minor'],
+                ['Églogue', 'No. 7 · A-flat major'],
+                ['Le mal du pays', 'No. 8 · E minor'],
+                ['Les cloches de Genève', 'No. 9 · B major · Nocturne'],
+            ],
+        },
+        {
+            title: 'Années de pèlerinage: Deuxième année (Italie), S. 161',
+            count: '7 works',
+            from: 'liszt-annees-de-pelerinage-2',
+            rows: [
+                ['Sposalizio', 'No. 1 · E major'],
+                ['Il penseroso', 'No. 2 · C-sharp minor'],
+                ['Canzonetta del Salvator Rosa', 'No. 3 · A major'],
+                ['Sonetto 47 del Petrarca', 'No. 4 · D-flat major'],
+                ['Sonetto 104 del Petrarca', 'No. 5 · E major'],
+                ['Sonetto 123 del Petrarca', 'No. 6 · A-flat major'],
+                ['Après une lecture du Dante', 'No. 7 · D minor · Fantasia quasi Sonata'],
+            ],
+        },
+        {
             title: 'Other works',
             rows: [
                 ['liszt-hungarian-rhapsody-no-2', 'Hungarian Rhapsody No. 2', 'S. 244 No. 2 · C-sharp minor'],

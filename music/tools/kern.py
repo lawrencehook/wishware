@@ -66,6 +66,49 @@ def timeline(text):
     return times, now
 
 
+def _only_kern_spines(text):
+    """Drop non-**kern spines (e.g. **dynam, **fing) when music21's dynamic attachment fails."""
+    keep, out = None, []
+    for line in text.split('\n'):
+        if not line or line.startswith('!!'):
+            out.append(line)
+            continue
+        tokens = line.split('\t')
+        if keep is None and tokens[0].startswith('**'):
+            keep = [t == '**kern' for t in tokens]
+            out.append('\t'.join(t for t, k in zip(tokens, keep) if k))
+            continue
+        if keep is None:
+            out.append(line)
+            continue
+        if line.startswith('*') and any(t in ('*^', '*v', '*-', '*+') for t in tokens):
+            filtered = [t for t, k in zip(tokens, keep) if k]
+            if filtered:
+                out.append('\t'.join(filtered))
+            nxt, i = [], 0
+            while i < len(tokens):
+                k = keep[i] if i < len(keep) else False
+                if tokens[i] == '*^':
+                    nxt += [k, k]
+                elif tokens[i] == '*v':
+                    j = i
+                    while j + 1 < len(tokens) and tokens[j + 1] == '*v':
+                        j += 1
+                    nxt.append(any(keep[i:j + 1]))
+                    i = j
+                elif tokens[i] == '*+':
+                    nxt += [k, False]
+                elif tokens[i] != '*-':
+                    nxt.append(k)
+                i += 1
+            keep = nxt
+            continue
+        filtered = [t for t, k in zip(tokens, keep) if k]
+        if filtered:
+            out.append('\t'.join(filtered))
+    return '\n'.join(out)
+
+
 def read(text):
     from music21 import bar, converter
 
@@ -92,7 +135,10 @@ def read(text):
             options['order'] = order
 
     # MIDI of the score as written, once through: music21 would otherwise expand what repeats it understands.
-    score = converter.parseData(text, format='humdrum')
+    try:
+        score = converter.parseData(text, format='humdrum')
+    except AttributeError:
+        score = converter.parseData(_only_kern_spines(text), format='humdrum')
     for measure in score.recurse().getElementsByClass('Measure'):
         for side in ('leftBarline', 'rightBarline'):
             if isinstance(getattr(measure, side), bar.Repeat):

@@ -3544,5 +3544,905 @@
    "name": "Puck",
    "midi": "http://piano-midi.de/midis/grieg/grieg_kobold.mid"
   }
+ ],
+ "bach-well-tempered-clavier-2": [
+  {
+   "name": "Prelude No. 1 in C major",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/prelude-1a-bwv-870.midi"
+  },
+  {
+   "name": "Fugue No. 1 in C major",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/fugue-1-bwv-870.midi"
+  },
+  {
+   "name": "Prelude No. 2 in C minor",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/prelude-2-bwv-871.midi"
+  },
+  {
+   "name": "Fugue No. 2 in C minor",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/fugue-2-bwv-871.midi"
+  },
+  {
+   "name": "Prelude No. 3 in C-sharp major",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/prelude-3-bwv-872.midi"
+  },
+  {
+   "name": "Fugue No. 3 in C-sharp major",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/fugue-3-bwv-872.midi"
+  },
+  {
+   "name": "Prelude No. 4 in C-sharp minor",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/prelude-4-bwv-873.midi"
+  },
+  {
+   "name": "Fugue No. 4 in C-sharp minor",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/fugue-4-bwv-873.midi"
+  },
+  {
+   "name": "Prelude No. 5 in D major",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/prelude-5-bwv-874.midi"
+  },
+  {
+   "name": "Fugue No. 5 in D major",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/fugue-5-bwv-874.midi"
+  },
+  {
+   "name": "Prelude No. 6 in D minor",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/prelude-6-bwv-875.midi"
+  },
+  {
+   "name": "Fugue No. 6 in D minor",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/fugue-6-bwv-875.midi"
+  },
+  {
+   "name": "Prelude No. 7 in E-flat major",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/prelude-7-bwv-876.midi"
+  },
+  {
+   "name": "Fugue No. 7 in E-flat major",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/fugue-7-bwv-876.midi"
+  },
+  {
+   "name": "Prelude No. 8 in D-sharp minor",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/prelude-8-bwv-877.midi"
+  },
+  {
+   "name": "Fugue No. 8 in D-sharp minor",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/fugue-8-bwv-877.midi"
+  },
+  {
+   "name": "Prelude No. 9 in E major",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/prelude-9-bwv-878.midi"
+  },
+  {
+   "name": "Fugue No. 9 in E major",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/fugue-9-bwv-878.midi"
+  },
+  {
+   "name": "Prelude No. 10 in E minor",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/prelude-10-bwv-879.midi"
+  },
+  {
+   "name": "Fugue No. 10 in E minor",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/fugue-10-bwv-879.midi"
+  },
+  {
+   "name": "Prelude No. 11 in F major",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/prelude-11-bwv-880.midi"
+  },
+  {
+   "name": "Fugue No. 11 in F major",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/fugue-11-bwv-880.midi"
+  },
+  {
+   "name": "Prelude No. 12 in F minor",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/prelude-12-bwv-881.midi"
+  },
+  {
+   "name": "Fugue No. 12 in F minor",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/fugue-12-bwv-881.midi"
+  },
+  {
+   "name": "Prelude No. 13 in F-sharp major",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/prelude-13-bwv-882.midi"
+  },
+  {
+   "name": "Fugue No. 13 in F-sharp major",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/fugue-13-bwv-882.midi"
+  },
+  {
+   "name": "Prelude No. 14 in F-sharp minor",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/prelude-14-bwv-883.midi"
+  },
+  {
+   "name": "Fugue No. 14 in F-sharp minor",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/fugue-14-bwv-883.midi"
+  },
+  {
+   "name": "Prelude No. 15 in G major",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/prelude-15-bwv-884.midi"
+  },
+  {
+   "name": "Fugue No. 15 in G major",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/fugue-15-bwv-884.midi"
+  },
+  {
+   "name": "Prelude No. 16 in G minor",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/prelude-16-bwv-885.midi"
+  },
+  {
+   "name": "Fugue No. 16 in G minor",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/fugue-16-bwv-885.midi"
+  },
+  {
+   "name": "Prelude No. 17 in A-flat major",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/prelude-17-bwv-886.midi"
+  },
+  {
+   "name": "Fugue No. 17 in A-flat major",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/fugue-17-bwv-886.midi"
+  },
+  {
+   "name": "Prelude No. 18 in G-sharp minor",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/prelude-18-bwv-887.midi"
+  },
+  {
+   "name": "Fugue No. 18 in G-sharp minor",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/fugue-18-bwv-887.midi"
+  },
+  {
+   "name": "Prelude No. 19 in A major",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/prelude-19-bwv-888.midi"
+  },
+  {
+   "name": "Fugue No. 19 in A major",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/fugue-19-bwv-888.midi"
+  },
+  {
+   "name": "Prelude No. 20 in A minor",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/prelude-20-bwv-889.midi"
+  },
+  {
+   "name": "Fugue No. 20 in A minor",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/fugue-20-bwv-889.midi"
+  },
+  {
+   "name": "Prelude No. 21 in B-flat major",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/prelude-21-bwv-890.midi"
+  },
+  {
+   "name": "Fugue No. 21 in B-flat major",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/fugue-21-bwv-890.midi"
+  },
+  {
+   "name": "Prelude No. 22 in B-flat minor",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/prelude-22-bwv-891.midi"
+  },
+  {
+   "name": "Fugue No. 22 in B-flat minor",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/fugue-22-bwv-891.midi"
+  },
+  {
+   "name": "Prelude No. 23 in B major",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/prelude-23-bwv-892.midi"
+  },
+  {
+   "name": "Fugue No. 23 in B major",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/fugue-23-bwv-892.midi"
+  },
+  {
+   "name": "Prelude No. 24 in B minor",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/prelude-24a-bwv-893.midi"
+  },
+  {
+   "name": "Fugue No. 24 in B minor",
+   "midi": "https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/fugue-24-bwv-893.midi"
+  }
+ ],
+ "bach-italian-concerto-bwv-971": [
+  {
+   "name": "Italian Concerto",
+   "midi": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/master/Bach/Italian_concerto/midi_score.mid"
+  }
+ ],
+ "bach-french-suite-no-5-bwv-816": [
+  {
+   "name": "Allemande",
+   "midi": "https://raw.githubusercontent.com/DCMLab/bach_en_fr_suites/main/notes/BWV816_01_Allemande.notes.tsv",
+   "tempo": {
+    "0": 84
+   }
+  },
+  {
+   "name": "Courante",
+   "midi": "https://raw.githubusercontent.com/DCMLab/bach_en_fr_suites/main/notes/BWV816_02_Courante.notes.tsv",
+   "tempo": {
+    "0": 126
+   }
+  },
+  {
+   "name": "Sarabande",
+   "midi": "https://raw.githubusercontent.com/DCMLab/bach_en_fr_suites/main/notes/BWV816_03_Sarabande.notes.tsv",
+   "tempo": {
+    "0": 54
+   }
+  },
+  {
+   "name": "Gavotte",
+   "midi": "https://raw.githubusercontent.com/DCMLab/bach_en_fr_suites/main/notes/BWV816_04_Gavotte.notes.tsv",
+   "tempo": {
+    "0": 112
+   }
+  },
+  {
+   "name": "Bourrée",
+   "midi": "https://raw.githubusercontent.com/DCMLab/bach_en_fr_suites/main/notes/BWV816_05_Bourree.notes.tsv",
+   "tempo": {
+    "0": 120
+   }
+  },
+  {
+   "name": "Loure",
+   "midi": "https://raw.githubusercontent.com/DCMLab/bach_en_fr_suites/main/notes/BWV816_06_Loure.notes.tsv",
+   "tempo": {
+    "0": 66
+   }
+  },
+  {
+   "name": "Gigue",
+   "midi": "https://raw.githubusercontent.com/DCMLab/bach_en_fr_suites/main/notes/BWV816_07_Gigue.notes.tsv",
+   "tempo": {
+    "0": 132
+   }
+  }
+ ],
+ "pachelbel-canon-in-d": [
+  {
+   "name": "Canon in D",
+   "midi": "https://www.mutopiaproject.org/ftp/PachelbelJ/Canon_per_3_Violini_e_Basso/Canon_per_3_Violini_e_Basso-mids.zip#canon_per_3_violini_e_basso.mid"
+  }
+ ],
+ "pachelbel-magnificat-fugue": [
+  {
+   "name": "Magnificat Fugue III.7",
+   "midi": "https://www.mutopiaproject.org/ftp/PachelbelJ/fugue-3-7/fugue-3-7.mid"
+  }
+ ],
+ "pachelbel-ein-feste-burg": [
+  {
+   "name": "Ein feste Burg ist unser Gott",
+   "midi": "https://www.mutopiaproject.org/ftp/PachelbelJ/EinFesteBurg/EinFesteBurg.mid"
+  }
+ ],
+ "couperin-l-art-de-toucher-le-clavecin": [
+  {
+   "name": "Allemande",
+   "midi": "https://raw.githubusercontent.com/DCMLab/couperin_clavecin/main/notes/00_allemande.notes.tsv",
+   "tempo": {
+    "0": 88
+   }
+  },
+  {
+   "name": "Premier Prélude",
+   "midi": "https://raw.githubusercontent.com/DCMLab/couperin_clavecin/main/notes/01_premier_prelude.notes.tsv",
+   "tempo": {
+    "0": 76
+   }
+  },
+  {
+   "name": "Second Prélude",
+   "midi": "https://raw.githubusercontent.com/DCMLab/couperin_clavecin/main/notes/02_second_prelude.notes.tsv",
+   "tempo": {
+    "0": 76
+   }
+  },
+  {
+   "name": "Troisième Prélude",
+   "midi": "https://raw.githubusercontent.com/DCMLab/couperin_clavecin/main/notes/03_troisieme_prelude.notes.tsv",
+   "tempo": {
+    "0": 80
+   }
+  },
+  {
+   "name": "Quatrième Prélude",
+   "midi": "https://raw.githubusercontent.com/DCMLab/couperin_clavecin/main/notes/04_quatrieme_prelude.notes.tsv",
+   "tempo": {
+    "0": 76
+   }
+  },
+  {
+   "name": "Cinquième Prélude",
+   "midi": "https://raw.githubusercontent.com/DCMLab/couperin_clavecin/main/notes/05_cinquieme_prelude.notes.tsv",
+   "tempo": {
+    "0": 80
+   }
+  },
+  {
+   "name": "Sixième Prélude",
+   "midi": "https://raw.githubusercontent.com/DCMLab/couperin_clavecin/main/notes/06_sixieme_prelude.notes.tsv",
+   "tempo": {
+    "0": 84
+   }
+  },
+  {
+   "name": "Septième Prélude",
+   "midi": "https://raw.githubusercontent.com/DCMLab/couperin_clavecin/main/notes/07_septieme_prelude.notes.tsv",
+   "tempo": {
+    "0": 76
+   }
+  },
+  {
+   "name": "Huitième Prélude",
+   "midi": "https://raw.githubusercontent.com/DCMLab/couperin_clavecin/main/notes/08_huitieme_prelude.notes.tsv",
+   "tempo": {
+    "0": 84
+   }
+  }
+ ],
+ "rameau-tambourin": [
+  {
+   "name": "Tambourin",
+   "midi": "https://www.mutopiaproject.org/ftp/RameauJP/tambourin/tambourin.mid"
+  }
+ ],
+ "rameau-les-sauvages": [
+  {
+   "name": "Les Sauvages",
+   "midi": "https://www.mutopiaproject.org/ftp/RameauJP/sauvages/sauvages.mid"
+  }
+ ],
+ "rameau-les-tendres-plaintes": [
+  {
+   "name": "Les Tendres Plaintes",
+   "midi": "https://www.mutopiaproject.org/ftp/RameauJP/plaintes/plaintes.mid"
+  }
+ ],
+ "cpe-bach-rondo-in-e-flat": [
+  {
+   "name": "Rondo in E-flat major",
+   "midi": "https://www.mutopiaproject.org/ftp/BachCPE/cpe-bach-rondo/cpe-bach-rondo.mid"
+  }
+ ],
+ "chopin-scherzo-no-4-op-54": [
+  {
+   "name": "Scherzo No. 4 in E major",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/054-1-BH.krn",
+   "tempo": {
+    "0": 168
+   }
+  }
+ ],
+ "chopin-piano-sonata-no-3-op-58": [
+  {
+   "name": "Allegro maestoso",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/058-1-BH-001.krn",
+   "tempo": {
+    "0": 112
+   }
+  },
+  {
+   "name": "Scherzo: Molto vivace",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/058-1-BH-002.krn",
+   "tempo": {
+    "0": 180
+   }
+  },
+  {
+   "name": "Largo",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/058-1-BH-003.krn",
+   "tempo": {
+    "0": 52
+   }
+  },
+  {
+   "name": "Finale: Presto non tanto",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/058-1-BH-004.krn",
+   "tempo": {
+    "0": 144
+   }
+  }
+ ],
+ "chopin-fantasie-in-f-minor-op-49": [
+  {
+   "name": "Fantasie in F minor",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/049-1-BH.krn",
+   "tempo": {
+    "0": 96
+   }
+  }
+ ],
+ "chopin-etudes-op-10-more": [
+  {
+   "name": "Étude in E-flat minor, Op. 10 No. 6",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/010-1b-Sm-006.krn",
+   "tempo": {
+    "0": 72
+   }
+  },
+  {
+   "name": "Étude in F minor, Op. 10 No. 9",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/010-1b-Sm-009.krn",
+   "tempo": {
+    "0": 132
+   }
+  },
+  {
+   "name": "Étude in E-flat major, Op. 10 No. 11",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/010-1b-Sm-011.krn",
+   "tempo": {
+    "0": 92
+   }
+  }
+ ],
+ "chopin-etudes-op-25-more": [
+  {
+   "name": "Étude in F major, Op. 25 No. 3",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/025-1b-LE-003.krn",
+   "tempo": {
+    "0": 132
+   }
+  },
+  {
+   "name": "Étude in G-sharp minor, Op. 25 No. 6",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/025-1b-LE-006.krn",
+   "tempo": {
+    "0": 126
+   }
+  },
+  {
+   "name": "Étude in C-sharp minor, Op. 25 No. 7",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/025-1b-LE-007.krn",
+   "tempo": {
+    "0": 56
+   }
+  },
+  {
+   "name": "Étude in G-flat major, Op. 25 No. 9",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/025-1b-LE-009.krn",
+   "tempo": {
+    "0": 116
+   }
+  }
+ ],
+ "chopin-nocturnes-selected": [
+  {
+   "name": "Nocturne in D-flat major, Op. 27 No. 2",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/027-1-BH-002.krn",
+   "tempo": {
+    "0": 64
+   }
+  },
+  {
+   "name": "Nocturne in C minor, Op. 48 No. 1",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/048-1-BH-001.krn",
+   "tempo": {
+    "0": 56
+   }
+  },
+  {
+   "name": "Nocturne in F minor, Op. 55 No. 1",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/055-1-BH-001.krn",
+   "tempo": {
+    "0": 72
+   }
+  }
+ ],
+ "chopin-waltzes-selected": [
+  {
+   "name": "Grande Valse brillante in E-flat major, Op. 18",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/018-1-BH.krn",
+   "tempo": {
+    "0": 168
+   }
+  },
+  {
+   "name": "Waltz in A-flat major, Op. 34 No. 1",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/034_1-1-BH.krn",
+   "tempo": {
+    "0": 168
+   }
+  },
+  {
+   "name": "Waltz in C-sharp minor, Op. 64 No. 2",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/064-1a-BH-002.krn",
+   "tempo": {
+    "0": 132
+   }
+  },
+  {
+   "name": "Waltz in A-flat major, Op. 69 No. 1",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/069-1-MEIf-001.krn",
+   "tempo": {
+    "0": 116
+   }
+  }
+ ],
+ "chopin-mazurkas-selected": [
+  {
+   "name": "Mazurka in B-flat major, Op. 7 No. 1",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/007-1-Sm-001.krn",
+   "tempo": {
+    "0": 144
+   }
+  },
+  {
+   "name": "Mazurka in B-flat minor, Op. 24 No. 4",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/024-1a-BH-004.krn",
+   "tempo": {
+    "0": 120
+   }
+  },
+  {
+   "name": "Mazurka in D major, Op. 33 No. 2",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/033-1-BH-002.krn",
+   "tempo": {
+    "0": 144
+   }
+  },
+  {
+   "name": "Mazurka in A minor, Op. 59 No. 1",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/059-1-BR-001.krn",
+   "tempo": {
+    "0": 120
+   }
+  },
+  {
+   "name": "Mazurka in C-sharp minor, Op. 63 No. 3",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/063-1-BH-003.krn",
+   "tempo": {
+    "0": 126
+   }
+  },
+  {
+   "name": "Mazurka in A minor, Op. 68 No. 2",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/068-1-MEIf-002.krn",
+   "tempo": {
+    "0": 108
+   }
+  }
+ ],
+ "chopin-military-polonaise-op-40-no-1": [
+  {
+   "name": "Polonaise in A major, Op. 40 No. 1",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/040-1a-BH-001.krn",
+   "tempo": {
+    "0": 108
+   }
+  }
+ ],
+ "chopin-andante-spianato-op-22": [
+  {
+   "name": "Andante spianato et Grande Polonaise brillante",
+   "midi": "https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/HEAD/kern/022-1a-BH.krn",
+   "tempo": {
+    "0": 84
+   }
+  }
+ ],
+ "brahms-six-pieces-op-118": [
+  {
+   "name": "Intermezzo in A minor, Op. 118 No. 1",
+   "midi": "https://github.com/ksnortum/brahms-opus-118/releases/download/v0.1/intermezzo-op118-no1.midi"
+  },
+  {
+   "name": "Intermezzo in A major, Op. 118 No. 2",
+   "midi": "https://github.com/ksnortum/brahms-opus-118/releases/download/v0.1/intermezzo-op118-no2.midi"
+  },
+  {
+   "name": "Ballade in G minor, Op. 118 No. 3",
+   "midi": "https://github.com/ksnortum/brahms-opus-118/releases/download/v0.1/ballade-op118-no3.midi"
+  },
+  {
+   "name": "Intermezzo in F minor, Op. 118 No. 4",
+   "midi": "https://github.com/ksnortum/brahms-opus-118/releases/download/v0.1/intermezzo-op118-no4.midi"
+  },
+  {
+   "name": "Romanze in F major, Op. 118 No. 5",
+   "midi": "https://github.com/ksnortum/brahms-opus-118/releases/download/v0.1/romanze-op118-no5.midi"
+  },
+  {
+   "name": "Intermezzo in E-flat minor, Op. 118 No. 6",
+   "midi": "https://github.com/ksnortum/brahms-opus-118/releases/download/v0.1/intermezzo-op118-no6.midi"
+  }
+ ],
+ "liszt-annees-de-pelerinage-1": [
+  {
+   "name": "Chapelle de Guillaume Tell",
+   "midi": "https://raw.githubusercontent.com/DCMLab/liszt_pelerinage/main/notes/160.01_Chapelle_de_Guillaume_Tell.notes.tsv",
+   "tempo": {
+    "0": 76
+   }
+  },
+  {
+   "name": "Au lac de Wallenstadt",
+   "midi": "https://raw.githubusercontent.com/DCMLab/liszt_pelerinage/main/notes/160.02_Au_Lac_de_Wallenstadt.notes.tsv",
+   "tempo": {
+    "0": 72
+   }
+  },
+  {
+   "name": "Pastorale",
+   "midi": "https://raw.githubusercontent.com/DCMLab/liszt_pelerinage/main/notes/160.03_Pastorale.notes.tsv",
+   "tempo": {
+    "0": 108
+   }
+  },
+  {
+   "name": "Au bord d’une source",
+   "midi": "https://raw.githubusercontent.com/DCMLab/liszt_pelerinage/main/notes/160.04_Au_Bord_dUne_Source.notes.tsv",
+   "tempo": {
+    "0": 104
+   }
+  },
+  {
+   "name": "Orage",
+   "midi": "https://raw.githubusercontent.com/DCMLab/liszt_pelerinage/main/notes/160.05_Orage.notes.tsv",
+   "tempo": {
+    "0": 132
+   }
+  },
+  {
+   "name": "Vallée d’Obermann",
+   "midi": "https://raw.githubusercontent.com/DCMLab/liszt_pelerinage/main/notes/160.06_Vallee_dObermann.notes.tsv",
+   "tempo": {
+    "0": 76
+   }
+  },
+  {
+   "name": "Églogue",
+   "midi": "https://raw.githubusercontent.com/DCMLab/liszt_pelerinage/main/notes/160.07_Eglogue.notes.tsv",
+   "tempo": {
+    "0": 96
+   }
+  },
+  {
+   "name": "Le mal du pays",
+   "midi": "https://raw.githubusercontent.com/DCMLab/liszt_pelerinage/main/notes/160.08_Le_Mal_du_Pays_(Heimweh).notes.tsv",
+   "tempo": {
+    "0": 68
+   }
+  },
+  {
+   "name": "Les cloches de Genève",
+   "midi": "https://raw.githubusercontent.com/DCMLab/liszt_pelerinage/main/notes/160.09_Les_Cloches_de_Geneve_(Nocturne).notes.tsv",
+   "tempo": {
+    "0": 72
+   }
+  }
+ ],
+ "liszt-annees-de-pelerinage-2": [
+  {
+   "name": "Sposalizio",
+   "midi": "https://raw.githubusercontent.com/DCMLab/liszt_pelerinage/main/notes/161.01_Sposalizio.notes.tsv",
+   "tempo": {
+    "0": 68
+   }
+  },
+  {
+   "name": "Il penseroso",
+   "midi": "https://raw.githubusercontent.com/DCMLab/liszt_pelerinage/main/notes/161.02_Il_Pensieroso.notes.tsv",
+   "tempo": {
+    "0": 56
+   }
+  },
+  {
+   "name": "Canzonetta del Salvator Rosa",
+   "midi": "https://raw.githubusercontent.com/DCMLab/liszt_pelerinage/main/notes/161.03_Canzonetta_del_Salvator_Rosa.notes.tsv",
+   "tempo": {
+    "0": 112
+   }
+  },
+  {
+   "name": "Sonetto 47 del Petrarca",
+   "midi": "https://raw.githubusercontent.com/DCMLab/liszt_pelerinage/main/notes/161.04_Sonetto_47_del_Petrarca.notes.tsv",
+   "tempo": {
+    "0": 76
+   }
+  },
+  {
+   "name": "Sonetto 104 del Petrarca",
+   "midi": "https://raw.githubusercontent.com/DCMLab/liszt_pelerinage/main/notes/161.05_Sonetto_104_del_Petrarca.notes.tsv",
+   "tempo": {
+    "0": 76
+   }
+  },
+  {
+   "name": "Sonetto 123 del Petrarca",
+   "midi": "https://raw.githubusercontent.com/DCMLab/liszt_pelerinage/main/notes/161.06_Sonetto_123_del_Petrarca.notes.tsv",
+   "tempo": {
+    "0": 68
+   }
+  },
+  {
+   "name": "Après une lecture du Dante",
+   "midi": "https://raw.githubusercontent.com/DCMLab/liszt_pelerinage/main/notes/161.07_Apres_une_lecture_du_Dante.notes.tsv",
+   "tempo": {
+    "0": 112
+   }
+  }
+ ],
+ "dvorak-silhouettes-op-8": [
+  {
+   "name": "Silhouette No. 1",
+   "midi": "https://raw.githubusercontent.com/DCMLab/dvorak_silhouettes/main/notes/op08n01.notes.tsv",
+   "tempo": {
+    "0": 104
+   }
+  },
+  {
+   "name": "Silhouette No. 2",
+   "midi": "https://raw.githubusercontent.com/DCMLab/dvorak_silhouettes/main/notes/op08n02.notes.tsv",
+   "tempo": {
+    "0": 104
+   }
+  },
+  {
+   "name": "Silhouette No. 3",
+   "midi": "https://raw.githubusercontent.com/DCMLab/dvorak_silhouettes/main/notes/op08n03.notes.tsv",
+   "tempo": {
+    "0": 104
+   }
+  },
+  {
+   "name": "Silhouette No. 4",
+   "midi": "https://raw.githubusercontent.com/DCMLab/dvorak_silhouettes/main/notes/op08n04.notes.tsv",
+   "tempo": {
+    "0": 104
+   }
+  },
+  {
+   "name": "Silhouette No. 5",
+   "midi": "https://raw.githubusercontent.com/DCMLab/dvorak_silhouettes/main/notes/op08n05.notes.tsv",
+   "tempo": {
+    "0": 104
+   }
+  },
+  {
+   "name": "Silhouette No. 6",
+   "midi": "https://raw.githubusercontent.com/DCMLab/dvorak_silhouettes/main/notes/op08n06.notes.tsv",
+   "tempo": {
+    "0": 104
+   }
+  },
+  {
+   "name": "Silhouette No. 7",
+   "midi": "https://raw.githubusercontent.com/DCMLab/dvorak_silhouettes/main/notes/op08n07.notes.tsv",
+   "tempo": {
+    "0": 104
+   }
+  },
+  {
+   "name": "Silhouette No. 8",
+   "midi": "https://raw.githubusercontent.com/DCMLab/dvorak_silhouettes/main/notes/op08n08.notes.tsv",
+   "tempo": {
+    "0": 104
+   }
+  },
+  {
+   "name": "Silhouette No. 9",
+   "midi": "https://raw.githubusercontent.com/DCMLab/dvorak_silhouettes/main/notes/op08n09.notes.tsv",
+   "tempo": {
+    "0": 104
+   }
+  },
+  {
+   "name": "Silhouette No. 10",
+   "midi": "https://raw.githubusercontent.com/DCMLab/dvorak_silhouettes/main/notes/op08n10.notes.tsv",
+   "tempo": {
+    "0": 104
+   }
+  },
+  {
+   "name": "Silhouette No. 11",
+   "midi": "https://raw.githubusercontent.com/DCMLab/dvorak_silhouettes/main/notes/op08n11.notes.tsv",
+   "tempo": {
+    "0": 104
+   }
+  },
+  {
+   "name": "Silhouette No. 12",
+   "midi": "https://raw.githubusercontent.com/DCMLab/dvorak_silhouettes/main/notes/op08n12.notes.tsv",
+   "tempo": {
+    "0": 104
+   }
+  }
+ ],
+ "scriabin-etude-op-2-no-1": [
+  {
+   "name": "Étude in C-sharp minor, Op. 2 No. 1",
+   "midi": "https://www.mutopiaproject.org/ftp/ScriabinA/O2/scriabin_etude_2_1/scriabin_etude_2_1.mid"
+  }
+ ],
+ "scriabin-etude-op-8-no-11": [
+  {
+   "name": "Étude in B-flat minor, Op. 8 No. 11",
+   "midi": "https://raw.githubusercontent.com/fosfrancesco/asap-dataset/master/Scriabin/Etudes_op_8/11/midi_score.mid"
+  }
+ ],
+ "scriabin-preludes-op-16": [
+  {
+   "name": "Prelude in B major, Op. 16 No. 1",
+   "midi": "https://www.mutopiaproject.org/ftp/ScriabinA/O16/scriabine-op16-no1/scriabine-op16-no1.mid"
+  },
+  {
+   "name": "Prelude in G-sharp minor, Op. 16 No. 2",
+   "midi": "https://www.mutopiaproject.org/ftp/ScriabinA/O16/scriabine-op16-no2/scriabine-op16-no2.mid"
+  },
+  {
+   "name": "Prelude in G-flat major, Op. 16 No. 3",
+   "midi": "https://www.mutopiaproject.org/ftp/ScriabinA/O16/scriabine-op16-no3/scriabine-op16-no3.mid"
+  },
+  {
+   "name": "Prelude in F-sharp major, Op. 16 No. 5",
+   "midi": "https://www.mutopiaproject.org/ftp/ScriabinA/O16/scriabine-op16-no5/scriabine-op16-no5.mid"
+  }
+ ],
+ "scriabin-prelude-op-59-no-1": [
+  {
+   "name": "Prelude, Op. 59 No. 1",
+   "midi": "https://www.mutopiaproject.org/ftp/ScriabinA/O59/prelude/prelude.mid"
+  }
+ ],
+ "satie-chapitres-tournes-en-tous-sens": [
+  {
+   "name": "Celle qui parle trop",
+   "midi": "https://www.mutopiaproject.org/ftp/SatieE/Chapitres/Celle/Celle.mid"
+  },
+  {
+   "name": "Le porteur de grosses pierres",
+   "midi": "https://www.mutopiaproject.org/ftp/SatieE/Chapitres/Le_porteur/Le_porteur.mid"
+  },
+  {
+   "name": "Regrets des enfermés",
+   "midi": "https://www.mutopiaproject.org/ftp/SatieE/Chapitres/Regrets/Regrets.mid"
+  }
+ ],
+ "satie-croquis-et-agaceries": [
+  {
+   "name": "Tyrolienne turque",
+   "midi": "https://www.mutopiaproject.org/ftp/SatieE/Croquis/Tyrolienne/Tyrolienne.mid"
+  },
+  {
+   "name": "Españaña",
+   "midi": "https://www.mutopiaproject.org/ftp/SatieE/Croquis/Espanana/Espanana.mid"
+  }
+ ],
+ "satie-trois-valses-distinguees": [
+  {
+   "name": "Sa Taille",
+   "midi": "https://www.mutopiaproject.org/ftp/SatieE/Trois_Valses/Sa_Taille/Sa_Taille.mid"
+  },
+  {
+   "name": "Ses Jambes",
+   "midi": "https://www.mutopiaproject.org/ftp/SatieE/Trois_Valses/Ses_Jambes/Ses_Jambes.mid"
+  }
+ ],
+ "albeniz-suite-espanola-selections": [
+  {
+   "name": "Granada (Serenata)",
+   "midi": "http://piano-midi.de/midis/albeniz/alb_esp1.mid"
+  },
+  {
+   "name": "Cataluña (Curranda)",
+   "midi": "http://piano-midi.de/midis/albeniz/alb_esp2.mid"
+  },
+  {
+   "name": "Sevilla (Sevillanas)",
+   "midi": "http://piano-midi.de/midis/albeniz/alb_esp3.mid"
+  },
+  {
+   "name": "Cádiz (Canción)",
+   "midi": "http://piano-midi.de/midis/albeniz/alb_esp4.mid"
+  },
+  {
+   "name": "Aragón (Fantasía)",
+   "midi": "http://piano-midi.de/midis/albeniz/alb_esp6.mid"
+  }
+ ],
+ "pachelbel-gigue": [
+  {
+   "name": "Gigue in D major",
+   "midi": "https://www.mutopiaproject.org/ftp/PachelbelJ/PachelbelGigue/PachelbelGigue.mid"
+  }
  ]
 }

@@ -18,8 +18,15 @@ module.exports = {
     sections: [
         {
             title: 'Six Pieces, Op. 118',
-            count: '1 of 6',
-            rows: [['brahms-intermezzo-in-a-op-118-no-2', 'Intermezzo in A major', 'Op. 118 No. 2']],
+            count: '6 works',
+            rows: [
+                [['brahms-six-pieces-op-118', 0], 'Intermezzo in A minor', 'Op. 118 No. 1 · Allegro non assai, ma molto appassionato', 1],
+                [['brahms-intermezzo-in-a-op-118-no-2', 0], 'Intermezzo in A major', 'Op. 118 No. 2 · Andante teneramente', 2],
+                [['brahms-six-pieces-op-118', 2], 'Ballade in G minor', 'Op. 118 No. 3 · Allegro energico', 3],
+                [['brahms-six-pieces-op-118', 3], 'Intermezzo in F minor', 'Op. 118 No. 4 · Allegretto un poco agitato', 4],
+                [['brahms-six-pieces-op-118', 4], 'Romanze in F major', 'Op. 118 No. 5 · Andante', 5],
+                [['brahms-six-pieces-op-118', 5], 'Intermezzo in E-flat minor', 'Op. 118 No. 6 · Andante, largo e mesto', 6],
+            ],
         },
         {
             title: 'Sixteen Waltzes, Op. 39',

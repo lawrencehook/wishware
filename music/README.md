@@ -17,7 +17,7 @@
 - Tempos come from the source files and few have been checked by ear. `tools/imports.json` records the ones corrected by hand (`speed`, `tempo`); Chopin’s Ballade No. 4 was also rescaled by 1.5 in place, because its marks count dotted quarters.
 - Mutopia MIDI plays each printed measure once. Where the sheet music matches, `engrave.py --repeats` reads the repeat signs and first and second endings off the print and `tools/midi.py` unfolds the notes (the plan is the movement’s `order` in `tools/imports.json`; a da capo is added there by hand). Pieces whose sheet music does not match still play once through.
 - Pieces from the ASAP and DCML datasets have no engraved edition, so no sheet music.
-- Bach’s Goldberg Variations are still in the sandbox.
+- Remaining repertoire gaps and expansion notes are tracked in [catalog-gaps.md](catalog-gaps.md) and [missing-pieces.md](missing-pieces.md).
 
 ## Other collections
 
@@ -32,7 +32,7 @@ Four earlier collections remain in this folder but are not linked from the site 
 
 ## Composer list
 
-The composers to showcase, in the order they were added. The list favors keyboard music, because that is what the player and the engraved editions handle best; composers known mainly for opera or orchestral work (Wagner, Verdi, Puccini, Mahler, Vivaldi) are left out for now. Counts are as of 2026-11-25.
+The composers to showcase, in the order they were added. The list favors keyboard music, because that is what the player and the engraved editions handle best; composers known mainly for opera or orchestral work (Wagner, Verdi, Puccini, Mahler, Vivaldi) are left out for now. Counts are as of 2026-11-28 (36 composers, 964 playable works).
 
 To add a composer: `tools/survey.py` lists what each sandbox folder holds, `tools/sources.py` writes `catalog/sources/<id>.json` from the credits and recordings on the sandbox pages, you write `catalog/<id>.js` and add the id to `catalog.js`, `tools/migrate.py` moves the note data to `pieces/` and retires the sandbox pages, then run `engrave.py` and `build.js`. Run the tools from the repo root.
 
@@ -40,18 +40,18 @@ Pieces the sandbox never had come straight from score MIDI: list them in `tools/
 
 | # | Composer | Status | Notes (sandbox folders waiting, for those not done) |
 |---|---|---|---|
-| 1 | Johann Sebastian Bach | Done | 82 works; 2 more to fold in from the sandbox (Goldberg Variations, keyboard repertoire) |
-| 2 | Frédéric Chopin | Done | 63 works |
+| 1 | Johann Sebastian Bach | Done | 170 works, including WTC Books I & II, Goldberg Variations, Inventions, Sinfonias, Italian Concerto, and French Suite No. 5 |
+| 2 | Frédéric Chopin | Done | 91 works: all 4 Ballades, all 4 Scherzos, complete Études Opp. 10 & 25, 24 Preludes, Sonatas Nos. 2 & 3, Fantasie, Nocturnes, Waltzes, Mazurkas, and Polonaises |
 | 3 | Wolfgang Amadeus Mozart | Done | 70 works: 17 of the 18 piano sonatas complete (K. 533/494 is not in Sapp’s edition), and piano versions of his best-known pieces |
 | 4 | Ludwig van Beethoven | Done | 107 works: all 32 piano sonatas complete; Diabelli Variations (no note data) and the string quartets stay in the sandbox |
 | 5 | Franz Schubert | Done | 33 works, with the sonatas D. 784, D. 850 and D. 960 and all six Moments musicaux; Erlkönig stays on the art songs page |
 | 6 | Claude Debussy | Done | 43 works |
-| 7 | Franz Liszt | Done | 31 works |
+| 7 | Franz Liszt | Done | 47 works, including Années de pèlerinage Books I (Suisse) & II (Italie) complete |
 | 8 | Robert Schumann | Done | 30 works; Carnaval (no note data) stays in the sandbox |
 | 9 | Sergei Rachmaninoff | Done | 18 works |
 | 10 | Maurice Ravel | Done | 11 works, with all of Gaspard de la nuit |
-| 11 | Erik Satie | Done | 6 works; Sports et divertissements (no note data) stays in the sandbox |
-| 12 | Johannes Brahms | Done | 18 works, including Piano Sonata No. 1, Hungarian Dances Nos. 1 and 5 and the Rhapsody in B minor |
+| 11 | Erik Satie | Done | 13 works; Sports et divertissements (no note data) stays in the sandbox |
+| 12 | Johannes Brahms | Done | 23 works, including Piano Sonata No. 1, Six Pieces Op. 118 complete, Hungarian Dances Nos. 1 and 5, and the Rhapsody in B minor |
 | 13 | Joseph Haydn | Done | 40 works: movements from seventeen sonatas, and two simplified themes |
 | 14 | Felix Mendelssohn | Done | 21 works, eighteen of them Songs Without Words |
 | 15 | Pyotr Ilyich Tchaikovsky | Done | 23 works |
@@ -62,8 +62,23 @@ Pieces the sandbox never had come straight from score MIDI: list them in `tools/
 | 20 | Dmitri Shostakovich |  | no note data, and the music is still in copyright |
 | 21 | Gustav Holst | Done | 3 works: Jupiter, “I Vow to Thee, My Country” and In the Bleak Midwinter, as piano versions |
 | 22 | Modest Mussorgsky | Done | Pictures at an Exhibition, complete, in 8 parts |
+| 23 | Johann Pachelbel | Done | 4 works: Canon in D (4 voices) and companion Gigue, Magnificat Fugue III.7, and Ein feste Burg |
+| 24 | François Couperin | Done | 9 works: complete L’art de toucher le clavecin (DCML) |
+| 25 | Jean-Philippe Rameau | Done | 3 works: Les tendres plaintes, Tambourin, and Les sauvages |
+| 26 | Carl Philipp Emanuel Bach | Done | 1 work: Rondo in E-flat major, H. 288 |
+| 27 | Muzio Clementi | Done | 3 works: Sonatina in C major, Op. 36 No. 1 (complete, 3 movements) |
+| 28 | Antonín Dvořák | Done | 13 works: Humoresque Op. 101 No. 7 and complete 12 Silhouettes Op. 8 (DCML) |
+| 29 | Chiquinha Gonzaga | Done | 2 works: Atraente and Gaúcho (Corta-jaca) |
+| 30 | Cécile Chaminade | Done | 1 work: Automne, Op. 35 No. 2 |
+| 31 | Isaac Albéniz | Done | 7 works: Asturias and 5 further movements of Suite española, plus Rumores de la caleta |
+| 32 | Edward MacDowell | Done | 1 work: To a Wild Rose, Op. 51 No. 1 |
+| 33 | Scott Joplin | Done | 5 works: Maple Leaf Rag, The Entertainer, Bethena, Pine Apple Rag, and Solace |
+| 34 | Alexander Scriabin | Done | 9 works: Piano Sonata No. 5, Études Opp. 2/1 & 8/11, Preludes Op. 11/1, Op. 16 Nos. 1–4, and Op. 59/1 |
+| 35 | Arnold Schoenberg | Done | 1 work: Sechs kleine Klavierstücke, Op. 19 |
+| 36 | Béla Bartók | Done | 2 works: Romanian Folk Dances, Sz. 56, and Mikrokosmos, Sz. 107 |
+| 37 | Lili Boulanger | Done | 1 work: D’un vieux jardin (Trois morceaux pour piano) |
 
-Also plausible, each with material in the sandbox: Scott Joplin (5), Béla Bartók (4), Isaac Albéniz (3), Alexander Scriabin (2), Clara Schumann (2), George Gershwin (1), Gabriel Fauré (1).
+Still in the sandbox without full solo-piano note data: Clara Schumann (2), George Gershwin (1), Gabriel Fauré (1).
 
 ## Most-viewed pieces
 
