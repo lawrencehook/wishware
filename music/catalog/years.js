@@ -4,6 +4,20 @@
 // Collections whose individual dates are historically unknown (e.g. Scarlatti K. 31–555, Handel Aylesford Pieces)
 // are intentionally omitted rather than guessed.
 module.exports = {
+    // Johann Pachelbel (1653–1706)
+    'pachelbel-canon-in-d': 1680,
+    'pachelbel-gigue': 1680,
+    'pachelbel-magnificat-fugue': 1695,
+    'pachelbel-ein-feste-burg': 1690,
+
+    // François Couperin (1668–1733)
+    'couperin-l-art-de-toucher-le-clavecin': 1716,
+
+    // Jean-Philippe Rameau (1683–1764)
+    'rameau-tambourin': 1724,
+    'rameau-les-sauvages': 1728,
+    'rameau-les-tendres-plaintes': 1724,
+
     // Johann Sebastian Bach (1685–1750)
     'bach-brandenburg-concerto-no-5': 1721,
     'bach-toccata-and-fugue-bwv-565': 1708,
@@ -12,6 +26,10 @@ module.exports = {
     'bach-inventions': 1723,
     'bach-sinfonias': 1723,
     'bach-well-tempered-clavier-1': 1722,
+    'bach-well-tempered-clavier-2': 1742,
+    'bach-goldberg-variationen-bwv-988': 1741,
+    'bach-french-suite-no-5-bwv-816': 1723,
+    'bach-italian-concerto-bwv-971': 1735,
 
     // Domenico Scarlatti (1685–1757) — Essercizi per gravicembalo (K. 1–30), published in London 1738
     'scarlatti-sonata-k-1': 1738,
@@ -166,8 +184,12 @@ module.exports = {
     // Frédéric Chopin (1810–1849)
     'chopin-four-ballades': { 0: 1835, 1: 1839, 2: 1841, 3: 1842 },
     'chopin-scherzos-nos-13': { 0: 1832, 1: 1837, 2: 1839 },
+    'chopin-scherzo-no-4-op-54': 1842,
     'chopin-piano-sonata-no-2-op-35': 1839,
+    'chopin-piano-sonata-no-3-op-58': 1844,
+    'chopin-fantasie-in-f-minor-op-49': 1841,
     'chopin-three-nocturnes-op-9': 1832,
+    'chopin-nocturnes-selected': { 0: 1835, 1: 1841, 2: 1843 },
     'chopin-etudes-op-10-selections': {
         0: 1830, // Op. 10 No. 1
         1: 1830, // Op. 10 No. 2
@@ -179,6 +201,7 @@ module.exports = {
         7: 1829, // Op. 10 No. 10
         8: 1831, // Op. 10 No. 12
     },
+    'chopin-etudes-op-10-more': { 0: 1830, 1: 1829, 2: 1829 },
     'chopin-etudes-op-25-selections': {
         0: 1836, // Op. 25 No. 1
         1: 1836, // Op. 25 No. 2
@@ -189,10 +212,15 @@ module.exports = {
         6: 1836, // Op. 25 No. 11
         7: 1836, // Op. 25 No. 12
     },
+    'chopin-etudes-op-25-more': { 0: 1836, 1: 1834, 2: 1836, 3: 1834 },
     'chopin-24-preludes-op-28': 1839,
     'chopin-polonaise-fantaisie-op-61': 1846,
     'chopin-nocturne-in-c-sharp-minor-op-posth': 1830,
     'chopin-mazurkas': 1833, // Op. 17 No. 4
+    'chopin-mazurkas-selected': { 0: 1831, 1: 1835, 2: 1838, 3: 1845, 4: 1846, 5: 1827 },
+    'chopin-waltzes-selected': { 0: 1833, 1: 1835, 2: 1847, 3: 1835 },
+    'chopin-military-polonaise-op-40-no-1': 1838,
+    'chopin-andante-spianato-op-22': 1834,
     'chopin-heroic-polonaise-op-53': 1842,
     'chopin-berceuse-op-57': 1844,
     'chopin-barcarolle-op-60': 1846,
@@ -238,6 +266,8 @@ module.exports = {
     'liszt-mephisto-waltz-no-1': 1860,
     'liszt-liebestraume-s-541': 1850,
     'liszt-reminiscences-de-don-juan': 1841,
+    'liszt-annees-de-pelerinage-1': 1855,
+    'liszt-annees-de-pelerinage-2': 1849,
 
     // Johannes Brahms (1833–1897)
     'brahms-piano-sonata-no-1': 1853,
@@ -253,6 +283,7 @@ module.exports = {
     'brahms-intermezzo-op-117-no-1': 1892,
     'brahms-intermezzo-op-117-no-2': 1892,
     'brahms-intermezzo-in-a-op-118-no-2': 1893,
+    'brahms-six-pieces-op-118': 1893,
     'brahms-rhapsody-op-119-no-4': 1893,
 
     // Modest Mussorgsky (1839–1881)
@@ -308,6 +339,9 @@ module.exports = {
     'satie-gymnopedie-no-2': 1888,
     'satie-gymnopedie-no-3': 1888,
     'satie-gnossiennes-nos-13': 1890,
+    'satie-chapitres-tournes-en-tous-sens': 1913,
+    'satie-croquis-et-agaceries': 1913,
+    'satie-trois-valses-distinguees': 1914,
 
     // Sergei Rachmaninoff (1873–1943)
     'rachmaninoff-morceaux-de-fantaisie-op-3': 1892,
@@ -350,4 +384,54 @@ module.exports = {
     // Sergei Prokofiev (1891–1953)
     'prokofiev-toccata-op-11': 1912,
     'prokofiev-visions-fugitives-op-22': 1917,
+
+    // Carl Philipp Emanuel Bach (1714–1788)
+    'cpe-bach-rondo-in-e-flat': 1786,
+
+    // Muzio Clementi (1752–1832)
+    'clementi-sonatina-in-c-op-36-no-1': 1797,
+
+    // Antonín Dvořák (1841–1904)
+    'dvorak-8-humoresques-op-101': 1894,
+    'dvorak-silhouettes-op-8': 1879,
+
+    // Chiquinha Gonzaga (1847–1935)
+    'gonzaga-atraente': 1877,
+    'gonzaga-gaucho': 1895,
+
+    // Cécile Chaminade (1857–1944)
+    'chaminade-6-etudes-de-concert-op-35': 1886,
+
+    // Isaac Albéniz (1860–1909)
+    'albeniz-suite-espanola-no-1-op-47': 1892,
+    'albeniz-suite-espanola-selections': 1886,
+    'albeniz-rumores-de-la-caleta-op-71-no-6': 1887,
+
+    // Edward MacDowell (1860–1908)
+    'macdowell-10-woodland-sketches-op-51': 1896,
+
+    // Scott Joplin (1868–1917)
+    'joplin-maple-leaf-rag': 1899,
+    'joplin-the-entertainer': 1902,
+    'joplin-bethena': 1905,
+    'joplin-pine-apple-rag': 1908,
+    'joplin-solace': 1909,
+
+    // Alexander Scriabin (1872–1915)
+    'scriabin-etude-op-2-no-1': 1887,
+    'scriabin-etude-op-8-no-11': 1894,
+    'scriabin-24-preludes-op-11': 1895,
+    'scriabin-preludes-op-16': 1894,
+    'scriabin-piano-sonata-no-5': 1907,
+    'scriabin-prelude-op-59-no-1': 1910,
+
+    // Arnold Schoenberg (1874–1951)
+    'schoenberg-6-little-piano-pieces-op-19': 1911,
+
+    // Béla Bartók (1881–1945)
+    'bartok-romanian-folk-dances-sz-56': 1915,
+    'bartok-mikrokosmos-sz-107': 1926,
+
+    // Lili Boulanger (1893–1918)
+    'boulanger-3-morceaux': 1914,
 };

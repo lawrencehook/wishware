@@ -1,0 +1,32 @@
+{
+ "pachelbel-canon-in-d": {
+  "score": [
+   "Mutopia · Public Domain",
+   "",
+   "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/PachelbelJ/Canon_per_3_Violini_e_Basso"
+  ]
+ },
+ "pachelbel-magnificat-fugue": {
+  "score": [
+   "Mutopia · Steve Dunlop · Public Domain",
+   "",
+   "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/PachelbelJ/fugue-3-7",
+   "https://www.mutopiaproject.org/ftp/PachelbelJ/fugue-3-7/fugue-3-7-a4.pdf"
+  ]
+ },
+ "pachelbel-ein-feste-burg": {
+  "score": [
+   "Mutopia · Kevin DallaSanta · CC BY-SA 3.0",
+   "",
+   "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/PachelbelJ/EinFesteBurg",
+   "https://www.mutopiaproject.org/ftp/PachelbelJ/EinFesteBurg/EinFesteBurg-a4.pdf"
+  ]
+ },
+ "pachelbel-gigue": {
+  "score": [
+   "Mutopia · Urs Metzger · Public Domain",
+   "",
+   "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/PachelbelJ/PachelbelGigue"
+  ]
+ }
+}

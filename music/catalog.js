@@ -23,5 +23,5 @@
 // catalog/briefs.js holds a few sentences of background for the pieces that warrant them.
 
 // Composers in the order the directory lists them, after Bach.
-const order = ['bach', 'chopin', 'mozart', 'beethoven', 'schubert', 'debussy', 'liszt', 'schumann', 'rachmaninoff', 'ravel', 'satie', 'brahms', 'haydn', 'mendelssohn', 'tchaikovsky', 'grieg', 'scarlatti', 'handel', 'prokofiev', 'holst', 'mussorgsky'];
+const order = ['bach', 'chopin', 'mozart', 'beethoven', 'schubert', 'debussy', 'liszt', 'schumann', 'rachmaninoff', 'ravel', 'satie', 'brahms', 'haydn', 'mendelssohn', 'tchaikovsky', 'grieg', 'scarlatti', 'handel', 'prokofiev', 'holst', 'mussorgsky', 'pachelbel', 'couperin', 'rameau', 'cpe-bach', 'clementi', 'dvorak', 'gonzaga', 'chaminade', 'albeniz', 'macdowell', 'joplin', 'scriabin', 'schoenberg', 'bartok', 'boulanger'];
 module.exports = Object.fromEntries(order.map((id) => [id, require('./catalog/' + id + '.js')]));

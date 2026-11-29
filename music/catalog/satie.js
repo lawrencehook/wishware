@@ -29,5 +29,33 @@ module.exports = {
             from: 'satie-gnossiennes-nos-13',
             rows: [['Gnossienne No. 1', 'Lent'], ['Gnossienne No. 2', 'Avec étonnement'], ['Gnossienne No. 3', 'Lent']],
         },
+        {
+            title: 'Chapitres tournés en tous sens',
+            count: '3 works',
+            from: 'satie-chapitres-tournes-en-tous-sens',
+            rows: [
+                ['Celle qui parle trop', 'No. 1 · 1913'],
+                ['Le porteur de grosses pierres', 'No. 2 · 1913'],
+                ['Regrets des enfermés', 'No. 3 · 1913'],
+            ],
+        },
+        {
+            title: 'Croquis et agaceries d’un gros bonhomme en bois',
+            count: '2 of 3',
+            from: 'satie-croquis-et-agaceries',
+            rows: [
+                ['Tyrolienne turque', 'No. 1 · 1913', 1],
+                ['Españaña', 'No. 3 · 1913', 3],
+            ],
+        },
+        {
+            title: 'Trois valses distinguées du précieux dégoûté',
+            count: '2 of 3',
+            from: 'satie-trois-valses-distinguees',
+            rows: [
+                ['Sa Taille', 'No. 1 · 1914', 1],
+                ['Ses Jambes', 'No. 3 · 1914', 3],
+            ],
+        },
     ],
 };

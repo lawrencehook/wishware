@@ -61,5 +61,59 @@
    "BsFyz5aBZZE",
    "Pascal Rogé"
   ]
+ },
+ "satie-chapitres-tournes-en-tous-sens": {
+  "score": [
+   [
+    "Mutopia · Knute Snortum · CC BY-SA 4.0",
+    "",
+    "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/SatieE/Chapitres/Celle",
+    "https://www.mutopiaproject.org/ftp/SatieE/Chapitres/Celle/Celle-a4.pdf"
+   ],
+   [
+    "Mutopia · Knute Snortum · CC BY-SA 4.0",
+    "",
+    "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/SatieE/Chapitres/Le_porteur",
+    "https://www.mutopiaproject.org/ftp/SatieE/Chapitres/Le_porteur/Le_porteur-a4.pdf"
+   ],
+   [
+    "Mutopia · Knute Snortum · CC BY-SA 4.0",
+    "",
+    "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/SatieE/Chapitres/Regrets",
+    "https://www.mutopiaproject.org/ftp/SatieE/Chapitres/Regrets/Regrets-a4.pdf"
+   ]
+  ]
+ },
+ "satie-croquis-et-agaceries": {
+  "score": [
+   [
+    "Mutopia · Knute Snortum · CC BY-SA 4.0",
+    "",
+    "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/SatieE/Croquis/Tyrolienne",
+    "https://www.mutopiaproject.org/ftp/SatieE/Croquis/Tyrolienne/Tyrolienne-a4.pdf"
+   ],
+   [
+    "Mutopia · Knute Snortum · CC BY-SA 4.0",
+    "",
+    "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/SatieE/Croquis/Espanana",
+    "https://www.mutopiaproject.org/ftp/SatieE/Croquis/Espanana/Espanana-a4.pdf"
+   ]
+  ]
+ },
+ "satie-trois-valses-distinguees": {
+  "score": [
+   [
+    "Mutopia · Knute Snortum · CC BY-SA 4.0",
+    "",
+    "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/SatieE/Trois_Valses/Sa_Taille",
+    "https://www.mutopiaproject.org/ftp/SatieE/Trois_Valses/Sa_Taille/Sa_Taille-a4.pdf"
+   ],
+   [
+    "Mutopia · Knute Snortum · CC BY-SA 4.0",
+    "",
+    "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/SatieE/Trois_Valses/Ses_Jambes",
+    "https://www.mutopiaproject.org/ftp/SatieE/Trois_Valses/Ses_Jambes/Ses_Jambes-a4.pdf"
+   ]
+  ]
  }
 }

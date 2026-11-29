@@ -850,4 +850,252 @@ module.exports = {
         'From the second act of Swan Lake (1877): four dancers, arms linked, moving exactly together.',
         'Swan Lake',
     ],
+
+    // New Bach additions
+    'bach-goldberg-variationen-bwv-988': {
+        all: [
+            'Published in 1741 as the fourth part of Bach’s Clavier-Übung: an Aria and thirty variations built not on the melody, but on its 32-bar bass line, with every third variation a canon at a widening interval.',
+            'Goldberg Variations',
+        ],
+        0: [
+            'A richly ornamented G-major sarabande from the 1725 Notebook for Anna Magdalena Bach that serves as the opening and closing frame of the thirty Goldberg Variations.',
+            'Goldberg Variations',
+        ],
+        16: [
+            'A grand French overture in dotted rhythms followed by a lively fughetta, marking the exact midpoint of the Goldberg Variations.',
+            'Goldberg Variations',
+        ],
+        25: [
+            'One of only three minor-key variations in the Goldberg set — a searching G-minor adagio that Wanda Landowska called the “black pearl” of the cycle.',
+            'Goldberg Variations',
+        ],
+        30: [
+            'Instead of a tenth canon, Bach closes the variations with a quodlibet weaving two rowdy German folk songs over the Goldberg bass before the Aria returns.',
+            'Goldberg Variations',
+        ],
+    },
+    'bach-well-tempered-clavier-2': [
+        'Compiled around 1742, twenty years after Book I, pairing another twenty-four preludes and fugues across every major and minor key — often larger in scale and more galant in prelude form than the first book.',
+        'The Well-Tempered Clavier',
+    ],
+    'bach-french-suite-no-5-bwv-816': [
+        'Composed around 1722–25 in Köthen, the Fifth French Suite is the sunniest of the six, moving from an effortless Allemande through a famous Gavotte to a sparkling fugal Gigue.',
+        'French Suites (Bach)',
+    ],
+    'bach-italian-concerto-bwv-971': [
+        'Published in 1735 in Clavier-Übung II for a two-manual harpsichord, using contrasting registrations to imitate the interplay of soloist and orchestra in an Italian concerto.',
+        'Italian Concerto',
+    ],
+
+    // New Chopin additions
+    'chopin-scherzo-no-4-op-54': [
+        'Written in 1842 at Nohant, this is the only one of Chopin’s four scherzos in a major key — buoyant and sunlit where the first three are stormy, with a serene C-sharp-minor cantabile at its heart.',
+        'Scherzo No. 4 (Chopin)',
+    ],
+    'chopin-piano-sonata-no-3-op-58': [
+        'Completed in 1844 at Nohant, Chopin’s last piano sonata balances a sprawling, contrapuntal first movement with a gossamer scherzo, a broad nocturnal Largo, and a fierce galloping finale.',
+        'Piano Sonata No. 3 (Chopin)',
+    ],
+    'chopin-fantasie-in-f-minor-op-49': [
+        'Written in 1841, the F-minor Fantasie opens with a hushed funeral march before sweeping through heroic declarations, a remote B-major chorale, and an apotheosis in A-flat major.',
+        'Fantaisie in F minor (Chopin)',
+    ],
+    'chopin-nocturnes-selected': {
+        0: [
+            'Completed in 1835, the D-flat Nocturne spins one long Italianate melody over a gently rocking bass, rising through three ornate climaxes before dissolving into silence.',
+            'Nocturnes, Op. 27 (Chopin)',
+        ],
+        1: [
+            'Written in 1841, the C-minor Nocturne opens in stark grief, turns to a hymn-like C-major chorale, and breaks into a double-tempo return where the theme rides over stormy octaves.',
+            'Nocturnes, Op. 48 (Chopin)',
+        ],
+        2: [
+            'Dedicated to his Scottish pupil Jane Stirling in 1843, the F-minor Nocturne pairs a brooding march-like refrain with a restless central surge.',
+            'Nocturnes, Op. 55 (Chopin)',
+        ],
+    },
+    'chopin-waltzes-selected': {
+        0: [
+            'Published in 1834 as Chopin’s first solo piano waltz in print, the Grande Valse brillante captures the sparkle of Parisian ballroom music turned into a concert showpiece.',
+            'Grande valse brillante in E-flat major (Chopin)',
+        ],
+        1: [
+            'The first of the Three Valses brillantes, Op. 34, published in 1838 with a fanfare opening and sweeping virtuoso figuration.',
+            'Waltzes, Op. 34 (Chopin)',
+        ],
+        2: [
+            'Written in 1847 alongside the Minute Waltz, the C-sharp-minor Waltz contrasts a wistful opening, a whirling chromatic flight, and a luminous D-flat-major center.',
+            'Waltz in C-sharp minor, Op. 64, No. 2 (Chopin)',
+        ],
+        3: [
+            'Composed in 1835 as a farewell gift for Maria Wodzińska, to whom Chopin was briefly engaged, earning it the posthumous nickname “L’Adieu”.',
+            'Waltz in A-flat major, Op. 69, No. 1 (Chopin)',
+        ],
+    },
+    'chopin-mazurkas-selected': [
+        'Chopin wrote nearly sixty mazurkas across his entire life, blending Polish folk rhythms, modal inflections and intimate confession into miniature poems for the piano.',
+        'Mazurkas (Chopin)',
+    ],
+    'chopin-military-polonaise-op-40-no-1': [
+        'Composed in 1838 in Majorca; Anton Rubinstein called this proud A-major polonaise the musical symbol of Polish glory, and Polish Radio broadcast its opening bars during the 1939 siege of Warsaw.',
+        'Polonaises, Op. 40 (Chopin)',
+    ],
+    'chopin-andante-spianato-op-22': [
+        'Chopin wrote the sparkling Grande Polonaise in 1830–31 as a concert piece with orchestra and added the tranquil G-major Andante spianato in 1834 to introduce it.',
+        'Andante spianato et grande polonaise brillante',
+    ],
+
+    // New Brahms & Liszt & Satie additions
+    'brahms-six-pieces-op-118': [
+        'Published in 1893 and dedicated to Clara Schumann, the Six Pieces of Op. 118 form one of Brahms’s most intimate late cycles, culminating in the desolate E-flat-minor Intermezzo.',
+        'Six Pieces for Piano, Op. 118 (Brahms)',
+    ],
+    'liszt-annees-de-pelerinage-1': {
+        all: [
+            'Published in 1855 from sketches made during Liszt’s Swiss travels with Marie d’Agoult in the 1830s, translating Alpine lakes, storms and Romantic literature into piano tone poems.',
+            'Années de pèlerinage',
+        ],
+        5: [
+            'Inspired by Étienne Pivert de Senancour’s novel Obermann, this brooding E-minor tone poem transforms a single descending motif from existential despair into radiant triumph.',
+            'Années de pèlerinage',
+        ],
+    },
+    'liszt-annees-de-pelerinage-2': {
+        all: [
+            'Inspired by Italian painting, sculpture and poetry — Raphael, Michelangelo, Petrarch and Dante — gathered during Liszt’s years in Italy in the late 1830s and revised in Weimar.',
+            'Années de pèlerinage',
+        ],
+        6: [
+            'Subtitled “Fantasia quasi Sonata” and inspired by Victor Hugo’s poem on the Divine Comedy, the Dante Sonata opens with the tritone “devil’s interval” and drives from Inferno to Paradiso in one sweeping movement.',
+            'Dante Sonata',
+        ],
+    },
+    'satie-chapitres-tournes-en-tous-sens': [
+        'Three deadpan 1913 miniatures mocking chatterboxes, heavy lifters and famous prisoners, with humorous running commentary printed inside the score.',
+        'Erik Satie',
+    ],
+    'satie-croquis-et-agaceries': [
+        'A 1913 trio of satirical sketches poking fun at Mozart’s Turkish March and Chabrier’s España.',
+        'Erik Satie',
+    ],
+    'satie-trois-valses-distinguees': [
+        'Three brief 1914 mock-waltzes satirizing a dandy’s waist, monocle and legs, paired with deadpan literary epigraphs.',
+        'Erik Satie',
+    ],
+
+    // New composers
+    'pachelbel-canon-in-d': [
+        'Written around 1680 for three violins over a two-bar repeating ground bass of eight notes, Pachelbel’s Canon was largely forgotten for centuries before a 1968 recording made its chord progression famous worldwide.',
+        'Pachelbel\'s Canon',
+    ],
+    'pachelbel-gigue': [
+        'The brisk D-major Gigue that originally followed the Canon in D in the surviving manuscript, sharing the same key and ensemble of three violins and continuo.',
+        'Pachelbel\'s Canon',
+    ],
+    'couperin-l-art-de-toucher-le-clavecin': [
+        'Published in 1716, Couperin’s landmark harpsichord treatise pairs practical guidance on French touch, ornamentation and fingering with an Allemande and eight poised, unmeasured-style preludes.',
+        'L\'art de toucher le clavecin',
+    ],
+    'rameau-tambourin': [
+        'From Rameau’s 1724 Pièces de clavecin: a brisk Provençal pipe-and-drum dance with a pounding left-hand ostinato that he later orchestrated for his opera Les Fêtes d’Hébé.',
+        'Pièces de clavecin (Rameau)',
+    ],
+    'rameau-les-sauvages': [
+        'Inspired by two Native American dancers from Louisiana whom Rameau watched perform at the Théâtre-Italien in Paris in 1725; he later reused the piece as the famous finale of his opera-ballet Les Indes galantes.',
+        'Les Indes galantes',
+    ],
+    'rameau-les-tendres-plaintes': [
+        'A wistful D-minor rondeau from Rameau’s 1724 Pièces de clavecin, balancing French Baroque ornamentation with singing polyphony.',
+        'Pièces de clavecin (Rameau)',
+    ],
+    'cpe-bach-rondo-in-e-flat': [
+        'From C.P.E. Bach’s late collections “für Kenner und Liebhaber” (for connoisseurs and amateurs), full of sudden dynamic contrasts, rhetorical pauses and adventurous modulations.',
+        'Carl Philipp Emanuel Bach',
+    ],
+    'clementi-sonatina-in-c-op-36-no-1':
+        'The opening piece of Clementi’s Six Progressive Sonatinas, Op. 36 (1797) — one of the most widely learned introductions to Classical sonata form in the entire piano repertoire.',
+    'dvorak-8-humoresques-op-101': [
+        'Sketched in America and completed in Bohemia in 1894, the seventh of Dvořák’s Eight Humoresques became one of the best-loved melodies of the late nineteenth century.',
+        'Humoresques (Dvořák)',
+    ],
+    'dvorak-silhouettes-op-8':
+        'Completed in 1879, these twelve tightly linked piano miniatures recycle and transform motifs from Dvořák’s early symphonies into concise Czech character pieces.',
+    'gonzaga-atraente': [
+        'Composed in 1877, Atraente was Chiquinha Gonzaga’s breakthrough polka and one of the founding pieces of Brazilian choro.',
+        'Chiquinha Gonzaga',
+    ],
+    'gonzaga-gaucho': [
+        'Originally written in 1895 for the operetta Zizinha Maxixe, Gaúcho — nicknamed Corta-jaca — caused a sensation in 1914 when First Lady Nair de Teffé performed it at the Brazilian presidential palace.',
+        'Corta-jaca',
+    ],
+    'chaminade-6-etudes-de-concert-op-35': [
+        'The second and most celebrated of Chaminade’s Six Études de concert (1886), framing a turbulent storm-like middle section between two broad, singing D-flat-major cantabiles.',
+        'Cécile Chaminade',
+    ],
+    'albeniz-suite-espanola-no-1-op-47': [
+        'Originally published in 1892 as “Prélude” in Chants d’Espagne and later added to the Suite española as Asturias (Leyenda), its rapid repeated-note texture imitates flamenco guitar rasgueado so vividly that guitarists adopted it as a signature work.',
+        'Asturias (Leyenda)',
+    ],
+    'albeniz-suite-espanola-selections': [
+        'Composed in 1886 as musical postcards of Spanish regions and dances — from the serenading guitars of Granada to the brisk sevillanas of Seville.',
+        'Suite española',
+    ],
+    'albeniz-rumores-de-la-caleta-op-71-no-6':
+        'The sixth piece of Recuerdos de viaje (1887), evoking the Málaga seaside in a malagueña rhythm alternating crisp guitar strumming with a sinuous Andalusian lament.',
+    'macdowell-10-woodland-sketches-op-51': [
+        'Opening MacDowell’s 1896 Woodland Sketches, To a Wild Rose was reportedly tossed into his fireplace before his wife Marian rescued the manuscript; it became his most famous work.',
+        'Woodland Sketches',
+    ],
+    'joplin-maple-leaf-rag': [
+        'Published in Sedalia, Missouri in 1899 and named after the Maple Leaf Club where Joplin played, it became the archetype of classic ragtime and the first sheet-music piece to sell a million copies.',
+        'Maple Leaf Rag',
+    ],
+    'joplin-the-entertainer': [
+        'Subtitled “A Rag Time Two Step” (1902), The Entertainer found a second life seventy years later as the centerpiece of Marvin Hamlisch’s Oscar-winning score for The Sting (1973).',
+        'The Entertainer (rag)',
+    ],
+    'joplin-bethena': [
+        'Published in 1905 and subtitled “A Concert Waltz,” Bethena fuses syncopated ragtime rhythm with lush Romantic waltz harmony across five distinct key centers.',
+        'Bethena',
+    ],
+    'joplin-pine-apple-rag':
+        'Published in 1908 after Joplin moved to New York, Pine Apple Rag is among his cleanest, most infectious late-period rags.',
+    'joplin-solace': [
+        'Subtitled “A Mexican Serenade” (1909), Solace is Joplin’s only piece built on a slow habanera tango bass rather than a march-like ragtime stride.',
+        'Solace (Joplin)',
+    ],
+    'scriabin-piano-sonata-no-5': [
+        'Written in just six days in 1907 right after The Poem of Ecstasy, the Fifth Sonata is Scriabin’s first single-movement sonata and stands at the threshold of his late, post-tonal “mystic chord” language.',
+        'Piano Sonata No. 5 (Scriabin)',
+    ],
+    'scriabin-etude-op-2-no-1': [
+        'Written when Scriabin was fifteen in 1887, this brooding C-sharp-minor étude became his earliest hit, blending Chopin’s melodic warmth with thick Russian chordal voicings.',
+        'Étude in C-sharp minor, Op. 2, No. 1 (Scriabin)',
+    ],
+    'scriabin-etude-op-8-no-11':
+        'From the Twelve Études of 1894, this B-flat-minor elegy pairs a deeply nostalgic melody with wide, rolling left-hand arpeggios.',
+    'scriabin-24-preludes-op-11': [
+        'Modeled directly on Chopin’s Op. 28, Scriabin’s 24 Preludes (1888–96) cycle through all twenty-four major and minor keys.',
+        '24 Preludes, Op. 11 (Scriabin)',
+    ],
+    'scriabin-preludes-op-16':
+        'Five compact, Chopin-inflected preludes written in 1894–95 during Scriabin’s first European travels.',
+    'scriabin-prelude-op-59-no-1': [
+        'Written in 1910, Op. 59 No. 1 abandons traditional key signatures entirely in favor of Scriabin’s enigmatic late quartal harmonies.',
+        'Alexander Scriabin',
+    ],
+    'schoenberg-6-little-piano-pieces-op-19': [
+        'Composed in 1911 at the height of Schoenberg’s free-atonal period, these six epigrammatic miniatures compress expression into handfuls of notes; the sixth was written on the day of Gustav Mahler’s funeral.',
+        'Sechs kleine Klavierstücke',
+    ],
+    'bartok-romanian-folk-dances-sz-56': [
+        'Composed in 1915 from Transylvanian fiddle tunes Bartók collected on wax cylinders, opening with the lively Stick Dance (Jocul cu bâtă).',
+        'Romanian Folk Dances',
+    ],
+    'bartok-mikrokosmos-sz-107': [
+        'Begun in 1926 as progressive teaching pieces for Bartók’s son Péter, the 153-piece Mikrokosmos opens with Six Unison Melodies introducing modal scales and contrapuntal phrasing from the very first page.',
+        'Mikrokosmos (Bartók)',
+    ],
+    'boulanger-3-morceaux':
+        'Opening Lili Boulanger’s 1914 Trois morceaux pour piano, D’un vieux jardin evokes a quiet, overgrown garden in shifting modal harmonies.',
 };

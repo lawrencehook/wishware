@@ -1,0 +1,76 @@
+{
+ "scriabin-24-preludes-op-11": {
+  "score": [
+   "Mutopia Project edition by Keith OHara · Public Domain",
+   "",
+   "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/ScriabinA/O11/Scriabin_prelude_op11no1",
+   "https://www.mutopiaproject.org/ftp/ScriabinA/O11/Scriabin_prelude_op11no1/Scriabin_prelude_op11no1-a4.pdf"
+  ],
+  "recording": [
+   "JCqbF96b30A",
+   "Lettberg and Stanev"
+  ]
+ },
+ "scriabin-piano-sonata-no-5": {
+  "score": [
+   "ASAP dataset by Francesca Foscarin and colleagues · CC BY-NC-SA 4.0",
+   "",
+   "https://github.com/fosfrancesco/asap-dataset/tree/master/Scriabin/Sonatas/5"
+  ],
+  "recording": [
+   "No_IiWTk8H4",
+   "Daniil Trifonov"
+  ]
+ },
+ "scriabin-etude-op-2-no-1": {
+  "score": [
+   "Mutopia · Guy D. Lederfein · Public Domain",
+   "",
+   "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/ScriabinA/O2/scriabin_etude_2_1",
+   "https://www.mutopiaproject.org/ftp/ScriabinA/O2/scriabin_etude_2_1/scriabin_etude_2_1-a4.pdf"
+  ]
+ },
+ "scriabin-etude-op-8-no-11": {
+  "score": [
+   "ASAP dataset · Foscarin et al. · CC BY-NC-SA 4.0",
+   "",
+   "https://github.com/fosfrancesco/asap-dataset/tree/master/Scriabin/Etudes_op_8/11"
+  ]
+ },
+ "scriabin-preludes-op-16": {
+  "score": [
+   [
+    "Mutopia · Philippe Hézaine · CC BY-SA 2.5",
+    "",
+    "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/ScriabinA/O16/scriabine-op16-no1",
+    "https://www.mutopiaproject.org/ftp/ScriabinA/O16/scriabine-op16-no1/scriabine-op16-no1-a4.pdf"
+   ],
+   [
+    "Mutopia · Philippe Hézaine · CC BY-SA 2.5",
+    "",
+    "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/ScriabinA/O16/scriabine-op16-no2",
+    "https://www.mutopiaproject.org/ftp/ScriabinA/O16/scriabine-op16-no2/scriabine-op16-no2-a4.pdf"
+   ],
+   [
+    "Mutopia · Philippe Hézaine · CC BY-SA 2.5",
+    "",
+    "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/ScriabinA/O16/scriabine-op16-no3",
+    "https://www.mutopiaproject.org/ftp/ScriabinA/O16/scriabine-op16-no3/scriabine-op16-no3-a4.pdf"
+   ],
+   [
+    "Mutopia · Philippe Hézaine · CC BY-SA 2.5",
+    "",
+    "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/ScriabinA/O16/scriabine-op16-no5",
+    "https://www.mutopiaproject.org/ftp/ScriabinA/O16/scriabine-op16-no5/scriabine-op16-no5-a4.pdf"
+   ]
+  ]
+ },
+ "scriabin-prelude-op-59-no-1": {
+  "score": [
+   "Mutopia · Federico Bruni · Public Domain",
+   "",
+   "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/ScriabinA/O59/prelude",
+   "https://www.mutopiaproject.org/ftp/ScriabinA/O59/prelude/prelude-a4.pdf"
+  ]
+ }
+}
