@@ -294,6 +294,11 @@
 
 /* Inline directory search */
 .ms-bar{display:flex;align-items:center;gap:10px;background:light-dark(#e3e9e9,#141c1b);border:1px solid light-dark(#b5bdb3,#3e4944);padding:8px 12px;margin:0 0 22px;transition:border-color .15s}
+.ms-bar-compact{height:34px;padding:0 10px;margin:0;border-radius:7px;gap:8px;border-color:light-dark(#b5bdb3,#36413d)}
+.ms-bar-compact .ms-input{font-size:13.5px;padding:0}
+.ms-bar-compact svg{width:14px;height:14px}
+.ms-bar-compact .ms-clear{font-size:16px;padding:0 3px}
+.ms-bar-compact .ms-kbd{font-size:10.5px;padding:2px 5px}
 .ms-bar:focus-within{border-color:var(--gold,light-dark(#836b26,#e9ce80))}
 .ms-bar svg{flex:none;color:var(--muted,light-dark(#4c554e,#b4beb6))}
 .ms-input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink,light-dark(#2e2c1c,#efede0));font:15.5px/1.35 "Instrument Sans",system-ui,sans-serif;padding:4px 0;outline:none}
@@ -606,19 +611,22 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
         return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
     }
 
-    // Mode 1: Inline search on music/index.html
-    function mountInline(mount) {
+    // Mode 1: Inline search on music/index.html (bar in thin topbar, results in main)
+    function mountInline(barMount, resultsMount) {
         const composersGrid = document.getElementById('composers');
         const otherCollections = document.getElementById('other-collections');
+        const compact = Boolean(resultsMount && resultsMount !== barMount);
 
         const bar = document.createElement('div');
-        bar.className = 'ms-bar';
+        bar.className = compact ? 'ms-bar ms-bar-compact' : 'ms-bar';
         bar.setAttribute('role', 'search');
 
         const input = document.createElement('input');
         input.type = 'search';
         input.className = 'ms-input';
-        input.placeholder = 'Search composers and works… (Moonlight, Nocturne, BWV 988, Dvořák)';
+        input.placeholder = compact
+            ? 'Search composers and works…'
+            : 'Search composers and works… (Moonlight, Nocturne, BWV 988, Dvořák)';
         input.setAttribute('aria-label', 'Search all composers and works');
         input.autocomplete = 'off';
         input.spellcheck = false;
@@ -642,14 +650,28 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
         kbd.textContent = '/';
         kbd.title = 'Press / to search';
 
-        bar.append(searchIconSvg(), input, sheetBtn, clearBtn, kbd);
+        if (compact) {
+            bar.append(searchIconSvg(), input, clearBtn, kbd);
+        } else {
+            bar.append(searchIconSvg(), input, sheetBtn, clearBtn, kbd);
+        }
 
         const results = document.createElement('div');
         results.id = 'search-results';
         results.setAttribute('aria-live', 'polite');
         results.hidden = true;
 
-        mount.append(bar, results);
+        if (compact) {
+            barMount.append(bar);
+            const filterRow = document.createElement('div');
+            filterRow.style.cssText = 'display:flex;align-items:center;gap:10px;margin:0 0 14px';
+            filterRow.append(sheetBtn);
+            filterRow.hidden = true;
+            resultsMount.append(filterRow, results);
+            barMount._filterRow = filterRow;
+        } else {
+            barMount.append(bar, results);
+        }
 
         let sheetOnly = false;
         let cachedIndex = null;
@@ -689,12 +711,14 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
 
             if (!active) {
                 results.hidden = true;
+                if (barMount._filterRow) barMount._filterRow.hidden = true;
                 if (composersGrid) composersGrid.hidden = false;
                 if (otherCollections) otherCollections.hidden = false;
                 return;
             }
             if (composersGrid) composersGrid.hidden = true;
             if (otherCollections) otherCollections.hidden = true;
+            if (barMount._filterRow) barMount._filterRow.hidden = false;
             results.hidden = false;
 
             if (!cachedIndex) {
@@ -702,7 +726,9 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
                 loadIndex()
                     .then((idx) => {
                         cachedIndex = idx;
-                        input.placeholder = `Search ${idx.composers.length} composers and ${idx.pieces.length} works… (Moonlight, Nocturne, BWV 988, Dvořák)`;
+                        if (!compact) {
+                            input.placeholder = `Search ${idx.composers.length} composers and ${idx.pieces.length} works… (Moonlight, Nocturne, BWV 988, Dvořák)`;
+                        }
                         update(true);
                     })
                     .catch((err) => {
@@ -718,7 +744,9 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
             loadIndex()
                 .then((idx) => {
                     cachedIndex = idx;
-                    input.placeholder = `Search ${idx.composers.length} composers and ${idx.pieces.length} works… (Moonlight, Nocturne, BWV 988, Dvořák)`;
+                    if (!compact) {
+                        input.placeholder = `Search ${idx.composers.length} composers and ${idx.pieces.length} works… (Moonlight, Nocturne, BWV 988, Dvořák)`;
+                    }
                 })
                 .catch(() => {});
         };
@@ -939,8 +967,11 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
     }
 
     injectStyles();
+    const inlineBarMount = document.getElementById('music-search-bar');
     const inlineMount = document.getElementById('music-search');
-    if (inlineMount) {
+    if (inlineBarMount) {
+        mountInline(inlineBarMount, inlineMount || inlineBarMount);
+    } else if (inlineMount) {
         mountInline(inlineMount);
     } else {
         mountPalette();
