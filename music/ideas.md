@@ -1,53 +1,44 @@
 # Music Ideas
 
-Feature ideas and quality roadmap tailored to the Wishware music catalog (964 timed, multi-voice scores, 335 synced engraved editions, and offline sampled playback across 36 composers; repertoire gaps tracked separately in [catalog-gaps.md](catalog-gaps.md)).
+Living backlog of not-yet-implemented features and catalog improvements for the Wishware music catalog (964 timed, multi-voice scores, 335 synced engraved editions, and offline sampled playback across 36 composers; repertoire gaps tracked in [catalog-gaps.md](catalog-gaps.md)).
 
-## Implemented
+## Up Next (Active Queue)
 
-### Live Keyboard & Harmony Lens (`piece.html`)
-- **Status:** Implemented
-- **Idea:** An optional toggleable panel below the piano roll in `piece.html` showing a compact 88-key keyboard (keys lighting up in voice colors as notes strike, with register markers and live chord readout) paired with a live Circle of Fifths pitch-class wheel. Using the key signature from `measures.js`, the wheel highlights the 7 diatonic notes of the current key as a contiguous arc and draws the active harmonic polygon + recent 2-beat trail so modulations, chromaticism, and whole-tone passages become visible in real time (and while scrubbing).
+### 1. “Drop the Needle” Listening Quiz
+- **Status:** Queued
+- **Idea:** A static listening quiz (`music/quiz.html`) using `popularity.js` for *Famous / Standard / Deep Cuts* difficulty tiers. Plays an 8–12 second sampled excerpt while drawing an anonymized animated piano roll and asks the player to guess the composer or piece. On reveal, shows the piece's brief and a direct link into `piece.html` at that exact beat.
 
-### Composer Timeline & Sound Map (`atlas.html`)
-- **Status:** Implemented
-- **Idea:** An exploratory overview page pairing two views of the entire catalog:
-  1. An interactive **lifespan timeline** (1653–1953) showing all 36 composers, overlapping contemporaries at any scrubbed year, and click-to-filter integration with the map below.
-  2. A **964-piece 2D Sound Map** plotted from build-time score metrics (`music/build.js` → `music/composers/atlas.js`): note density, chromaticism, pitch span, mean pitch, duration, and composer birth year—with preset views, search/composer/sheet-music filters, on-demand previews, and direct links into `piece.html`.
+### 2. Transposition-Invariant Melodic Motif Search
+- **Status:** Queued
+- **Idea:** Pre-index upper-voice semitone-interval sequences across all 964 works in `music/build.js` into a compact static search index. Let listeners tap a few notes on a small on-screen keyboard (or pick famous seeds like `B–A–C–H`, *Dies Irae*, or Beethoven's Fifth) to find matching melodic contours across composers regardless of key, and jump straight to the matching measure in `piece.html`.
 
-### Global Search & Unified Header (`search.js`)
-- **Status:** Implemented
-- **Idea:** Diacritic-, accidental-, and opus-forgiving search across all 36 composers and 964 works powered by `composers/atlas.js`, embedded inline in the thin sticky topbar on `index.html` and as a centered `/` / `Cmd+K` quick-jump palette on `composer.html`, `piece.html`, `works.html`, and `atlas.html`.
+### 3. Sheet Music Coverage on the Top 25 & New Additions
+- **Status:** Queued
+- **Idea:** 16 of the Top 25 works currently lack synchronized sheet music (including *Canon in D*, *Clair de lune*, *Rondo alla turca*, *La campanella*, *Liebestraum No. 3*, and *The Entertainer*), along with newly added cornerstones (*Goldberg Variations*, *WTC Book II*, and the 28 new Chopin First Editions). Run `engrave.py` against Mutopia PDFs and `typeset.py` (Verovio) against Humdrum `.krn` sources to close the highest-visibility engraving gaps.
 
-### All Works Ordered by Popularity with Live 10s Piano Rolls (`works.html`)
-- **Status:** Implemented
-- **Idea:** A single browsable list of all 964 works ordered by subjective popularity (`catalog/popularity.js`), with text filtering, era/composer/sheet-music filters, alternate sorts, real 10-second Salamander/ensemble sampled audio previews, an expanding progress arc in the play circle, and live animated 10-second piano rolls (`composers/rolls.js`).
-
-### Automatic Piano Voicing & Top-50 Score Upgrades (`voicing.js`)
-- **Status:** Implemented
-- **Idea:** Added `music/voicing.js` (used by both `piece.html` and `works.html`) to normalize flat-velocity solo piano scores (fixing flat-127 hammering in *Moonlight Sonata*, *Ave Maria*, and *Brahms's Lullaby*) with deterministic melody-over-accompaniment voicing, bass warmth, repeated-note softening, and gentle phrasing while preserving authentic dynamics on expressive scores and non-piano ensembles. Upgraded *Haydn's Surprise Symphony* (complete 5:53 movement), *Haydn's Emperor's Hymn* (complete 8:42 Op. 76/3 theme & variations), *Handel's Hallelujah Chorus* (complete 3:08), and *Holst's Thaxted* (full harmonization).
-
-### Clickable Piano Roll, Audible Drag-Scrub, Clickable Sheet Music & A–B Loop (`piece.html` + `player.js`)
-- **Status:** Implemented
-- **Idea:** Click anywhere on the piano roll or any printed sheet-music measure to seek immediately; click and drag forward or backward across the piano roll to scrub live sampled audio at whatever speed the pointer moves; set an A–B practice loop via `Loop A–B` (or `[` / `]` / `L`), Shift-drag on the piano roll, or Shift-click on sheet-music measures, with visual loop overlays on both the roll and staff.
-
-## Backlog
-
-### 1. Sheet Music Coverage on the Top 25 & New Additions
-- **Status:** Idea
-- **Idea:** 16 of the Top 25 works currently lack synchronized sheet music (including *Canon in D*, *Clair de lune*, *Rondo alla turca*, *La campanella*, *Liebestraum No. 3*, and *The Entertainer*), along with newly added cornerstones (*Goldberg Variations*, *WTC Book II*, and the 28 new Chopin First Editions). Run `engrave.py` against existing Mutopia PDFs and `typeset.py` (Verovio) against Humdrum `.krn` sources to close the highest-visibility engraving gaps.
-
-### 2. Sampled Previews in Music Atlas & Continuous Playback
-- **Status:** Idea
-- **Idea:** Upgrade `atlas.html` Sound Map previews from the 4-second triangle-wave synth to the shared 10-second sampled instrument engine used in `works.html`, and add optional continuous / auto-advance playback across multi-movement sonatas or filtered lists.
-
-### 3. “Drop the Needle” Listening Game
-- **Status:** Idea
-- **Idea:** A static listening quiz (`music/quiz.html` or under `games/`) that uses `popularity.js` for *Famous / Standard / Deep Cuts* difficulty tiers, plays an 8–12 second sampled excerpt while drawing an anonymized animated piano roll, and asks the player to guess the composer or piece. On reveal, show the piece's brief and a direct link into `piece.html` at that exact beat.
-
-### 4. Transposition-Invariant Motif Search
-- **Status:** Idea
-- **Idea:** Pre-index upper-voice semitone-interval sequences across all works in `music/build.js` into a compact static search index. Let listeners tap a few notes on a small on-screen keyboard (or pick famous seeds like `B–A–C–H` or *Dies Irae*) to find matching melodic contours across composers regardless of key, and jump directly to the matching measure in `piece.html`.
-
-### 5. Remaining Repertoire Gaps
-- **Status:** Tracked in [catalog-gaps.md](catalog-gaps.md)
+### 4. Remaining Repertoire Gaps
+- **Status:** Queued (details in [catalog-gaps.md](catalog-gaps.md))
 - **Idea:** Add missing key composers (Clara Schumann, Fanny Mendelssohn, solo-piano Gabriel Fauré, Henry Purcell, Antonio Vivaldi, Camille Saint-Saëns) and remaining solo cornerstones (Beethoven *Diabelli* / *Eroica* Variations, Schubert D. 958 & D. 959, Mendelssohn *Variations sérieuses*, Schumann *Carnaval* & *Fantasie Op. 17*, Debussy *Images* & *L'Isle joyeuse*, Rachmaninoff *Moments musicaux*).
+
+## Later / Parking Lot
+
+### Continuous Playback, Radio Mode & Atlas Sampled Previews
+- **Status:** Idea
+- **Idea:** Optional auto-advance through multi-movement works in `piece.html`, shuffle/radio mode through filtered lists in `works.html`, and upgrading `atlas.html` Sound Map previews from the 4-second synth to the shared 10-second sampled instrument engine.
+
+### Web MIDI & Computer Keyboard Play-Along
+- **Status:** Idea
+- **Idea:** Connect Web MIDI input (or computer keyboard keys) to the 88-key lens in `lens.js` and the Salamander grand piano samples so listeners can play along with a slowed-down A–B loop or test harmonies live.
+
+---
+
+## Recently Implemented (Archive)
+
+- **Piano roll zoom & hover inspection** (`player.js`, `piece.html`) — Trackpad/touch pinch, `Ctrl`/`Alt`+scroll, `+`/`-`/`0` shortcuts, floating `− 1× +` zoom pill, key-signature-aware note pitch/voice/measure hover pill, subtle vertical crosshair, and hovered-note highlight ring.
+- **Native vector optical-glass piano roll & 2× supersampling** (`player.js`, `piece.html`) — Translucent opacity-driven shine, tapering sustain ribbons, nearest-pitch chord transitions, `C` octave labels, speed-up options (`0.5×`–`2×`), and Pointer Lock infinite drag-scrubbing.
+- **Clickable piano roll, clickable sheet music & A–B practice loop** (`player.js`, `piece.html`).
+- **Automatic piano voicing & Top-50 score upgrades** (`voicing.js`, Haydn *Surprise* & *Emperor's Hymn*, Handel *Hallelujah Chorus*, Holst *Thaxted*).
+- **All Works ordered by popularity with live 10s sampled audio & piano rolls** (`works.html`, `catalog/popularity.js`, `composers/rolls.js`).
+- **Global search & unified sticky header** (`search.js`).
+- **Composer timeline & 964-piece 2D Sound Map** (`atlas.html`).
+- **Live 88-key keyboard & Circle of Fifths harmony lens** (`lens.js`).
