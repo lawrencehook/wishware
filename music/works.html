@@ -32,7 +32,7 @@ main.works-page{max-width:1180px}
 .reset-btn:hover{border-color:var(--gold);color:var(--ink)}
 
 .works-list{margin-top:16px;border-top:1px solid var(--rule)}
-.w-row{display:grid;grid-template-columns:52px 36px minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 8px;border-bottom:1px solid var(--rule);transition:background .1s}
+.w-row{display:grid;grid-template-columns:50px 36px minmax(0,1fr) minmax(150px,240px) auto;align-items:center;gap:12px;padding:11px 8px;border-bottom:1px solid var(--rule);transition:background .1s}
 .w-row:hover{background:light-dark(rgba(131,107,38,.06),rgba(233,206,128,.06))}
 .w-row.is-playing{background:light-dark(rgba(131,107,38,.11),rgba(233,206,128,.10))}
 .w-rank{font:600 13px/1 ui-monospace,monospace;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;padding-right:4px}
@@ -57,6 +57,11 @@ main.works-page{max-width:1180px}
 .w-link:hover .w-title{color:var(--gold)}
 .w-title{font:normal 19px/1.2 Georgia,serif;letter-spacing:-.025em;color:var(--ink)}
 .w-sub{font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-roll-wrap{position:relative;width:100%;height:42px;border-radius:5px;border:1px solid light-dark(rgba(46,44,28,.10),rgba(239,237,224,.09));background:light-dark(rgba(46,44,28,.035),rgba(239,237,224,.03));overflow:hidden;cursor:pointer;transition:border-color .15s,background .15s}
+.w-roll-wrap:hover{border-color:light-dark(rgba(131,107,38,.45),rgba(233,206,128,.45))}
+.w-row.is-playing .w-roll-wrap{border-color:var(--gold);background:light-dark(rgba(131,107,38,.05),rgba(233,206,128,.045))}
+canvas.w-roll{display:block;width:100%;height:100%}
+html[data-theme="light"] canvas.w-roll{filter:none}
 .w-aside{display:flex;align-items:center;gap:10px;flex:none;font:12px/1 ui-monospace,monospace;color:var(--muted);font-variant-numeric:tabular-nums}
 .w-sheet{font:10px/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:3px 6px;border:1px solid var(--gold);color:var(--gold)}
 .w-year{min-width:34px;text-align:right}
@@ -69,9 +74,10 @@ main.works-page{max-width:1180px}
 .method-note{margin-top:22px;font-size:12.5px;color:var(--muted);max-width:78ch;line-height:1.5}
 
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-@media(max-width:680px){
+@media(max-width:760px){
   .ctrl input[type="search"]{width:100%}
   .w-row{grid-template-columns:38px 34px minmax(0,1fr);gap:8px;padding:10px 4px}
+  .w-roll-wrap{grid-column:3;height:36px;margin-top:2px}
   .w-aside{grid-column:3;justify-content:flex-start;margin-top:2px}
   .w-play{width:32px;height:32px}
   .w-title{font-size:17px}
@@ -288,6 +294,161 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     const decodedBuffers = new Map();
     const scoreCache = new Map();
 
+    // 10-second inline piano roll renderer (static from composers/rolls.js, live-upgraded from notes.js during playback)
+    const DARK_VOICES = ['#e9ce80', '#8acfc3', '#d9a8c1', '#a6b7eb', '#e8a17b', '#b5c888', '#d1b2ff'];
+    const LIGHT_VOICES = ['#9c7518', '#1f7a6c', '#a34474', '#3c5cb8', '#b8562b', '#527323', '#7a4ec2'];
+    const parsedRolls = new Map();
+    let rollsLoaded = false;
+    let liveRollData = null;
+
+    function getStaticRoll(idx) {
+        if (!rollsLoaded || typeof MUSIC_ROLLS === 'undefined') return null;
+        if (parsedRolls.has(idx)) return parsedRolls.get(idx);
+        const flat = MUSIC_ROLLS[idx];
+        if (!flat || flat.length < 5) return null;
+        const span = Math.max(1.2, flat[0] / 20);
+        const notes = [];
+        let lo = 127, hi = 0;
+        for (let i = 1; i + 3 < flat.length; i += 4) {
+            const rel = flat[i] / 20;
+            const pitch = flat[i + 1];
+            const dur = flat[i + 2] / 20;
+            const voice = flat[i + 3];
+            if (pitch < lo) lo = pitch;
+            if (pitch > hi) hi = pitch;
+            notes.push([rel, pitch, dur, voice]);
+        }
+        const parsed = { span, lo, hi, notes };
+        parsedRolls.set(idx, parsed);
+        return parsed;
+    }
+
+    function drawRoll(canvas, roll, playTime) {
+        if (!canvas || !roll || !roll.notes.length) return;
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (!w || !h) return;
+        const dpr = window.devicePixelRatio || 1;
+        const pw = Math.round(w * dpr);
+        const ph = Math.round(h * dpr);
+        if (canvas.width !== pw || canvas.height !== ph) {
+            canvas.width = pw;
+            canvas.height = ph;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const light = isLight();
+        const colors = light ? LIGHT_VOICES : DARK_VOICES;
+        const gold = light ? '#836b26' : '#e9ce80';
+        const padX = 4;
+        const padY = 4;
+        const innerW = Math.max(10, w - padX * 2);
+        const innerH = Math.max(8, h - padY * 2);
+        const span = roll.span;
+        const range = Math.max(12, roll.hi - roll.lo);
+        const mid = (roll.lo + roll.hi) / 2;
+        const lo = mid - range / 2;
+        const barH = Math.max(2, Math.min(3.8, innerH / Math.max(10, range * 0.55)));
+
+        const isPlaying = playTime != null && playTime >= 0;
+        let playX = 0;
+        if (isPlaying) {
+            const frac = Math.max(0, Math.min(1, playTime / span));
+            playX = padX + frac * innerW;
+            ctx.fillStyle = light ? 'rgba(131,107,38,0.10)' : 'rgba(233,206,128,0.09)';
+            ctx.fillRect(0, 0, playX, h);
+        }
+
+        const activeNotes = [];
+        for (let i = 0; i < roll.notes.length; i++) {
+            const n = roll.notes[i];
+            const rel = n[0], pitch = n[1], dur = n[2], voice = n[3];
+            const x = padX + (rel / span) * innerW;
+            const nw = Math.max(2, (dur / span) * innerW);
+            const y = padY + (1 - (pitch - lo) / range) * (innerH - barH);
+            const color = colors[voice % colors.length];
+
+            if (isPlaying && rel <= playTime && rel + Math.max(0.08, dur) >= playTime) {
+                activeNotes.push([x, y, nw, color]);
+                continue;
+            }
+            ctx.globalAlpha = !isPlaying ? 0.72 : (rel + dur < playTime ? 0.34 : 0.62);
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.roundRect(x, y, nw, barH, 1.2);
+            ctx.fill();
+        }
+
+        if (activeNotes.length) {
+            ctx.save();
+            ctx.globalAlpha = 1;
+            ctx.shadowBlur = light ? 4 : 7;
+            for (const [x, y, nw, color] of activeNotes) {
+                ctx.fillStyle = color;
+                ctx.shadowColor = color;
+                ctx.beginPath();
+                ctx.roundRect(x, y - 0.7, Math.max(3, nw), barH + 1.4, 1.5);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        if (isPlaying) {
+            ctx.globalAlpha = 1;
+            ctx.strokeStyle = gold;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(playX, 0);
+            ctx.lineTo(playX, h);
+            ctx.stroke();
+            ctx.fillStyle = gold;
+            ctx.beginPath();
+            ctx.arc(playX, 2.5, 2, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    function drawRowRoll(canvas) {
+        if (!canvas) return;
+        const idx = Number(canvas.dataset.idx);
+        if (idx === playingIdx && audioCtx) {
+            const elapsed = Math.max(0, Math.min(playDuration, audioCtx.currentTime - playStartAt));
+            drawRoll(canvas, liveRollData || getStaticRoll(idx), elapsed);
+        } else {
+            drawRoll(canvas, getStaticRoll(idx), null);
+        }
+    }
+
+    const rollObserver = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+            if (e.isIntersecting) {
+                drawRowRoll(e.target);
+                e.target.dataset.visible = '1';
+            } else {
+                delete e.target.dataset.visible;
+            }
+        }
+    }, { rootMargin: '140px 0px' });
+
+    function redrawVisibleRolls() {
+        for (const c of listEl.querySelectorAll('canvas.w-roll[data-visible="1"]')) {
+            drawRowRoll(c);
+        }
+    }
+
+    // Load 10-second piano-roll thumbnails asynchronously right after initial paint
+    const rollScript = document.createElement('script');
+    rollScript.src = 'composers/rolls.js';
+    rollScript.async = true;
+    rollScript.onload = () => {
+        rollsLoaded = true;
+        redrawVisibleRolls();
+    };
+    document.head.append(rollScript);
+
     let audioCtx = null;
     let limiterNode = null;
     let previewGain = null;
@@ -432,11 +593,16 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
             arcRaf = null;
             return;
         }
-        const frac = Math.max(0, Math.min(1, (audioCtx.currentTime - playStartAt) / playDuration));
+        const elapsed = Math.max(0, audioCtx.currentTime - playStartAt);
+        const frac = Math.max(0, Math.min(1, elapsed / playDuration));
         const btn = listEl.querySelector(`.w-play[data-idx="${playingIdx}"]`);
         if (btn) {
             const arc = btn.querySelector('.w-arc');
             if (arc) arc.setAttribute('stroke-dashoffset', (ARC_CIRC * (1 - frac)).toFixed(2));
+        }
+        const canvas = listEl.querySelector(`canvas.w-roll[data-idx="${playingIdx}"]`);
+        if (canvas) {
+            drawRoll(canvas, liveRollData || getStaticRoll(playingIdx), Math.min(playDuration, elapsed));
         }
         if (frac < 1) {
             arcRaf = requestAnimationFrame(tickArc);
@@ -447,12 +613,14 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 
     function stopPreview() {
         playReqId++;
+        const prevIdx = playingIdx;
         if (stopTimer) { clearTimeout(stopTimer); stopTimer = null; }
         if (arcRaf) { cancelAnimationFrame(arcRaf); arcRaf = null; }
         const oldGain = previewGain;
         const oldSources = activeSources;
         previewGain = null;
         activeSources = [];
+        liveRollData = null;
         if (oldGain && audioCtx) {
             const now = audioCtx.currentTime;
             try {
@@ -471,6 +639,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         loadingIdx = null;
         audioStatusEl.textContent = '';
         updatePlayButtons();
+        if (prevIdx !== null) {
+            const prevCanvas = listEl.querySelector(`canvas.w-roll[data-idx="${prevIdx}"]`);
+            if (prevCanvas) drawRoll(prevCanvas, getStaticRoll(prevIdx), null);
+        }
     }
 
     async function togglePreview(item) {
@@ -501,9 +673,13 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
             if (!Number.isFinite(t0)) t0 = 0;
 
             const voiceInsts = mvt.voices?.instruments || null;
+            const voiceHands = [...new Set(mvt.notes.map((n) => n[3]))].sort((a, b) => a - b);
+            const handColorMap = new Map(voiceHands.map((h, vi) => [h, vi]));
             const neededLibs = new Set(['piano']);
             const windowNotes = [];
+            const liveNotes = [];
             let maxNoteEnd = 0;
+            let liveLo = 127, liveHi = 0;
 
             for (const [sec, pitch, len, hand, vel] of mvt.notes) {
                 const rel = sec - t0;
@@ -513,7 +689,11 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
                 neededLibs.add(lib);
                 const clippedLen = Math.min(len, PREVIEW_SECONDS - rel);
                 if (rel + clippedLen > maxNoteEnd) maxNoteEnd = rel + clippedLen;
-                windowNotes.push([rel, pitch, Math.max(0.05, clippedLen), inst, (vel ?? 82) / 100]);
+                if (pitch < liveLo) liveLo = pitch;
+                if (pitch > liveHi) liveHi = pitch;
+                const safeLen = Math.max(0.05, clippedLen);
+                windowNotes.push([rel, pitch, safeLen, inst, (vel ?? 82) / 100]);
+                liveNotes.push([rel, pitch, safeLen, handColorMap.get(hand) ?? 0]);
             }
             if (!windowNotes.length) {
                 stopPreview();
@@ -596,6 +776,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
             playingIdx = item.idx;
             playStartAt = startAt;
             playDuration = dur;
+            liveRollData = { span: dur, lo: liveLo, hi: liveHi, notes: liveNotes };
             audioStatusEl.textContent = `Auditioning: ${item.comp.short} — ${item.title}`;
             updatePlayButtons();
             arcRaf = requestAnimationFrame(tickArc);
@@ -681,6 +862,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
             : `Showing ${shown} of ${filtered.length} matching works (out of ${items.length})`;
 
         listEl.replaceChildren();
+        rollObserver.disconnect();
         if (!filtered.length) {
             const msg = document.createElement('div');
             msg.className = 'empty-msg';
@@ -736,6 +918,16 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 
             main.append(compRow, workLink);
 
+            const rollWrap = document.createElement('div');
+            rollWrap.className = 'w-roll-wrap';
+            rollWrap.title = `Click to audition ${w.title} (10s)`;
+            rollWrap.addEventListener('click', () => togglePreview(w));
+            const rollCanvas = document.createElement('canvas');
+            rollCanvas.className = 'w-roll';
+            rollCanvas.dataset.idx = String(w.idx);
+            rollCanvas.setAttribute('aria-hidden', 'true');
+            rollWrap.append(rollCanvas);
+
             const aside = document.createElement('div');
             aside.className = 'w-aside';
             if (w.hasSheet) {
@@ -753,10 +945,11 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
             dur.textContent = w.clock;
             aside.append(yr, dur);
 
-            row.append(rank, playBtn, main, aside);
+            row.append(rank, playBtn, main, rollWrap, aside);
             frag.append(row);
         }
         listEl.append(frag);
+        for (const c of listEl.querySelectorAll('canvas.w-roll')) rollObserver.observe(c);
 
         pagerEl.replaceChildren();
         if (shown < filtered.length) {
@@ -823,7 +1016,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         sheetOnlyInput.checked = true;
     }
 
-    new MutationObserver(syncEraColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    new MutationObserver(() => { syncEraColors(); redrawVisibleRolls(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    new ResizeObserver(redrawVisibleRolls).observe(listEl);
     window.addEventListener('pagehide', stopPreview);
 
     syncEraColors();
