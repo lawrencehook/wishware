@@ -207,8 +207,8 @@ function pump() {
             if (duration <= 0 || !enabled[groups[voice]]) continue;
             const fadeIn = bowOverlap(notes[index - 1], n, voice);
             const fadeOut = bowOverlap(n, notes[index + 1], voice);
-            for (const pitch of n.pitches) {
-                sound(pitch, when, duration, when - onset, instruments[voice], n.level ?? 1, fadeIn, fadeOut);
+            for (let k = 0; k < n.pitches.length; k++) {
+                sound(n.pitches[k], when, duration, when - onset, instruments[voice], n.levels?.[k] ?? n.level ?? 1, fadeIn, fadeOut);
             }
         }
     });

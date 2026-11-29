@@ -2394,7 +2394,15 @@
  "handel-hallelujah-chorus": [
   {
    "name": "Hallelujah Chorus",
-   "midi": "https://vivace-music.org/library/hallelujah-chorus-messiah-handel-piano/musicxml/hallelujah-chorus-messiah-handel.mxl"
+   "midi": "https://www.mutopiaproject.org/ftp/HandelGF/hallelujah/hallelujah-mids.zip#combined-score.mid",
+   "upper": [
+    0,
+    2,
+    4,
+    5,
+    8,
+    9
+   ]
   }
  ],
  "handel-arrival-of-the-queen-of-sheba": [
@@ -2583,8 +2591,12 @@
  ],
  "haydn-emperor-hymn": [
   {
-   "name": "Emperor’s Hymn",
-   "midi": "https://vivace-music.org/library/das-lied-der-deutschen-haydn-easy-piano/musicxml/das-lied-der-deutschen-haydn.mxl"
+   "name": "Emperor’s Hymn (Poco adagio; cantabile)",
+   "midi": "https://www.mutopiaproject.org/ftp/HaydnFJ/O76/op76-n3/op76-n3-mids.zip#score-1.mid",
+   "upper": [
+    0,
+    1
+   ]
   }
  ],
  "haydn-surprise-symphony-andante": [
@@ -2838,7 +2850,12 @@
  "holst-i-vow-to-thee-my-country": [
   {
    "name": "I Vow to Thee, My Country",
-   "midi": "https://vivace-music.org/library/jupiter-thaxted-theme-holst-easy-piano/musicxml/jupiter-thaxted-theme-holst.mxl"
+   "midi": "https://www.mutopiaproject.org/ftp/HolstGT/Thaxted/Thaxted.mid",
+   "speed": 0.78,
+   "upper": [
+    0,
+    2
+   ]
   }
  ],
  "holst-jupiter": [

@@ -18,7 +18,7 @@ module.exports = {
         {
             title: 'Hymns and carols',
             rows: [
-                ['holst-i-vow-to-thee-my-country', 'I Vow to Thee, My Country', '“Thaxted”, the hymn from Jupiter · simplified'],
+                ['holst-i-vow-to-thee-my-country', 'I Vow to Thee, My Country', '“Thaxted”, the hymn from Jupiter · harmonized for voice and piano'],
                 ['holst-in-the-bleak-midwinter', 'In the Bleak Midwinter', '“Cranham” · carol, arranged for piano'],
             ],
         },
