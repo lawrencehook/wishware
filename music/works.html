@@ -13,13 +13,15 @@ main.works-page{max-width:1180px}
 .atlas-link:hover{border-color:var(--gold)}
 .works-sub{margin:8px 0 0;color:var(--muted);font-size:14px}
 
-.controls-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin:0 0 12px}
-.era-bar,.filter-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
-.era-chip,.sheet-chip{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--rule);color:var(--muted);font:12.5px/1 "Instrument Sans",system-ui,sans-serif;padding:7px 10px;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
-.era-chip:hover,.sheet-chip:hover{border-color:var(--gold);color:var(--ink)}
-.era-chip[aria-pressed="true"],.sheet-chip[aria-pressed="true"]{border-color:var(--gold);background:light-dark(rgba(131,107,38,.09),rgba(233,206,128,.1));color:var(--gold)}
+.controls-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 12px}
+.filter-input{flex:1 1 220px;min-width:160px;background:light-dark(#e3e9e9,#141c1b);color:var(--ink);border:1px solid var(--rule);font:13.5px "Instrument Sans",system-ui,sans-serif;padding:7px 11px}
+.filter-input::placeholder{color:var(--muted);opacity:.85}
+.filter-input:focus{border-color:var(--gold);outline:none}
+.sheet-chip{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--rule);color:var(--muted);font:12.5px/1 "Instrument Sans",system-ui,sans-serif;padding:8px 11px;cursor:pointer;transition:border-color .15s,color .15s,background .15s;white-space:nowrap}
+.sheet-chip:hover{border-color:var(--gold);color:var(--ink)}
+.sheet-chip[aria-pressed="true"]{border-color:var(--gold);background:light-dark(rgba(131,107,38,.09),rgba(233,206,128,.1));color:var(--gold)}
 .era-dot{width:7px;height:7px;border-radius:50%;flex:none}
-.ctrl-select{background:transparent;color:var(--ink);border:1px solid var(--rule);font:12.5px "Instrument Sans",system-ui,sans-serif;padding:6px 8px;cursor:pointer}
+.ctrl-select{background:transparent;color:var(--ink);border:1px solid var(--rule);font:12.5px "Instrument Sans",system-ui,sans-serif;padding:7px 9px;cursor:pointer}
 .ctrl-select option{background:light-dark(#ecf0f2,#141c1b);color:var(--ink)}
 .ctrl-select:hover,.ctrl-select:focus{border-color:var(--gold);outline:none}
 .reset-btn{background:none;border:0;padding:4px 2px;color:var(--gold);font:12.5px "Instrument Sans",system-ui,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
@@ -91,24 +93,22 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 </header>
 
 <div class="controls-row">
-  <div class="era-bar" id="era-bar" role="group" aria-label="Filter by era"></div>
-  <div class="filter-group">
-    <select id="sort-select" class="ctrl-select" aria-label="Sort works">
-      <option value="popular">Popular</option>
-      <option value="deep">Deepest cuts</option>
-      <option value="oldest">Oldest</option>
-      <option value="newest">Newest</option>
-      <option value="shortest">Shortest</option>
-      <option value="longest">Longest</option>
-      <option value="title">Title (A–Z)</option>
-      <option value="composer">Composer</option>
-    </select>
-    <select id="composer-select" class="ctrl-select" aria-label="Filter by composer">
-      <option value="">All composers</option>
-    </select>
-    <button type="button" id="sheet-only" class="sheet-chip" aria-pressed="false">Sheet music</button>
-    <button type="button" class="reset-btn" id="reset-btn" hidden>Reset</button>
-  </div>
+  <input id="filter-input" class="filter-input" type="search" placeholder="Filter by title, composer, opus, key…" aria-label="Filter works" autocomplete="off" spellcheck="false">
+  <select id="sort-select" class="ctrl-select" aria-label="Sort works">
+    <option value="popular">Most popular</option>
+    <option value="least">Least popular</option>
+    <option value="oldest">Oldest</option>
+    <option value="newest">Newest</option>
+    <option value="shortest">Shortest</option>
+    <option value="longest">Longest</option>
+    <option value="title">Title (A–Z)</option>
+    <option value="composer">Composer</option>
+  </select>
+  <select id="composer-select" class="ctrl-select" aria-label="Filter by composer">
+    <option value="">All composers</option>
+  </select>
+  <button type="button" id="sheet-only" class="sheet-chip" aria-pressed="false">Sheet music</button>
+  <button type="button" class="reset-btn" id="reset-btn" hidden>Reset</button>
 </div>
 
 <div class="status-line">
@@ -196,7 +196,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     const subEl = document.getElementById('works-sub');
     subEl.textContent = `${items.length} works across ${composers.length} composers · popularity is approximate and subjective.`;
 
-    const eraBar = document.getElementById('era-bar');
+    const filterInput = document.getElementById('filter-input');
     const sortSelect = document.getElementById('sort-select');
     const composerSelect = document.getElementById('composer-select');
     const sheetOnlyBtn = document.getElementById('sheet-only');
@@ -217,39 +217,11 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 
     const state = {
         sort: 'popular',
-        era: '',
         composer: '',
         q: '',
         sheetOnly: false,
         limit: PAGE_SIZE,
     };
-
-    // Era chips
-    const eraChips = [];
-    function makeEraChip(eraVal, label) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'era-chip';
-        btn.setAttribute('aria-pressed', String(state.era === eraVal));
-        if (eraVal) {
-            const dot = document.createElement('span');
-            dot.className = 'era-dot';
-            dot.dataset.era = eraVal;
-            btn.append(dot);
-        }
-        const span = document.createElement('span');
-        span.textContent = label;
-        btn.append(span);
-        btn.addEventListener('click', () => {
-            state.era = state.era === eraVal ? '' : eraVal;
-            state.limit = PAGE_SIZE;
-            render();
-        });
-        eraBar.append(btn);
-        eraChips.push({ btn, eraVal });
-    }
-    makeEraChip('', 'All');
-    for (const era of ERAS) makeEraChip(era, era);
 
     function syncEraColors() {
         const palette = ERA_COLORS[isLight() ? 'light' : 'dark'];
@@ -779,7 +751,6 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     function getFilteredAndSorted() {
         const toks = norm(state.q).split(' ').filter(Boolean);
         const out = items.filter((w) => {
-            if (state.era && w.comp.era !== state.era) return false;
             if (state.composer && w.comp.id !== state.composer) return false;
             if (state.sheetOnly && !w.hasSheet) return false;
             for (let i = 0; i < toks.length; i++) {
@@ -789,7 +760,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         });
 
         switch (state.sort) {
-            case 'deep':
+            case 'least':
                 out.sort((a, b) => b.popRank - a.popRank);
                 break;
             case 'oldest':
@@ -822,7 +793,6 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         const url = new URL(location.href);
         const setOrDel = (k, v, def) => (v && v !== def ? url.searchParams.set(k, v) : url.searchParams.delete(k));
         setOrDel('sort', state.sort, 'popular');
-        setOrDel('era', state.era, '');
         setOrDel('composer', state.composer, '');
         setOrDel('q', state.q.trim(), '');
         setOrDel('sheet', state.sheetOnly ? '1' : '', '');
@@ -831,13 +801,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 
     function render() {
         syncUrl();
-        for (const { btn, eraVal } of eraChips) {
-            btn.setAttribute('aria-pressed', String(state.era === eraVal));
-        }
         sheetOnlyBtn.setAttribute('aria-pressed', String(state.sheetOnly));
 
         const filtered = getFilteredAndSorted();
-        const anyFilter = Boolean(state.era || state.composer || state.q.trim() || state.sheetOnly || state.sort !== 'popular');
+        const anyFilter = Boolean(state.composer || state.q.trim() || state.sheetOnly || state.sort !== 'popular');
         resetBtn.hidden = !anyFilter;
 
         const shown = Math.min(state.limit, filtered.length);
@@ -962,18 +929,19 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         }
     }
 
+    filterInput.addEventListener('input', () => { state.q = filterInput.value; state.limit = PAGE_SIZE; render(); });
     sortSelect.addEventListener('change', () => { state.sort = sortSelect.value; state.limit = PAGE_SIZE; render(); });
     composerSelect.addEventListener('change', () => { state.composer = composerSelect.value; state.limit = PAGE_SIZE; render(); });
     sheetOnlyBtn.addEventListener('click', () => { state.sheetOnly = !state.sheetOnly; state.limit = PAGE_SIZE; render(); });
     resetBtn.addEventListener('click', () => {
         state.sort = 'popular';
-        state.era = '';
         state.composer = '';
         state.q = '';
         state.sheetOnly = false;
         state.limit = PAGE_SIZE;
         sortSelect.value = 'popular';
         composerSelect.value = '';
+        filterInput.value = '';
         render();
     });
 
@@ -983,12 +951,14 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         state.sort = params.get('sort');
         sortSelect.value = state.sort;
     }
-    if (params.get('era') && ERAS.includes(params.get('era'))) state.era = params.get('era');
     if (params.get('composer') && composers.some((c) => c.id === params.get('composer'))) {
         state.composer = params.get('composer');
         composerSelect.value = state.composer;
     }
-    if (params.get('q')) state.q = params.get('q');
+    if (params.get('q')) {
+        state.q = params.get('q');
+        filterInput.value = state.q;
+    }
     if (params.get('sheet') === '1') state.sheetOnly = true;
 
     new MutationObserver(() => { syncEraColors(); redrawVisibleRolls(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
