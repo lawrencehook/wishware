@@ -9,9 +9,9 @@ module.exports = {
     wikipedia: 'https://en.wikipedia.org/wiki/Clara_Schumann',
     sources: require('./sources/clara-schumann.json'),
     featured: [
-        ['clara-schumann-polonaises-op-1', 0, 'Quatre Polonaises, Op. 1 · D major', 'Polonaise No. 1', 'Op. 1 No. 1'],
+        ['clara-schumann-polonaises-op-1', 0, 'Quatre Polonaises, Op. 1 · E-flat major', 'Polonaise No. 1', 'Op. 1 No. 1'],
         ['clara-schumann-polonaises-op-1', 2, 'Quatre Polonaises, Op. 1 · D major', 'Polonaise No. 3', 'Op. 1 No. 3'],
-        ['clara-schumann-polonaises-op-1', 3, 'Quatre Polonaises, Op. 1 · B-flat major', 'Polonaise No. 4', 'Op. 1 No. 4'],
+        ['clara-schumann-polonaises-op-1', 3, 'Quatre Polonaises, Op. 1 · C major', 'Polonaise No. 4', 'Op. 1 No. 4'],
     ],
     sections: [
         {
@@ -20,10 +20,10 @@ module.exports = {
             piece: 'Polonaise',
             from: 'clara-schumann-polonaises-op-1',
             rows: [
-                ['D major', 'Op. 1 No. 1'],
+                ['E-flat major', 'Op. 1 No. 1'],
                 ['C major', 'Op. 1 No. 2'],
                 ['D major', 'Op. 1 No. 3'],
-                ['B-flat major', 'Op. 1 No. 4'],
+                ['C major', 'Op. 1 No. 4'],
             ],
         },
     ],

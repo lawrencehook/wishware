@@ -22,6 +22,18 @@ Living backlog of not-yet-implemented features and catalog improvements for the 
 - **Status:** Idea
 - **Idea:** Connect Web MIDI input (or computer keyboard keys) to the 88-key lens in `lens.js` and the Salamander grand piano samples so listeners can play along with a slowed-down A–B loop or test harmonies live.
 
+### Harmonic & Key-Modulation Ribbon in `piece.html`
+- **Status:** Idea
+- **Idea:** Render a slim color-coded tonal ribbon along the scrubber bar showing local key centers, modulations, and harmonic tension across the entire piece (computed client-side with Krumhansl–Schmuckler key-finding windows — especially illuminating for sonata developments, Bach fugues, and late Romantic chromaticism).
+
+### "Similar Works" Rail via Sound Map Vectors
+- **Status:** Idea
+- **Idea:** Use the existing musical feature vectors in `composers/atlas.js` (tempo, note density, pitch range, chromaticism, era) to surface a compact "Similar texture & mood" / "Listen next" shelf at the bottom of `piece.html`, letting listeners jump across composers by musical kinship rather than just alphabetical lists.
+
+### Shareable Recital Queues / Custom Playlists
+- **Status:** Idea
+- **Idea:** Lightweight URL-encoded concert programs (`queue.html` or a collapsible queue drawer) so listeners can assemble, reorder, play straight through, and share a custom recital from any works in the 1,001-piece catalog with zero backend required.
+
 ---
 
 ## Recently Implemented (Archive)
