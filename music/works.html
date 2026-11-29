@@ -32,7 +32,7 @@ main.works-page{max-width:1180px}
 .reset-btn:hover{border-color:var(--gold);color:var(--ink)}
 
 .works-list{margin-top:16px;border-top:1px solid var(--rule)}
-.w-row{display:grid;grid-template-columns:50px 36px minmax(0,1fr) minmax(150px,240px) auto;align-items:center;gap:12px;padding:11px 8px;border-bottom:1px solid var(--rule);transition:background .1s}
+.w-row{display:grid;grid-template-columns:50px 36px minmax(0,1fr) minmax(160px,240px) 92px;align-items:center;gap:12px;padding:11px 8px;border-bottom:1px solid var(--rule);transition:background .1s}
 .w-row:hover{background:light-dark(rgba(131,107,38,.06),rgba(233,206,128,.06))}
 .w-row.is-playing{background:light-dark(rgba(131,107,38,.11),rgba(233,206,128,.10))}
 .w-rank{font:600 13px/1 ui-monospace,monospace;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;padding-right:4px}
@@ -50,7 +50,7 @@ main.works-page{max-width:1180px}
 .w-glyph{position:relative;z-index:1;display:block;width:12px;height:12px;fill:currentColor}
 @keyframes w-spin{to{transform:rotate(270deg)}}
 .w-main{min-width:0}
-.w-comp-row{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.w-comp-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:2px}
 .w-comp{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
 .w-comp:hover{text-decoration:underline;text-underline-offset:3px}
 .w-link{display:block;min-width:0}
@@ -62,10 +62,10 @@ main.works-page{max-width:1180px}
 .w-row.is-playing .w-roll-wrap{border-color:var(--gold);background:light-dark(rgba(131,107,38,.05),rgba(233,206,128,.045))}
 canvas.w-roll{display:block;width:100%;height:100%}
 html[data-theme="light"] canvas.w-roll{filter:none}
-.w-aside{display:flex;align-items:center;gap:10px;flex:none;font:12px/1 ui-monospace,monospace;color:var(--muted);font-variant-numeric:tabular-nums}
-.w-sheet{font:10px/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:3px 6px;border:1px solid var(--gold);color:var(--gold)}
-.w-year{min-width:34px;text-align:right}
-.w-dur{min-width:38px;text-align:right}
+.w-aside{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex:none;font:12px/1 ui-monospace,monospace;color:var(--muted);font-variant-numeric:tabular-nums}
+.w-sheet{font:9.5px/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;padding:2px 5px;border:1px solid var(--gold);border-radius:2px;color:var(--gold);flex:none}
+.w-year{width:34px;text-align:right}
+.w-dur{width:44px;text-align:right}
 
 .pager{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:20px 0 6px}
 .pager button{background:transparent;border:1px solid var(--rule);color:var(--ink);font:13.5px "Instrument Sans",system-ui,sans-serif;padding:9px 16px;cursor:pointer}
@@ -901,6 +901,13 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
             compLink.href = 'composer.html?c=' + w.comp.id;
             compLink.textContent = w.comp.name;
             compRow.append(dot, compLink);
+            if (w.hasSheet) {
+                const badge = document.createElement('span');
+                badge.className = 'w-sheet';
+                badge.textContent = 'Sheet';
+                badge.title = 'Synchronized engraved sheet music available';
+                compRow.append(badge);
+            }
 
             const workLink = document.createElement('a');
             workLink.className = 'w-link';
@@ -930,13 +937,6 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 
             const aside = document.createElement('div');
             aside.className = 'w-aside';
-            if (w.hasSheet) {
-                const badge = document.createElement('span');
-                badge.className = 'w-sheet';
-                badge.textContent = 'Sheet';
-                badge.title = 'Synchronized engraved sheet music available';
-                aside.append(badge);
-            }
             const yr = document.createElement('span');
             yr.className = 'w-year';
             yr.textContent = w.year != null ? String(w.year) : '—';
