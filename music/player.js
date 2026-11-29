@@ -524,148 +524,94 @@ if (sheet && staff) {
 const lens = typeof createHarmonyLens === 'function' ? createHarmonyLens(piece, () => render()) : null;
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 
-// Pre-rendered translucent Fresnel optical-crystal sprites per voice color (upcoming, active, past).
-// Uses layered opacity & smooth glass curves instead of heavy opaque fills so overlapping notes glow airily.
-function parseHex(hex) {
+// Native vector optical-glass note renderer (drawn directly at exact pixel radius + 2x supersampled canvas
+// for razor-smooth anti-aliased borders and pure opacity-driven shine — no downscaled bitmap aliasing).
+const colorRgbCache = new Map();
+function colorRgb(hex) {
+    if (colorRgbCache.has(hex)) return colorRgbCache.get(hex);
     let s = hex.replace('#', '');
     if (s.length === 3) s = s[0]+s[0]+s[1]+s[1]+s[2]+s[2];
     const n = parseInt(s, 16);
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-function rgbaStr(rgb, a = 1) {
-    return a >= 1 ? `rgb(${rgb[0]},${rgb[1]},${rgb[2]})` : `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
-}
-function mixRgb(rgb, target, amt) {
-    return [
-        Math.round(rgb[0] + (target[0] - rgb[0]) * amt),
-        Math.round(rgb[1] + (target[1] - rgb[1]) * amt),
-        Math.round(rgb[2] + (target[2] - rgb[2]) * amt),
+    const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    const bright = [
+        Math.round(rgb[0] + (255 - rgb[0]) * 0.52),
+        Math.round(rgb[1] + (254 - rgb[1]) * 0.52),
+        Math.round(rgb[2] + (248 - rgb[2]) * 0.52),
     ];
+    const entry = { rgb, bright };
+    colorRgbCache.set(hex, entry);
+    return entry;
 }
-
-const jewelCache = new Map();
-const JEWEL_BOX = 128;
-const JEWEL_R = 36; // high-res analytical glass orb (72px diameter) for silky anti-aliasing at any scale
-function getJewelSprite(hex, mode, light) {
-    const key = hex + '|' + mode + '|' + (light ? 1 : 0);
-    if (jewelCache.has(key)) return jewelCache.get(key);
-    const c = document.createElement('canvas');
-    c.width = c.height = JEWEL_BOX;
-    const g = c.getContext('2d');
-    const cx = JEWEL_BOX / 2, cy = JEWEL_BOX / 2, r = JEWEL_R;
-    const rgb = parseHex(hex);
-    const white = [255, 254, 250];
-    const bright = mixRgb(rgb, white, 0.48);
-    const deep = mixRgb(rgb, light ? [30, 28, 20] : [6, 10, 12], 0.35);
+function rgbaStr(rgb, a) {
+    return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
+}
+function drawNoteGem(g, xx, yy, r, rgb, bright, mode, light, alpha) {
     const active = mode === 'active';
     const past = mode === 'past';
 
-    // 1. Feather-light ambient aura (no heavy dark drop shadow)
+    // 1. Silky vector glass body (pure clean anti-aliased circle, zero harsh dark border)
+    const body = g.createRadialGradient(xx - r * 0.26, yy - r * 0.28, r * 0.08, xx, yy, r);
     if (active) {
-        const aura = g.createRadialGradient(cx, cy, r * 0.4, cx, cy, r * 1.65);
-        aura.addColorStop(0, rgbaStr(bright, light ? 0.36 : 0.46));
-        aura.addColorStop(0.55, rgbaStr(rgb, light ? 0.14 : 0.20));
-        aura.addColorStop(1, rgbaStr(rgb, 0));
-        g.fillStyle = aura;
-        g.beginPath();
-        g.arc(cx, cy, r * 1.65, 0, Math.PI * 2);
-        g.fill();
-    } else if (!past) {
-        const lift = g.createRadialGradient(cx + r * 0.06, cy + r * 0.12, r * 0.5, cx + r * 0.06, cy + r * 0.12, r * 1.24);
-        lift.addColorStop(0, rgbaStr(light ? deep : rgb, light ? 0.16 : 0.18));
-        lift.addColorStop(1, rgbaStr(light ? deep : rgb, 0));
-        g.fillStyle = lift;
-        g.beginPath();
-        g.arc(cx + r * 0.06, cy + r * 0.12, r * 1.24, 0, Math.PI * 2);
-        g.fill();
-    }
-
-    // 2. Clip inside smooth crystal circle for translucent Fresnel optics
-    g.save();
-    g.beginPath();
-    g.arc(cx, cy, r, 0, Math.PI * 2);
-    g.clip();
-
-    // Fresnel glass body: sheer/transparent in the middle, luminous color concentrating toward the rim
-    const body = g.createRadialGradient(cx - r * 0.10, cy - r * 0.10, r * 0.05, cx, cy, r);
-    if (active) {
-        // Ignites softly from inside with milky-white tinted light
-        body.addColorStop(0, rgbaStr(white, light ? 0.84 : 0.90));
-        body.addColorStop(0.38, rgbaStr(bright, light ? 0.72 : 0.76));
-        body.addColorStop(0.80, rgbaStr(rgb, light ? 0.88 : 0.86));
-        body.addColorStop(1, rgbaStr(bright, 0.96));
+        body.addColorStop(0, `rgba(255,254,248,${light ? 0.94 : 0.96})`);
+        body.addColorStop(0.42, rgbaStr(bright, light ? 0.88 : 0.90));
+        body.addColorStop(0.84, rgbaStr(rgb, 0.94));
+        body.addColorStop(1, rgbaStr(rgb, 0.86));
     } else if (past) {
-        // Quiet frosted glass receding softly
-        body.addColorStop(0, rgbaStr(rgb, light ? 0.08 : 0.07));
-        body.addColorStop(0.68, rgbaStr(rgb, light ? 0.18 : 0.16));
-        body.addColorStop(1, rgbaStr(rgb, light ? 0.42 : 0.36));
+        body.addColorStop(0, rgbaStr(bright, light ? 0.34 : 0.28));
+        body.addColorStop(0.75, rgbaStr(rgb, light ? 0.52 : 0.44));
+        body.addColorStop(1, rgbaStr(rgb, light ? 0.62 : 0.54));
     } else {
-        // Weightless translucent colored crystal (stage breathes right through the center)
-        body.addColorStop(0, rgbaStr(bright, light ? 0.18 : 0.14));
-        body.addColorStop(0.50, rgbaStr(rgb, light ? 0.34 : 0.28));
-        body.addColorStop(0.84, rgbaStr(rgb, light ? 0.72 : 0.66));
-        body.addColorStop(1, rgbaStr(light ? deep : bright, light ? 0.84 : 0.86));
+        body.addColorStop(0, rgbaStr(bright, light ? 0.62 : 0.50));
+        body.addColorStop(0.52, rgbaStr(rgb, light ? 0.78 : 0.68));
+        body.addColorStop(0.92, rgbaStr(rgb, light ? 0.92 : 0.88));
+        body.addColorStop(1, rgbaStr(rgb, light ? 0.84 : 0.82));
     }
+    g.globalAlpha = alpha;
     g.fillStyle = body;
-    g.fillRect(cx - r - 1, cy - r - 1, r * 2 + 2, r * 2 + 2);
+    g.beginPath();
+    g.arc(xx, yy, r, 0, Math.PI * 2);
+    g.fill();
 
-    // 3. Soft internal caustic refraction pooled in the lower-right interior (pure opacity glow)
-    if (!past) {
-        const caust = g.createRadialGradient(cx + r * 0.30, cy + r * 0.34, 0, cx + r * 0.30, cy + r * 0.34, r * 0.68);
-        caust.addColorStop(0, rgbaStr(light ? white : bright, active ? 0.65 : (light ? 0.52 : 0.46)));
-        caust.addColorStop(0.55, rgbaStr(bright, active ? 0.25 : 0.16));
-        caust.addColorStop(1, rgbaStr(bright, 0));
+    // 2. Soft internal caustic glow pooled in lower-right (pure white/tinted opacity, stays inside r)
+    if (!past && r >= 3.2) {
+        const cr = r * 0.46;
+        const cx2 = xx + r * 0.24, cy2 = yy + r * 0.26;
+        const caust = g.createRadialGradient(cx2, cy2, 0, cx2, cy2, cr);
+        caust.addColorStop(0, `rgba(255,254,248,${active ? 0.52 : (light ? 0.44 : 0.36)})`);
+        caust.addColorStop(1, 'rgba(255,254,248,0)');
         g.fillStyle = caust;
         g.beginPath();
-        g.arc(cx + r * 0.30, cy + r * 0.34, r * 0.68, 0, Math.PI * 2);
+        g.arc(cx2, cy2, cr, 0, Math.PI * 2);
         g.fill();
     }
 
-    // 4. Curved upper-left glass meniscus sheen (pure white opacity — airy, modern optical reflection)
-    g.save();
-    g.translate(cx - r * 0.18, cy - r * 0.30);
-    g.rotate(-Math.PI * 0.20);
-    const sheenAlpha = active ? 0.76 : past ? 0.24 : (light ? 0.72 : 0.56);
-    const sheen = g.createLinearGradient(0, -r * 0.30, 0, r * 0.26);
-    sheen.addColorStop(0, `rgba(255,255,255,${sheenAlpha})`);
-    sheen.addColorStop(0.55, `rgba(255,255,255,${(sheenAlpha * 0.26).toFixed(2)})`);
-    sheen.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = sheen;
-    g.beginPath();
-    g.ellipse(0, 0, r * 0.52, r * 0.27, 0, 0, Math.PI * 2);
-    g.fill();
-    g.restore();
-
-    // 5. Crisp hairline Fresnel glass rim (pure light opacity, zero heavy dark outline)
-    const rim = g.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-    rim.addColorStop(0, `rgba(255,255,255,${active ? 0.95 : past ? 0.28 : (light ? 0.85 : 0.78)})`);
-    rim.addColorStop(0.45, rgbaStr(rgb, active ? 0.55 : past ? 0.18 : 0.36));
-    rim.addColorStop(0.80, rgbaStr(light ? deep : rgb, active ? 0.65 : past ? 0.22 : (light ? 0.48 : 0.45)));
-    rim.addColorStop(1, rgbaStr(light ? white : bright, active ? 0.90 : past ? 0.24 : 0.68));
-    g.strokeStyle = rim;
-    g.lineWidth = active ? 2.4 : 1.9;
-    g.beginPath();
-    g.arc(cx, cy, r - 1.1, 0, Math.PI * 2);
-    g.stroke();
-
-    // Delicate top-left outer specular glint arc hugging the glass rim
-    if (!past) {
-        const arcGrad = g.createLinearGradient(cx - r * 0.85, cy - r * 0.15, cx + r * 0.15, cy - r * 0.85);
-        arcGrad.addColorStop(0, 'rgba(255,255,255,0)');
-        arcGrad.addColorStop(0.48, `rgba(255,255,255,${active ? 0.98 : (light ? 0.92 : 0.84)})`);
-        arcGrad.addColorStop(1, 'rgba(255,255,255,0)');
-        g.strokeStyle = arcGrad;
-        g.lineWidth = 2.2;
-        g.lineCap = 'round';
+    // 3. Curved upper-left glass meniscus sheen (pure white opacity — airy, razor-smooth vector ellipse)
+    if (r >= 3.0) {
+        g.save();
+        g.translate(xx - r * 0.20, yy - r * 0.28);
+        g.rotate(-Math.PI * 0.20);
+        const sa = active ? 0.72 : past ? 0.26 : (light ? 0.66 : 0.54);
+        const ry = r * 0.23;
+        const sheen = g.createLinearGradient(0, -ry, 0, ry);
+        sheen.addColorStop(0, `rgba(255,255,255,${sa})`);
+        sheen.addColorStop(0.6, `rgba(255,255,255,${(sa * 0.22).toFixed(2)})`);
+        sheen.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = sheen;
         g.beginPath();
-        g.arc(cx, cy, r - 1.8, -Math.PI * 0.90, -Math.PI * 0.26);
-        g.stroke();
+        g.ellipse(0, 0, r * 0.46, ry, 0, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
     }
 
-    g.restore(); // end crystal circle clip
-
-    jewelCache.set(key, c);
-    return c;
+    // 4. Whisper-thin top-left white opacity rim highlight (no dark outline)
+    if (!past && r >= 3.8) {
+        g.strokeStyle = `rgba(255,255,255,${active ? 0.78 : (light ? 0.68 : 0.52)})`;
+        g.lineWidth = Math.max(0.75, r * 0.11);
+        g.lineCap = 'round';
+        g.beginPath();
+        g.arc(xx, yy, r - Math.max(0.7, r * 0.10), -Math.PI * 0.84, -Math.PI * 0.30);
+        g.stroke();
+    }
 }
 
 function render(){
@@ -678,7 +624,7 @@ function render(){
  }
  if(running&&t>=totalBeats){stop();return;}
  if(document.activeElement!==seek||running||scrubbing)seek.value=t;showMeasure(t);lens?.draw(t,enabled);
- const w=canvas.clientWidth,h=canvas.clientHeight,d=devicePixelRatio||1;if(!w||!h)return;if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+ const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(3,Math.max(2,devicePixelRatio||1));if(!w||!h)return;if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
  const light=document.documentElement.dataset.theme==='light';
  const palette=light?lightColors:colors;
  const gold=light?'#836b26':'#e9ce80';
@@ -763,15 +709,13 @@ function render(){
  let lastLabelRight=-Infinity;
  for(let i=0;i<measures;i++){const xx=x(bars[i]);if(xx<0)continue;if(xx>w)break;const lbl=piece.label(i).replace('m. ', '');const lw=ctx.measureText(lbl).width;if(xx+4>=lastLabelRight+6){ctx.fillStyle=light?'#4b5450':'#647371';ctx.fillText(lbl,xx+4,h-12);lastLabelRight=xx+4+lw;}ctx.fillStyle=light?'rgba(30,44,42,.15)':'rgba(255,255,255,.065)';ctx.fillRect(xx,18,1,h-48)}
 
- // Voices: beveled glass sustain ribbons, smooth phrase curves, 3D lit jewel heads, and strike ripples
+ // Voices: sheer sustain ribbons, edge-trimmed phrase curves, native vector optical-glass heads, and strike ripples
  const activeSparks=[];
  voices.forEach((notes,v)=>{
     const group=groups[v];
     const color=palette[group%palette.length];
+    const {rgb, bright}=colorRgb(color);
     const on=enabled[group];
-    const spriteUp=getJewelSprite(color,'upcoming',light);
-    const spriteAct=getJewelSprite(color,'active',light);
-    const spritePast=getJewelSprite(color,'past',light);
     ctx.strokeStyle=ctx.fillStyle=color;
     let prev;
     for(const n of notes){
@@ -782,37 +726,47 @@ function render(){
         const active=(running||scrubbing) && t>=n.t && t<n.t+n.length;
         const past=n.t+n.length<=t;
         const dotR=Math.min(piece.dotMax,3.7+Math.sqrt(n.length)*4.1)*piece.dotScale;
-        const ribbonH=Math.max(3.2,Math.min(7.5,dotR*.92));
+        const ribbonH=Math.max(3.0,Math.min(7.0,dotR*.88));
         const ribW=xEnd-xx;
         const ageSec=(running||scrubbing) ? (running ? nowSec-scoreSeconds(n.t) : Math.abs(nowSec-scoreSeconds(n.t))) : -1;
 
         n.pitches.forEach((pitch,i)=>{
             const yy=y(pitch);
             const lvl=n.levels?.[i] ?? n.level ?? .78;
-            const depthBoost=0.86 + Math.min(1.1, lvl) * 0.20;
+            const depthBoost=0.88 + Math.min(1.1, lvl) * 0.18;
+            const r=(active && on ? dotR*1.16 : dotR)*depthBoost;
 
-            // Smooth S-curve connector between adjacent voice notes (spans [prev.t, n.t])
+            // Smooth S-curve connector trimmed cleanly to bead rims (never pokes inside the translucent circle)
             if(prev && Math.abs(prev.t+prev.length-n.t)<.004){
+                const pi=Math.min(i,prev.pitches.length-1);
                 const px0=x(prev.t);
-                const py0=y(prev.pitches[Math.min(i,prev.pitches.length-1)]);
-                const mx=(px0+xx)/2;
-                const connPast=n.t<=t;
-                const connActive=(running||scrubbing) && t>=prev.t && t<n.t;
-                ctx.strokeStyle=color;
-                ctx.lineWidth=connActive?2.0:1.3;
-                ctx.globalAlpha=on ? (connActive ? .72 : connPast ? .18 : .42) : .07;
-                ctx.beginPath();
-                ctx.moveTo(px0,py0);
-                ctx.bezierCurveTo(mx,py0,mx,yy,xx,yy);
-                ctx.stroke();
+                const py0=y(prev.pitches[pi]);
+                const prevDotR=Math.min(piece.dotMax,3.7+Math.sqrt(prev.length)*4.1)*piece.dotScale;
+                const prevLvl=prev.levels?.[pi] ?? prev.level ?? .78;
+                const prevActive=(running||scrubbing) && t>=prev.t && t<prev.t+prev.length;
+                const prevR=(prevActive && on ? prevDotR*1.16 : prevDotR)*(0.88 + Math.min(1.1, prevLvl) * 0.18);
+                const xStart=px0 + prevR*0.92;
+                const xStop=xx - r*0.92;
+                if(xStop > xStart + 1.5){
+                    const mx=(xStart+xStop)/2;
+                    const connPast=n.t<=t;
+                    const connActive=(running||scrubbing) && t>=prev.t && t<n.t;
+                    ctx.strokeStyle=color;
+                    ctx.lineWidth=connActive?1.9:1.25;
+                    ctx.globalAlpha=on ? (connActive ? .72 : connPast ? .18 : .40) : .07;
+                    ctx.beginPath();
+                    ctx.moveTo(xStart,py0);
+                    ctx.bezierCurveTo(mx,py0,mx,yy,xStop,yy);
+                    ctx.stroke();
+                }
             }
 
-            // Sheer translucent glass sustain ribbon (airy opacity, no heavy cast bar)
-            if(ribW > dotR*1.15){
-                const rx0=Math.max(-6,xx);
+            // Sheer translucent glass sustain ribbon (only for sustained notes; tucked behind right rim of bead)
+            if(ribW > r*2.05){
+                const rx0=Math.max(-6,xx + r*0.65);
                 const rx1=Math.min(w+6,xEnd);
                 const rw=rx1-rx0;
-                if(rw>1){
+                if(rw>2){
                     const ry=yy-ribbonH/2;
                     // Airy translucent body
                     ctx.fillStyle=color;
@@ -824,33 +778,25 @@ function render(){
                     if(active && on && px>rx0){
                         const litW=Math.min(rx1,px)-rx0;
                         if(litW>1){
-                            ctx.globalAlpha=.54;
+                            ctx.globalAlpha=.52;
                             ctx.beginPath();
                             ctx.roundRect(rx0,ry,litW,ribbonH,ribbonH/2);
                             ctx.fill();
                         }
                     }
-                    // Whisper-thin top glass highlight & subtle refractive outline
-                    if(on && rw>4){
-                        ctx.globalAlpha=active ? .50 : past ? .12 : .28;
+                    // Whisper-thin top white opacity edge
+                    if(on && rw>5){
+                        ctx.globalAlpha=active ? .48 : past ? .10 : .26;
                         ctx.fillStyle='#ffffff';
-                        ctx.fillRect(rx0+ribbonH*0.4,ry+0.5,Math.max(1,rw-ribbonH*0.8),0.9);
-                        ctx.strokeStyle=color;
-                        ctx.lineWidth=0.75;
-                        ctx.globalAlpha=active ? .55 : past ? .14 : .30;
-                        ctx.beginPath();
-                        ctx.roundRect(rx0+0.35,ry+0.35,rw-0.7,ribbonH-0.7,ribbonH/2);
-                        ctx.stroke();
+                        ctx.fillRect(rx0+ribbonH*0.35,ry+0.5,Math.max(1,rw-ribbonH*0.7),0.85);
                     }
                 }
             }
 
-            // Translucent Fresnel glass note head (scaled subtly by dynamic level for depth)
-            const r=(active && on ? dotR*1.18 : dotR)*depthBoost;
-            const sprite=active && on ? spriteAct : (past ? spritePast : spriteUp);
-            const drawSize=(JEWEL_BOX / JEWEL_R) * r;
-            ctx.globalAlpha=on ? (active ? 1 : past ? .52 : (.78 + Math.min(1, lvl) * .22)) : .12;
-            ctx.drawImage(sprite, xx - drawSize/2, yy - drawSize/2, drawSize, drawSize);
+            // Native vector optical-glass note head
+            const mode=active && on ? 'active' : (past ? 'past' : 'upcoming');
+            const alpha=on ? (active ? 1 : past ? .44 : (.76 + Math.min(1, lvl) * .22)) : .12;
+            drawNoteGem(ctx, xx, yy, r, rgb, bright, mode, light, alpha);
 
             if(on && (active || (motionOk && ageSec>=0 && ageSec<0.44))){
                 activeSparks.push([xx,yy,r,lvl,color,active,ageSec]);
