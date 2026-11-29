@@ -243,6 +243,13 @@ const player = startPlayer({
     // One performance at a time: hold the recording where it is.
     onPlay: () => video?.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":[]}', 'https://www.youtube-nocookie.com'),
 });
+const startBeatParam = Number(params.get('b'));
+const startSecParam = Number(params.get('t'));
+if (params.has('b') && Number.isFinite(startBeatParam) && startBeatParam > 0) {
+    player.seekTo(Math.min(totalBeats, startBeatParam));
+} else if (params.has('t') && Number.isFinite(startSecParam) && startSecParam > 0) {
+    player.seekTo(Math.min(totalBeats, scoreBeat(startSecParam)));
+}
 if (movement.jump) {
     const jump = document.createElement('button');
     jump.textContent = movement.jump.label;

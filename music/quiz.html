@@ -1,0 +1,1216 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drop the Needle · Wishware Music</title><script src="../site-theme.js"></script>
+<link rel="icon" href="../favicons/favicon.ico">
+<link rel="stylesheet" href="composer.css">
+<style>
+main.quiz-page{max-width:880px}
+.quiz-head{margin:10px 0 18px;padding-bottom:16px;border-bottom:1px solid var(--rule)}
+.quiz-head-top{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:12px 20px}
+.quiz-head .title{margin:0;padding:0;border:0;font-size:clamp(38px,6vw,68px)}
+.quiz-sub{margin:8px 0 0;color:var(--muted);font-size:14.5px;max-width:66ch;line-height:1.45}
+.hub-links{display:flex;flex-wrap:wrap;gap:8px}
+.atlas-link{font-size:13.5px;color:var(--gold);border:1px solid var(--rule);padding:7px 13px;white-space:nowrap}
+.atlas-link:hover{border-color:var(--gold)}
+
+.setup-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin:0 0 16px}
+.seg-groups{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:7px;overflow:hidden;background:light-dark(rgba(45,44,30,.025),rgba(255,255,255,.02))}
+.seg button{background:transparent;border:0;border-right:1px solid var(--rule);color:var(--muted);font:12.5px/1 "Instrument Sans",system-ui,sans-serif;padding:8px 11px;cursor:pointer;transition:background .12s,color .12s;white-space:nowrap}
+.seg button:last-child{border-right:0}
+.seg button:hover{color:var(--ink);background:light-dark(rgba(45,44,30,.05),rgba(255,255,255,.05))}
+.seg button[aria-pressed="true"]{background:light-dark(rgba(131,107,38,.13),rgba(233,206,128,.13));color:var(--gold);font-weight:600}
+
+.score-strip{display:flex;align-items:center;gap:14px;font:12.5px/1 ui-monospace,monospace;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
+.score-strip strong{color:var(--ink);font-weight:600}
+.score-strip .streak-val{color:var(--gold)}
+
+.stage-card{border:1px solid var(--rule);border-radius:10px;padding:16px 18px 15px;background:light-dark(rgba(255,255,255,.45),rgba(255,255,255,.02));margin-bottom:16px}
+.stage-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:12.5px;color:var(--muted)}
+.stage-badge{display:inline-flex;align-items:center;gap:7px;letter-spacing:.06em;text-transform:uppercase;font-size:11px;color:var(--gold)}
+.stage-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);opacity:.45;transition:opacity .15s,transform .15s}
+.stage-card.is-playing .stage-dot{opacity:1;animation:q-pulse 1.3s ease-in-out infinite}
+@keyframes q-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.55}}
+.stage-clock{font:12px/1 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+
+.roll-box{position:relative;width:100%;height:clamp(168px,24vh,228px);border-radius:7px;overflow:hidden;cursor:pointer}
+.roll-box canvas{display:block;width:100%;height:100%}
+.roll-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:light-dark(rgba(236,240,242,.58),rgba(11,16,18,.52));backdrop-filter:blur(2px);transition:opacity .2s ease}
+.roll-overlay[hidden]{display:none}
+.roll-start-btn{display:inline-flex;align-items:center;gap:9px;background:light-dark(#564c27,#e5dbb4);color:light-dark(#f2f4f3,#141a19);border:0;border-radius:999px;padding:11px 22px;font:600 14.5px/1 "Instrument Sans",system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.18);transition:transform .12s ease,opacity .15s}
+.roll-start-btn:hover{transform:translateY(-1px)}
+.roll-start-hint{font-size:12px;color:var(--muted)}
+
+.stage-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:12px}
+.q-btn{background:light-dark(#dee5e6,#172022);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:8px 14px;font:13.5px/1.2 "Instrument Sans",system-ui,sans-serif;cursor:pointer;transition:border-color .14s,background .14s,color .14s}
+.q-btn:hover:not(:disabled){border-color:var(--gold)}
+.q-btn:disabled{opacity:.45;cursor:default}
+.q-btn.primary{background:light-dark(#564c27,#e5dbb4);color:light-dark(#f2f4f3,#141a19);border-color:transparent;font-weight:600}
+.q-btn.primary:hover:not(:disabled){opacity:.92}
+.q-btn.subtle{background:transparent;color:var(--muted)}
+.q-btn.subtle:hover:not(:disabled){color:var(--ink)}
+.stage-status{margin-left:auto;font-size:12.5px;color:var(--gold)}
+
+.prompt-line{margin:2px 0 10px;font-size:13.5px;color:var(--muted)}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.choice{position:relative;display:flex;align-items:flex-start;gap:11px;text-align:left;background:light-dark(rgba(255,255,255,.55),rgba(23,32,34,.72));border:1px solid var(--rule);border-radius:9px;padding:13px 14px;color:var(--ink);cursor:pointer;transition:border-color .14s,background .14s,transform .08s,opacity .16s}
+.choice:hover:not(:disabled){border-color:var(--gold);background:light-dark(rgba(131,107,38,.07),rgba(233,206,128,.08))}
+.choice:active:not(:disabled){transform:translateY(1px)}
+.choice:disabled{cursor:default}
+.choice-key{flex:none;width:22px;height:22px;display:grid;place-items:center;border-radius:5px;border:1px solid var(--rule);font:600 11px/1 ui-monospace,monospace;color:var(--muted);margin-top:1px}
+.choice-body{min-width:0;flex:1}
+.choice-main{font:normal 17.5px/1.22 Georgia,serif;letter-spacing:-.02em;color:var(--ink)}
+.choice-meta{margin-top:3px;font-size:12.5px;color:var(--muted);line-height:1.35}
+.choice.is-correct{border-color:light-dark(#1f7a6c,#68cbb9);background:light-dark(rgba(31,122,108,.11),rgba(104,203,185,.13))}
+.choice.is-correct .choice-key{border-color:light-dark(#1f7a6c,#68cbb9);background:light-dark(#1f7a6c,#68cbb9);color:light-dark(#fff,#0e1817)}
+.choice.is-wrong{border-color:light-dark(#b04343,#e07a7a);background:light-dark(rgba(176,67,67,.09),rgba(224,122,122,.11));opacity:.82}
+.choice.is-wrong .choice-key{border-color:light-dark(#b04343,#e07a7a);background:light-dark(#b04343,#e07a7a);color:#fff}
+.choice.is-dim{opacity:.44}
+
+.reveal{margin-top:16px;padding:16px 18px;border:1px solid var(--rule);border-left:3px solid var(--gold);border-radius:9px;background:light-dark(rgba(255,255,255,.55),rgba(20,29,31,.72))}
+.reveal[hidden]{display:none}
+.reveal.is-right{border-left-color:light-dark(#1f7a6c,#68cbb9)}
+.reveal.is-miss{border-left-color:light-dark(#b04343,#e07a7a)}
+.reveal-verdict{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;margin-bottom:5px}
+.reveal.is-right .reveal-verdict{color:light-dark(#1f7a6c,#68cbb9)}
+.reveal.is-miss .reveal-verdict{color:light-dark(#b04343,#e07a7a)}
+.reveal-eyebrow{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
+.reveal-title{font:normal 23px/1.18 Georgia,serif;letter-spacing:-.025em;margin:0;color:var(--ink)}
+.reveal-sub{font-size:13.5px;color:var(--muted);margin-top:3px}
+.reveal-brief{margin:10px 0 0;font-size:14px;line-height:1.52;color:var(--ink);max-width:68ch}
+.reveal-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:14px}
+.reveal-link{font-size:13.5px;color:var(--gold);text-decoration:underline;text-underline-offset:4px}
+
+.summary{margin-top:14px;border:1px solid var(--rule);border-radius:10px;padding:22px 22px 18px;background:light-dark(rgba(255,255,255,.5),rgba(20,29,31,.65))}
+.summary[hidden]{display:none}
+.summary-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--rule)}
+.summary-score{font:normal clamp(30px,5vw,44px)/1 Georgia,serif;letter-spacing:-.03em;color:var(--ink)}
+.summary-meta{font-size:13.5px;color:var(--muted)}
+.summary-list{list-style:none;margin:12px 0 16px;padding:0}
+.summary-item{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:13.5px}
+.summary-item:last-child{border-bottom:0}
+.summary-mark{font-weight:700;text-align:center}
+.summary-mark.ok{color:light-dark(#1f7a6c,#68cbb9)}
+.summary-mark.no{color:light-dark(#b04343,#e07a7a)}
+.summary-title{color:var(--ink);font-family:Georgia,serif;font-size:15.5px}
+.summary-comp{color:var(--muted);font-size:12.5px;margin-left:6px}
+.summary-open{color:var(--gold);font-size:12.5px;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.summary-actions{display:flex;flex-wrap:wrap;gap:10px}
+
+.kbd-hint{margin-top:16px;font-size:12px;color:var(--muted)}
+.kbd-hint kbd{display:inline-block;padding:1px 5px;border:1px solid var(--rule);border-radius:4px;font:11px/1.3 ui-monospace,monospace;background:light-dark(rgba(45,44,30,.04),rgba(255,255,255,.04));color:var(--ink)}
+
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:660px){
+  .choices{grid-template-columns:1fr}
+  .score-strip{margin-left:0;width:100%;justify-content:space-between}
+  .stage-status{margin-left:0;width:100%}
+}
+</style>
+
+<nav class="topbar" aria-label="Music navigation"><a class="back" href="index.html">← All composers</a><div class="topbar-search" data-music-search-slot></div><div class="topbar-end" aria-hidden="true"></div></nav>
+
+<main class="quiz-page">
+  <header class="quiz-head">
+    <div class="quiz-head-top">
+      <h1 class="title">Drop the Needle</h1>
+      <div class="hub-links">
+        <a class="atlas-link" href="works.html">All works →</a>
+        <a class="atlas-link" href="atlas.html">Sound Map →</a>
+      </div>
+    </div>
+    <p class="quiz-sub">Listen to a 12-second sampled excerpt with an anonymized piano roll and name the piece or composer.</p>
+  </header>
+
+  <section class="setup-bar" aria-label="Quiz settings and score">
+    <div class="seg-groups">
+      <div class="seg" role="group" aria-label="Difficulty tier">
+        <button type="button" data-tier="famous" aria-pressed="true">Famous</button>
+        <button type="button" data-tier="standard" aria-pressed="false">Standard</button>
+        <button type="button" data-tier="deep" aria-pressed="false">Deep Cuts</button>
+      </div>
+      <div class="seg" role="group" aria-label="Question type">
+        <button type="button" data-mode="piece" aria-pressed="true">Guess piece</button>
+        <button type="button" data-mode="composer" aria-pressed="false">Guess composer</button>
+      </div>
+      <div class="seg" role="group" aria-label="Needle placement">
+        <button type="button" data-needle="random" aria-pressed="true">Random needle</button>
+        <button type="button" data-needle="opening" aria-pressed="false">Opening</button>
+      </div>
+    </div>
+    <div class="score-strip" aria-live="polite">
+      <span>Round <strong id="round-num">1</strong>/10</span>
+      <span>Score <strong id="score-num">0</strong></span>
+      <span>Streak <strong class="streak-val" id="streak-num">0</strong></span>
+      <span>Best <strong id="best-num">0</strong></span>
+    </div>
+  </section>
+
+  <div id="quiz-live">
+    <section class="stage-card" id="stage-card" aria-label="Mystery excerpt player">
+      <div class="stage-top">
+        <span class="stage-badge"><span class="stage-dot" aria-hidden="true"></span><span id="stage-label">Mystery excerpt</span></span>
+        <span class="stage-clock" id="stage-clock">0:00 / 0:12</span>
+      </div>
+      <div class="roll-box" id="roll-box">
+        <canvas id="quiz-roll" aria-label="Anonymized animated piano roll"></canvas>
+        <div class="roll-overlay" id="roll-overlay">
+          <button type="button" class="roll-start-btn" id="start-btn">▶ Drop the needle</button>
+          <span class="roll-start-hint" id="start-hint">12-second sampled excerpt · Press Space</span>
+        </div>
+      </div>
+      <div class="stage-controls">
+        <button type="button" class="q-btn primary" id="play-btn">Play excerpt</button>
+        <button type="button" class="q-btn" id="renedle-btn" title="Drop the needle at a different moment in the same piece (R)">Another spot</button>
+        <button type="button" class="q-btn subtle" id="skip-btn" title="Reveal the answer (S)">Reveal</button>
+        <span class="stage-status" id="stage-status" role="status"></span>
+      </div>
+    </section>
+
+    <p class="prompt-line" id="prompt-line">Which piece is playing?</p>
+    <div class="choices" id="choices" role="group" aria-label="Answer choices"></div>
+
+    <section class="reveal" id="reveal" hidden aria-live="polite">
+      <div class="reveal-verdict" id="reveal-verdict"></div>
+      <div class="reveal-eyebrow" id="reveal-eyebrow"></div>
+      <h2 class="reveal-title" id="reveal-title"></h2>
+      <div class="reveal-sub" id="reveal-sub"></div>
+      <p class="reveal-brief" id="reveal-brief" hidden></p>
+      <div class="reveal-actions">
+        <button type="button" class="q-btn primary" id="next-btn">Next round →</button>
+        <a class="reveal-link" id="open-piece" href="#">Open in player →</a>
+      </div>
+    </section>
+  </div>
+
+  <section class="summary" id="summary" hidden aria-live="polite">
+    <div class="summary-head">
+      <div>
+        <div class="reveal-eyebrow" id="summary-eyebrow">Set complete</div>
+        <div class="summary-score" id="summary-score"></div>
+      </div>
+      <div class="summary-meta" id="summary-meta"></div>
+    </div>
+    <ol class="summary-list" id="summary-list"></ol>
+    <div class="summary-actions">
+      <button type="button" class="q-btn primary" id="again-btn">Play another 10 rounds</button>
+      <button type="button" class="q-btn" id="stepup-btn" hidden></button>
+    </div>
+  </section>
+
+  <p class="kbd-hint">Shortcuts: <kbd>Space</kbd> play / pause · <kbd>1</kbd>–<kbd>4</kbd> guess · <kbd>R</kbd> another spot · <kbd>S</kbd> reveal · <kbd>Enter</kbd> next round</p>
+
+  <footer>
+    <a href="index.html">← All composers</a>
+    <a href="works.html">All works →</a>
+    <a href="atlas.html">Timeline &amp; Sound Map →</a>
+  </footer>
+</main>
+
+<script src="composers/atlas.js"></script>
+<script src="voicing.js"></script>
+<script src="search.js"></script>
+<script>
+(() => {
+    if (typeof MUSIC_ATLAS === 'undefined') return;
+
+    const { composers, pieces } = MUSIC_ATLAS;
+    const ROUNDS_PER_SET = 10;
+    const EXCERPT_SECONDS = 12;
+    const DARK_VOICES = ['#e9ce80', '#8acfc3', '#d9a8c1', '#a6b7eb', '#e8a17b', '#b5c888', '#d1b2ff'];
+    const LIGHT_VOICES = ['#9c7518', '#1f7a6c', '#a34474', '#3c5cb8', '#b8562b', '#527323', '#7a4ec2'];
+
+    const SAMPLE_LIBS = {
+        piano: { file: 'piano', read: () => ({ piano: PIANO_SAMPLES }) },
+        ensemble: { file: 'ensemble-samples', read: () => ENSEMBLE_SAMPLES },
+        concerto: { file: 'concerto-samples', read: () => CONCERTO_SAMPLES },
+    };
+    const LIB_FOR = {
+        piano: 'piano', organ: 'ensemble', violin: 'ensemble', viola: 'ensemble', cello: 'ensemble',
+        harpsichord: 'concerto', flute: 'concerto', soloViolin: 'concerto', contrabass: 'concerto',
+    };
+
+    const items = pieces.map((p, idx) => {
+        const comp = composers[p[0]];
+        return {
+            idx,
+            ci: p[0],
+            comp,
+            title: p[1],
+            sub: p[2] || '',
+            folder: p[3],
+            mvt: p[4],
+            dur: p[5] || 0,
+            hasSheet: !!p[10],
+            year: p[11],
+            popRank: p[12] || (idx + 1),
+        };
+    });
+
+    function formatClock(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    }
+    function isLight() {
+        return document.documentElement.dataset.theme === 'light';
+    }
+    function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+
+    // Color RGB cache for silky native vector optical-glass beads (matching player.js)
+    const rgbCache = new Map();
+    function colorRgb(hex) {
+        if (rgbCache.has(hex)) return rgbCache.get(hex);
+        const n = parseInt(hex.slice(1), 16);
+        const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+        const bright = [
+            Math.round(rgb[0] + (255 - rgb[0]) * 0.52),
+            Math.round(rgb[1] + (254 - rgb[1]) * 0.52),
+            Math.round(rgb[2] + (248 - rgb[2]) * 0.52),
+        ];
+        const v = { rgb, bright };
+        rgbCache.set(hex, v);
+        return v;
+    }
+    function rgbaStr(rgb, a) {
+        return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
+    }
+    function drawNoteGem(g, xx, yy, r, rgb, bright, mode, light, alpha) {
+        const active = mode === 'active';
+        const past = mode === 'past';
+        const body = g.createRadialGradient(xx - r * 0.26, yy - r * 0.28, r * 0.08, xx, yy, r);
+        if (active) {
+            body.addColorStop(0, `rgba(255,254,248,${light ? 0.94 : 0.96})`);
+            body.addColorStop(0.42, rgbaStr(bright, 0.90));
+            body.addColorStop(0.84, rgbaStr(rgb, 0.94));
+            body.addColorStop(1, rgbaStr(rgb, 0.86));
+        } else if (past) {
+            body.addColorStop(0, rgbaStr(bright, light ? 0.34 : 0.28));
+            body.addColorStop(0.75, rgbaStr(rgb, light ? 0.52 : 0.44));
+            body.addColorStop(1, rgbaStr(rgb, light ? 0.62 : 0.54));
+        } else {
+            body.addColorStop(0, rgbaStr(bright, light ? 0.62 : 0.50));
+            body.addColorStop(0.52, rgbaStr(rgb, light ? 0.78 : 0.68));
+            body.addColorStop(0.92, rgbaStr(rgb, light ? 0.92 : 0.88));
+            body.addColorStop(1, rgbaStr(rgb, light ? 0.84 : 0.82));
+        }
+        g.globalAlpha = alpha;
+        g.fillStyle = body;
+        g.beginPath();
+        g.arc(xx, yy, r, 0, Math.PI * 2);
+        g.fill();
+
+        if (!past && r >= 3.0) {
+            const cr = r * 0.46;
+            const cx2 = xx + r * 0.24, cy2 = yy + r * 0.26;
+            const caust = g.createRadialGradient(cx2, cy2, 0, cx2, cy2, cr);
+            caust.addColorStop(0, `rgba(255,254,248,${active ? 0.52 : (light ? 0.44 : 0.36)})`);
+            caust.addColorStop(1, 'rgba(255,254,248,0)');
+            g.fillStyle = caust;
+            g.beginPath();
+            g.arc(cx2, cy2, cr, 0, Math.PI * 2);
+            g.fill();
+
+            g.save();
+            g.translate(xx - r * 0.20, yy - r * 0.28);
+            g.rotate(-Math.PI * 0.20);
+            const sa = active ? 0.72 : (light ? 0.66 : 0.54);
+            const ry = r * 0.23;
+            const sheen = g.createLinearGradient(0, -ry, 0, ry);
+            sheen.addColorStop(0, `rgba(255,255,255,${sa})`);
+            sheen.addColorStop(0.6, `rgba(255,255,255,${(sa * 0.22).toFixed(2)})`);
+            sheen.addColorStop(1, 'rgba(255,255,255,0)');
+            g.fillStyle = sheen;
+            g.beginPath();
+            g.ellipse(0, 0, r * 0.46, ry, 0, 0, Math.PI * 2);
+            g.fill();
+            g.restore();
+        }
+    }
+
+    // Audio & asset caches
+    const bankCache = {};
+    const bankLoading = {};
+    const decodedBuffers = new Map();
+    const scoreCache = new Map();
+    const briefCache = new Map();
+
+    let audioCtx = null;
+    let limiter = null;
+    let excerptGain = null;
+    let activeSources = [];
+    let stopTimer = null;
+    let rafId = null;
+    let isPlaying = false;
+    let playStartCtx = 0;
+    let playDuration = EXCERPT_SECONDS;
+    let playReqId = 0;
+
+    function ensureAudio() {
+        if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new Ctx();
+            limiter = audioCtx.createDynamicsCompressor();
+            limiter.connect(audioCtx.destination);
+        }
+        return audioCtx.state === 'suspended' ? audioCtx.resume() : Promise.resolve();
+    }
+
+    function loadBank(name) {
+        if (bankCache[name]) return Promise.resolve(bankCache[name]);
+        if (bankLoading[name]) return bankLoading[name];
+        const lib = SAMPLE_LIBS[name];
+        bankLoading[name] = new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = 'bach-data/' + lib.file + '.js';
+            s.onload = () => { bankCache[name] = lib.read(); resolve(bankCache[name]); };
+            s.onerror = () => { s.remove(); delete bankLoading[name]; reject(new Error('Instrument samples unavailable')); };
+            document.head.append(s);
+        });
+        return bankLoading[name];
+    }
+
+    function loadScore(folder) {
+        if (scoreCache.has(folder)) return scoreCache.get(folder);
+        const p = fetch('pieces/' + folder + '/notes.js')
+            .then(r => { if (!r.ok) throw new Error('Score unavailable'); return r.text(); })
+            .then(src => new Function(src + '\nreturn score;')());
+        scoreCache.set(folder, p);
+        p.catch(() => scoreCache.delete(folder));
+        return p;
+    }
+
+    function loadComposerBrief(compId, folder, mvt) {
+        const key = `${compId}:${folder}:${mvt}`;
+        if (briefCache.has(key)) return Promise.resolve(briefCache.get(key));
+        const href = `piece.html?c=${compId}&p=${folder}&m=${mvt}`;
+        return fetch('composers/' + compId + '.js')
+            .then(r => r.ok ? r.text() : '')
+            .then(src => {
+                if (!src) return '';
+                const obj = new Function('const COMPOSERS={};' + src + '\nreturn COMPOSERS;')();
+                const comp = obj[compId];
+                if (!comp) return '';
+                const works = comp.sections.flatMap(s => s.works ?? s.pairs.flatMap(pr => pr.links));
+                const match = works.find(w => w.href === href);
+                const brief = match?.brief || '';
+                briefCache.set(key, brief);
+                return brief;
+            })
+            .catch(() => '');
+    }
+
+    function getDecodedBuffer(instrument, root, entry) {
+        const key = instrument + ':' + root;
+        if (!decodedBuffers.has(key)) {
+            const b64 = entry.data || entry;
+            const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+            const p = audioCtx.decodeAudioData(bytes.buffer.slice(0));
+            decodedBuffers.set(key, p);
+            p.catch(() => decodedBuffers.delete(key));
+        }
+        return decodedBuffers.get(key);
+    }
+
+    // Quiz state
+    const BEST_KEY = 'wishware-music-quiz-best';
+    let bestStreak = Number(localStorage.getItem(BEST_KEY) || 0) || 0;
+    const quiz = {
+        tier: 'famous',
+        mode: 'piece',
+        needle: 'random',
+        round: 0,
+        score: 0,
+        streak: 0,
+        maxStreakInSet: 0,
+        answered: false,
+        usedKeys: new Set(),
+        history: [],
+        current: null,       // { item, choices, answerIdx, excerpt, startSec, clueCount }
+        hasDroppedOnce: false,
+    };
+
+    // DOM refs
+    const roundNumEl = document.getElementById('round-num');
+    const scoreNumEl = document.getElementById('score-num');
+    const streakNumEl = document.getElementById('streak-num');
+    const bestNumEl = document.getElementById('best-num');
+    const stageCard = document.getElementById('stage-card');
+    const stageLabel = document.getElementById('stage-label');
+    const stageClock = document.getElementById('stage-clock');
+    const stageStatus = document.getElementById('stage-status');
+    const rollCanvas = document.getElementById('quiz-roll');
+    const rollCtx = rollCanvas.getContext('2d');
+    const rollOverlay = document.getElementById('roll-overlay');
+    const startBtn = document.getElementById('start-btn');
+    const startHint = document.getElementById('start-hint');
+    const playBtn = document.getElementById('play-btn');
+    const reneedleBtn = document.getElementById('renedle-btn');
+    const skipBtn = document.getElementById('skip-btn');
+    const promptLine = document.getElementById('prompt-line');
+    const choicesEl = document.getElementById('choices');
+    const revealEl = document.getElementById('reveal');
+    const revealVerdict = document.getElementById('reveal-verdict');
+    const revealEyebrow = document.getElementById('reveal-eyebrow');
+    const revealTitle = document.getElementById('reveal-title');
+    const revealSub = document.getElementById('reveal-sub');
+    const revealBrief = document.getElementById('reveal-brief');
+    const nextBtn = document.getElementById('next-btn');
+    const openPieceLink = document.getElementById('open-piece');
+    const quizLiveEl = document.getElementById('quiz-live');
+    const summaryEl = document.getElementById('summary');
+    const summaryEyebrow = document.getElementById('summary-eyebrow');
+    const summaryScore = document.getElementById('summary-score');
+    const summaryMeta = document.getElementById('summary-meta');
+    const summaryList = document.getElementById('summary-list');
+    const againBtn = document.getElementById('again-btn');
+    const stepupBtn = document.getElementById('stepup-btn');
+
+    bestNumEl.textContent = String(bestStreak);
+
+    function getPool(tier) {
+        if (tier === 'famous') return items.filter(w => w.popRank <= 60 && w.dur >= 12);
+        if (tier === 'standard') return items.filter(w => w.popRank <= 180 && w.dur >= 12);
+        return items.filter(w => w.dur >= 12);
+    }
+
+    function pickQuestion() {
+        const pool = getPool(quiz.tier);
+        let available = pool.filter(w => !quiz.usedKeys.has(`${w.folder}:${w.mvt}`));
+        if (available.length < 4) {
+            quiz.usedKeys.clear();
+            available = pool;
+        }
+        const target = available[Math.floor(Math.random() * available.length)];
+        quiz.usedKeys.add(`${target.folder}:${target.mvt}`);
+
+        let choices = [];
+        let answerIdx = 0;
+
+        if (quiz.mode === 'piece') {
+            // Pick 3 engaging distractors: prefer same era / similar popularity, distinct folder:mvt
+            const others = pool.filter(w => `${w.folder}:${w.mvt}` !== `${target.folder}:${target.mvt}` && w.title !== target.title);
+            const sameEra = shuffle(others.filter(w => w.comp.era === target.comp.era));
+            const diffEra = shuffle(others.filter(w => w.comp.era !== target.comp.era));
+            const distractors = [];
+            const seenTitles = new Set([target.title]);
+            for (const cand of [...sameEra.slice(0, 2), ...diffEra, ...sameEra.slice(2)]) {
+                if (distractors.length >= 3) break;
+                if (seenTitles.has(cand.title)) continue;
+                seenTitles.add(cand.title);
+                distractors.push(cand);
+            }
+            const raw = shuffle([target, ...distractors]);
+            answerIdx = raw.indexOf(target);
+            choices = raw.map(w => ({
+                main: w.title,
+                meta: w.comp.name + (w.sub ? ' · ' + w.sub.split('·')[0].trim() : ''),
+                item: w,
+            }));
+        } else {
+            // Guess composer: 4 distinct composers from the tier
+            const compMap = new Map();
+            for (const w of pool) {
+                if (!compMap.has(w.comp.id)) compMap.set(w.comp.id, w.comp);
+            }
+            const allComps = [...compMap.values()].filter(c => c.id !== target.comp.id);
+            const sameEra = shuffle(allComps.filter(c => c.era === target.comp.era));
+            const otherEra = shuffle(allComps.filter(c => c.era !== target.comp.era));
+            const picked = [...sameEra.slice(0, 2), ...otherEra, ...sameEra.slice(2)].slice(0, 3);
+            const raw = shuffle([target.comp, ...picked]);
+            answerIdx = raw.indexOf(target.comp);
+            choices = raw.map(c => ({
+                main: c.name,
+                meta: `${c.era} · ${c.birth}–${c.death}`,
+                comp: c,
+            }));
+        }
+
+        return { item: target, choices, answerIdx, excerpt: null, startSec: 0, clueCount: 0 };
+    }
+
+    function pickExcerptWindow(movement, needleMode, previousStart) {
+        const rawNotes = movement.notes;
+        if (!rawNotes || !rawNotes.length) return { startSec: 0, notes: [], lo: 60, hi: 72, span: EXCERPT_SECONDS, instruments: ['piano'], gain: movement.gain ?? 0.6 };
+        const firstT = rawNotes[0][0];
+        const lastNote = rawNotes[rawNotes.length - 1];
+        const totalDur = Math.max(EXCERPT_SECONDS, lastNote[0] + lastNote[2]);
+
+        let startSec = firstT;
+        if (needleMode === 'random' && totalDur > EXCERPT_SECONDS + 8) {
+            const minS = Math.max(firstT, totalDur * 0.12);
+            const maxS = Math.max(minS + 1, Math.min(totalDur - EXCERPT_SECONDS - 1, totalDur * 0.78));
+            // Try a few candidate drop points and pick one with good musical activity away from previousStart
+            let bestStart = minS;
+            let bestScore = -1;
+            for (let attempt = 0; attempt < 10; attempt++) {
+                const cand = minS + Math.random() * (maxS - minS);
+                if (previousStart != null && Math.abs(cand - previousStart) < 10) continue;
+                let count = 0;
+                for (let i = 0; i < rawNotes.length; i++) {
+                    const nt = rawNotes[i][0];
+                    if (nt >= cand && nt < cand + EXCERPT_SECONDS) count++;
+                    else if (nt >= cand + EXCERPT_SECONDS) break;
+                }
+                if (count >= 12) {
+                    const score = Math.min(count, 90) + Math.random() * 12;
+                    if (score > bestScore) { bestScore = score; bestStart = cand; }
+                }
+            }
+            // Snap cleanly to the first note onset at or just after bestStart
+            const snapIdx = rawNotes.findIndex(n => n[0] >= bestStart);
+            startSec = snapIdx >= 0 ? rawNotes[snapIdx][0] : bestStart;
+        }
+
+        const noteLevels = typeof computePianoLevels === 'function' ? computePianoLevels(movement) : null;
+        const written = movement.voices;
+        const handIds = [...new Set(rawNotes.map(n => n[3]))];
+        const orderedHands = written
+            ? handIds.sort((a, b) => a - b)
+            : handIds.sort((a, b) => {
+                const mean = h => {
+                    let sum = 0, c = 0;
+                    for (const n of rawNotes) if (n[3] === h) { sum += n[1]; c++; }
+                    return sum / (c || 1);
+                };
+                return mean(b) - mean(a);
+            });
+        const handToVoice = new Map(orderedHands.map((h, i) => [h, i]));
+        const groups = written?.groups ?? orderedHands.map((_, i) => i);
+        const instruments = written?.instruments ?? orderedHands.map(() => 'piano');
+
+        const windowNotes = [];
+        let lo = 127, hi = 0;
+        const endSec = startSec + EXCERPT_SECONDS;
+        for (let i = 0; i < rawNotes.length; i++) {
+            const [t0, pitch, dur, hand, vel] = rawNotes[i];
+            if (t0 >= endSec) break;
+            if (t0 + dur <= startSec) continue;
+            const rel = Math.max(0, t0 - startSec);
+            const clippedDur = Math.min(dur - (rel === 0 && t0 < startSec ? startSec - t0 : 0), EXCERPT_SECONDS - rel);
+            if (clippedDur <= 0.01) continue;
+            const v = handToVoice.get(hand) ?? 0;
+            const group = groups[v] ?? v;
+            const inst = instruments[v] ?? 'piano';
+            const lvl = noteLevels ? noteLevels[i] : (vel ?? 82) / 100;
+            if (pitch < lo) lo = pitch;
+            if (pitch > hi) hi = pitch;
+            windowNotes.push({ rel, pitch, dur: clippedDur, group, inst, lvl, skip: t0 < startSec ? startSec - t0 : 0 });
+        }
+        if (lo > hi) { lo = 60; hi = 72; }
+        const actualSpan = Math.min(EXCERPT_SECONDS, Math.max(4, (windowNotes.length ? Math.max(...windowNotes.map(n => n.rel + n.dur)) : EXCERPT_SECONDS)));
+
+        return {
+            startSec,
+            notes: windowNotes,
+            lo,
+            hi,
+            span: actualSpan,
+            instruments: [...new Set(windowNotes.map(n => n.inst))],
+            gain: movement.gain ?? 0.6,
+        };
+    }
+
+    function stopPlayback() {
+        playReqId++;
+        if (stopTimer) { clearTimeout(stopTimer); stopTimer = null; }
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        if (excerptGain && audioCtx) {
+            try {
+                const now = audioCtx.currentTime;
+                excerptGain.gain.cancelScheduledValues(now);
+                excerptGain.gain.setTargetAtTime(0.0001, now, 0.02);
+            } catch {}
+        }
+        for (const s of activeSources) {
+            try { s.stop(audioCtx ? audioCtx.currentTime + 0.06 : 0); } catch {}
+        }
+        activeSources = [];
+        excerptGain = null;
+        isPlaying = false;
+        stageCard.classList.remove('is-playing');
+        playBtn.textContent = quiz.hasDroppedOnce ? 'Replay excerpt' : 'Play excerpt';
+    }
+
+    function drawQuizRoll(elapsed) {
+        const w = rollCanvas.clientWidth;
+        const h = rollCanvas.clientHeight;
+        if (!w || !h) return;
+        const d = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+        if (rollCanvas.width !== Math.round(w * d) || rollCanvas.height !== Math.round(h * d)) {
+            rollCanvas.width = Math.round(w * d);
+            rollCanvas.height = Math.round(h * d);
+        }
+        rollCtx.setTransform(d, 0, 0, d, 0, 0);
+        rollCtx.clearRect(0, 0, w, h);
+
+        const light = isLight();
+        const palette = light ? LIGHT_VOICES : DARK_VOICES;
+        const gold = light ? '#836b26' : '#e9ce80';
+
+        // Calm recessed stage wash
+        const stageGrad = rollCtx.createLinearGradient(0, 0, 0, h);
+        if (light) {
+            stageGrad.addColorStop(0, 'rgba(45,44,30,0.042)');
+            stageGrad.addColorStop(0.16, 'rgba(45,44,30,0.015)');
+            stageGrad.addColorStop(0.84, 'rgba(45,44,30,0.015)');
+            stageGrad.addColorStop(1, 'rgba(45,44,30,0.048)');
+        } else {
+            stageGrad.addColorStop(0, 'rgba(0,0,0,0.28)');
+            stageGrad.addColorStop(0.18, 'rgba(18,28,30,0.14)');
+            stageGrad.addColorStop(0.82, 'rgba(18,28,30,0.14)');
+            stageGrad.addColorStop(1, 'rgba(0,0,0,0.32)');
+        }
+        rollCtx.fillStyle = stageGrad;
+        rollCtx.beginPath();
+        rollCtx.roundRect(0, 0, w, h, 7);
+        rollCtx.fill();
+        rollCtx.strokeStyle = light ? 'rgba(45,44,30,0.08)' : 'rgba(255,255,255,0.06)';
+        rollCtx.lineWidth = 1;
+        rollCtx.stroke();
+
+        const ex = quiz.current?.excerpt;
+        if (!ex || !ex.notes.length) {
+            // Subtle empty staff lines before first drop
+            for (let i = 1; i <= 4; i++) {
+                rollCtx.fillStyle = light ? 'rgba(45,44,30,0.06)' : 'rgba(237,236,225,0.05)';
+                rollCtx.fillRect(0, Math.round((h / 5) * i), w, 1);
+            }
+            return;
+        }
+
+        const span = ex.span;
+        const range = Math.max(14, ex.hi - ex.lo);
+        const mid = (ex.lo + ex.hi) / 2;
+        const lo = mid - range / 2;
+        const padX = 24, padY = 22;
+        const x = s => padX + (s / span) * (w - padX * 2);
+        const y = p => h - padY - ((p - lo) / range) * (h - padY * 2);
+
+        // Subtle octave C lines
+        const firstC = Math.ceil(lo / 12) * 12;
+        const cLines = [];
+        for (let c = firstC; c <= lo + range; c += 12) {
+            const cy = y(c);
+            if (cy < 12 || cy > h - 10) continue;
+            cLines.push([c, cy]);
+            rollCtx.fillStyle = light ? 'rgba(45,44,30,0.065)' : 'rgba(237,236,225,0.05)';
+            rollCtx.fillRect(0, Math.round(cy), w, 1);
+        }
+
+        const playingNow = elapsed != null && elapsed >= 0;
+        const px = playingNow ? x(Math.min(span, elapsed)) : padX;
+
+        if (playingNow && px > padX) {
+            const trailW = Math.min(px, 84);
+            const tGrad = rollCtx.createLinearGradient(px - trailW, 0, px, 0);
+            tGrad.addColorStop(0, 'rgba(233,206,128,0)');
+            tGrad.addColorStop(1, light ? 'rgba(131,107,38,0.11)' : 'rgba(233,206,128,0.10)');
+            rollCtx.fillStyle = tGrad;
+            rollCtx.fillRect(px - trailW, 1, trailW, h - 2);
+        }
+
+        const sparks = [];
+        const baseScale = Math.min(1, Math.sqrt(120 / Math.max(40, ex.notes.length)));
+
+        for (let i = 0; i < ex.notes.length; i++) {
+            const n = ex.notes[i];
+            const xx = x(n.rel);
+            const xEnd = x(n.rel + n.dur);
+            const yy = y(n.pitch);
+            const color = palette[n.group % palette.length];
+            const { rgb, bright } = colorRgb(color);
+            const active = playingNow && elapsed >= n.rel && elapsed < n.rel + n.dur;
+            const past = playingNow && (n.rel + n.dur <= elapsed);
+            const dotR = Math.min(8.5, 3.2 + Math.sqrt(n.dur) * 3.8) * baseScale;
+            const r = (active ? dotR * 1.18 : dotR) * (0.88 + Math.min(1.1, n.lvl) * 0.16);
+            const ribW = xEnd - xx;
+            const ribH = Math.max(2.6, Math.min(6, dotR * 0.85));
+
+            if (ribW > r * 3.4) {
+                const rx0 = xx + r * 0.65;
+                const rw = xEnd - rx0;
+                if (rw > 2) {
+                    const ry = yy - ribH / 2;
+                    const baseA = active ? 0.28 : past ? 0.11 : 0.19;
+                    const rg = rollCtx.createLinearGradient(rx0, 0, xEnd, 0);
+                    rg.addColorStop(0, rgbaStr(rgb, baseA));
+                    rg.addColorStop(1, rgbaStr(rgb, baseA * 0.22));
+                    rollCtx.globalAlpha = 1;
+                    rollCtx.fillStyle = rg;
+                    rollCtx.beginPath();
+                    rollCtx.roundRect(rx0, ry, rw, ribH, ribH / 2);
+                    rollCtx.fill();
+                    if (active && px > rx0) {
+                        const litW = Math.min(xEnd, px) - rx0;
+                        if (litW > 1) {
+                            rollCtx.fillStyle = color;
+                            rollCtx.globalAlpha = 0.48;
+                            rollCtx.beginPath();
+                            rollCtx.roundRect(rx0, ry, litW, ribH, ribH / 2);
+                            rollCtx.fill();
+                        }
+                    }
+                }
+            }
+
+            const mode = active ? 'active' : (past ? 'past' : 'upcoming');
+            const alpha = active ? 1 : (past ? 0.42 : (0.76 + Math.min(1, n.lvl) * 0.22));
+            drawNoteGem(rollCtx, xx, yy, r, rgb, bright, mode, light, alpha);
+
+            const age = playingNow ? elapsed - n.rel : -1;
+            if (active || (age >= 0 && age < 0.40)) {
+                sparks.push([xx, yy, r, n.lvl, color, active, age]);
+            }
+        }
+
+        for (const [xx, yy, r, lvl, color, active, age] of sparks) {
+            if (active) {
+                const glowR = r + 9 + lvl * 10;
+                const g = rollCtx.createRadialGradient(xx, yy, r * 0.2, xx, yy, glowR);
+                g.addColorStop(0, color);
+                g.addColorStop(1, 'rgba(0,0,0,0)');
+                rollCtx.globalAlpha = light ? 0.20 : 0.28;
+                rollCtx.fillStyle = g;
+                rollCtx.beginPath();
+                rollCtx.arc(xx, yy, glowR, 0, Math.PI * 2);
+                rollCtx.fill();
+            }
+            if (age >= 0 && age < 0.40) {
+                const p = age / 0.40;
+                const ease = 1 - (1 - p) * (1 - p);
+                rollCtx.globalAlpha = (1 - p) * (1 - p) * (light ? 0.36 : 0.50);
+                rollCtx.strokeStyle = color;
+                rollCtx.lineWidth = 1.0 * (1 - p * 0.35);
+                rollCtx.beginPath();
+                rollCtx.arc(xx, yy, r + ease * (11 + lvl * 8), 0, Math.PI * 2);
+                rollCtx.stroke();
+            }
+        }
+
+        // Crisp octave C labels
+        rollCtx.globalAlpha = 1;
+        rollCtx.font = '10px ui-monospace,monospace';
+        rollCtx.fillStyle = light ? 'rgba(75,84,80,0.48)' : 'rgba(168,180,176,0.40)';
+        for (const [c, cy] of cLines) {
+            rollCtx.fillText('C' + (c / 12 - 1), 6, cy - 3);
+        }
+
+        // Playhead prism beam
+        if (playingNow) {
+            const headColor = light ? '#2d2c1e' : '#f3eed8';
+            rollCtx.globalAlpha = light ? 0.82 : 0.80;
+            rollCtx.fillStyle = headColor;
+            rollCtx.fillRect(px - 0.75, 4, 1.5, h - 8);
+            rollCtx.beginPath();
+            rollCtx.moveTo(px, 1); rollCtx.lineTo(px + 3.5, 5); rollCtx.lineTo(px, 9); rollCtx.lineTo(px - 3.5, 5); rollCtx.closePath();
+            rollCtx.fill();
+        }
+        rollCtx.globalAlpha = 1;
+    }
+
+    async function playCurrentExcerpt(forceNewSpot = false) {
+        const q = quiz.current;
+        if (!q) return;
+        const req = ++playReqId;
+        stopPlayback();
+        playReqId = req;
+
+        rollOverlay.hidden = true;
+        stageStatus.textContent = 'Loading instruments…';
+        playBtn.disabled = true;
+        reneedleBtn.disabled = true;
+
+        try {
+            await ensureAudio();
+            if (req !== playReqId) return;
+
+            const scoreObj = await loadScore(q.item.folder);
+            if (req !== playReqId) return;
+            const movement = scoreObj.movements[q.item.mvt];
+            if (!movement) throw new Error('Movement unavailable');
+
+            if (!q.excerpt || forceNewSpot) {
+                const mode = forceNewSpot ? 'random' : quiz.needle;
+                q.excerpt = pickExcerptWindow(movement, mode, forceNewSpot ? q.startSec : null);
+                q.startSec = q.excerpt.startSec;
+                if (forceNewSpot) q.clueCount++;
+            }
+
+            const ex = q.excerpt;
+            playDuration = ex.span;
+            const neededLibs = [...new Set(ex.instruments.map(inst => LIB_FOR[inst] || 'piano'))];
+            await Promise.all(neededLibs.map(loadBank));
+            if (req !== playReqId) return;
+
+            // Decode only needed root pitches for this 12s excerpt
+            const decodeJobs = new Map();
+            const noteBindings = [];
+            for (const n of ex.notes) {
+                const libName = LIB_FOR[n.inst] || 'piano';
+                const bank = bankCache[libName]?.[n.inst] || bankCache.piano?.piano;
+                if (!bank) continue;
+                const roots = Object.keys(bank).map(Number);
+                const root = roots.reduce((best, r) => Math.abs(n.pitch - r) < Math.abs(n.pitch - best) ? r : best);
+                const key = n.inst + ':' + root;
+                if (!decodeJobs.has(key)) decodeJobs.set(key, getDecodedBuffer(n.inst, root, bank[root]));
+                noteBindings.push({ n, root, entry: bank[root], key });
+            }
+            const resolved = new Map();
+            await Promise.all([...decodeJobs.entries()].map(async ([k, p]) => { resolved.set(k, await p); }));
+            if (req !== playReqId) return;
+
+            const master = audioCtx.createGain();
+            master.gain.value = ex.gain ?? 0.6;
+            master.connect(limiter);
+            excerptGain = master;
+
+            const startAt = audioCtx.currentTime + 0.04;
+            playStartCtx = startAt;
+            activeSources = [];
+
+            for (const { n, root, entry, key } of noteBindings) {
+                const buffer = resolved.get(key);
+                if (!buffer) continue;
+                const src = audioCtx.createBufferSource();
+                src.buffer = buffer;
+                src.playbackRate.value = Math.pow(2, (n.pitch - root) / 12);
+                if (entry.loopStart != null && entry.loopEnd != null) {
+                    src.loop = true;
+                    src.loopStart = entry.loopStart;
+                    src.loopEnd = entry.loopEnd;
+                }
+                const env = audioCtx.createGain();
+                const when = startAt + n.rel;
+                const end = when + n.dur;
+                const relSec = n.inst === 'harpsichord' ? 0.075 : n.inst === 'piano' ? 0.22 : 0.14;
+                env.gain.setValueAtTime(0.0001, when);
+                env.gain.linearRampToValueAtTime(Math.max(0.05, n.lvl), when + 0.004);
+                env.gain.setValueAtTime(Math.max(0.05, n.lvl), end);
+                env.gain.exponentialRampToValueAtTime(0.0001, end + relSec);
+                src.connect(env).connect(master);
+                src.start(when, n.skip || 0);
+                src.stop(end + relSec + 0.02);
+                activeSources.push(src);
+            }
+
+            isPlaying = true;
+            quiz.hasDroppedOnce = true;
+            stageCard.classList.add('is-playing');
+            stageStatus.textContent = q.clueCount > 0 ? `Spot #${q.clueCount + 1}` : '';
+            playBtn.textContent = 'Stop';
+            stageLabel.textContent = quiz.answered
+                ? `${q.item.comp.short} · ${q.item.title}`
+                : (quiz.needle === 'opening' && q.clueCount === 0 ? 'Opening excerpt' : 'Mystery excerpt');
+
+            const tick = () => {
+                if (!isPlaying || !audioCtx) return;
+                const elapsed = Math.max(0, audioCtx.currentTime - playStartCtx);
+                stageClock.textContent = `${formatClock(Math.min(playDuration, elapsed))} / ${formatClock(playDuration)}`;
+                drawQuizRoll(elapsed);
+                if (elapsed < playDuration) {
+                    rafId = requestAnimationFrame(tick);
+                } else {
+                    stopPlayback();
+                    stageClock.textContent = `${formatClock(playDuration)} / ${formatClock(playDuration)}`;
+                    drawQuizRoll(playDuration);
+                }
+            };
+            rafId = requestAnimationFrame(tick);
+
+            stopTimer = setTimeout(() => {
+                if (req === playReqId && isPlaying) {
+                    stopPlayback();
+                    drawQuizRoll(playDuration);
+                }
+            }, (playDuration + 0.35) * 1000);
+        } catch (err) {
+            if (req === playReqId) {
+                stageStatus.textContent = 'Could not load audio samples. Click Play to retry.';
+                console.error(err);
+            }
+        } finally {
+            if (req === playReqId) {
+                playBtn.disabled = false;
+                reneedleBtn.disabled = false;
+            }
+        }
+    }
+
+    function renderRound(autoPlay = false) {
+        stopPlayback();
+        quiz.answered = false;
+        quiz.current = pickQuestion();
+
+        roundNumEl.textContent = String(quiz.round + 1);
+        scoreNumEl.textContent = String(quiz.score);
+        streakNumEl.textContent = String(quiz.streak);
+        bestNumEl.textContent = String(bestStreak);
+
+        quizLiveEl.hidden = false;
+        summaryEl.hidden = true;
+        revealEl.hidden = true;
+        revealBrief.hidden = true;
+        revealBrief.textContent = '';
+
+        stageLabel.textContent = quiz.needle === 'opening' ? 'Opening excerpt' : 'Mystery excerpt';
+        stageClock.textContent = `0:00 / ${formatClock(EXCERPT_SECONDS)}`;
+        stageStatus.textContent = '';
+        playBtn.textContent = 'Play excerpt';
+        skipBtn.disabled = false;
+        reneedleBtn.disabled = false;
+        promptLine.textContent = quiz.mode === 'piece' ? 'Which piece is playing?' : 'Who composed this excerpt?';
+
+        choicesEl.replaceChildren();
+        quiz.current.choices.forEach((ch, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'choice';
+            btn.dataset.idx = String(idx);
+            const k = document.createElement('span');
+            k.className = 'choice-key';
+            k.textContent = String(idx + 1);
+            const body = document.createElement('span');
+            body.className = 'choice-body';
+            const main = document.createElement('div');
+            main.className = 'choice-main';
+            main.textContent = ch.main;
+            const meta = document.createElement('div');
+            meta.className = 'choice-meta';
+            meta.textContent = ch.meta;
+            body.append(main, meta);
+            btn.append(k, body);
+            btn.addEventListener('click', () => submitAnswer(idx));
+            choicesEl.append(btn);
+        });
+
+        drawQuizRoll(null);
+        if (autoPlay && quiz.hasDroppedOnce) {
+            rollOverlay.hidden = true;
+            playCurrentExcerpt(false);
+        } else {
+            rollOverlay.hidden = false;
+            startBtn.textContent = quiz.round === 0 ? '▶ Drop the needle' : '▶ Play excerpt';
+            startHint.textContent = '12-second sampled excerpt · Press Space';
+        }
+    }
+
+    function submitAnswer(choiceIdx) {
+        if (quiz.answered || !quiz.current) return;
+        quiz.answered = true;
+        const q = quiz.current;
+        const correct = choiceIdx === q.answerIdx;
+        const skipped = choiceIdx < 0;
+
+        if (correct) {
+            quiz.score++;
+            quiz.streak++;
+            if (quiz.streak > quiz.maxStreakInSet) quiz.maxStreakInSet = quiz.streak;
+            if (quiz.streak > bestStreak) {
+                bestStreak = quiz.streak;
+                try { localStorage.setItem(BEST_KEY, String(bestStreak)); } catch {}
+            }
+        } else {
+            quiz.streak = 0;
+        }
+        scoreNumEl.textContent = String(quiz.score);
+        streakNumEl.textContent = String(quiz.streak);
+        bestNumEl.textContent = String(bestStreak);
+
+        const buttons = [...choicesEl.querySelectorAll('.choice')];
+        buttons.forEach((btn, i) => {
+            btn.disabled = true;
+            if (i === q.answerIdx) {
+                btn.classList.add('is-correct');
+                btn.querySelector('.choice-key').textContent = '✓';
+            } else if (i === choiceIdx) {
+                btn.classList.add('is-wrong');
+                btn.querySelector('.choice-key').textContent = '✕';
+            } else {
+                btn.classList.add('is-dim');
+            }
+        });
+
+        skipBtn.disabled = true;
+        stageLabel.textContent = `${q.item.comp.short} · ${q.item.title}`;
+
+        const jumpSec = Math.round(q.startSec || 0);
+        const pieceHref = `piece.html?c=${q.item.comp.id}&p=${q.item.folder}&m=${q.item.mvt}` + (jumpSec > 0 ? `&t=${jumpSec}` : '');
+
+        quiz.history.push({
+            item: q.item,
+            correct,
+            startSec: jumpSec,
+            href: pieceHref,
+        });
+
+        revealEl.classList.remove('is-right', 'is-miss');
+        revealEl.classList.add(correct ? 'is-right' : 'is-miss');
+        revealVerdict.textContent = correct ? 'Correct' : (skipped ? 'Revealed' : 'Not quite');
+        const yearStr = q.item.year ? ` · ${q.item.year}` : '';
+        revealEyebrow.textContent = `${q.item.comp.name} · ${q.item.comp.era}${yearStr} · #${q.item.popRank} of ${items.length}`;
+        revealTitle.textContent = q.item.title;
+        revealSub.textContent = q.item.sub;
+        openPieceLink.href = pieceHref;
+        openPieceLink.textContent = jumpSec > 0 ? `Open in player at ${formatClock(jumpSec)} →` : 'Open in player →';
+        nextBtn.textContent = quiz.round + 1 >= ROUNDS_PER_SET ? 'See set summary →' : 'Next round →';
+        revealEl.hidden = false;
+
+        loadComposerBrief(q.item.comp.id, q.item.folder, q.item.mvt).then(brief => {
+            if (quiz.current === q && brief) {
+                revealBrief.textContent = brief;
+                revealBrief.hidden = false;
+            }
+        });
+    }
+
+    function showSummary() {
+        stopPlayback();
+        quizLiveEl.hidden = true;
+        summaryEl.hidden = false;
+
+        const tierLabel = quiz.tier === 'famous' ? 'Famous' : quiz.tier === 'standard' ? 'Standard' : 'Deep Cuts';
+        const modeLabel = quiz.mode === 'piece' ? 'Guess piece' : 'Guess composer';
+        summaryEyebrow.textContent = `${tierLabel} · ${modeLabel}`;
+        summaryScore.textContent = `${quiz.score} / ${ROUNDS_PER_SET}`;
+        summaryMeta.textContent = `Best streak this set: ${quiz.maxStreakInSet} · All-time best: ${bestStreak}`;
+
+        summaryList.replaceChildren();
+        for (const h of quiz.history) {
+            const li = document.createElement('li');
+            li.className = 'summary-item';
+            const mark = document.createElement('span');
+            mark.className = 'summary-mark ' + (h.correct ? 'ok' : 'no');
+            mark.textContent = h.correct ? '✓' : '✕';
+            const info = document.createElement('div');
+            const t = document.createElement('span');
+            t.className = 'summary-title';
+            t.textContent = h.item.title;
+            const c = document.createElement('span');
+            c.className = 'summary-comp';
+            c.textContent = h.item.comp.name;
+            info.append(t, c);
+            const a = document.createElement('a');
+            a.className = 'summary-open';
+            a.href = h.href;
+            a.textContent = h.startSec > 0 ? `Open @ ${formatClock(h.startSec)} →` : 'Open →';
+            li.append(mark, info, a);
+            summaryList.append(li);
+        }
+
+        if (quiz.tier === 'famous') {
+            stepupBtn.hidden = false;
+            stepupBtn.textContent = 'Step up to Standard →';
+            stepupBtn.onclick = () => selectTier('standard');
+        } else if (quiz.tier === 'standard') {
+            stepupBtn.hidden = false;
+            stepupBtn.textContent = 'Step up to Deep Cuts →';
+            stepupBtn.onclick = () => selectTier('deep');
+        } else {
+            stepupBtn.hidden = true;
+        }
+    }
+
+    function startNewSet(autoPlay = false) {
+        quiz.round = 0;
+        quiz.score = 0;
+        quiz.streak = 0;
+        quiz.maxStreakInSet = 0;
+        quiz.history = [];
+        renderRound(autoPlay);
+    }
+
+    function selectTier(tier) {
+        quiz.tier = tier;
+        for (const b of document.querySelectorAll('[data-tier]')) {
+            b.setAttribute('aria-pressed', String(b.dataset.tier === tier));
+        }
+        startNewSet(false);
+    }
+
+    // Event bindings
+    for (const b of document.querySelectorAll('[data-tier]')) {
+        b.addEventListener('click', () => selectTier(b.dataset.tier));
+    }
+    for (const b of document.querySelectorAll('[data-mode]')) {
+        b.addEventListener('click', () => {
+            quiz.mode = b.dataset.mode;
+            for (const x of document.querySelectorAll('[data-mode]')) x.setAttribute('aria-pressed', String(x === b));
+            startNewSet(false);
+        });
+    }
+    for (const b of document.querySelectorAll('[data-needle]')) {
+        b.addEventListener('click', () => {
+            quiz.needle = b.dataset.needle;
+            for (const x of document.querySelectorAll('[data-needle]')) x.setAttribute('aria-pressed', String(x === b));
+            startNewSet(false);
+        });
+    }
+
+    startBtn.addEventListener('click', () => playCurrentExcerpt(false));
+    document.getElementById('roll-box').addEventListener('click', (e) => {
+        if (e.target === startBtn) return;
+        if (isPlaying) stopPlayback();
+        else playCurrentExcerpt(false);
+    });
+    playBtn.addEventListener('click', () => {
+        if (isPlaying) stopPlayback();
+        else playCurrentExcerpt(false);
+    });
+    reneedleBtn.addEventListener('click', () => playCurrentExcerpt(true));
+    skipBtn.addEventListener('click', () => submitAnswer(-1));
+    nextBtn.addEventListener('click', () => {
+        if (quiz.round + 1 >= ROUNDS_PER_SET) {
+            showSummary();
+        } else {
+            quiz.round++;
+            renderRound(true);
+        }
+    });
+    againBtn.addEventListener('click', () => startNewSet(true));
+
+    document.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+        if (!summaryEl.hidden) {
+            if (e.key === 'Enter') { e.preventDefault(); startNewSet(true); }
+            return;
+        }
+        if (e.key === ' ') {
+            e.preventDefault();
+            if (isPlaying) stopPlayback();
+            else playCurrentExcerpt(false);
+        } else if (!quiz.answered && ['1', '2', '3', '4'].includes(e.key)) {
+            e.preventDefault();
+            submitAnswer(Number(e.key) - 1);
+        } else if (!quiz.answered && e.key.toLowerCase() === 's') {
+            e.preventDefault();
+            submitAnswer(-1);
+        } else if (e.key.toLowerCase() === 'r') {
+            e.preventDefault();
+            playCurrentExcerpt(true);
+        } else if (quiz.answered && (e.key === 'Enter' || e.key.toLowerCase() === 'n')) {
+            e.preventDefault();
+            nextBtn.click();
+        }
+    });
+
+    new ResizeObserver(() => {
+        if (!isPlaying) drawQuizRoll(quiz.hasDroppedOnce && quiz.current?.excerpt ? 0 : null);
+    }).observe(rollCanvas);
+    new MutationObserver(() => {
+        if (!isPlaying) drawQuizRoll(quiz.hasDroppedOnce && quiz.current?.excerpt ? 0 : null);
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    window.addEventListener('pagehide', stopPlayback);
+
+    startNewSet(false);
+})();
+</script>
+</html>
