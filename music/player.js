@@ -523,6 +523,102 @@ if (sheet && staff) {
 
 const lens = typeof createHarmonyLens === 'function' ? createHarmonyLens(piece, () => render()) : null;
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+
+// Pre-rendered 3D glossy jewel sprites per voice color (upcoming, active, past) for 60fps depth & shine.
+function parseHex(hex) {
+    let s = hex.replace('#', '');
+    if (s.length === 3) s = s[0]+s[0]+s[1]+s[1]+s[2]+s[2];
+    const n = parseInt(s, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function mixColor(rgb, target, amt) {
+    const r = Math.round(rgb[0] + (target[0] - rgb[0]) * amt);
+    const g = Math.round(rgb[1] + (target[1] - rgb[1]) * amt);
+    const b = Math.round(rgb[2] + (target[2] - rgb[2]) * amt);
+    return `rgb(${r},${g},${b})`;
+}
+const jewelCache = new Map();
+const JEWEL_BOX = 64;
+const JEWEL_R = 17; // sphere radius inside 64x64 box (leaves generous room for drop shadow & active bloom)
+function getJewelSprite(hex, mode, light) {
+    const key = hex + '|' + mode + '|' + (light ? 1 : 0);
+    if (jewelCache.has(key)) return jewelCache.get(key);
+    const c = document.createElement('canvas');
+    c.width = c.height = JEWEL_BOX;
+    const g = c.getContext('2d');
+    const cx = JEWEL_BOX / 2, cy = JEWEL_BOX / 2, r = JEWEL_R;
+    const rgb = parseHex(hex);
+    const white = [255, 253, 246];
+    const shade = light ? [24, 22, 16] : [5, 9, 12];
+
+    // 1. Cast drop shadow (makes every note bead float above the stage)
+    g.save();
+    if (mode === 'active') {
+        g.shadowColor = hex;
+        g.shadowBlur = light ? 10 : 14;
+        g.shadowOffsetX = 0;
+        g.shadowOffsetY = 1;
+    } else {
+        g.shadowColor = light ? 'rgba(28,26,18,0.32)' : 'rgba(0,0,0,0.62)';
+        g.shadowBlur = mode === 'past' ? 4 : 6;
+        g.shadowOffsetX = 0.8;
+        g.shadowOffsetY = mode === 'past' ? 1.8 : 2.8;
+    }
+    // 2. Spherical 3D body gradient (lit from upper-left)
+    const body = g.createRadialGradient(cx - r * 0.32, cy - r * 0.34, r * 0.08, cx, cy, r);
+    if (mode === 'active') {
+        body.addColorStop(0, mixColor(rgb, white, 0.86));
+        body.addColorStop(0.32, mixColor(rgb, white, 0.32));
+        body.addColorStop(0.76, hex);
+        body.addColorStop(1, mixColor(rgb, shade, 0.25));
+    } else if (mode === 'past') {
+        body.addColorStop(0, mixColor(rgb, white, 0.34));
+        body.addColorStop(0.55, hex);
+        body.addColorStop(1, mixColor(rgb, shade, 0.45));
+    } else {
+        body.addColorStop(0, mixColor(rgb, white, 0.64));
+        body.addColorStop(0.35, mixColor(rgb, white, 0.14));
+        body.addColorStop(0.75, hex);
+        body.addColorStop(1, mixColor(rgb, shade, 0.44));
+    }
+    g.fillStyle = body;
+    g.beginPath();
+    g.arc(cx, cy, r, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+
+    // 3. Subtle dark lower rim + bounced bottom rim-light for glass dimensionality
+    g.save();
+    g.beginPath();
+    g.arc(cx, cy, r, 0, Math.PI * 2);
+    g.clip();
+    const rim = g.createLinearGradient(cx, cy - r, cx, cy + r);
+    rim.addColorStop(0, 'rgba(255,255,255,0.22)');
+    rim.addColorStop(0.5, 'rgba(255,255,255,0)');
+    rim.addColorStop(0.86, 'rgba(0,0,0,0.16)');
+    rim.addColorStop(1, 'rgba(255,255,255,0.24)');
+    g.strokeStyle = rim;
+    g.lineWidth = 2.2;
+    g.beginPath();
+    g.arc(cx, cy, r - 1, 0, Math.PI * 2);
+    g.stroke();
+
+    // 4. Crisp top-left specular gleam spot
+    const specAlpha = mode === 'active' ? 0.96 : mode === 'past' ? 0.42 : 0.84;
+    const spec = g.createRadialGradient(cx - r * 0.34, cy - r * 0.36, 0, cx - r * 0.34, cy - r * 0.36, r * 0.42);
+    spec.addColorStop(0, `rgba(255,255,255,${specAlpha})`);
+    spec.addColorStop(0.55, `rgba(255,255,255,${(specAlpha * 0.25).toFixed(2)})`);
+    spec.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = spec;
+    g.beginPath();
+    g.arc(cx - r * 0.34, cy - r * 0.36, r * 0.42, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+
+    jewelCache.set(key, c);
+    return c;
+}
+
 function render(){
  const t=Math.max(0,position());
  if(running && loopActive && loopB !== null && t >= loopB){
@@ -545,24 +641,43 @@ function render(){
  const nowSec=scoreSeconds(t);
  const motionOk=!reducedMotion?.matches;
 
- // Subtle octave C pitch reference lines
- ctx.font='10px ui-monospace,monospace';
+ // Atmospheric stage backdrop (subtle recessed depth gradient + hairline inset rim)
+ const stageGrad=ctx.createLinearGradient(0,14,0,h-30);
+ if(light){
+     stageGrad.addColorStop(0,'rgba(45,44,30,0.045)');
+     stageGrad.addColorStop(0.48,'rgba(255,255,255,0.24)');
+     stageGrad.addColorStop(1,'rgba(45,44,30,0.055)');
+ } else {
+     stageGrad.addColorStop(0,'rgba(0,0,0,0.26)');
+     stageGrad.addColorStop(0.48,'rgba(36,52,52,0.17)');
+     stageGrad.addColorStop(1,'rgba(0,0,0,0.32)');
+ }
+ ctx.fillStyle=stageGrad;
+ ctx.beginPath();
+ ctx.roundRect(0,14,w,h-44,6);
+ ctx.fill();
+ ctx.strokeStyle=light?'rgba(45,44,30,0.08)':'rgba(255,255,255,0.055)';
+ ctx.lineWidth=1;
+ ctx.stroke();
+
+ // Subtle octave C pitch reference lines (labels drawn on top after wing fades)
  const firstC=Math.ceil(lowest/12)*12;
+ const octaveLines=[];
  for(let c=firstC;c<=highest;c+=12){
      const cy=y(c);
      if(cy<20||cy>h-36)continue;
-     ctx.fillStyle=light?'rgba(45,44,30,0.06)':'rgba(237,236,225,0.045)';
+     octaveLines.push([c,cy]);
+     ctx.fillStyle=light?'rgba(45,44,30,0.065)':'rgba(237,236,225,0.05)';
      ctx.fillRect(0,Math.round(cy),w,1);
-     ctx.fillStyle=light?'rgba(75,84,80,0.42)':'rgba(168,180,176,0.34)';
-     ctx.fillText('C'+(c/12-1),4,cy-3);
  }
 
- // Soft luminous trail behind the playhead
+ // Soft luminous light-curtain trailing behind the playhead
  if(px>0){
-     const trailW=Math.min(px,scrubbing?96:72);
+     const trailW=Math.min(px,scrubbing?108:84);
      const grad=ctx.createLinearGradient(px-trailW,0,px,0);
      grad.addColorStop(0,'rgba(233,206,128,0)');
-     grad.addColorStop(1,scrubbing?(light?'rgba(131,107,38,0.16)':'rgba(233,206,128,0.14)'):(light?'rgba(131,107,38,0.09)':'rgba(233,206,128,0.08)'));
+     grad.addColorStop(0.7,scrubbing?(light?'rgba(131,107,38,0.08)':'rgba(233,206,128,0.07)'):(light?'rgba(131,107,38,0.045)':'rgba(233,206,128,0.04)'));
+     grad.addColorStop(1,scrubbing?(light?'rgba(131,107,38,0.18)':'rgba(233,206,128,0.16)'):(light?'rgba(131,107,38,0.10)':'rgba(233,206,128,0.09)'));
      ctx.fillStyle=grad;
      ctx.fillRect(px-trailW,15,trailW,h-47);
  }
@@ -597,14 +712,17 @@ function render(){
  // Measure barlines & numbers
  ctx.font='11px monospace';
  let lastLabelRight=-Infinity;
- for(let i=0;i<measures;i++){const xx=x(bars[i]);if(xx<0)continue;if(xx>w)break;const lbl=piece.label(i).replace('m. ', '');const lw=ctx.measureText(lbl).width;if(xx+4>=lastLabelRight+6){ctx.fillStyle=light?'#4b5450':'#647371';ctx.fillText(lbl,xx+4,h-12);lastLabelRight=xx+4+lw;}ctx.fillStyle=light?'rgba(30,44,42,.16)':'rgba(255,255,255,.07)';ctx.fillRect(xx,18,1,h-48)}
+ for(let i=0;i<measures;i++){const xx=x(bars[i]);if(xx<0)continue;if(xx>w)break;const lbl=piece.label(i).replace('m. ', '');const lw=ctx.measureText(lbl).width;if(xx+4>=lastLabelRight+6){ctx.fillStyle=light?'#4b5450':'#647371';ctx.fillText(lbl,xx+4,h-12);lastLabelRight=xx+4+lw;}ctx.fillStyle=light?'rgba(30,44,42,.15)':'rgba(255,255,255,.065)';ctx.fillRect(xx,18,1,h-48)}
 
- // Voices: sustain ribbons, smooth phrase curves, luminous note heads, and velocity-scaled strike ripples
+ // Voices: beveled glass sustain ribbons, smooth phrase curves, 3D lit jewel heads, and strike ripples
  const activeSparks=[];
  voices.forEach((notes,v)=>{
     const group=groups[v];
     const color=palette[group%palette.length];
     const on=enabled[group];
+    const spriteUp=getJewelSprite(color,'upcoming',light);
+    const spriteAct=getJewelSprite(color,'active',light);
+    const spritePast=getJewelSprite(color,'past',light);
     ctx.strokeStyle=ctx.fillStyle=color;
     let prev;
     for(const n of notes){
@@ -614,57 +732,76 @@ function render(){
         if(xEnd < -30){ prev=n; continue; }
         const active=(running||scrubbing) && t>=n.t && t<n.t+n.length;
         const past=n.t+n.length<=t;
-        const dotR=Math.min(piece.dotMax,3+Math.sqrt(n.length)*4)*piece.dotScale;
-        const ribbonH=Math.max(2.4,Math.min(7,dotR*.9));
+        const dotR=Math.min(piece.dotMax,3.2+Math.sqrt(n.length)*4)*piece.dotScale;
+        const ribbonH=Math.max(3,Math.min(7.5,dotR*.95));
         const ribW=xEnd-xx;
         const ageSec=(running||scrubbing) ? (running ? nowSec-scoreSeconds(n.t) : Math.abs(nowSec-scoreSeconds(n.t))) : -1;
 
         n.pitches.forEach((pitch,i)=>{
             const yy=y(pitch);
             const lvl=n.levels?.[i] ?? n.level ?? .78;
+            const depthBoost=0.86 + Math.min(1.1, lvl) * 0.20;
 
             // Smooth S-curve connector between adjacent voice notes
             if(prev && Math.abs(prev.t+prev.length-n.t)<.004){
                 const px0=x(prev.t);
                 const py0=y(prev.pitches[Math.min(i,prev.pitches.length-1)]);
                 const mx=(px0+xx)/2;
-                ctx.lineWidth=active?2:1.4;
-                ctx.globalAlpha=on ? (active ? .82 : past ? .28 : .52) : .08;
+                ctx.strokeStyle=color;
+                ctx.lineWidth=active?2.1:1.35;
+                ctx.globalAlpha=on ? (active ? .80 : past ? .22 : .44) : .07;
                 ctx.beginPath();
                 ctx.moveTo(px0,py0);
                 ctx.bezierCurveTo(mx,py0,mx,yy,xx,yy);
                 ctx.stroke();
             }
 
-            // Sustained note duration ribbon
+            // Beveled glass sustain ribbon (with cast shadow & glossy top bevel)
             if(ribW > dotR*1.15){
                 const rx0=Math.max(-6,xx);
                 const rx1=Math.min(w+6,xEnd);
                 const rw=rx1-rx0;
                 if(rw>1){
-                    ctx.globalAlpha=on ? (active ? .44 : past ? .13 : .22) : .05;
+                    const ry=yy-ribbonH/2;
+                    // Subtle cast shadow under the ribbon
+                    if(on){
+                        ctx.globalAlpha=active ? .36 : past ? .10 : .22;
+                        ctx.fillStyle=light ? 'rgba(30,28,18,0.45)' : 'rgba(0,0,0,0.75)';
+                        ctx.beginPath();
+                        ctx.roundRect(rx0,ry+1.6,rw,ribbonH,ribbonH/2);
+                        ctx.fill();
+                    }
+                    // Main translucent glass body
+                    ctx.fillStyle=color;
+                    ctx.globalAlpha=on ? (active ? .48 : past ? .16 : .28) : .05;
                     ctx.beginPath();
-                    ctx.roundRect(rx0,yy-ribbonH/2,rw,ribbonH,ribbonH/2);
+                    ctx.roundRect(rx0,ry,rw,ribbonH,ribbonH/2);
                     ctx.fill();
-                    // Lit portion of an active sustain ribbon up to the playhead
+                    // Lit active segment up to the playhead
                     if(active && on && px>rx0){
                         const litW=Math.min(rx1,px)-rx0;
                         if(litW>1){
-                            ctx.globalAlpha=.78;
+                            ctx.globalAlpha=.84;
                             ctx.beginPath();
-                            ctx.roundRect(rx0,yy-ribbonH/2,litW,ribbonH,ribbonH/2);
+                            ctx.roundRect(rx0,ry,litW,ribbonH,ribbonH/2);
                             ctx.fill();
                         }
+                    }
+                    // Top specular bevel edge along the ribbon
+                    if(on && rw>4){
+                        ctx.globalAlpha=active ? .55 : past ? .14 : .28;
+                        ctx.fillStyle='#ffffff';
+                        ctx.fillRect(rx0+ribbonH*0.4,ry+0.6,Math.max(1,rw-ribbonH*0.8),Math.max(0.8,ribbonH*0.22));
                     }
                 }
             }
 
-            // Note head
-            const r=active && on ? dotR*1.18 : dotR;
-            ctx.lineWidth=1.5;
-            ctx.globalAlpha=on ? (active ? 1 : past ? .42 : .78) : .12;
-            ctx.beginPath();ctx.arc(xx,yy,r,0,Math.PI*2);
-            if(n.t>=t||active)ctx.fill();else ctx.stroke();
+            // 3D glossy jewel note head (scaled subtly by dynamic level for depth)
+            const r=(active && on ? dotR*1.20 : dotR)*depthBoost;
+            const sprite=active && on ? spriteAct : (past ? spritePast : spriteUp);
+            const drawSize=(JEWEL_BOX / JEWEL_R) * r;
+            ctx.globalAlpha=on ? (active ? 1 : past ? .38 : (.74 + Math.min(1, lvl) * .24)) : .11;
+            ctx.drawImage(sprite, xx - drawSize/2, yy - drawSize/2, drawSize, drawSize);
 
             if(on && (active || (motionOk && ageSec>=0 && ageSec<0.44))){
                 activeSparks.push([xx,yy,r,lvl,color,active,ageSec]);
@@ -674,41 +811,82 @@ function render(){
     }
  });
 
- // Top pass: luminous radial halos, strike sparkles, and concentric ripple rings
+ // Top pass: luminous radial halos, crisp cross-flare on strike, and concentric ripple rings
  for(const [xx,yy,r,lvl,color,active,ageSec] of activeSparks){
      if(active){
-         const glowR=r+10+lvl*12;
-         const g=ctx.createRadialGradient(xx,yy,r*.2,xx,yy,glowR);
+         const glowR=r+11+lvl*13;
+         const g=ctx.createRadialGradient(xx,yy,r*.15,xx,yy,glowR);
          g.addColorStop(0,color);
          g.addColorStop(1,'rgba(0,0,0,0)');
-         ctx.globalAlpha=light ? .30 : .38;
+         ctx.globalAlpha=light ? .26 : .36;
          ctx.fillStyle=g;
          ctx.beginPath();ctx.arc(xx,yy,glowR,0,Math.PI*2);ctx.fill();
-         // Bright inner highlight spark right at strike
-         if(ageSec>=0 && ageSec<0.2){
-             ctx.globalAlpha=(1-ageSec/0.2)*(light?.55:.85);
+         // Crisp specular star-glint right at strike
+         if(ageSec>=0 && ageSec<0.18){
+             const k=1-ageSec/0.18;
+             ctx.globalAlpha=k*(light?.55:.85);
              ctx.fillStyle=light?'#fffdf2':'#ffffff';
-             ctx.beginPath();ctx.arc(xx,yy,Math.max(1.6,r*.52),0,Math.PI*2);ctx.fill();
+             ctx.beginPath();ctx.arc(xx,yy,Math.max(1.5,r*.45),0,Math.PI*2);ctx.fill();
+             if(motionOk){
+                 ctx.globalAlpha=k*(light?.30:.52);
+                 const fl=r+6+lvl*7;
+                 ctx.strokeStyle=light?'#fffdf2':'#ffffff';
+                 ctx.lineWidth=1;
+                 ctx.beginPath();ctx.moveTo(xx-fl,yy);ctx.lineTo(xx+fl,yy);ctx.stroke();
+             }
          }
      }
      if(motionOk && ageSec>=0 && ageSec<0.44){
          const p=ageSec/0.44;
          const ease=1-(1-p)*(1-p);
-         const ringR=r+ease*(12+lvl*11);
-         ctx.globalAlpha=(1-p)*(1-p)*(light?.48:.62);
+         const ringR=r+ease*(13+lvl*11);
+         ctx.globalAlpha=(1-p)*(1-p)*(light?.44:.60);
          ctx.strokeStyle=color;
          ctx.lineWidth=1.4*(1-p*0.4);
          ctx.beginPath();ctx.arc(xx,yy,ringR,0,Math.PI*2);ctx.stroke();
      }
  }
 
- // Playhead beam + crisp top/bottom anchor pips
+ // Soft left/right wing fade masks so notes glide smoothly in & out
+ const bg=light?'236,240,242':'11,16,18';
+ const fadeW=22;
+ const leftFade=ctx.createLinearGradient(0,0,fadeW,0);
+ leftFade.addColorStop(0,`rgba(${bg},0.92)`);
+ leftFade.addColorStop(1,`rgba(${bg},0)`);
+ ctx.globalAlpha=1;
+ ctx.fillStyle=leftFade;
+ ctx.fillRect(0,14,fadeW,h-44);
+ const rightFade=ctx.createLinearGradient(w-fadeW,0,w,0);
+ rightFade.addColorStop(0,`rgba(${bg},0)`);
+ rightFade.addColorStop(1,`rgba(${bg},0.92)`);
+ ctx.fillStyle=rightFade;
+ ctx.fillRect(w-fadeW,14,fadeW,h-44);
+
+ // Crisp octave C labels on top of the left fade
+ ctx.font='10px ui-monospace,monospace';
+ ctx.fillStyle=light?'rgba(75,84,80,0.52)':'rgba(168,180,176,0.44)';
+ for(const [c,cy] of octaveLines){
+     ctx.fillText('C'+(c/12-1),5,cy-3);
+ }
+
+ // Luminous playhead prism beam + soft bloom + faceted top diamond pip
  const headColor=scrubbing ? gold : (light ? '#2d2c1e' : '#f3eed8');
- ctx.globalAlpha=scrubbing ? .98 : (light ? .72 : .68);
+ const beamGlow=ctx.createLinearGradient(px-7,0,px+7,0);
+ beamGlow.addColorStop(0,'rgba(233,206,128,0)');
+ beamGlow.addColorStop(0.5,scrubbing?(light?'rgba(131,107,38,0.26)':'rgba(233,206,128,0.30)'):(light?'rgba(45,44,30,0.10)':'rgba(243,238,216,0.16)'));
+ beamGlow.addColorStop(1,'rgba(233,206,128,0)');
+ ctx.fillStyle=beamGlow;
+ ctx.fillRect(px-7,15,14,h-47);
+ ctx.globalAlpha=scrubbing ? .98 : (light ? .82 : .80);
  ctx.fillStyle=headColor;
  ctx.fillRect(px-.75,15,scrubbing?2:1.5,h-47);
  ctx.beginPath();
- ctx.moveTo(px,11);ctx.lineTo(px+3.5,15);ctx.lineTo(px,19);ctx.lineTo(px-3.5,15);ctx.closePath();
+ ctx.moveTo(px,10.5);ctx.lineTo(px+4,15);ctx.lineTo(px,19.5);ctx.lineTo(px-4,15);ctx.closePath();
+ ctx.fill();
+ ctx.globalAlpha=light?.35:.65;
+ ctx.fillStyle='#ffffff';
+ ctx.beginPath();
+ ctx.moveTo(px,11.6);ctx.lineTo(px+1.8,14.8);ctx.lineTo(px,14.8);ctx.lineTo(px-2.2,14.8);ctx.closePath();
  ctx.fill();
  ctx.globalAlpha=1;
 }
