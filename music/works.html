@@ -104,6 +104,13 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <option value="title">Title (A–Z)</option>
     <option value="composer">Composer</option>
   </select>
+  <select id="era-select" class="ctrl-select" aria-label="Filter by era">
+    <option value="">All eras</option>
+    <option value="Baroque">Baroque</option>
+    <option value="Classical">Classical</option>
+    <option value="Romantic">Romantic</option>
+    <option value="Late Romantic & Modern">Late Romantic &amp; Modern</option>
+  </select>
   <select id="composer-select" class="ctrl-select" aria-label="Filter by composer">
     <option value="">All composers</option>
   </select>
@@ -198,6 +205,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 
     const filterInput = document.getElementById('filter-input');
     const sortSelect = document.getElementById('sort-select');
+    const eraSelect = document.getElementById('era-select');
     const composerSelect = document.getElementById('composer-select');
     const sheetOnlyBtn = document.getElementById('sheet-only');
     const statusCountEl = document.getElementById('status-count');
@@ -217,6 +225,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 
     const state = {
         sort: 'popular',
+        era: '',
         composer: '',
         q: '',
         sheetOnly: false,
@@ -751,6 +760,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     function getFilteredAndSorted() {
         const toks = norm(state.q).split(' ').filter(Boolean);
         const out = items.filter((w) => {
+            if (state.era && w.comp.era !== state.era) return false;
             if (state.composer && w.comp.id !== state.composer) return false;
             if (state.sheetOnly && !w.hasSheet) return false;
             for (let i = 0; i < toks.length; i++) {
@@ -793,6 +803,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         const url = new URL(location.href);
         const setOrDel = (k, v, def) => (v && v !== def ? url.searchParams.set(k, v) : url.searchParams.delete(k));
         setOrDel('sort', state.sort, 'popular');
+        setOrDel('era', state.era, '');
         setOrDel('composer', state.composer, '');
         setOrDel('q', state.q.trim(), '');
         setOrDel('sheet', state.sheetOnly ? '1' : '', '');
@@ -804,7 +815,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         sheetOnlyBtn.setAttribute('aria-pressed', String(state.sheetOnly));
 
         const filtered = getFilteredAndSorted();
-        const anyFilter = Boolean(state.composer || state.q.trim() || state.sheetOnly || state.sort !== 'popular');
+        const anyFilter = Boolean(state.era || state.composer || state.q.trim() || state.sheetOnly || state.sort !== 'popular');
         resetBtn.hidden = !anyFilter;
 
         const shown = Math.min(state.limit, filtered.length);
@@ -931,15 +942,18 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 
     filterInput.addEventListener('input', () => { state.q = filterInput.value; state.limit = PAGE_SIZE; render(); });
     sortSelect.addEventListener('change', () => { state.sort = sortSelect.value; state.limit = PAGE_SIZE; render(); });
+    eraSelect.addEventListener('change', () => { state.era = eraSelect.value; state.limit = PAGE_SIZE; render(); });
     composerSelect.addEventListener('change', () => { state.composer = composerSelect.value; state.limit = PAGE_SIZE; render(); });
     sheetOnlyBtn.addEventListener('click', () => { state.sheetOnly = !state.sheetOnly; state.limit = PAGE_SIZE; render(); });
     resetBtn.addEventListener('click', () => {
         state.sort = 'popular';
+        state.era = '';
         state.composer = '';
         state.q = '';
         state.sheetOnly = false;
         state.limit = PAGE_SIZE;
         sortSelect.value = 'popular';
+        eraSelect.value = '';
         composerSelect.value = '';
         filterInput.value = '';
         render();
@@ -950,6 +964,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     if (params.get('sort') && [...sortSelect.options].some((o) => o.value === params.get('sort'))) {
         state.sort = params.get('sort');
         sortSelect.value = state.sort;
+    }
+    if (params.get('era') && ERAS.includes(params.get('era'))) {
+        state.era = params.get('era');
+        eraSelect.value = state.era;
     }
     if (params.get('composer') && composers.some((c) => c.id === params.get('composer'))) {
         state.composer = params.get('composer');
