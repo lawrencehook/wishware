@@ -60,6 +60,7 @@ module.exports = {
         {
             title: 'Other works',
             rows: [
+                ['brahms-scherzo-op-4', 'Scherzo in E-flat minor', 'Op. 4'],
                 ['brahms-rhapsody-op-119-no-4', 'Rhapsody in E-flat major', 'Op. 119 No. 4'],
                 ['brahms-ballade-op-10-no-1', 'Ballade in D minor', 'Op. 10 No. 1 · “Edward”'],
                 ['brahms-rhapsody-op-79-no-1', 'Rhapsody in B minor', 'Op. 79 No. 1'],

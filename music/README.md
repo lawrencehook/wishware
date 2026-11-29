@@ -34,7 +34,7 @@ Four earlier collections remain in this folder but are not linked from the site 
 
 ## Composer list
 
-The composers to showcase, in the order they were added. The list favors keyboard music, because that is what the player and the engraved editions handle best; composers known mainly for opera or orchestral work (Wagner, Verdi, Puccini, Mahler, Vivaldi) are left out for now. Counts are as of 2026-11-28 (36 composers, 964 playable works).
+The composers to showcase, in the order they were added. The list favors keyboard music and select chamber/string masterworks that the player handles cleanly; composers known mainly for opera or large orchestral works (Wagner, Verdi, Puccini, Mahler) are left out for now. Counts are as of 2026-11-29 (41 composers, 1,001 playable works, 457 synced engraved editions).
 
 To add a composer: `tools/survey.py` lists what each sandbox folder holds, `tools/sources.py` writes `catalog/sources/<id>.json` from the credits and recordings on the sandbox pages, you write `catalog/<id>.js` and add the id to `catalog.js`, `tools/migrate.py` moves the note data to `pieces/` and retires the sandbox pages, then run `engrave.py` and `build.js`. Run the tools from the repo root.
 

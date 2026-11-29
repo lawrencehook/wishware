@@ -434,4 +434,40 @@ module.exports = {
 
     // Lili Boulanger (1893–1918)
     'boulanger-3-morceaux': 1914,
+
+    // Henry Purcell (1659–1695)
+    'purcell-fairest-isle': 1691,
+    'purcell-cold-song': 1691,
+    'purcell-funeral-march': 1695,
+
+    // Antonio Vivaldi (1678–1741)
+    'vivaldi-spring': 1723,
+    'vivaldi-summer': 1723,
+    'vivaldi-autumn': 1723,
+    'vivaldi-winter': 1723,
+
+    // Clara Schumann (1819–1896)
+    'clara-schumann-polonaises-op-1': 1830,
+
+    // Camille Saint-Saëns (1835–1921)
+    'saint-saens-danse-macabre': 1874,
+    'saint-saens-romance-op-36': 1874,
+    'saint-saens-the-swan': 1886,
+
+    // Gabriel Fauré (1845–1924)
+    'faure-apres-un-reve': 1877,
+    'faure-pavane-op-50': 1887,
+
+    // Additional flagship works across existing composers
+    'haydn-sonata-hob-xvi-52': 1794,
+    'beethoven-emperor-adagio': 1809,
+    'schubert-piano-trio-no-2-andante': 1827,
+    'brahms-scherzo-op-4': 1851,
+    'debussy-ballade': 1890,
+    'debussy-pour-le-piano-sarabande': 1901,
+    'ravel-oiseaux-tristes': 1905,
+    'ravel-ma-mere-l-oye': 1910,
+    'rachmaninoff-polka-italienne': 1906,
+    'prokofiev-visions-fugitives-no-2': 1917,
+    'prokofiev-visions-fugitives-no-3': 1917,
 };

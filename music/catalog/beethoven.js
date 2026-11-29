@@ -67,6 +67,7 @@ module.exports = {
             title: 'Other works',
             rows: [
                 ['beethoven-symphony-no-5-piano', 'Symphony No. 5', 'Op. 67 · piano reduction'],
+                ['beethoven-emperor-adagio', 'Piano Concerto No. 5 (“Emperor”): II. Adagio', 'Op. 73 · B major · piano arrangement'],
                 ['beethoven-ode-to-joy', 'Ode to Joy', 'Symphony No. 9, Op. 125 · simplified'],
                 ['beethoven-fur-elise-woo-59', 'Für Elise', 'WoO 59 · Bagatelle in A minor'],
                 ['beethoven-6-bagatelles-op-126', 'Six Bagatelles', 'Op. 126 · played through'],

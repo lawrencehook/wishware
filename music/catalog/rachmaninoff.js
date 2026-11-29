@@ -54,6 +54,7 @@ module.exports = {
             title: 'Arranged for piano',
             rows: [
                 ['rachmaninoff-piano-concerto-no-2-theme', 'Piano Concerto No. 2: theme', 'Op. 18 · C minor'],
+                ['rachmaninoff-polka-italienne', 'Polka italienne', 'D minor · solo piano arrangement'],
             ],
         },
         {

@@ -85,5 +85,28 @@ The first expansion pass grew the catalog from **21 composers / 758 works (1685�
 - **Satie (6 → 13 works):** Added *Chapitres tournés en tous sens* (3), *Croquis et agaceries d’un gros bonhomme en bois* (2), and *Trois valses distinguées du précieux dégoûté* (2).
 
 ### Remaining Gaps for Future Passes
-- **Composers still missing playable keyboard scores:** Clara Schumann, Fanny Mendelssohn, Amy Beach, Gabriel Fauré (Mutopia *Dolly* Berceuse was flute & guitar; needs solo piano editions), Henry Purcell / William Byrd, Enrique Granados, Leoš Janáček, Antonio Vivaldi, Camille Saint-Saëns.
-- **Remaining flagship works on existing composer pages:** Beethoven variation sets (*Diabelli*, *Eroica*, *WoO 80*), Schubert Sonatas D. 958 & D. 959, Mendelssohn *Variations sérieuses* & *Rondo capriccioso*, Haydn *Variations in F minor* & *Hob. XVI:52*, Schumann *Fantasie* Op. 17 & *Carnaval*, Brahms *Op. 79 No. 2* & *Sonata No. 3*, Debussy *Images* & *L’Isle joyeuse*, Ravel *Valses nobles* & missing *Miroirs*, Rachmaninoff *Moments musicaux* & *Op. 32 No. 12*, and additional pre-1931 Prokofiev works.
+- **Composers still missing playable keyboard scores:** Fanny Mendelssohn (*Das Jahr*), Amy Beach (solo piano), William Byrd, Enrique Granados (*Danzas españolas*), Leoš Janáček (*On an Overgrown Path*).
+- **Remaining flagship works on existing composer pages:** Beethoven variation sets (*Diabelli*, *Eroica*, *WoO 80*), Schubert Sonatas D. 958 & D. 959, Mendelssohn *Variations sérieuses* & *Rondo capriccioso*, Haydn *Variations in F minor*, Schumann *Fantasie* Op. 17 & *Carnaval*, Brahms *Op. 79 No. 2* & *Sonata No. 3*, Debussy *Images* (remaining 5) & *L’Isle joyeuse*, Ravel *Valses nobles* & *La vallée des cloches*, Rachmaninoff *Moments musicaux* & *Op. 32 No. 12*, and additional pre-1931 Prokofiev works.
+
+---
+
+## 5. Addressed in the 2026-11-29 Catalog Expansion (1,001-Work Milestone)
+
+The second expansion pass grew the catalog from **36 composers / 964 works** to **41 composers / 1,001 works** (897 dated, **457 synced sheet music editions**), adding multi-voice ensemble support to `tools/midi.py` and a Verovio MIDI fallback to `tools/kern.py`.
+
+### Added Composers (+5, 24 works)
+- **Antonio Vivaldi** (1678–1741, 12 works): Complete *The Four Seasons*, Op. 8 Nos. 1–4 (*Spring*, *Summer*, *Autumn*, *Winter*) scored for real sampled solo violin, violins I & II, viola, and cello continuo with stereo seating.
+- **Henry Purcell** (1659–1695, 3 works): *Music for the Funeral of Queen Mary: March* (with synced sheet music), *The Cold Song (“What Power art thou”)* (cello & harpsichord), and *Fairest Isle* (four-part strings).
+- **Clara Schumann** (1819–1896, 4 works): Complete *Quatre Polonaises*, Op. 1 (Nos. 1–4, all with synced sheet music), expanding women composers from 3 → 4.
+- **Camille Saint-Saëns** (1835–1921, 3 works): *The Swan (Le Cygne)* for solo cello & piano (with synced sheet music), *Romance in F major, Op. 36* (solo & piano), and *Danse macabre* (piano theme, with synced sheet music).
+- **Gabriel Fauré** (1845–1924, 2 works): *Pavane, Op. 50* (solo piano) and *Après un rêve, Op. 7 No. 1* (melody & piano).
+
+### Flagship Additions Inside Existing Composers (+13 works, +12 synced sheet music editions)
+- **Haydn (40 → 43):** Complete 3-movement *Keyboard Sonata in E-flat major, Hob. XVI:52* (all 3 movements engraved via Verovio).
+- **Debussy (43 → 45):** *Pour le piano: II. Sarabande* and *Ballade (Ballade slave)* (both with synced sheet music).
+- **Ravel (11 → 13):** *Miroirs II: Oiseaux tristes* (bringing *Miroirs* to 4/5) and *Ma mère l’Oye* (with synced sheet music).
+- **Brahms (23 → 24):** *Scherzo in E-flat minor, Op. 4*.
+- **Beethoven (107 → 108):** *Piano Concerto No. 5 (“Emperor”): II. Adagio* (with synced sheet music).
+- **Schubert (33 → 34):** *Piano Trio No. 2, D. 929: II. Andante con moto* (with synced sheet music).
+- **Prokofiev (2 → 4):** *Visions fugitives*, Op. 22 Nos. 2 & 3 (both with synced sheet music).
+- **Rachmaninoff (18 → 19):** *Polka italienne* (with synced sheet music).

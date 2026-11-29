@@ -7,8 +7,12 @@ play as the score's own expansion list (*>[A,A,B,B]) directs.
 
 Needs: Python with music21.
 """
+import base64
+import io
 import re
 import tempfile
+import xml.etree.ElementTree as ET
+import zipfile
 from fractions import Fraction
 from pathlib import Path
 
@@ -109,9 +113,75 @@ def _only_kern_spines(text):
     return '\n'.join(out)
 
 
-def read(text):
-    from music21 import bar, converter
+def _verovio_midi(text):
+    import verovio
+    tk = verovio.toolkit()
+    tk.setOptions({'expand': 'expansion-none'})
+    tk.loadData(text)
+    return base64.b64decode(tk.renderToMIDI())
 
+
+def _unzip_mxl(data):
+    if data[:2] != b'PK':
+        return data.decode('utf-8', 'replace')
+    with zipfile.ZipFile(io.BytesIO(data)) as zf:
+        rootfile = None
+        if 'META-INF/container.xml' in zf.namelist():
+            container = ET.fromstring(zf.read('META-INF/container.xml'))
+            for rf in container.iter():
+                if rf.tag.endswith('rootfile') and rf.attrib.get('full-path'):
+                    rootfile = rf.attrib['full-path']
+                    break
+        if not rootfile:
+            rootfile = next(n for n in zf.namelist() if n.endswith(('.xml', '.musicxml')) and not n.startswith('META-INF/'))
+        return zf.read(rootfile).decode('utf-8', 'replace')
+
+
+def _mxl_pickup(xml_text):
+    root = ET.fromstring(xml_text)
+    part = root.find('.//{*}part') or root.find('part')
+    if part is None:
+        return 0
+    m1 = part.find('{*}measure') or part.find('measure')
+    if m1 is None:
+        return 0
+    divs, beats, btype = 1, 4, 4
+    attr = m1.find('{*}attributes') or m1.find('attributes')
+    if attr is not None:
+        d = attr.find('{*}divisions') or attr.find('divisions')
+        if d is not None and d.text:
+            divs = int(d.text)
+        t = attr.find('{*}time') or attr.find('time')
+        if t is not None:
+            b = t.find('{*}beats') or t.find('beats')
+            bt = t.find('{*}beat-type') or t.find('beat-type')
+            if b is not None and bt is not None:
+                beats, btype = int(b.text), int(bt.text)
+    bar_q = beats * 4 / btype
+    cur, max_pos = 0, 0
+    for ch in m1:
+        tag = ch.tag.split('}')[-1]
+        if tag == 'note':
+            if ch.find('{*}chord') is not None or ch.find('chord') is not None:
+                continue
+            dur = ch.find('{*}duration') if ch.find('{*}duration') is not None else ch.find('duration')
+            if dur is not None and dur.text:
+                cur += int(dur.text)
+                max_pos = max(max_pos, cur)
+        elif tag == 'backup':
+            dur = ch.find('{*}duration') if ch.find('{*}duration') is not None else ch.find('duration')
+            if dur is not None and dur.text:
+                cur = max(0, cur - int(dur.text))
+        elif tag == 'forward':
+            dur = ch.find('{*}duration') if ch.find('{*}duration') is not None else ch.find('duration')
+            if dur is not None and dur.text:
+                cur += int(dur.text)
+                max_pos = max(max_pos, cur)
+    q = max_pos / divs
+    return round(q, 4) if 0 < q < bar_q - 1e-4 else 0
+
+
+def read(text):
     lines = text.split('\n')
     times, total = timeline(text)
     options = {}
@@ -136,6 +206,10 @@ def read(text):
 
     # MIDI of the score as written, once through: music21 would otherwise expand what repeats it understands.
     try:
+        from music21 import bar, converter
+    except ImportError:
+        return _verovio_midi(text), options
+    try:
         score = converter.parseData(text, format='humdrum')
     except AttributeError:
         score = converter.parseData(_only_kern_spines(text), format='humdrum')
@@ -152,7 +226,15 @@ def read(text):
 def read_musicxml(data):
     """The same for a MusicXML file (.mxl or .musicxml, as bytes): (MIDI bytes, options).
     The tempo comes through in the MIDI; only an opening partial measure is reported."""
-    from music21 import bar, converter
+    try:
+        from music21 import bar, converter
+    except ImportError:
+        xml_text = _unzip_mxl(data)
+        options = {}
+        pickup = _mxl_pickup(xml_text)
+        if pickup:
+            options['pickup'] = pickup
+        return _verovio_midi(xml_text), options
 
     with tempfile.TemporaryDirectory() as folder:
         source = Path(folder) / ('score.mxl' if data[:2] == b'PK' else 'score.musicxml')

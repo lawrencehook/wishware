@@ -92,6 +92,7 @@ module.exports = {
                 ['schubert-standchen-d-957', 'Ständchen (Serenade)', 'D. 957 No. 4 · transcribed by Liszt'],
                 ['schubert-wanderer-fantasy-d-760', '“Wanderer” Fantasy', 'D. 760 · C major'],
                 ['schubert-piano-sonata-in-g-d-894', 'Andante', 'Piano Sonata in G major, D. 894 · second movement'],
+                ['schubert-piano-trio-no-2-andante', 'Piano Trio No. 2: II. Andante con moto', 'D. 929 · C minor · piano arrangement'],
                 ['schubert-ave-maria-d-839', 'Ave Maria', 'D. 839 · Ellens dritter Gesang, played on piano'],
             ],
         },

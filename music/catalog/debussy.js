@@ -69,7 +69,9 @@ module.exports = {
             rows: [
                 ['debussy-la-plus-que-lente', 'La plus que lente', 'L. 121 · Valse'],
                 ['debussy-reverie', 'Rêverie', 'L. 68'],
-                ['debussy-prelude-from-pour-le-piano', 'Prélude', 'Pour le piano, No. 1'],
+                ['debussy-ballade', 'Ballade (Ballade slave)', 'L. 70 · F major'],
+                ['debussy-prelude-from-pour-le-piano', 'Prélude', 'Pour le piano, L. 95 No. 1'],
+                ['debussy-pour-le-piano-sarabande', 'Sarabande', 'Pour le piano, L. 95 No. 2'],
                 ['debussy-reflets-dans-leau', 'Reflets dans l’eau', 'Images, Book I, No. 1'],
             ],
         },

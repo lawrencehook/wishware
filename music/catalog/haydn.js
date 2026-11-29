@@ -104,6 +104,16 @@ module.exports = {
             ],
         },
         {
+            title: 'Keyboard Sonata in E-flat major, Hob. XVI:52',
+            count: '3 movements',
+            from: 'haydn-sonata-hob-xvi-52',
+            rows: [
+                ['Allegro', 'First movement'],
+                ['Adagio', 'Second movement'],
+                ['Finale: Presto', 'Third movement'],
+            ],
+        },
+        {
             title: 'Keyboard Sonata in C major, Hob. XVI:7',
             count: '3 movements',
             from: 'haydn-sonata-hob-xvi-7',
