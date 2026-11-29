@@ -102,6 +102,11 @@ let scrubMoved = false, scrubStartX = 0, scrubPrevX = 0, scrubBeat = 0, scrubCli
 let scrubWasLocked = false;
 let shiftLoopDrag = false, shiftAnchorBeat = 0;
 let viewLeft = 0, viewSpan = 16, viewW = 800;
+const ZOOM_MIN = 0.35, ZOOM_MAX = 4.0;
+let zoom = 1;
+let hoverActive = false, hoverX = 0, hoverY = 0;
+const touchPointers = new Map();
+let pinchStartDist = 0, pinchStartZoom = 1, pinching = false;
 let prepPromise = null;
 
 async function prepareInstrument() {
@@ -216,6 +221,52 @@ function snapRangeToMeasures(a, b) {
 }
 
 const loopBtn = document.querySelector('#loop-toggle');
+const zoomWrap = document.querySelector('.roll-zoom');
+const zoomOutBtn = document.querySelector('#zoom-out');
+const zoomResetBtn = document.querySelector('#zoom-reset');
+const zoomInBtn = document.querySelector('#zoom-in');
+const SHARP_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+const FLAT_NAMES  = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+function keyFifthsAt(beat) {
+    if (!piece.keyMap || !piece.keyMap.length) return 0;
+    let f = piece.keyMap[0][1];
+    for (let i = 0; i < piece.keyMap.length; i++) {
+        if (piece.keyMap[i][0] <= beat + 0.001) f = piece.keyMap[i][1];
+        else break;
+    }
+    return f;
+}
+function pitchNameAt(midi, beat) {
+    const table = keyFifthsAt(beat) < 0 ? FLAT_NAMES : SHARP_NAMES;
+    return table[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1);
+}
+function minZoomForWidth(w) {
+    const baseSpan = w < 600 ? piece.span / 2 : piece.span;
+    const maxSpan = Math.max(baseSpan, totalBeats);
+    return Math.max(ZOOM_MIN, Math.min(1, baseSpan / maxSpan));
+}
+function updateZoomUI() {
+    if (!zoomWrap) return;
+    const minZ = minZoomForWidth(canvas.clientWidth || viewW);
+    const label = Math.abs(zoom - 1) < 0.02 ? '1×' : (zoom >= 2 ? zoom.toFixed(1).replace(/\.0$/, '') : zoom.toFixed(2).replace(/0$/, '').replace(/\.0$/, '')) + '×';
+    if (zoomResetBtn) zoomResetBtn.textContent = label;
+    zoomWrap.classList.toggle('is-zoomed', Math.abs(zoom - 1) >= 0.02);
+    if (zoomOutBtn) zoomOutBtn.disabled = zoom <= minZ + 0.005;
+    if (zoomInBtn) zoomInBtn.disabled = zoom >= ZOOM_MAX - 0.005;
+}
+function setZoom(next) {
+    const minZ = minZoomForWidth(canvas.clientWidth || viewW);
+    let z = Math.max(minZ, Math.min(ZOOM_MAX, next));
+    if (Math.abs(z - 1) < 0.04) z = 1;
+    if (Math.abs(z - zoom) < 0.002) { updateZoomUI(); return; }
+    zoom = z;
+    updateZoomUI();
+    render();
+}
+if (zoomOutBtn) zoomOutBtn.onclick = () => setZoom(zoom / 1.33);
+if (zoomInBtn) zoomInBtn.onclick = () => setZoom(zoom * 1.33);
+if (zoomResetBtn) zoomResetBtn.onclick = () => setZoom(1);
+updateZoomUI();
 function formatBeatTag(beat) {
     if (measures) return piece.label(measureIndexAt(beat));
     return clockText(scoreSeconds(beat));
@@ -628,13 +679,17 @@ function render(){
  const light=document.documentElement.dataset.theme==='light';
  const palette=light?lightColors:colors;
  const gold=light?'#836b26':'#e9ce80';
- const span=w<600?piece.span/2:piece.span;
- const left=Math.max(0,Math.min(totalBeats-span,t-span*.38));
+ const baseSpan=w<600?piece.span/2:piece.span;
+ const span=Math.max(2,Math.min(Math.max(baseSpan,totalBeats),baseSpan/zoom));
+ const curDotScale=piece.dotScale*Math.max(0.76,Math.min(1.26,Math.pow(zoom,0.22)));
+ const left=Math.max(0,Math.min(Math.max(0,totalBeats-span),t-span*.38));
  viewLeft=left; viewSpan=span; viewW=w;
  const x=b=>12+(b-left)*(w-24)/span,y=p=>h-44-(p-lowest)*(h-80)/(highest-lowest||1);
  const px=x(t);
  const nowSec=scoreSeconds(t);
  const motionOk=!reducedMotion?.matches;
+ const canHover=hoverActive && !scrubbing && !shiftLoopDrag && !pinching && hoverY>=14 && hoverY<=h-30;
+ let hoverHit=null, hoverHitDist=Infinity, hoverRibbonHit=null;
 
  // Atmospheric stage backdrop (calm uniform recessed wash + hairline inset rim)
  const stageGrad=ctx.createLinearGradient(0,14,0,h-30);
@@ -727,7 +782,7 @@ function render(){
         if(xEnd < -30){ prev=n; continue; }
         const active=(running||scrubbing) && t>=n.t && t<n.t+n.length;
         const past=n.t+n.length<=t;
-        const dotR=Math.min(piece.dotMax,3.7+Math.sqrt(n.length)*4.1)*piece.dotScale;
+        const dotR=Math.min(piece.dotMax,3.7+Math.sqrt(n.length)*4.1)*curDotScale;
         const ribbonH=Math.max(3.0,Math.min(7.0,dotR*.88));
         const ribW=xEnd-xx;
         const ageSec=(running||scrubbing) ? (running ? nowSec-scoreSeconds(n.t) : Math.abs(nowSec-scoreSeconds(n.t))) : -1;
@@ -751,7 +806,7 @@ function render(){
                 }
                 const px0=x(prev.t);
                 const py0=y(prev.pitches[pi]);
-                const prevDotR=Math.min(piece.dotMax,3.7+Math.sqrt(prev.length)*4.1)*piece.dotScale;
+                const prevDotR=Math.min(piece.dotMax,3.7+Math.sqrt(prev.length)*4.1)*curDotScale;
                 const prevLvl=prev.levels?.[pi] ?? prev.level ?? .78;
                 const prevActive=(running||scrubbing) && t>=prev.t && t<prev.t+prev.length;
                 const prevR=(prevActive && on ? prevDotR*1.16 : prevDotR)*(0.88 + Math.min(1.1, prevLvl) * 0.18);
@@ -816,6 +871,16 @@ function render(){
             const mode=active && on ? 'active' : (past ? 'past' : 'upcoming');
             const alpha=on ? (active ? 1 : past ? .44 : (.76 + Math.min(1, lvl) * .22)) : .12;
             drawNoteGem(ctx, xx, yy, r, rgb, bright, mode, light, alpha);
+
+            if(canHover && on){
+                const dNote=Math.hypot(hoverX-xx,hoverY-yy);
+                if(dNote<=Math.max(11,r+5) && dNote<hoverHitDist){
+                    hoverHitDist=dNote;
+                    hoverHit={xx,yy,r,pitch,group,color,beat:n.t};
+                } else if(!hoverHit && ribW>r*3.6 && hoverX>=xx && hoverX<=xEnd && Math.abs(hoverY-yy)<=Math.max(6,ribbonH*0.8+2)){
+                    hoverRibbonHit={xx,yy,r,pitch,group,color,beat:n.t};
+                }
+            }
 
             if(on && (active || (motionOk && ageSec>=0 && ageSec<0.44))){
                 activeSparks.push([xx,yy,r,lvl,color,active,ageSec]);
@@ -900,6 +965,64 @@ function render(){
  ctx.moveTo(px,11.6);ctx.lineTo(px+1.8,14.8);ctx.lineTo(px,14.8);ctx.lineTo(px-2.2,14.8);ctx.closePath();
  ctx.fill();
  ctx.globalAlpha=1;
+
+ // Hover inspection crosshair, note highlight ring, and frosted floating pill
+ if(canHover){
+     const hit=hoverHit||hoverRibbonHit;
+     const hx=hit?hit.xx:hoverX;
+     ctx.fillStyle=light?'rgba(45,44,30,0.09)':'rgba(255,255,255,0.08)';
+     ctx.fillRect(Math.round(hx),15,1,h-47);
+
+     let label, dotColor=null, targetX=hoverX, targetY=hoverY;
+     if(hit){
+         targetX=hit.xx; targetY=hit.yy; dotColor=hit.color;
+         ctx.strokeStyle=hit.color;
+         ctx.lineWidth=1.5;
+         ctx.globalAlpha=.82;
+         ctx.beginPath();ctx.arc(hit.xx,hit.yy,hit.r+3.2,0,Math.PI*2);ctx.stroke();
+         ctx.strokeStyle='#ffffff';
+         ctx.lineWidth=0.8;
+         ctx.globalAlpha=light?.55:.45;
+         ctx.beginPath();ctx.arc(hit.xx,hit.yy,hit.r+1.6,0,Math.PI*2);ctx.stroke();
+         ctx.globalAlpha=1;
+         const pName=pitchNameAt(hit.pitch,hit.beat);
+         const vName=names.length>1?names[hit.group]:'';
+         label=[pName,vName,formatBeatTag(hit.beat)].filter(Boolean).join(' · ');
+     } else {
+         const hBeat=Math.max(0,Math.min(totalBeats,left+((hoverX-12)/Math.max(1,w-24))*span));
+         const hPitch=Math.max(21,Math.min(108,Math.round(lowest+((h-44-hoverY)/Math.max(1,h-80))*(highest-lowest||1))));
+         label=pitchNameAt(hPitch,hBeat)+' · '+formatBeatTag(hBeat);
+     }
+
+     ctx.font='500 11px "Instrument Sans",system-ui,sans-serif';
+     const tw=ctx.measureText(label).width;
+     const padL=dotColor?20:10, padR=10;
+     const pillW=tw+padL+padR, pillH=22;
+     let bx=targetX-pillW/2;
+     let by=targetY-(hit?hit.r+pillH+8:pillH+10);
+     if(by<18) by=targetY+(hit?hit.r+10:14);
+     const maxX=(by<48 && zoomWrap)?Math.max(8,w-pillW-116):w-pillW-8;
+     bx=Math.max(8,Math.min(maxX,bx));
+     by=Math.max(18,Math.min(h-32-pillH,by));
+
+     ctx.globalAlpha=hit?1:.88;
+     ctx.fillStyle=light?'rgba(248,250,250,0.93)':'rgba(17,26,28,0.93)';
+     ctx.strokeStyle=light?'rgba(45,44,30,0.15)':'rgba(255,255,255,0.15)';
+     ctx.lineWidth=1;
+     ctx.beginPath();
+     ctx.roundRect(bx,by,pillW,pillH,11);
+     ctx.fill();
+     ctx.stroke();
+     if(dotColor){
+         ctx.fillStyle=dotColor;
+         ctx.beginPath();ctx.arc(bx+11,by+pillH/2,3.4,0,Math.PI*2);ctx.fill();
+     }
+     ctx.fillStyle=light?'#2d2c1e':'#edece1';
+     ctx.textBaseline='middle';
+     ctx.fillText(label,bx+padL,by+pillH/2+0.5);
+     ctx.textBaseline='alphabetic';
+     ctx.globalAlpha=1;
+ }
 }
 
 // Click to seek; click-and-drag the roll left/right to scrub live audio forward/backward
@@ -918,8 +1041,22 @@ function releasePointerLock() {
     }
 }
 canvas.addEventListener('pointerdown', e => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 && e.pointerType !== 'touch') return;
     canvas.setPointerCapture(e.pointerId);
+    hoverActive = false;
+    if (e.pointerType === 'touch') {
+        touchPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (touchPointers.size === 2) {
+            const [p1, p2] = [...touchPointers.values()];
+            pinchStartDist = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1;
+            pinchStartZoom = zoom;
+            pinching = true;
+            scrubbing = false;
+            scrubMoved = false;
+            canvas.classList.remove('is-scrubbing');
+            return;
+        }
+    }
     const rect = canvas.getBoundingClientRect();
     const lx = e.clientX - rect.left;
     const clickedBeat = beatFromClientX(e.clientX);
@@ -948,13 +1085,34 @@ canvas.addEventListener('pointerdown', e => {
     prepareInstrument().catch(() => {});
 });
 canvas.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch' && touchPointers.has(e.pointerId)) {
+        touchPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pinching && touchPointers.size >= 2) {
+            const [p1, p2] = [...touchPointers.values()];
+            const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+            if (dist > 0 && pinchStartDist > 0) {
+                setZoom(pinchStartZoom * (dist / pinchStartDist));
+            }
+            return;
+        }
+    }
+    if (pinching) return;
     if (shiftLoopDrag) {
         const curBeat = beatFromClientX(e.clientX);
         const [a, b] = snapRangeToMeasures(shiftAnchorBeat, curBeat);
         setLoop(a, b);
         return;
     }
-    if (!scrubbing) return;
+    if (!scrubbing) {
+        if (e.pointerType !== 'touch') {
+            const rect = canvas.getBoundingClientRect();
+            hoverX = e.clientX - rect.left;
+            hoverY = e.clientY - rect.top;
+            hoverActive = true;
+            if (!running) render();
+        }
+        return;
+    }
     const rect = canvas.getBoundingClientRect();
     const lx = e.clientX - rect.left;
     const w = Math.max(1, rect.width - 24);
@@ -1000,7 +1158,23 @@ canvas.addEventListener('pointermove', e => {
     scrubSoundBetween(prevBeat, nextBeat);
     render();
 });
-function finishCanvasPointer() {
+canvas.addEventListener('pointerleave', () => {
+    if (!hoverActive) return;
+    hoverActive = false;
+    if (!running) render();
+});
+canvas.addEventListener('wheel', e => {
+    if (!e.ctrlKey && !e.altKey) return;
+    e.preventDefault();
+    const factor = Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.08 : 0.004));
+    setZoom(zoom * factor);
+}, { passive: false });
+function finishCanvasPointer(e) {
+    if (e && e.pointerId !== undefined) touchPointers.delete(e.pointerId);
+    if (pinching) {
+        if (touchPointers.size < 2) pinching = false;
+        return;
+    }
     if (shiftLoopDrag) {
         shiftLoopDrag = false;
         if (loopActive && loopA !== null) {
@@ -1037,7 +1211,7 @@ function finishCanvasPointer() {
 canvas.addEventListener('pointerup', finishCanvasPointer);
 canvas.addEventListener('pointercancel', finishCanvasPointer);
 window.addEventListener('pointerup', finishCanvasPointer);
-window.addEventListener('blur', finishCanvasPointer);
+window.addEventListener('blur', () => { touchPointers.clear(); pinching = false; hoverActive = false; finishCanvasPointer(); });
 document.addEventListener('pointerlockchange', () => {
     if (scrubbing && document.pointerLockElement !== canvas) {
         scrubWasLocked = false;
@@ -1048,7 +1222,7 @@ function animate(){
     render();
     if(running) raf=requestAnimationFrame(animate);
 }
-new ResizeObserver(render).observe(canvas);
+new ResizeObserver(() => { updateZoomUI(); render(); }).observe(canvas);
 new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 window.addEventListener('pagehide', stop);
 document.addEventListener('keydown', e => {
@@ -1086,6 +1260,15 @@ document.addEventListener('keydown', e => {
         e.preventDefault();
         if (loopActive || loopA !== null) clearLoop();
         else if (loopBtn) loopBtn.click();
+    } else if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        setZoom(zoom * 1.33);
+    } else if (e.key === '-' || e.key === '_') {
+        e.preventDefault();
+        setZoom(zoom / 1.33);
+    } else if (e.key === '0') {
+        e.preventDefault();
+        setZoom(1);
     }
 });
 render();
