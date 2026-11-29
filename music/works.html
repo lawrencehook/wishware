@@ -32,14 +32,23 @@ main.works-page{max-width:1180px}
 .reset-btn:hover{border-color:var(--gold);color:var(--ink)}
 
 .works-list{margin-top:16px;border-top:1px solid var(--rule)}
-.w-row{display:grid;grid-template-columns:52px 34px minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 8px;border-bottom:1px solid var(--rule);transition:background .1s}
+.w-row{display:grid;grid-template-columns:52px 36px minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 8px;border-bottom:1px solid var(--rule);transition:background .1s}
 .w-row:hover{background:light-dark(rgba(131,107,38,.06),rgba(233,206,128,.06))}
 .w-row.is-playing{background:light-dark(rgba(131,107,38,.11),rgba(233,206,128,.10))}
 .w-rank{font:600 13px/1 ui-monospace,monospace;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;padding-right:4px}
 .w-rank.top{color:var(--gold)}
-.w-play{width:32px;height:32px;display:grid;place-items:center;background:transparent;border:1px solid var(--rule);color:var(--muted);font:12px/1 system-ui,sans-serif;cursor:pointer;padding:0;border-radius:50%;transition:border-color .15s,color .15s,background .15s}
-.w-play:hover{border-color:var(--gold);color:var(--gold)}
-.w-play[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:light-dark(#f8f7f1,#0b1012)}
+.w-play{position:relative;width:36px;height:36px;display:grid;place-items:center;background:transparent;border:0;color:var(--muted);cursor:pointer;padding:0;border-radius:50%;transition:color .15s,background .15s}
+.w-play:hover{color:var(--gold)}
+.w-play[aria-pressed="true"]{color:var(--gold);background:light-dark(rgba(131,107,38,.12),rgba(233,206,128,.11))}
+.w-play-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.w-ring-bg{fill:none;stroke:var(--rule);stroke-width:1.5;transition:stroke .15s}
+.w-play:hover .w-ring-bg{stroke:light-dark(rgba(131,107,38,.45),rgba(233,206,128,.45))}
+.w-play[aria-pressed="true"] .w-ring-bg{stroke:light-dark(rgba(131,107,38,.24),rgba(233,206,128,.22))}
+.w-arc{fill:none;stroke:var(--gold);stroke-width:2.5;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;opacity:0;transition:opacity .12s}
+.w-play[aria-pressed="true"] .w-arc{opacity:1}
+.w-play.is-loading .w-arc{opacity:.85;animation:w-spin .9s linear infinite}
+.w-glyph{position:relative;z-index:1;display:block;width:12px;height:12px;fill:currentColor}
+@keyframes w-spin{to{transform:rotate(270deg)}}
 .w-main{min-width:0}
 .w-comp-row{display:flex;align-items:center;gap:6px;margin-bottom:2px}
 .w-comp{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
@@ -62,9 +71,9 @@ main.works-page{max-width:1180px}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media(max-width:680px){
   .ctrl input[type="search"]{width:100%}
-  .w-row{grid-template-columns:38px 30px minmax(0,1fr);gap:8px;padding:10px 4px}
+  .w-row{grid-template-columns:38px 34px minmax(0,1fr);gap:8px;padding:10px 4px}
   .w-aside{grid-column:3;justify-content:flex-start;margin-top:2px}
-  .w-play{width:28px;height:28px}
+  .w-play{width:32px;height:32px}
   .w-title{font-size:17px}
 }
 </style>
@@ -76,7 +85,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <a href="atlas.html">Timeline &amp; Sound Map →</a>
   </div>
   <h1 class="title">All Works</h1>
-  <p class="works-sub" id="works-sub">Every playable piece in the catalog, ordered by popularity from universal icons to deep-catalog discoveries. Click ▶ to audition any work for 4 seconds, or open its full piano roll and score.</p>
+  <p class="works-sub" id="works-sub">Every playable piece in the catalog, ordered by popularity from universal icons to deep-catalog discoveries. Click ▶ to audition any work for 10 seconds with recorded instrument samples, or open its full piano roll and score.</p>
 </header>
 
 <div class="era-bar" id="era-bar" role="group" aria-label="Filter by era"></div>
@@ -194,7 +203,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     });
 
     const subEl = document.getElementById('works-sub');
-    subEl.textContent = `Every playable piece in the catalog — ${items.length} works across ${composers.length} composers, ordered by popularity from universal icons to deep-catalog discoveries. Click ▶ to audition any work for 4 seconds, or open its full piano roll and score.`;
+    subEl.textContent = `Every playable piece in the catalog — ${items.length} works across ${composers.length} composers, ordered by popularity from universal icons to deep-catalog discoveries. Click ▶ to audition any work for 10 seconds with recorded instrument samples, or open its full piano roll and score.`;
 
     const eraBar = document.getElementById('era-bar');
     const sortSelect = document.getElementById('sort-select');
@@ -259,96 +268,346 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         }
     }
 
-    // Lazy Web Audio 4-second auditioner (reusing composers/previews.js)
-    let previewsPromise = null;
-    let audioCtx = null;
-    let stopTimer = null;
-    let activeOscs = [];
-    let playingIdx = null;
+    // Sampled 10-second auditioner (real Salamander/Yamaha piano + Bach organ/cello/ensemble samples)
+    const PREVIEW_SECONDS = 10;
+    const ARC_R = 13.5;
+    const ARC_CIRC = 2 * Math.PI * ARC_R;
+    const SVG_NS = 'http://www.w3.org/2000/svg';
 
-    function loadPreviews() {
-        if (typeof MUSIC_PREVIEWS !== 'undefined') return Promise.resolve(MUSIC_PREVIEWS);
-        if (previewsPromise) return previewsPromise;
-        previewsPromise = new Promise((resolve, reject) => {
+    const SAMPLE_LIBS = {
+        piano: { file: 'piano', read: () => ({ piano: PIANO_SAMPLES }) },
+        ensemble: { file: 'ensemble-samples', read: () => ENSEMBLE_SAMPLES },
+        concerto: { file: 'concerto-samples', read: () => CONCERTO_SAMPLES },
+    };
+    const LIB_FOR = {
+        piano: 'piano', organ: 'ensemble', violin: 'ensemble', viola: 'ensemble', cello: 'ensemble',
+        harpsichord: 'concerto', flute: 'concerto', soloViolin: 'concerto', contrabass: 'concerto',
+    };
+    const bankCache = {};
+    const bankLoading = {};
+    const decodedBuffers = new Map();
+    const scoreCache = new Map();
+
+    let audioCtx = null;
+    let limiterNode = null;
+    let previewGain = null;
+    let stopTimer = null;
+    let activeSources = [];
+    let playingIdx = null;
+    let loadingIdx = null;
+    let playStartAt = 0;
+    let playDuration = PREVIEW_SECONDS;
+    let arcRaf = null;
+    let playReqId = 0;
+
+    function ensureAudio() {
+        if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new Ctx();
+            limiterNode = audioCtx.createDynamicsCompressor();
+            limiterNode.connect(audioCtx.destination);
+        }
+        return audioCtx.state === 'suspended' ? audioCtx.resume() : Promise.resolve();
+    }
+
+    function loadBank(name) {
+        if (bankCache[name]) return Promise.resolve(bankCache[name]);
+        if (bankLoading[name]) return bankLoading[name];
+        const lib = SAMPLE_LIBS[name];
+        bankLoading[name] = new Promise((resolve, reject) => {
             const s = document.createElement('script');
-            s.src = 'composers/previews.js';
-            s.onload = () => resolve(MUSIC_PREVIEWS);
-            s.onerror = () => { previewsPromise = null; reject(new Error('Preview data unavailable')); };
+            s.src = 'bach-data/' + lib.file + '.js';
+            s.onload = () => {
+                bankCache[name] = lib.read();
+                resolve(bankCache[name]);
+            };
+            s.onerror = () => {
+                s.remove();
+                delete bankLoading[name];
+                reject(new Error('Instrument samples unavailable'));
+            };
             document.head.append(s);
         });
-        return previewsPromise;
+        return bankLoading[name];
+    }
+
+    function loadPieceScore(folder) {
+        if (scoreCache.has(folder)) return scoreCache.get(folder);
+        const promise = fetch('pieces/' + folder + '/notes.js')
+            .then((r) => {
+                if (!r.ok) throw new Error('Score unavailable');
+                return r.text();
+            })
+            .then((src) => new Function(src + '\nreturn score;')());
+        scoreCache.set(folder, promise);
+        promise.catch(() => scoreCache.delete(folder));
+        return promise;
+    }
+
+    function getDecodedBuffer(instrument, root, sampleEntry) {
+        const key = instrument + ':' + root;
+        if (!decodedBuffers.has(key)) {
+            const b64 = sampleEntry.data || sampleEntry;
+            const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+            const p = audioCtx.decodeAudioData(bytes.buffer.slice(0));
+            decodedBuffers.set(key, p);
+            p.catch(() => decodedBuffers.delete(key));
+        }
+        return decodedBuffers.get(key);
+    }
+
+    function buildPlayButton(w) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-play';
+        btn.dataset.idx = String(w.idx);
+        btn.setAttribute('aria-label', `Preview ${w.title} by ${w.comp.name} (10 seconds)`);
+
+        const ringSvg = document.createElementNS(SVG_NS, 'svg');
+        ringSvg.setAttribute('viewBox', '0 0 36 36');
+        ringSvg.setAttribute('aria-hidden', 'true');
+        ringSvg.classList.add('w-play-svg');
+
+        const bg = document.createElementNS(SVG_NS, 'circle');
+        bg.setAttribute('cx', '18');
+        bg.setAttribute('cy', '18');
+        bg.setAttribute('r', '16.5');
+        bg.classList.add('w-ring-bg');
+
+        const arc = document.createElementNS(SVG_NS, 'circle');
+        arc.setAttribute('cx', '18');
+        arc.setAttribute('cy', '18');
+        arc.setAttribute('r', String(ARC_R));
+        arc.setAttribute('stroke-dasharray', ARC_CIRC.toFixed(2));
+        arc.setAttribute('stroke-dashoffset', ARC_CIRC.toFixed(2));
+        arc.classList.add('w-arc');
+
+        ringSvg.append(bg, arc);
+
+        const glyph = document.createElementNS(SVG_NS, 'svg');
+        glyph.setAttribute('viewBox', '0 0 12 12');
+        glyph.setAttribute('aria-hidden', 'true');
+        glyph.classList.add('w-glyph');
+        const shape = document.createElementNS(SVG_NS, 'path');
+        glyph.append(shape);
+
+        btn.append(ringSvg, glyph);
+        btn.addEventListener('click', () => togglePreview(w));
+        syncButtonState(btn, w.idx);
+        return btn;
+    }
+
+    function syncButtonState(btn, idx) {
+        const isPlaying = idx === playingIdx;
+        const isLoading = idx === loadingIdx;
+        btn.setAttribute('aria-pressed', String(isPlaying || isLoading));
+        btn.classList.toggle('is-loading', isLoading);
+        const shape = btn.querySelector('.w-glyph path');
+        if (shape) {
+            // Crisp stop square when active, optically centered play triangle when idle
+            shape.setAttribute('d', (isPlaying || isLoading) ? 'M2.5 2.5h7v7h-7z' : 'M3.2 1.8L10.4 6L3.2 10.2z');
+        }
+        const arc = btn.querySelector('.w-arc');
+        if (arc) {
+            if (isLoading) {
+                arc.setAttribute('stroke-dashoffset', (ARC_CIRC * 0.72).toFixed(2));
+            } else if (isPlaying && audioCtx && playDuration > 0) {
+                const frac = Math.max(0, Math.min(1, (audioCtx.currentTime - playStartAt) / playDuration));
+                arc.setAttribute('stroke-dashoffset', (ARC_CIRC * (1 - frac)).toFixed(2));
+            } else {
+                arc.setAttribute('stroke-dashoffset', ARC_CIRC.toFixed(2));
+            }
+        }
+        btn.closest('.w-row')?.classList.toggle('is-playing', isPlaying || isLoading);
     }
 
     function updatePlayButtons() {
         for (const btn of listEl.querySelectorAll('.w-play')) {
-            const on = Number(btn.dataset.idx) === playingIdx;
-            btn.setAttribute('aria-pressed', String(on));
-            btn.textContent = on ? '■' : '▶';
-            btn.closest('.w-row')?.classList.toggle('is-playing', on);
+            syncButtonState(btn, Number(btn.dataset.idx));
+        }
+    }
+
+    function tickArc() {
+        if (playingIdx === null || !audioCtx) {
+            arcRaf = null;
+            return;
+        }
+        const frac = Math.max(0, Math.min(1, (audioCtx.currentTime - playStartAt) / playDuration));
+        const btn = listEl.querySelector(`.w-play[data-idx="${playingIdx}"]`);
+        if (btn) {
+            const arc = btn.querySelector('.w-arc');
+            if (arc) arc.setAttribute('stroke-dashoffset', (ARC_CIRC * (1 - frac)).toFixed(2));
+        }
+        if (frac < 1) {
+            arcRaf = requestAnimationFrame(tickArc);
+        } else {
+            arcRaf = null;
         }
     }
 
     function stopPreview() {
+        playReqId++;
         if (stopTimer) { clearTimeout(stopTimer); stopTimer = null; }
-        for (const n of activeOscs) {
-            try { n.stop(); } catch {}
+        if (arcRaf) { cancelAnimationFrame(arcRaf); arcRaf = null; }
+        const oldGain = previewGain;
+        const oldSources = activeSources;
+        previewGain = null;
+        activeSources = [];
+        if (oldGain && audioCtx) {
+            const now = audioCtx.currentTime;
+            try {
+                oldGain.gain.cancelScheduledValues(now);
+                oldGain.gain.setValueAtTime(Math.max(0.0001, oldGain.gain.value), now);
+                oldGain.gain.linearRampToValueAtTime(0.0001, now + 0.035);
+            } catch {}
+            setTimeout(() => {
+                for (const s of oldSources) { try { s.stop(); s.disconnect(); } catch {} }
+                try { oldGain.disconnect(); } catch {}
+            }, 45);
+        } else {
+            for (const s of oldSources) { try { s.stop(); } catch {} }
         }
-        activeOscs = [];
         playingIdx = null;
+        loadingIdx = null;
         audioStatusEl.textContent = '';
         updatePlayButtons();
     }
 
     async function togglePreview(item) {
-        if (playingIdx === item.idx) {
+        if (playingIdx === item.idx || loadingIdx === item.idx) {
             stopPreview();
             return;
         }
         stopPreview();
-        playingIdx = item.idx;
-        audioStatusEl.textContent = `Loading preview: ${item.title}…`;
+        const req = ++playReqId;
+        loadingIdx = item.idx;
+        audioStatusEl.textContent = `Loading instrument samples: ${item.title}…`;
         updatePlayButtons();
+
         try {
-            const previews = await loadPreviews();
-            if (playingIdx !== item.idx) return;
-            const snippet = previews[item.idx];
-            if (!snippet || !snippet.length) {
+            await ensureAudio();
+            const [scoreData] = await Promise.all([loadPieceScore(item.folder), loadBank('piano')]);
+            if (req !== playReqId) return;
+
+            const mvt = scoreData.movements?.[item.mvt];
+            if (!mvt || !mvt.notes || !mvt.notes.length) {
                 stopPreview();
                 return;
             }
-            const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (!audioCtx) audioCtx = new Ctx();
-            if (audioCtx.state === 'suspended') await audioCtx.resume();
-            const now = audioCtx.currentTime + 0.04;
-            const master = audioCtx.createGain();
-            master.gain.setValueAtTime(0.18, now);
-            master.connect(audioCtx.destination);
 
-            let maxEnd = 0;
-            for (const [t, midi, dur] of snippet) {
-                const start = now + t;
-                const end = start + Math.min(2.2, Math.max(0.12, dur));
-                if (t + dur > maxEnd) maxEnd = t + dur;
-                const freq = 440 * Math.pow(2, (midi - 69) / 12);
-                const osc = audioCtx.createOscillator();
-                const g = audioCtx.createGain();
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(freq, start);
-                g.gain.setValueAtTime(0.0001, start);
-                g.gain.exponentialRampToValueAtTime(0.28, start + 0.015);
-                g.gain.exponentialRampToValueAtTime(0.0001, end);
-                osc.connect(g);
-                g.connect(master);
-                osc.start(start);
-                osc.stop(end + 0.02);
-                activeOscs.push(osc);
+            // Collect all notes inside the first 10 seconds from initial onset
+            let t0 = Infinity;
+            for (const n of mvt.notes) if (n[0] < t0) t0 = n[0];
+            if (!Number.isFinite(t0)) t0 = 0;
+
+            const voiceInsts = mvt.voices?.instruments || null;
+            const neededLibs = new Set(['piano']);
+            const windowNotes = [];
+            let maxNoteEnd = 0;
+
+            for (const [sec, pitch, len, hand, vel] of mvt.notes) {
+                const rel = sec - t0;
+                if (rel < 0 || rel >= PREVIEW_SECONDS) continue;
+                const inst = (voiceInsts && voiceInsts[hand]) || 'piano';
+                const lib = LIB_FOR[inst] || 'piano';
+                neededLibs.add(lib);
+                const clippedLen = Math.min(len, PREVIEW_SECONDS - rel);
+                if (rel + clippedLen > maxNoteEnd) maxNoteEnd = rel + clippedLen;
+                windowNotes.push([rel, pitch, Math.max(0.05, clippedLen), inst, (vel ?? 82) / 100]);
             }
+            if (!windowNotes.length) {
+                stopPreview();
+                return;
+            }
+
+            // Load any extra instrument banks (organ, cello, strings, harpsichord) if needed
+            await Promise.all([...neededLibs].map(loadBank));
+            if (req !== playReqId) return;
+
+            // Resolve and decode only the root samples used in this 10-second excerpt
+            const sampleLookup = new Map();
+            const decodeTasks = [];
+            const rootsByInst = new Map();
+            for (const [, pitch, , inst] of windowNotes) {
+                const key = inst + ':' + pitch;
+                if (sampleLookup.has(key)) continue;
+                const bank = bankCache[LIB_FOR[inst] || 'piano']?.[inst];
+                if (!bank) continue;
+                let roots = rootsByInst.get(inst);
+                if (!roots) {
+                    roots = Object.keys(bank).map(Number);
+                    rootsByInst.set(inst, roots);
+                }
+                const root = roots.reduce((best, r) => (Math.abs(pitch - r) < Math.abs(pitch - best) ? r : best));
+                const entry = bank[root];
+                const bufPromise = getDecodedBuffer(inst, root, entry);
+                sampleLookup.set(key, { root, loopStart: entry.loopStart, loopEnd: entry.loopEnd, bufPromise });
+                decodeTasks.push(bufPromise);
+            }
+            await Promise.all(decodeTasks);
+            if (req !== playReqId) return;
+
+            const resolved = new Map();
+            for (const [key, info] of sampleLookup) {
+                resolved.set(key, { ...info, buffer: await info.bufPromise });
+            }
+            if (req !== playReqId) return;
+
+            const dur = Math.min(PREVIEW_SECONDS, Math.max(1.2, maxNoteEnd));
+            const startAt = audioCtx.currentTime + 0.05;
+            const gain = audioCtx.createGain();
+            const baseGain = mvt.gain ?? 0.62;
+            const fadeLead = Math.min(0.75, dur * 0.25);
+            gain.gain.setValueAtTime(baseGain, startAt);
+            gain.gain.setValueAtTime(baseGain, startAt + Math.max(0.05, dur - fadeLead));
+            gain.gain.linearRampToValueAtTime(0.0001, startAt + dur + 0.05);
+            gain.connect(limiterNode);
+
+            previewGain = gain;
+            activeSources = [];
+
+            for (const [rel, pitch, len, inst, level] of windowNotes) {
+                const s = resolved.get(inst + ':' + pitch);
+                if (!s) continue;
+                const src = audioCtx.createBufferSource();
+                src.buffer = s.buffer;
+                src.playbackRate.value = 2 ** ((pitch - s.root) / 12);
+                if (s.loopEnd > s.loopStart) {
+                    src.loop = true;
+                    src.loopStart = s.loopStart;
+                    src.loopEnd = s.loopEnd;
+                }
+                const env = audioCtx.createGain();
+                const when = startAt + rel;
+                const release = inst === 'harpsichord' ? 0.075 : inst === 'piano' ? 0.22 : 0.14;
+                const noteEnd = Math.min(startAt + dur, when + len);
+                const attack = Math.min(0.004, Math.max(0.001, noteEnd - when));
+                env.gain.setValueAtTime(0, when);
+                env.gain.linearRampToValueAtTime(level, when + attack);
+                env.gain.setValueAtTime(level, noteEnd);
+                env.gain.exponentialRampToValueAtTime(0.0001, noteEnd + release);
+                src.connect(env).connect(gain);
+                src.start(when);
+                src.stop(Math.min(startAt + dur + 0.12, noteEnd + release + 0.02));
+                activeSources.push(src);
+            }
+
+            loadingIdx = null;
+            playingIdx = item.idx;
+            playStartAt = startAt;
+            playDuration = dur;
             audioStatusEl.textContent = `Auditioning: ${item.comp.short} — ${item.title}`;
+            updatePlayButtons();
+            arcRaf = requestAnimationFrame(tickArc);
+
             stopTimer = setTimeout(() => {
-                if (playingIdx === item.idx) stopPreview();
-            }, Math.min(5200, Math.max(1200, Math.round(maxEnd * 1000) + 250)));
-        } catch {
-            stopPreview();
+                if (req === playReqId && playingIdx === item.idx) stopPreview();
+            }, Math.round((dur + 0.12) * 1000));
+        } catch (err) {
+            if (req === playReqId) {
+                stopPreview();
+                audioStatusEl.textContent = err?.message || 'Preview unavailable';
+            }
         }
     }
 
@@ -436,21 +695,14 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         for (let i = 0; i < shown; i++) {
             const w = filtered[i];
             const row = document.createElement('div');
-            row.className = 'w-row' + (playingIdx === w.idx ? ' is-playing' : '');
+            row.className = 'w-row' + (playingIdx === w.idx || loadingIdx === w.idx ? ' is-playing' : '');
 
             const rank = document.createElement('span');
             rank.className = 'w-rank' + (w.popRank <= 25 ? ' top' : '');
             rank.textContent = '#' + w.popRank;
             rank.title = `Popularity rank #${w.popRank} of ${items.length}`;
 
-            const playBtn = document.createElement('button');
-            playBtn.type = 'button';
-            playBtn.className = 'w-play';
-            playBtn.dataset.idx = String(w.idx);
-            playBtn.setAttribute('aria-pressed', String(playingIdx === w.idx));
-            playBtn.setAttribute('aria-label', `Preview ${w.title} by ${w.comp.name}`);
-            playBtn.textContent = playingIdx === w.idx ? '■' : '▶';
-            playBtn.addEventListener('click', () => togglePreview(w));
+            const playBtn = buildPlayButton(w);
 
             const main = document.createElement('div');
             main.className = 'w-main';
