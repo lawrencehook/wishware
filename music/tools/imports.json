@@ -2589,8 +2589,21 @@
  ],
  "haydn-surprise-symphony-andante": [
   {
-   "name": "Andante theme",
-   "midi": "https://vivace-music.org/library/surprise-symphony-andante-theme-haydn-easy-piano/musicxml/surprise-symphony-andante-theme-haydn.mxl"
+   "name": "Andante",
+   "midi": "https://bitmidi.com/uploads/30168.mid",
+   "order": [
+    [
+     6,
+     null
+    ]
+   ],
+   "upper": [
+    0,
+    1,
+    4,
+    6,
+    7
+   ]
   }
  ],
  "schubert-standchen-d-957": [

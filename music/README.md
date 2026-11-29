@@ -54,7 +54,7 @@ Pieces the sandbox never had come straight from score MIDI: list them in `tools/
 | 10 | Maurice Ravel | Done | 11 works, with all of Gaspard de la nuit |
 | 11 | Erik Satie | Done | 13 works; Sports et divertissements (no note data) stays in the sandbox |
 | 12 | Johannes Brahms | Done | 23 works, including Piano Sonata No. 1, Six Pieces Op. 118 complete, Hungarian Dances Nos. 1 and 5, and the Rhapsody in B minor |
-| 13 | Joseph Haydn | Done | 40 works: movements from seventeen sonatas, and two simplified themes |
+| 13 | Joseph Haydn | Done | 40 works: movements from seventeen sonatas, the complete “Surprise” Symphony Andante, and the Emperor’s Hymn |
 | 14 | Felix Mendelssohn | Done | 21 works, eighteen of them Songs Without Words |
 | 15 | Pyotr Ilyich Tchaikovsky | Done | 23 works |
 | 16 | Edvard Grieg | Done | 26 works |
@@ -91,7 +91,7 @@ Each composer’s page should hold their best-known pieces. As a guide, this lis
 | Bach | Air; Cello Suite No. 1 Prelude; Toccata and Fugue in D minor; Prelude in C | all four | editorial picks: St Matthew Passion, Fantasia and Fugue in G minor |
 | Scarlatti | K. 141, K. 27, K. 1, K. 466, K. 380 | all five | — |
 | Handel | Sarabande; Passacaglia (after Halvorsen); Hallelujah Chorus; Arrival of the Queen of Sheba; Ombra mai fu | all five, as piano versions; the Sarabande and Hallelujah are abridged | Zadok the Priest, Lascia ch’io pianga |
-| Haydn | Trumpet Concerto; “Surprise” Symphony Andante; “Emperor” Quartet slow movement | the “Surprise” theme and the Emperor’s Hymn, both simplified | Trumpet Concerto |
+| Haydn | Trumpet Concerto; “Surprise” Symphony Andante; “Emperor” Quartet slow movement | the complete “Surprise” Symphony Andante (piano reduction) and the Emperor’s Hymn (simplified) | Trumpet Concerto |
 | Mozart | Lacrimosa; Queen of the Night aria; Piano Concerto No. 21 Andante; Rondo alla turca; Symphony No. 40 | Lacrimosa, Andante, Rondo alla turca, Symphony No. 40 theme; also Eine kleine Nachtmusik (first movement) | Queen of the Night |
 | Beethoven | “Moonlight” Sonata; Symphony No. 5; Für Elise | all three (the symphony as a piano reduction); also Ode to Joy, simplified | — |
 | Schubert | Serenade (Ständchen); Ave Maria; Impromptu in G-flat; Piano Trio No. 2 Andante; Erlkönig | Serenade and Erlkönig (Liszt’s transcriptions), Ave Maria, Impromptu | Trio Andante |
