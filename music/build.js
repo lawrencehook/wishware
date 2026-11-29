@@ -250,14 +250,15 @@ const atlasMotifs = [];
 const popMeta = [];
 
 // Transposition-invariant upper-voice melodic motif index (composers/motifs.js).
-// Encodes semitone intervals in [-30..+30] as single ASCII chars in MOTIF_ALPHA (center index 30 = 'e' = 0),
-// plus sparse 16-note [second, pitch] anchors so any match knows its exact timestamp and starting pitch.
-const MOTIF_ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+'; // 63 chars: -31..+31 (center 31 = 'f')
+// Encodes semitone intervals in [-31..+31] as single ASCII chars in MOTIF_ALPHA (center index 31 = 'f' = 0).
+// Inserts '_' on long melody rests (>2.0s silence or >5.0s onset gap) or leaps >31 so motifs never bridge across rests.
+// Anchors are stored as [noteIdx, sec, pitch, ...] every 16 notes AND right after every '_' break.
+const MOTIF_ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+';
 const MOTIF_ZERO = 31;
 const MOTIF_ANCHOR_STEP = 16;
 const MOTIF_MAX_NOTES = 720;
 function extractMotifTrack(notes) {
-    if (!notes || notes.length < 2) return [60, '', []];
+    if (!notes || notes.length < 2) return [60, '', [0, 0, 60]];
     // Pick the highest-mean-pitch hand so left-hand Alberti accompaniment never interleaves with the melody.
     const handStats = new Map();
     for (const n of notes) {
@@ -275,31 +276,41 @@ function extractMotifTrack(notes) {
     const upper = notes.filter(n => n[3] === topHand).sort((a, b) => a[0] - b[0] || b[1] - a[1]);
     // Collapse simultaneous chord attacks (within 30ms) to the top soprano pitch.
     const melody = [];
-    for (const [time, pitch] of upper) {
+    for (const [time, pitch, dur] of upper) {
         const prev = melody[melody.length - 1];
         if (prev && Math.abs(time - prev[0]) < 0.03) {
-            if (pitch > prev[1]) prev[1] = pitch;
+            if (pitch > prev[1]) { prev[1] = pitch; prev[2] = dur; }
         } else {
-            melody.push([time, pitch]);
+            melody.push([time, pitch, dur]);
             if (melody.length >= MOTIF_MAX_NOTES) break;
         }
     }
-    if (melody.length < 2) return [melody[0]?.[1] ?? 60, '', []];
+    if (melody.length < 2) return [melody[0]?.[1] ?? 60, '', [0, 0, melody[0]?.[1] ?? 60]];
     let intervals = '';
     const anchors = [];
-    for (let i = 0; i < melody.length; i++) {
-        if (i % MOTIF_ANCHOR_STEP === 0) {
-            anchors.push(Math.round(melody[i][0] * 10) / 10, melody[i][1]);
-        }
-        if (i > 0) {
-            const diff = melody[i][1] - melody[i - 1][1];
-            if (diff >= -MOTIF_ZERO && diff <= MOTIF_ZERO) {
-                intervals += MOTIF_ALPHA[diff + MOTIF_ZERO];
-            } else {
-                intervals += '_';
-            }
+    let lastAnchorIdx = -1;
+    const pushAnchor = (idx) => {
+        if (idx === lastAnchorIdx) return;
+        anchors.push(idx, Math.round(melody[idx][0] * 10) / 10, melody[idx][1]);
+        lastAnchorIdx = idx;
+    };
+    pushAnchor(0);
+    for (let i = 1; i < melody.length; i++) {
+        const prev = melody[i - 1], cur = melody[i];
+        const silence = cur[0] - (prev[0] + prev[2]);
+        const dt = cur[0] - prev[0];
+        const diff = cur[1] - prev[1];
+        const isBreak = silence > 2.0 || dt > 5.0 || diff < -MOTIF_ZERO || diff > MOTIF_ZERO;
+        if (isBreak) {
+            pushAnchor(i - 1);
+            intervals += '_';
+            pushAnchor(i);
+        } else {
+            intervals += MOTIF_ALPHA[diff + MOTIF_ZERO];
+            if (i % MOTIF_ANCHOR_STEP === 0) pushAnchor(i);
         }
     }
+    pushAnchor(melody.length - 1);
     return [melody[0][1], intervals, anchors];
 }
 let datedCount = 0;
