@@ -102,7 +102,7 @@ let scrubMoved = false, scrubStartX = 0, scrubPrevX = 0, scrubBeat = 0, scrubCli
 let scrubWasLocked = false;
 let shiftLoopDrag = false, shiftAnchorBeat = 0;
 let viewLeft = 0, viewSpan = 16, viewW = 800;
-const ZOOM_MIN = 0.35, ZOOM_MAX = 4.0;
+const ZOOM_MIN = 0.01, ZOOM_MAX = 4.0;
 let zoom = 1;
 let hoverActive = false, hoverX = 0, hoverY = 0;
 const touchPointers = new Map();
@@ -248,23 +248,28 @@ function minZoomForWidth(w) {
 function updateZoomUI() {
     if (!zoomWrap) return;
     const minZ = minZoomForWidth(canvas.clientWidth || viewW);
-    const label = Math.abs(zoom - 1) < 0.02 ? '1×' : (zoom >= 2 ? zoom.toFixed(1).replace(/\.0$/, '') : zoom.toFixed(2).replace(/0$/, '').replace(/\.0$/, '')) + '×';
+    const isAll = minZ < 0.98 && zoom <= minZ + 0.002;
+    const label = Math.abs(zoom - 1) < 0.02
+        ? '1×'
+        : isAll
+        ? 'All'
+        : (zoom >= 2 ? zoom.toFixed(1).replace(/\.0$/, '') : zoom >= 0.1 ? zoom.toFixed(2).replace(/0$/, '').replace(/\.0$/, '') : zoom.toFixed(2)) + '×';
     if (zoomResetBtn) zoomResetBtn.textContent = label;
     zoomWrap.classList.toggle('is-zoomed', Math.abs(zoom - 1) >= 0.02);
-    if (zoomOutBtn) zoomOutBtn.disabled = zoom <= minZ + 0.005;
+    if (zoomOutBtn) zoomOutBtn.disabled = zoom <= minZ + 0.001;
     if (zoomInBtn) zoomInBtn.disabled = zoom >= ZOOM_MAX - 0.005;
 }
 function setZoom(next) {
     const minZ = minZoomForWidth(canvas.clientWidth || viewW);
     let z = Math.max(minZ, Math.min(ZOOM_MAX, next));
     if (Math.abs(z - 1) < 0.04) z = 1;
-    if (Math.abs(z - zoom) < 0.002) { updateZoomUI(); return; }
+    if (Math.abs(z - zoom) < 0.0005) { updateZoomUI(); return; }
     zoom = z;
     updateZoomUI();
     render();
 }
-if (zoomOutBtn) zoomOutBtn.onclick = () => setZoom(zoom / 1.33);
-if (zoomInBtn) zoomInBtn.onclick = () => setZoom(zoom * 1.33);
+if (zoomOutBtn) zoomOutBtn.onclick = () => setZoom(zoom / 1.45);
+if (zoomInBtn) zoomInBtn.onclick = () => setZoom(zoom * 1.45);
 if (zoomResetBtn) zoomResetBtn.onclick = () => setZoom(1);
 updateZoomUI();
 function formatBeatTag(beat) {
@@ -600,6 +605,16 @@ function drawNoteGem(g, xx, yy, r, rgb, bright, mode, light, alpha) {
     const active = mode === 'active';
     const past = mode === 'past';
 
+    // Fast crisp vector dot when zoomed far out (thousands of notes visible at once)
+    if (r < 2.2) {
+        g.globalAlpha = alpha * (active ? 1 : past ? 0.55 : 0.88);
+        g.fillStyle = active ? rgbaStr(bright, 0.96) : rgbaStr(rgb, 0.92);
+        g.beginPath();
+        g.arc(xx, yy, r, 0, Math.PI * 2);
+        g.fill();
+        return;
+    }
+
     // 1. Silky vector glass body (pure clean anti-aliased circle, zero harsh dark border)
     const body = g.createRadialGradient(xx - r * 0.26, yy - r * 0.28, r * 0.08, xx, yy, r);
     if (active) {
@@ -681,7 +696,7 @@ function render(){
  const gold=light?'#836b26':'#e9ce80';
  const baseSpan=w<600?piece.span/2:piece.span;
  const span=Math.max(2,Math.min(Math.max(baseSpan,totalBeats),baseSpan/zoom));
- const curDotScale=piece.dotScale*Math.max(0.76,Math.min(1.26,Math.pow(zoom,0.22)));
+ const curDotScale=piece.dotScale*Math.max(0.26,Math.min(1.30,Math.pow(zoom,0.34)));
  const left=Math.max(0,Math.min(Math.max(0,totalBeats-span),t-span*.38));
  viewLeft=left; viewSpan=span; viewW=w;
  const x=b=>12+(b-left)*(w-24)/span,y=p=>h-44-(p-lowest)*(h-80)/(highest-lowest||1);
@@ -761,10 +776,10 @@ function render(){
      }
  }
 
- // Measure barlines & numbers
+ // Measure barlines & numbers (thin out barlines gracefully when zoomed far out)
  ctx.font='11px monospace';
- let lastLabelRight=-Infinity;
- for(let i=0;i<measures;i++){const xx=x(bars[i]);if(xx<0)continue;if(xx>w)break;const lbl=piece.label(i).replace('m. ', '');const lw=ctx.measureText(lbl).width;if(xx+4>=lastLabelRight+6){ctx.fillStyle=light?'#4b5450':'#647371';ctx.fillText(lbl,xx+4,h-12);lastLabelRight=xx+4+lw;}ctx.fillStyle=light?'rgba(30,44,42,.15)':'rgba(255,255,255,.065)';ctx.fillRect(xx,18,1,h-48)}
+ let lastLabelRight=-Infinity, lastBarX=-Infinity;
+ for(let i=0;i<measures;i++){const xx=x(bars[i]);if(xx<0)continue;if(xx>w)break;const lbl=piece.label(i).replace('m. ', '');const lw=ctx.measureText(lbl).width;const drewLabel=xx+4>=lastLabelRight+6;if(drewLabel){ctx.fillStyle=light?'#4b5450':'#647371';ctx.fillText(lbl,xx+4,h-12);lastLabelRight=xx+4+lw;}if(drewLabel||xx>=lastBarX+12){ctx.fillStyle=light?'rgba(30,44,42,.15)':'rgba(255,255,255,.065)';ctx.fillRect(xx,18,1,h-48);lastBarX=xx;}}
 
  // Voices: sheer sustain ribbons, edge-trimmed phrase curves, native vector optical-glass heads, and strike ripples
  const activeSparks=[];
@@ -817,7 +832,7 @@ function render(){
                     const connPast=n.t<=t;
                     const connActive=(running||scrubbing) && t>=prev.t && t<n.t;
                     ctx.strokeStyle=color;
-                    ctx.lineWidth=connActive?1.9:1.25;
+                    ctx.lineWidth=Math.max(0.55,(connActive?1.9:1.25)*Math.min(1,Math.pow(zoom,0.28)));
                     ctx.globalAlpha=on ? (connActive ? .72 : connPast ? .18 : .40) : .07;
                     ctx.beginPath();
                     ctx.moveTo(xStart,py0);
@@ -1262,10 +1277,10 @@ document.addEventListener('keydown', e => {
         else if (loopBtn) loopBtn.click();
     } else if (e.key === '+' || e.key === '=') {
         e.preventDefault();
-        setZoom(zoom * 1.33);
+        setZoom(zoom * 1.45);
     } else if (e.key === '-' || e.key === '_') {
         e.preventDefault();
-        setZoom(zoom / 1.33);
+        setZoom(zoom / 1.45);
     } else if (e.key === '0') {
         e.preventDefault();
         setZoom(1);
