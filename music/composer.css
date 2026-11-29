@@ -1,6 +1,6 @@
 :root{color-scheme:inherit;--ink:light-dark(#2e2c1c, #efede0);--muted:light-dark(#4c554e, #b4beb6);--rule:light-dark(#c1c9c6, #36413d);--gold:light-dark(#836b26, #e9ce80)}
 *{box-sizing:border-box}body{margin:0;background:light-dark(#ecf0f2, #0b1012);color:var(--ink);font:16px/1.45 "Instrument Sans",system-ui,sans-serif}
-main{max-width:1180px;margin:auto;padding:clamp(20px,5vw,64px)}
+main{max-width:1180px;margin:auto;padding:clamp(54px,5vw,64px) clamp(20px,5vw,64px) clamp(20px,5vw,64px)}
 footer,.section{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .title{font:normal clamp(52px,8vw,94px)/1 Georgia,serif;letter-spacing:-.065em;margin:36px 0 26px;padding-bottom:20px;border-bottom:1px solid var(--rule)}a{color:inherit;text-decoration:none}
 .feature{background:light-dark(#e3e9e9, #141c1b);border:1px solid light-dark(#b5bdb3, #465043);display:grid;grid-template-columns:minmax(215px,.85fr) 1.4fr;align-items:center;padding:24px clamp(20px,3.5vw,42px);gap:20px}

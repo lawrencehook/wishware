@@ -35,16 +35,15 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         const host = document.createElement('site-theme-control');
-        const nav = document.querySelector('nav[aria-label="Site sections"], [data-site-theme-slot]');
-        if (nav) (nav.closest('.masthead') || nav).append(host);
-        else document.body.append(host);
+        document.body.append(host);
         const shadow = host.attachShadow({mode: 'open'});
         shadow.innerHTML = `
             <style>
-                :host { display:inline-flex; align-items:center; margin-inline-start:auto; }
-                :host([floating]) { position:fixed; z-index:2147483646; right:max(10px,env(safe-area-inset-right)); bottom:max(10px,env(safe-area-inset-bottom)); }
+                :host { position:fixed; z-index:2147483646; top:max(12px,env(safe-area-inset-top)); right:max(12px,env(safe-area-inset-right)); display:inline-flex; align-items:center; }
                 .switch { display:inline-flex; overflow:hidden; border:1px solid light-dark(#d4d4d4,#55585b);
-                    border-radius:8px; background:light-dark(#f6f6f6,#26282a); color:light-dark(#666,#c4c6c8); }
+                    border-radius:8px; background:light-dark(rgba(246,246,246,.92),rgba(38,40,42,.92));
+                    backdrop-filter:blur(8px); color:light-dark(#666,#c4c6c8);
+                    box-shadow:0 2px 10px light-dark(rgba(0,0,0,.08),rgba(0,0,0,.32)); }
                 label { display:grid; position:relative; cursor:pointer; }
                 input { position:absolute; width:1px; height:1px; opacity:0; }
                 span { display:grid; place-items:center; width:33px; height:32px; }
@@ -67,7 +66,6 @@
                         <path d="M20.9 13.1a9.1 9.1 0 0 1-10-11A9.5 9.5 0 1 0 21.9 12a7 7 0 0 1-1 1.1Z"/>
                     </svg></span></label>
             </div>`;
-        host.toggleAttribute('floating', !nav);
         picker = shadow.querySelector('.switch');
         apply();
         for (const type of ['keydown', 'keyup']) picker.addEventListener(type, event => event.stopPropagation());

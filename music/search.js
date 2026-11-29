@@ -337,6 +337,7 @@
 .ms-trigger:hover{border-color:light-dark(#836b26,#e9ce80);color:light-dark(#2e2c1c,#efede0)}
 .ms-trigger svg{width:14px;height:14px;flex:none}
 .ms-trigger kbd{font:10.5px/1 ui-monospace,monospace;padding:2px 5px;border:1px solid light-dark(#c1c9c6,#36413d);border-radius:3px;opacity:.85}
+nav .ms-trigger{margin-left:auto}
 
 /* Command palette dialog */
 dialog.ms-dialog{width:min(760px,calc(100vw - 24px));max-height:min(78vh,680px);margin:min(10vh,72px) auto auto;padding:0;border:1px solid light-dark(#b5bdb3,#465043);background:light-dark(#ecf0f2,#0f1516);color:light-dark(#2e2c1c,#efede0);box-shadow:0 24px 64px rgba(0,0,0,.42);overflow:hidden}
