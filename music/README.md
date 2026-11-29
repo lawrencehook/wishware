@@ -90,8 +90,8 @@ Each composer’s page should hold their best-known pieces. As a guide, this lis
 |---|---|---|---|
 | Bach | Air; Cello Suite No. 1 Prelude; Toccata and Fugue in D minor; Prelude in C | all four | editorial picks: St Matthew Passion, Fantasia and Fugue in G minor |
 | Scarlatti | K. 141, K. 27, K. 1, K. 466, K. 380 | all five | — |
-| Handel | Sarabande; Passacaglia (after Halvorsen); Hallelujah Chorus; Arrival of the Queen of Sheba; Ombra mai fu | all five, as piano versions; the Sarabande and Hallelujah are abridged | Zadok the Priest, Lascia ch’io pianga |
-| Haydn | Trumpet Concerto; “Surprise” Symphony Andante; “Emperor” Quartet slow movement | the complete “Surprise” Symphony Andante (piano reduction) and the Emperor’s Hymn (simplified) | Trumpet Concerto |
+| Handel | Sarabande; Passacaglia (after Halvorsen); Hallelujah Chorus; Arrival of the Queen of Sheba; Ombra mai fu | all five, as piano versions; the Sarabande is abridged | Zadok the Priest, Lascia ch’io pianga |
+| Haydn | Trumpet Concerto; “Surprise” Symphony Andante; “Emperor” Quartet slow movement | complete “Surprise” Symphony Andante and complete “Emperor” Quartet slow movement (piano reductions) | Trumpet Concerto |
 | Mozart | Lacrimosa; Queen of the Night aria; Piano Concerto No. 21 Andante; Rondo alla turca; Symphony No. 40 | Lacrimosa, Andante, Rondo alla turca, Symphony No. 40 theme; also Eine kleine Nachtmusik (first movement) | Queen of the Night |
 | Beethoven | “Moonlight” Sonata; Symphony No. 5; Für Elise | all three (the symphony as a piano reduction); also Ode to Joy, simplified | — |
 | Schubert | Serenade (Ständchen); Ave Maria; Impromptu in G-flat; Piano Trio No. 2 Andante; Erlkönig | Serenade and Erlkönig (Liszt’s transcriptions), Ave Maria, Impromptu | Trio Andante |
@@ -107,7 +107,7 @@ Each composer’s page should hold their best-known pieces. As a guide, this lis
 | Rachmaninoff | Piano Concerto No. 2; Prelude in C-sharp minor; Piano Concerto No. 3; Prelude in G minor | both preludes, and the concerto’s theme | the concertos proper |
 | Ravel | Boléro; Pavane pour une infante défunte | Pavane | Boléro |
 | Prokofiev | Toccata; Dance of the Knights; Peter and the Wolf | Toccata | the other two are still in copyright in the United States |
-| Holst | Mars and Jupiter from The Planets; I Vow to Thee, My Country; First Suite in E-flat | Jupiter, I Vow to Thee (simplified); also In the Bleak Midwinter | Mars, the band suites |
+| Holst | Mars and Jupiter from The Planets; I Vow to Thee, My Country; First Suite in E-flat | Jupiter, I Vow to Thee (full “Thaxted” harmonization), and In the Bleak Midwinter | Mars, the band suites |
 
 What is still missing, with what has been tried, is kept in [missing-pieces.md](missing-pieces.md). A score that is published openly with no licence stated is used and credited as “licence not stated”.
 

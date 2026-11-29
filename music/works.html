@@ -135,6 +135,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 </main>
 
 <script src="composers/atlas.js"></script>
+<script src="voicing.js"></script>
 <script>
 (() => {
     if (typeof MUSIC_ATLAS === 'undefined') return;
@@ -646,7 +647,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
             let maxNoteEnd = 0;
             let liveLo = 127, liveHi = 0;
 
-            for (const [sec, pitch, len, hand, vel] of mvt.notes) {
+            const noteLevels = typeof computePianoLevels === 'function' ? computePianoLevels(mvt) : null;
+            for (let i = 0; i < mvt.notes.length; i++) {
+                const [sec, pitch, len, hand, vel] = mvt.notes[i];
                 const rel = sec - t0;
                 if (rel < 0 || rel >= PREVIEW_SECONDS) continue;
                 const inst = (voiceInsts && voiceInsts[hand]) || 'piano';
@@ -657,7 +660,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
                 if (pitch < liveLo) liveLo = pitch;
                 if (pitch > liveHi) liveHi = pitch;
                 const safeLen = Math.max(0.05, clippedLen);
-                windowNotes.push([rel, pitch, safeLen, inst, (vel ?? 82) / 100]);
+                const lvl = noteLevels ? noteLevels[i] : (vel ?? 82) / 100;
+                windowNotes.push([rel, pitch, safeLen, inst, lvl]);
                 liveNotes.push([rel, pitch, safeLen, handColorMap.get(hand) ?? 0]);
             }
             if (!windowNotes.length) {

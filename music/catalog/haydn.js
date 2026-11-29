@@ -177,7 +177,7 @@ module.exports = {
             title: 'Arranged for piano',
             rows: [
                 ['haydn-surprise-symphony-andante', '“Surprise” Symphony: II. Andante', 'Symphony No. 94, Hob. I:94 · complete movement, played on piano'],
-                ['haydn-emperor-hymn', 'Emperor’s Hymn', 'String Quartet Op. 76 No. 3 · simplified'],
+                ['haydn-emperor-hymn', 'Emperor’s Hymn (II. Poco adagio; cantabile)', 'String Quartet Op. 76 No. 3 · complete theme & variations, played on piano'],
             ],
         },
     ],

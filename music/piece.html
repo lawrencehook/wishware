@@ -56,7 +56,7 @@ canvas{height:clamp(210px,32vh,340px)}
 <button id="watch">Play recording</button>
 </section>
 <footer><div class="voices" aria-label="Audible voices"></div><div class="credit"><a id="edition"></a> · <a id="samples" href="bach-data/piano-credits.txt">Salamander grand piano</a></div></footer><p role="status" id="status"></p><nav class="neighbours" aria-label="Neighbouring works"></nav></main>
-<script src="lens.js"></script><script src="player.js"></script><script>
+<script src="voicing.js"></script><script src="lens.js"></script><script src="player.js"></script><script>
 // player.js, fed by a piece in pieces/<p>/: notes.js holds
 // {movements: [{name, notes: [[seconds, pitch, length, hand, velocity], ...]}]} and
 // measures.js adds notation = {bars: [[quarter, number, meter, key]], tempo: [[seconds, quarter, bpm]]}.
@@ -146,11 +146,14 @@ function scoreBeat(seconds) {
 // struck together for the same length form a chord. An ensemble movement may also set its gain,
 // the stereo seating of its instruments, legato (true, or the sixteenth-note onsets bowed on from
 // the note before, per voice) and a jump ({label, title, beat}) offered beside the controls.
+const noteLevels = typeof computePianoLevels === 'function' ? computePianoLevels(movement) : null;
 const hands = new Map();
-for (const [seconds, pitch, length, hand, velocity] of movement.notes) {
+for (let i = 0; i < movement.notes.length; i++) {
+    const [seconds, pitch, length, hand, velocity] = movement.notes[i];
     if (!hands.has(hand)) hands.set(hand, []);
     const t = scoreBeat(seconds);
-    hands.get(hand).push({t, length: scoreBeat(seconds + length) - t, pitches: [pitch], level: (velocity ?? 82) / 100});
+    const lvl = noteLevels ? noteLevels[i] : (velocity ?? 82) / 100;
+    hands.get(hand).push({t, length: scoreBeat(seconds + length) - t, pitches: [pitch], levels: [lvl], level: lvl});
 }
 const mean = notes => notes.reduce((sum, n) => sum + n.pitches[0], 0) / notes.length;
 const written = movement.voices;
@@ -159,7 +162,11 @@ const voices = ordered.map(notes => {
     const chords = [];
     for (const n of notes.sort((a, b) => a.t - b.t || a.pitches[0] - b.pitches[0])) {
         const last = chords.at(-1);
-        if (last && Math.abs(last.t - n.t) < .001 && Math.abs(last.length - n.length) < .001) last.pitches.push(n.pitches[0]);
+        if (last && Math.abs(last.t - n.t) < .001 && Math.abs(last.length - n.length) < .001) {
+            last.pitches.push(n.pitches[0]);
+            last.levels.push(n.levels[0]);
+            if (n.level > last.level) last.level = n.level;
+        }
         else chords.push(n);
     }
     return chords;
