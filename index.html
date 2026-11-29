@@ -31,7 +31,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 24px 24px 20px;
+            padding: 24px max(24px, calc(132px - max(0px, (100vw - 1200px) / 2))) 20px 24px;
             max-width: 1200px;
             margin: 0 auto;
         }
@@ -82,6 +82,7 @@
                 flex-direction: column;
                 align-items: flex-start;
                 gap: 16px;
+                padding: 56px 24px 20px;
             }
             .header-search {
                 width: 100%;
