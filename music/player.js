@@ -522,6 +522,7 @@ if (sheet && staff) {
 }
 
 const lens = typeof createHarmonyLens === 'function' ? createHarmonyLens(piece, () => render()) : null;
+const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 function render(){
  const t=Math.max(0,position());
  if(running && loopActive && loopB !== null && t >= loopB){
@@ -535,13 +536,39 @@ function render(){
  const w=canvas.clientWidth,h=canvas.clientHeight,d=devicePixelRatio||1;if(!w||!h)return;if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
  const light=document.documentElement.dataset.theme==='light';
  const palette=light?lightColors:colors;
+ const gold=light?'#836b26':'#e9ce80';
  const span=w<600?piece.span/2:piece.span;
  const left=Math.max(0,Math.min(totalBeats-span,t-span*.38));
  viewLeft=left; viewSpan=span; viewW=w;
  const x=b=>12+(b-left)*(w-24)/span,y=p=>h-44-(p-lowest)*(h-80)/(highest-lowest||1);
+ const px=x(t);
+ const nowSec=scoreSeconds(t);
+ const motionOk=!reducedMotion?.matches;
+
+ // Subtle octave C pitch reference lines
+ ctx.font='10px ui-monospace,monospace';
+ const firstC=Math.ceil(lowest/12)*12;
+ for(let c=firstC;c<=highest;c+=12){
+     const cy=y(c);
+     if(cy<20||cy>h-36)continue;
+     ctx.fillStyle=light?'rgba(45,44,30,0.06)':'rgba(237,236,225,0.045)';
+     ctx.fillRect(0,Math.round(cy),w,1);
+     ctx.fillStyle=light?'rgba(75,84,80,0.42)':'rgba(168,180,176,0.34)';
+     ctx.fillText('C'+(c/12-1),4,cy-3);
+ }
+
+ // Soft luminous trail behind the playhead
+ if(px>0){
+     const trailW=Math.min(px,scrubbing?96:72);
+     const grad=ctx.createLinearGradient(px-trailW,0,px,0);
+     grad.addColorStop(0,'rgba(233,206,128,0)');
+     grad.addColorStop(1,scrubbing?(light?'rgba(131,107,38,0.16)':'rgba(233,206,128,0.14)'):(light?'rgba(131,107,38,0.09)':'rgba(233,206,128,0.08)'));
+     ctx.fillStyle=grad;
+     ctx.fillRect(px-trailW,15,trailW,h-47);
+ }
+
  // A-B practice loop band on the piano roll
  if(loopA !== null){
-     const gold=light?'#836b26':'#e9ce80';
      const xa=x(loopA);
      if(loopActive && loopB !== null){
          const xb=x(loopB);
@@ -566,36 +593,124 @@ function render(){
          ctx.globalAlpha=1;
      }
  }
+
+ // Measure barlines & numbers
  ctx.font='11px monospace';
  let lastLabelRight=-Infinity;
- for(let i=0;i<measures;i++){const xx=x(bars[i]);if(xx<0)continue;if(xx>w)break;const lbl=piece.label(i).replace('m. ', '');const lw=ctx.measureText(lbl).width;if(xx+4>=lastLabelRight+6){ctx.fillStyle=light?'#4b5450':'#647371';ctx.fillText(lbl,xx+4,h-12);lastLabelRight=xx+4+lw;}ctx.fillStyle=light?'rgba(30,44,42,.18)':'#1d2929';ctx.fillRect(xx,18,1,h-48)}
+ for(let i=0;i<measures;i++){const xx=x(bars[i]);if(xx<0)continue;if(xx>w)break;const lbl=piece.label(i).replace('m. ', '');const lw=ctx.measureText(lbl).width;if(xx+4>=lastLabelRight+6){ctx.fillStyle=light?'#4b5450':'#647371';ctx.fillText(lbl,xx+4,h-12);lastLabelRight=xx+4+lw;}ctx.fillStyle=light?'rgba(30,44,42,.16)':'rgba(255,255,255,.07)';ctx.fillRect(xx,18,1,h-48)}
+
+ // Voices: sustain ribbons, smooth phrase curves, luminous note heads, and velocity-scaled strike ripples
+ const activeSparks=[];
  voices.forEach((notes,v)=>{
     const group=groups[v];
-    ctx.strokeStyle=ctx.fillStyle=palette[group%palette.length];
-    ctx.lineWidth=1.5;
+    const color=palette[group%palette.length];
+    const on=enabled[group];
+    ctx.strokeStyle=ctx.fillStyle=color;
     let prev;
     for(const n of notes){
         const xx=x(n.t);
-        if(xx>w+25) break;
-        if(xx < -30){ prev=n; continue; }
+        if(xx>w+30) break;
+        const xEnd=x(n.t+n.length);
+        if(xEnd < -30){ prev=n; continue; }
         const active=(running||scrubbing) && t>=n.t && t<n.t+n.length;
+        const past=n.t+n.length<=t;
+        const dotR=Math.min(piece.dotMax,3+Math.sqrt(n.length)*4)*piece.dotScale;
+        const ribbonH=Math.max(2.4,Math.min(7,dotR*.9));
+        const ribW=xEnd-xx;
+        const ageSec=(running||scrubbing) ? (running ? nowSec-scoreSeconds(n.t) : Math.abs(nowSec-scoreSeconds(n.t))) : -1;
+
         n.pitches.forEach((pitch,i)=>{
             const yy=y(pitch);
+            const lvl=n.levels?.[i] ?? n.level ?? .78;
+
+            // Smooth S-curve connector between adjacent voice notes
             if(prev && Math.abs(prev.t+prev.length-n.t)<.004){
-                const last=prev.pitches[Math.min(i,prev.pitches.length-1)];
-                ctx.globalAlpha=enabled[group] ? .68 : .09;
-                ctx.beginPath();ctx.moveTo(x(prev.t),y(last));ctx.lineTo(xx,yy);ctx.stroke();
+                const px0=x(prev.t);
+                const py0=y(prev.pitches[Math.min(i,prev.pitches.length-1)]);
+                const mx=(px0+xx)/2;
+                ctx.lineWidth=active?2:1.4;
+                ctx.globalAlpha=on ? (active ? .82 : past ? .28 : .52) : .08;
+                ctx.beginPath();
+                ctx.moveTo(px0,py0);
+                ctx.bezierCurveTo(mx,py0,mx,yy,xx,yy);
+                ctx.stroke();
             }
-            ctx.globalAlpha=enabled[group] ? (active ? 1 : .72) : .12;
-            ctx.beginPath();ctx.arc(xx,yy,Math.min(piece.dotMax,3+Math.sqrt(n.length)*4)*piece.dotScale,0,Math.PI*2);
+
+            // Sustained note duration ribbon
+            if(ribW > dotR*1.15){
+                const rx0=Math.max(-6,xx);
+                const rx1=Math.min(w+6,xEnd);
+                const rw=rx1-rx0;
+                if(rw>1){
+                    ctx.globalAlpha=on ? (active ? .44 : past ? .13 : .22) : .05;
+                    ctx.beginPath();
+                    ctx.roundRect(rx0,yy-ribbonH/2,rw,ribbonH,ribbonH/2);
+                    ctx.fill();
+                    // Lit portion of an active sustain ribbon up to the playhead
+                    if(active && on && px>rx0){
+                        const litW=Math.min(rx1,px)-rx0;
+                        if(litW>1){
+                            ctx.globalAlpha=.78;
+                            ctx.beginPath();
+                            ctx.roundRect(rx0,yy-ribbonH/2,litW,ribbonH,ribbonH/2);
+                            ctx.fill();
+                        }
+                    }
+                }
+            }
+
+            // Note head
+            const r=active && on ? dotR*1.18 : dotR;
+            ctx.lineWidth=1.5;
+            ctx.globalAlpha=on ? (active ? 1 : past ? .42 : .78) : .12;
+            ctx.beginPath();ctx.arc(xx,yy,r,0,Math.PI*2);
             if(n.t>=t||active)ctx.fill();else ctx.stroke();
-            if(active&&enabled[group]){
-                ctx.globalAlpha=.22;ctx.beginPath();ctx.arc(xx,yy,14,0,Math.PI*2);ctx.fill();
+
+            if(on && (active || (motionOk && ageSec>=0 && ageSec<0.44))){
+                activeSparks.push([xx,yy,r,lvl,color,active,ageSec]);
             }
         });
         prev=n;
     }
- });ctx.globalAlpha=scrubbing?.95:(light?.65:.5);ctx.fillStyle=scrubbing?(light?'#836b26':'#e9ce80'):(light?'#2d2c1e':'#eeeedd');ctx.fillRect(x(t),15,scrubbing?2:1,h-47);ctx.globalAlpha=1;
+ });
+
+ // Top pass: luminous radial halos, strike sparkles, and concentric ripple rings
+ for(const [xx,yy,r,lvl,color,active,ageSec] of activeSparks){
+     if(active){
+         const glowR=r+10+lvl*12;
+         const g=ctx.createRadialGradient(xx,yy,r*.2,xx,yy,glowR);
+         g.addColorStop(0,color);
+         g.addColorStop(1,'rgba(0,0,0,0)');
+         ctx.globalAlpha=light ? .30 : .38;
+         ctx.fillStyle=g;
+         ctx.beginPath();ctx.arc(xx,yy,glowR,0,Math.PI*2);ctx.fill();
+         // Bright inner highlight spark right at strike
+         if(ageSec>=0 && ageSec<0.2){
+             ctx.globalAlpha=(1-ageSec/0.2)*(light?.55:.85);
+             ctx.fillStyle=light?'#fffdf2':'#ffffff';
+             ctx.beginPath();ctx.arc(xx,yy,Math.max(1.6,r*.52),0,Math.PI*2);ctx.fill();
+         }
+     }
+     if(motionOk && ageSec>=0 && ageSec<0.44){
+         const p=ageSec/0.44;
+         const ease=1-(1-p)*(1-p);
+         const ringR=r+ease*(12+lvl*11);
+         ctx.globalAlpha=(1-p)*(1-p)*(light?.48:.62);
+         ctx.strokeStyle=color;
+         ctx.lineWidth=1.4*(1-p*0.4);
+         ctx.beginPath();ctx.arc(xx,yy,ringR,0,Math.PI*2);ctx.stroke();
+     }
+ }
+
+ // Playhead beam + crisp top/bottom anchor pips
+ const headColor=scrubbing ? gold : (light ? '#2d2c1e' : '#f3eed8');
+ ctx.globalAlpha=scrubbing ? .98 : (light ? .72 : .68);
+ ctx.fillStyle=headColor;
+ ctx.fillRect(px-.75,15,scrubbing?2:1.5,h-47);
+ ctx.beginPath();
+ ctx.moveTo(px,11);ctx.lineTo(px+3.5,15);ctx.lineTo(px,19);ctx.lineTo(px-3.5,15);ctx.closePath();
+ ctx.fill();
+ ctx.globalAlpha=1;
 }
 
 // Click to seek; click-and-drag the roll left/right to scrub live audio forward/backward
