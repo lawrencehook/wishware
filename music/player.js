@@ -524,22 +524,88 @@ if (sheet && staff) {
 const lens = typeof createHarmonyLens === 'function' ? createHarmonyLens(piece, () => render()) : null;
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 
-// Pre-rendered 3D glossy jewel sprites per voice color (upcoming, active, past) for 60fps depth & shine.
+// Pre-rendered brilliant-cut faceted gemstone sprites per voice color (upcoming, active, past) for 60fps brilliance.
 function parseHex(hex) {
     let s = hex.replace('#', '');
     if (s.length === 3) s = s[0]+s[0]+s[1]+s[1]+s[2]+s[2];
     const n = parseInt(s, 16);
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
-function mixColor(rgb, target, amt) {
-    const r = Math.round(rgb[0] + (target[0] - rgb[0]) * amt);
-    const g = Math.round(rgb[1] + (target[1] - rgb[1]) * amt);
-    const b = Math.round(rgb[2] + (target[2] - rgb[2]) * amt);
-    return `rgb(${r},${g},${b})`;
+function rgbToHsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    let h = 0, s = 0, l = (max + min) / 2;
+    if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h /= 6;
+    }
+    return [h, s, l];
 }
+function hslToRgb(h, s, l) {
+    h = ((h % 1) + 1) % 1;
+    s = Math.max(0, Math.min(1, s));
+    l = Math.max(0, Math.min(1, l));
+    if (s === 0) { const v = Math.round(l * 255); return [v, v, v]; }
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    const p = 2 * l - q;
+    const hue = t => {
+        if (t < 0) t += 1;
+        if (t > 1) t -= 1;
+        if (t < 1/6) return p + (q - p) * 6 * t;
+        if (t < 1/2) return q;
+        if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+        return p;
+    };
+    return [Math.round(hue(h + 1/3) * 255), Math.round(hue(h) * 255), Math.round(hue(h - 1/3) * 255)];
+}
+function rgbaStr(rgb, a = 1) {
+    return a >= 1 ? `rgb(${rgb[0]},${rgb[1]},${rgb[2]})` : `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
+}
+function mixRgb(rgb, target, amt) {
+    return [
+        Math.round(rgb[0] + (target[0] - rgb[0]) * amt),
+        Math.round(rgb[1] + (target[1] - rgb[1]) * amt),
+        Math.round(rgb[2] + (target[2] - rgb[2]) * amt),
+    ];
+}
+function drawStarGlint(g, x, y, len, alpha, color = '#fffef8') {
+    g.save();
+    g.translate(x, y);
+    g.fillStyle = color;
+    g.globalAlpha = alpha;
+    // Tapered 4-point diamond sparkle
+    const w = Math.max(0.85, len * 0.14);
+    g.beginPath();
+    g.moveTo(0, -len);
+    g.quadraticCurveTo(w * 0.5, -w * 0.5, len, 0);
+    g.quadraticCurveTo(w * 0.5, w * 0.5, 0, len);
+    g.quadraticCurveTo(-w * 0.5, w * 0.5, -len, 0);
+    g.quadraticCurveTo(-w * 0.5, -w * 0.5, 0, -len);
+    g.closePath();
+    g.fill();
+    // Tiny diagonal cross rays
+    const d = len * 0.42;
+    const dw = w * 0.65;
+    g.rotate(Math.PI / 4);
+    g.globalAlpha = alpha * 0.55;
+    g.beginPath();
+    g.moveTo(0, -d);
+    g.quadraticCurveTo(dw * 0.5, -dw * 0.5, d, 0);
+    g.quadraticCurveTo(dw * 0.5, dw * 0.5, 0, d);
+    g.quadraticCurveTo(-dw * 0.5, dw * 0.5, -d, 0);
+    g.quadraticCurveTo(-dw * 0.5, -dw * 0.5, 0, -d);
+    g.closePath();
+    g.fill();
+    g.restore();
+}
+
 const jewelCache = new Map();
-const JEWEL_BOX = 64;
-const JEWEL_R = 17; // sphere radius inside 64x64 box (leaves generous room for drop shadow & active bloom)
+const JEWEL_BOX = 96;
+const JEWEL_R = 26; // crisp high-res gemstone radius inside 96x96 box (ample room for shadow, caustic & active bloom)
 function getJewelSprite(hex, mode, light) {
     const key = hex + '|' + mode + '|' + (light ? 1 : 0);
     if (jewelCache.has(key)) return jewelCache.get(key);
@@ -548,72 +614,245 @@ function getJewelSprite(hex, mode, light) {
     const g = c.getContext('2d');
     const cx = JEWEL_BOX / 2, cy = JEWEL_BOX / 2, r = JEWEL_R;
     const rgb = parseHex(hex);
-    const white = [255, 253, 246];
-    const shade = light ? [24, 22, 16] : [5, 9, 12];
+    const [h, s, l] = rgbToHsl(rgb[0], rgb[1], rgb[2]);
+    const white = [255, 254, 248];
+    const active = mode === 'active';
+    const past = mode === 'past';
 
-    // 1. Cast drop shadow (makes every note bead float above the stage)
+    // Optical gemstone palette derived from the voice hue (richer saturation than flat pastel)
+    const satRich = Math.min(1, s * 1.42 + 0.14);
+    const satFire = Math.min(1, s * 1.68 + 0.20);
+    const baseL = light ? Math.max(0.30, Math.min(0.50, l)) : Math.max(0.46, Math.min(0.64, l));
+    const velvet = hslToRgb(h - 0.012, Math.min(1, satRich * 1.05), light ? baseL * 0.34 : baseL * 0.24);
+    const deep   = hslToRgb(h - 0.008, satRich, baseL * 0.52);
+    const rich   = hslToRgb(h, satRich, active ? Math.min(0.76, baseL + 0.10) : baseL);
+    const fire   = hslToRgb(h + 0.018, satFire, active ? Math.min(0.86, baseL + 0.24) : Math.min(0.78, baseL + 0.16));
+    const gleam  = mixRgb(fire, white, active ? 0.80 : past ? 0.42 : 0.68);
+    const ice    = mixRgb(rich, white, active ? 0.92 : past ? 0.52 : 0.82);
+
+    // 1. Grounded drop shadow + subtle refracted colored caustic pool underneath
     g.save();
-    if (mode === 'active') {
-        g.shadowColor = hex;
-        g.shadowBlur = light ? 10 : 14;
+    if (active) {
+        g.shadowColor = rgbaStr(fire, light ? 0.85 : 0.95);
+        g.shadowBlur = light ? 16 : 22;
         g.shadowOffsetX = 0;
         g.shadowOffsetY = 1;
     } else {
-        g.shadowColor = light ? 'rgba(28,26,18,0.32)' : 'rgba(0,0,0,0.62)';
-        g.shadowBlur = mode === 'past' ? 4 : 6;
-        g.shadowOffsetX = 0.8;
-        g.shadowOffsetY = mode === 'past' ? 1.8 : 2.8;
+        g.shadowColor = light ? 'rgba(22,20,14,0.36)' : 'rgba(0,0,0,0.72)';
+        g.shadowBlur = past ? 6 : 10;
+        g.shadowOffsetX = 1.4;
+        g.shadowOffsetY = past ? 2.6 : 4.2;
     }
-    // 2. Spherical 3D body gradient (lit from upper-left)
-    const body = g.createRadialGradient(cx - r * 0.32, cy - r * 0.34, r * 0.08, cx, cy, r);
-    if (mode === 'active') {
-        body.addColorStop(0, mixColor(rgb, white, 0.86));
-        body.addColorStop(0.32, mixColor(rgb, white, 0.32));
-        body.addColorStop(0.76, hex);
-        body.addColorStop(1, mixColor(rgb, shade, 0.25));
-    } else if (mode === 'past') {
-        body.addColorStop(0, mixColor(rgb, white, 0.34));
-        body.addColorStop(0.55, hex);
-        body.addColorStop(1, mixColor(rgb, shade, 0.45));
-    } else {
-        body.addColorStop(0, mixColor(rgb, white, 0.64));
-        body.addColorStop(0.35, mixColor(rgb, white, 0.14));
-        body.addColorStop(0.75, hex);
-        body.addColorStop(1, mixColor(rgb, shade, 0.44));
-    }
-    g.fillStyle = body;
+    g.fillStyle = rgbaStr(deep);
     g.beginPath();
     g.arc(cx, cy, r, 0, Math.PI * 2);
     g.fill();
     g.restore();
 
-    // 3. Subtle dark lower rim + bounced bottom rim-light for glass dimensionality
+    // Subtle colored caustic spill cast onto the stage to the lower-right of upcoming gems
+    if (!past) {
+        const caust = g.createRadialGradient(cx + r * 0.42, cy + r * 0.48, 0, cx + r * 0.42, cy + r * 0.48, r * 0.72);
+        caust.addColorStop(0, rgbaStr(fire, active ? 0.48 : (light ? 0.26 : 0.30)));
+        caust.addColorStop(1, rgbaStr(fire, 0));
+        g.fillStyle = caust;
+        g.beginPath();
+        g.arc(cx + r * 0.42, cy + r * 0.48, r * 0.72, 0, Math.PI * 2);
+        g.fill();
+    }
+
+    // 2. Clip inside circular polished girdle for brilliant-cut internal optics & facets
     g.save();
     g.beginPath();
     g.arc(cx, cy, r, 0, Math.PI * 2);
     g.clip();
-    const rim = g.createLinearGradient(cx, cy - r, cx, cy + r);
-    rim.addColorStop(0, 'rgba(255,255,255,0.22)');
-    rim.addColorStop(0.5, 'rgba(255,255,255,0)');
-    rim.addColorStop(0.86, 'rgba(0,0,0,0.16)');
-    rim.addColorStop(1, 'rgba(255,255,255,0.24)');
+
+    // Base internal refractive body: bright caustic fire focused in lower-right, deep velvet upper-left
+    const internal = g.createRadialGradient(cx + r * 0.28, cy + r * 0.30, r * 0.08, cx, cy, r * 1.15);
+    internal.addColorStop(0, rgbaStr(active ? mixRgb(fire, white, 0.35) : fire));
+    internal.addColorStop(0.45, rgbaStr(rich));
+    internal.addColorStop(0.82, rgbaStr(deep));
+    internal.addColorStop(1, rgbaStr(velvet));
+    g.fillStyle = internal;
+    g.fillRect(cx - r - 1, cy - r - 1, r * 2 + 2, r * 2 + 2);
+
+    // 3. True 8-fold Brilliant-Cut Facet Geometry (table octagon + star triangles + bezel kites + upper-girdle facets)
+    const N = 8;
+    const baseAng = -Math.PI / 8;
+    const lightAng = -Math.PI * 0.72; // ~10:30 o'clock studio light
+    const tcx = cx - r * 0.035, tcy = cy - r * 0.035; // subtle 3D crown tilt toward light
+    const outer = [], mid = [], tbl = [];
+    for (let k = 0; k < N; k++) {
+        const a = baseAng + (k * Math.PI * 2) / N;
+        const am = baseAng + ((k + 0.5) * Math.PI * 2) / N;
+        outer.push([cx + Math.cos(a) * (r * 1.09), cy + Math.sin(a) * (r * 1.09)]);
+        mid.push([cx + Math.cos(am) * (r * 0.77), cy + Math.sin(am) * (r * 0.77)]);
+        tbl.push([tcx + Math.cos(a) * (r * 0.49), tcy + Math.sin(a) * (r * 0.49)]);
+    }
+
+    const fillPoly = (pts, style) => {
+        g.fillStyle = style;
+        g.beginPath();
+        g.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+        g.closePath();
+        g.fill();
+    };
+
+    for (let k = 0; k < N; k++) {
+        const kn = (k + 1) % N;
+        const kp = (k + N - 1) % N;
+        const a = baseAng + (k * Math.PI * 2) / N;
+        const am = baseAng + ((k + 0.5) * Math.PI * 2) / N;
+        const alignK = Math.cos(a - lightAng);   // +1 upper-left light, -1 lower-right caustic
+        const alignM = Math.cos(am - lightAng);
+
+        // A. Main Bezel Kite facet (tbl[k] -> mid[k] -> outer[k] -> mid[kp])
+        let kiteCol;
+        if (alignK > 0.55) {
+            kiteCol = rgbaStr(ice, past ? 0.62 : 0.92);
+        } else if (alignK > 0.10) {
+            kiteCol = rgbaStr(k % 2 === 0 ? gleam : deep, past ? 0.78 : 0.90);
+        } else if (alignK < -0.45) {
+            // Refracted internal caustic fire!
+            kiteCol = rgbaStr(active ? mixRgb(fire, white, 0.42) : fire, past ? 0.65 : 0.95);
+        } else {
+            // Sharp alternating dark velvet / vivid jewel facets on flanks
+            kiteCol = rgbaStr(k % 2 === 0 ? velvet : rich, 0.92);
+        }
+        const kGrad = g.createLinearGradient(tbl[k][0], tbl[k][1], outer[k][0], outer[k][1]);
+        kGrad.addColorStop(0, kiteCol);
+        kGrad.addColorStop(1, alignK < -0.25 ? rgbaStr(fire, 0.95) : alignK > 0.3 ? rgbaStr(rich, 0.85) : rgbaStr(velvet, 0.95));
+        fillPoly([tbl[k], mid[k], outer[k], mid[kp]], kGrad);
+
+        // B. Star Triangle facet (tbl[k] -> tbl[kn] -> mid[k]) — contrasts against neighboring kites
+        let starCol;
+        if (alignM > 0.5) {
+            starCol = rgbaStr(mixRgb(gleam, white, 0.35), past ? 0.55 : 0.88);
+        } else if (alignM > 0) {
+            starCol = rgbaStr(velvet, past ? 0.72 : 0.84);
+        } else if (alignM < -0.4) {
+            starCol = rgbaStr(mixRgb(fire, white, active ? 0.55 : 0.22), past ? 0.58 : 0.92);
+        } else {
+            starCol = rgbaStr(k % 2 === 0 ? rich : deep, 0.88);
+        }
+        fillPoly([tbl[k], tbl[kn], mid[k]], starCol);
+
+        // C. Upper-Girdle Triangle facet (outer[k] -> outer[kn] -> mid[k])
+        let girdCol;
+        if (alignM > 0.45) {
+            girdCol = rgbaStr(deep, 0.88); // crisp dark rim right behind top-left specular for contrast
+        } else if (alignM < -0.35) {
+            girdCol = rgbaStr(gleam, past ? 0.50 : 0.88); // luminous bottom-right rim caustic!
+        } else {
+            girdCol = rgbaStr(k % 2 === 0 ? deep : velvet, 0.92);
+        }
+        fillPoly([outer[k], outer[kn], mid[k]], girdCol);
+    }
+
+    // 4. Central Octagonal Table facet (clear crystalline window into the jewel heart)
+    const tblGrad = g.createLinearGradient(tcx - r * 0.45, tcy - r * 0.45, tcx + r * 0.45, tcy + r * 0.45);
+    if (active) {
+        tblGrad.addColorStop(0, rgbaStr(white, 0.94));
+        tblGrad.addColorStop(0.38, rgbaStr(gleam, 0.88));
+        tblGrad.addColorStop(0.78, rgbaStr(fire, 0.92));
+        tblGrad.addColorStop(1, rgbaStr(rich, 0.92));
+    } else if (past) {
+        tblGrad.addColorStop(0, rgbaStr(gleam, 0.55));
+        tblGrad.addColorStop(0.5, rgbaStr(rich, 0.75));
+        tblGrad.addColorStop(1, rgbaStr(deep, 0.88));
+    } else {
+        tblGrad.addColorStop(0, rgbaStr(ice, 0.88));
+        tblGrad.addColorStop(0.32, rgbaStr(rich, 0.72));
+        tblGrad.addColorStop(0.72, rgbaStr(deep, 0.82));
+        tblGrad.addColorStop(1, rgbaStr(fire, 0.86));
+    }
+    fillPoly(tbl, tblGrad);
+
+    // Subtle internal culet star reflection inside the table (pavilion fire shining straight up!)
+    const culetR = r * (active ? 0.34 : 0.24);
+    const culet = g.createRadialGradient(tcx + r * 0.08, tcy + r * 0.09, 0, tcx + r * 0.08, tcy + r * 0.09, culetR);
+    culet.addColorStop(0, rgbaStr(active ? white : fire, active ? 0.85 : past ? 0.22 : 0.55));
+    culet.addColorStop(1, rgbaStr(fire, 0));
+    g.fillStyle = culet;
+    g.beginPath();
+    g.arc(tcx + r * 0.08, tcy + r * 0.09, culetR, 0, Math.PI * 2);
+    g.fill();
+
+    // 5. Razor-sharp Facet Ridge Hairlines (light catches the cut edges)
+    g.lineJoin = 'round';
+    g.lineWidth = 0.85;
+    for (let k = 0; k < N; k++) {
+        const kn = (k + 1) % N;
+        const a = baseAng + (k * Math.PI * 2) / N;
+        const align = Math.cos(a - lightAng);
+        g.strokeStyle = align > 0.1
+            ? `rgba(255,254,248,${(active ? 0.62 : past ? 0.22 : 0.46)})`
+            : align < -0.3
+            ? rgbaStr(gleam, active ? 0.55 : past ? 0.18 : 0.36)
+            : `rgba(0,0,0,${light ? 0.18 : 0.26})`;
+        g.beginPath();
+        g.moveTo(tbl[k][0], tbl[k][1]);
+        g.lineTo(mid[k][0], mid[k][1]);
+        g.lineTo(outer[k][0], outer[k][1]);
+        g.stroke();
+
+        // Table octagon bevel edge
+        g.strokeStyle = align > 0
+            ? `rgba(255,255,255,${active ? 0.75 : past ? 0.26 : 0.58})`
+            : rgbaStr(gleam, active ? 0.45 : past ? 0.15 : 0.32);
+        g.beginPath();
+        g.moveTo(tbl[k][0], tbl[k][1]);
+        g.lineTo(tbl[kn][0], tbl[kn][1]);
+        g.stroke();
+    }
+
+    // 6. Crisp Outer Girdle Bezel Rim (top-left bright rim, bottom-right caustic glow, clean contour)
+    const rim = g.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    rim.addColorStop(0, `rgba(255,255,255,${active ? 0.85 : past ? 0.32 : 0.68})`);
+    rim.addColorStop(0.45, rgbaStr(velvet, 0.35));
+    rim.addColorStop(0.75, rgbaStr(fire, active ? 0.75 : 0.52));
+    rim.addColorStop(1, rgbaStr(gleam, active ? 0.90 : 0.65));
     g.strokeStyle = rim;
-    g.lineWidth = 2.2;
+    g.lineWidth = 2.0;
     g.beginPath();
     g.arc(cx, cy, r - 1, 0, Math.PI * 2);
     g.stroke();
 
-    // 4. Crisp top-left specular gleam spot
-    const specAlpha = mode === 'active' ? 0.96 : mode === 'past' ? 0.42 : 0.84;
-    const spec = g.createRadialGradient(cx - r * 0.34, cy - r * 0.36, 0, cx - r * 0.34, cy - r * 0.36, r * 0.42);
+    // Tight hairline outer jewel contour so every gem stays crisp on both light & dark stages
+    g.strokeStyle = light ? 'rgba(26,22,14,0.34)' : 'rgba(0,0,0,0.42)';
+    g.lineWidth = 1.0;
+    g.beginPath();
+    g.arc(cx, cy, r - 0.5, 0, Math.PI * 2);
+    g.stroke();
+
+    // 7. Knife-sharp Specular Catchlights (primary top-left table corner + tiny opposite lower-right pinpoint)
+    const sx = cx - r * 0.30, sy = cy - r * 0.33;
+    const specAlpha = active ? 0.98 : past ? 0.44 : 0.92;
+    const spec = g.createRadialGradient(sx, sy, 0, sx, sy, r * 0.36);
     spec.addColorStop(0, `rgba(255,255,255,${specAlpha})`);
-    spec.addColorStop(0.55, `rgba(255,255,255,${(specAlpha * 0.25).toFixed(2)})`);
+    spec.addColorStop(0.35, `rgba(255,255,255,${(specAlpha * 0.55).toFixed(2)})`);
     spec.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = spec;
     g.beginPath();
-    g.arc(cx - r * 0.34, cy - r * 0.36, r * 0.42, 0, Math.PI * 2);
+    g.arc(sx, sy, r * 0.36, 0, Math.PI * 2);
     g.fill();
-    g.restore();
+
+    // Tiny opposite lower-right pavilion spark
+    const px2 = cx + r * 0.36, py2 = cy + r * 0.36;
+    const spark2 = g.createRadialGradient(px2, py2, 0, px2, py2, r * 0.22);
+    spark2.addColorStop(0, `rgba(255,254,246,${active ? 0.92 : past ? 0.24 : 0.66})`);
+    spark2.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = spark2;
+    g.beginPath();
+    g.arc(px2, py2, r * 0.22, 0, Math.PI * 2);
+    g.fill();
+
+    g.restore(); // end circular girdle clip
+
+    // 8. Diamond 4-point star glint sitting just on the top-left crown catchlight (subtle when idle, dazzling when active)
+    if (!past) {
+        drawStarGlint(g, cx - r * 0.32, cy - r * 0.34, active ? r * 0.62 : r * 0.32, active ? 0.96 : 0.62);
+    }
 
     jewelCache.set(key, c);
     return c;
@@ -732,8 +971,8 @@ function render(){
         if(xEnd < -30){ prev=n; continue; }
         const active=(running||scrubbing) && t>=n.t && t<n.t+n.length;
         const past=n.t+n.length<=t;
-        const dotR=Math.min(piece.dotMax,3.2+Math.sqrt(n.length)*4)*piece.dotScale;
-        const ribbonH=Math.max(3,Math.min(7.5,dotR*.95));
+        const dotR=Math.min(piece.dotMax,3.7+Math.sqrt(n.length)*4.1)*piece.dotScale;
+        const ribbonH=Math.max(3.2,Math.min(7.5,dotR*.92));
         const ribW=xEnd-xx;
         const ageSec=(running||scrubbing) ? (running ? nowSec-scoreSeconds(n.t) : Math.abs(nowSec-scoreSeconds(n.t))) : -1;
 
@@ -787,11 +1026,14 @@ function render(){
                             ctx.fill();
                         }
                     }
-                    // Top specular bevel edge along the ribbon
+                    // Top specular bevel + bottom internal caustic reflection along the crystal rod
                     if(on && rw>4){
-                        ctx.globalAlpha=active ? .55 : past ? .14 : .28;
+                        ctx.globalAlpha=active ? .60 : past ? .14 : .32;
                         ctx.fillStyle='#ffffff';
                         ctx.fillRect(rx0+ribbonH*0.4,ry+0.6,Math.max(1,rw-ribbonH*0.8),Math.max(0.8,ribbonH*0.22));
+                        ctx.globalAlpha=active ? .42 : past ? .08 : .20;
+                        ctx.fillStyle=color;
+                        ctx.fillRect(rx0+ribbonH*0.45,ry+ribbonH-1.2,Math.max(1,rw-ribbonH*0.9),0.9);
                     }
                 }
             }
@@ -811,29 +1053,22 @@ function render(){
     }
  });
 
- // Top pass: luminous radial halos, crisp cross-flare on strike, and concentric ripple rings
+ // Top pass: luminous radial halos, crisp diamond star-flare on strike, and concentric ripple rings
  for(const [xx,yy,r,lvl,color,active,ageSec] of activeSparks){
      if(active){
          const glowR=r+11+lvl*13;
          const g=ctx.createRadialGradient(xx,yy,r*.15,xx,yy,glowR);
          g.addColorStop(0,color);
          g.addColorStop(1,'rgba(0,0,0,0)');
-         ctx.globalAlpha=light ? .26 : .36;
+         ctx.globalAlpha=light ? .24 : .34;
          ctx.fillStyle=g;
          ctx.beginPath();ctx.arc(xx,yy,glowR,0,Math.PI*2);ctx.fill();
-         // Crisp specular star-glint right at strike
-         if(ageSec>=0 && ageSec<0.18){
-             const k=1-ageSec/0.18;
-             ctx.globalAlpha=k*(light?.55:.85);
-             ctx.fillStyle=light?'#fffdf2':'#ffffff';
-             ctx.beginPath();ctx.arc(xx,yy,Math.max(1.5,r*.45),0,Math.PI*2);ctx.fill();
-             if(motionOk){
-                 ctx.globalAlpha=k*(light?.30:.52);
-                 const fl=r+6+lvl*7;
-                 ctx.strokeStyle=light?'#fffdf2':'#ffffff';
-                 ctx.lineWidth=1;
-                 ctx.beginPath();ctx.moveTo(xx-fl,yy);ctx.lineTo(xx+fl,yy);ctx.stroke();
-             }
+         // Crisp 4-point diamond star-glint flashing off the upper-left crown facet on strike
+         if(ageSec>=0 && ageSec<0.24){
+             const k=1-ageSec/0.24;
+             const easeK=k*k;
+             const glintLen=motionOk ? (r*1.15 + easeK*(6 + lvl*7)) : r*0.95;
+             drawStarGlint(ctx, xx - r*0.30, yy - r*0.32, glintLen, easeK*(light ? .72 : .95), light ? '#fffdf2' : '#ffffff');
          }
      }
      if(motionOk && ageSec>=0 && ageSec<0.44){
