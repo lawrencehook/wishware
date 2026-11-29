@@ -343,6 +343,9 @@
 .ms-trigger svg{width:14px;height:14px;flex:none}
 .ms-trigger kbd{font:10.5px/1 ui-monospace,monospace;padding:2px 5px;border:1px solid light-dark(#c1c9c6,#36413d);border-radius:3px;opacity:.85}
 nav .ms-trigger{margin-left:auto}
+.ms-trigger-bar{width:100%;height:34px;padding:0 11px;border-radius:7px;background:light-dark(#e3e9e9,#141c1b);border-color:light-dark(#b5bdb3,#36413d);justify-content:flex-start;gap:8px;font-size:13.5px}
+.ms-trigger-bar span{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav .ms-trigger-bar{margin-left:0}
 
 /* Command palette dialog */
 dialog.ms-dialog{width:min(760px,calc(100vw - 24px));max-height:min(78vh,680px);margin:min(10vh,72px) auto auto;padding:0;border:1px solid light-dark(#b5bdb3,#465043);background:light-dark(#ecf0f2,#0f1516);color:light-dark(#2e2c1c,#efede0);box-shadow:0 24px 64px rgba(0,0,0,.42);overflow:hidden}
@@ -771,22 +774,26 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
         }
     }
 
-    // Mode 2: Global Search Palette on subpages (composer.html, piece.html, atlas.html)
+    // Mode 2: Global Search Palette on subpages (composer.html, piece.html, atlas.html, works.html)
     function mountPalette() {
+        const searchSlot = document.querySelector('[data-music-search-slot]');
+        const nav = document.querySelector('main > nav');
+        const headerActions = document.querySelector('.header-actions');
+
         const trigger = document.createElement('button');
         trigger.type = 'button';
-        trigger.className = 'ms-trigger';
+        trigger.className = searchSlot ? 'ms-trigger ms-trigger-bar' : 'ms-trigger';
         trigger.setAttribute('aria-label', 'Search all composers and works');
         const label = document.createElement('span');
-        label.textContent = 'Search';
+        label.textContent = searchSlot ? 'Search composers and works…' : 'Search';
         const kbd = document.createElement('kbd');
         kbd.textContent = '/';
         trigger.append(searchIconSvg(), label, kbd);
 
         // Place trigger naturally in the page header/nav
-        const nav = document.querySelector('main > nav');
-        const headerActions = document.querySelector('.header-actions');
-        if (nav) {
+        if (searchSlot) {
+            searchSlot.append(trigger);
+        } else if (nav) {
             nav.append(trigger);
         } else if (headerActions) {
             headerActions.prepend(trigger);
