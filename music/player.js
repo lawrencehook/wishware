@@ -95,9 +95,11 @@ const playing = new Set();
 
 // Practice loop [loopA, loopB] in beats (null when unset).
 let loopA = null, loopB = null, loopActive = false;
-// Live piano-roll drag-scrub state (audible forward & backward at pointer speed).
-let scrubbing = false, scrubLeft = 0, scrubSpan = 16, scrubWasRunning = false;
-let scrubMoved = false, scrubStartX = 0, scrubPrevX = 0, scrubBeat = 0, scrubTargetBeat = 0;
+// Live piano-roll drag-scrub state (grab the roll and pull left/right past the playhead,
+// with Pointer Lock so mouse scrubbing works indefinitely without hitting screen edges).
+let scrubbing = false, scrubWasRunning = false, scrubPointerType = 'mouse';
+let scrubMoved = false, scrubStartX = 0, scrubPrevX = 0, scrubBeat = 0, scrubClickBeat = 0;
+let scrubWasLocked = false;
 let shiftLoopDrag = false, shiftAnchorBeat = 0;
 let viewLeft = 0, viewSpan = 16, viewW = 800;
 let prepPromise = null;
@@ -192,7 +194,7 @@ function sound(pitch, when, duration, age, instrument, level, fadeIn, fadeOut) {
 }
 
 function position() {
-    if (scrubbing) return scrubBeat;
+    if (scrubbing && scrubMoved) return scrubBeat;
     if (!running) return offset;
     return Math.min(totalBeats, scoreBeat(startSeconds + Math.max(0, audio.currentTime - start) * playbackSpeed));
 }
@@ -533,8 +535,8 @@ function render(){
  const w=canvas.clientWidth,h=canvas.clientHeight,d=devicePixelRatio||1;if(!w||!h)return;if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
  const light=document.documentElement.dataset.theme==='light';
  const palette=light?lightColors:colors;
- const span=scrubbing ? scrubSpan : (w<600?piece.span/2:piece.span);
- const left=scrubbing ? scrubLeft : Math.max(0,Math.min(totalBeats-span,t-span*.38));
+ const span=w<600?piece.span/2:piece.span;
+ const left=Math.max(0,Math.min(totalBeats-span,t-span*.38));
  viewLeft=left; viewSpan=span; viewW=w;
  const x=b=>12+(b-left)*(w-24)/span,y=p=>h-44-(p-lowest)*(h-80)/(highest-lowest||1);
  // A-B practice loop band on the piano roll
@@ -596,7 +598,8 @@ function render(){
  });ctx.globalAlpha=scrubbing?.95:(light?.65:.5);ctx.fillStyle=scrubbing?(light?'#836b26':'#e9ce80'):(light?'#2d2c1e':'#eeeedd');ctx.fillRect(x(t),15,scrubbing?2:1,h-47);ctx.globalAlpha=1;
 }
 
-// Click to seek, drag to scrub audibly forward/backward at pointer speed, Shift-drag to set an A-B loop.
+// Click to seek; click-and-drag the roll left/right to scrub live audio forward/backward
+// (with Pointer Lock for infinite scrubbing); Shift-drag to set an A-B loop.
 function beatFromClientX(clientX, leftOverride, spanOverride) {
     const rect = canvas.getBoundingClientRect();
     const lx = clientX - rect.left;
@@ -604,6 +607,11 @@ function beatFromClientX(clientX, leftOverride, spanOverride) {
     const left = leftOverride ?? viewLeft;
     const w = rect.width || viewW;
     return Math.max(0, Math.min(totalBeats, left + ((lx - 12) / Math.max(1, w - 24)) * span));
+}
+function releasePointerLock() {
+    if (document.pointerLockElement === canvas) {
+        try { document.exitPointerLock(); } catch {}
+    }
 }
 canvas.addEventListener('pointerdown', e => {
     if (e.button !== 0) return;
@@ -620,22 +628,20 @@ canvas.addEventListener('pointerdown', e => {
         return;
     }
 
+    const curPos = position();
     scrubWasRunning = running;
-    if (running) stop();
+    scrubPointerType = e.pointerType || 'mouse';
     scrubbing = true;
     scrubMoved = false;
+    scrubWasLocked = false;
     scrubStartX = lx;
     scrubPrevX = lx;
-    scrubLeft = viewLeft;
-    scrubSpan = viewSpan;
-    scrubBeat = clickedBeat;
-    scrubTargetBeat = clickedBeat;
+    scrubBeat = curPos;
+    scrubClickBeat = clickedBeat;
     canvas.classList.add('is-scrubbing');
     piece.onPlay?.();
     // Warm up real instrument samples immediately so scrubbing plays live audio.
     prepareInstrument().catch(() => {});
-    offset = scrubBeat;
-    render();
 });
 canvas.addEventListener('pointermove', e => {
     if (shiftLoopDrag) {
@@ -648,30 +654,49 @@ canvas.addEventListener('pointermove', e => {
     const rect = canvas.getBoundingClientRect();
     const lx = e.clientX - rect.left;
     const w = Math.max(1, rect.width - 24);
-    if (!scrubMoved && Math.abs(lx - scrubStartX) >= 5) {
+    const isLocked = document.pointerLockElement === canvas;
+
+    if (!scrubMoved) {
+        const delta0 = isLocked ? e.movementX : (lx - scrubStartX);
+        if (Math.abs(delta0) < 4) return;
+        scrubBeat = position();
         scrubMoved = true;
+        if (running) stop();
+        offset = scrubBeat;
+        scrubPrevX = lx;
+        // Capture mouse via Pointer Lock so the user can scrub indefinitely past screen edges.
+        if (scrubPointerType === 'mouse' && !isLocked && canvas.requestPointerLock) {
+            try {
+                const req = canvas.requestPointerLock();
+                if (req && typeof req.catch === 'function') req.catch(() => {});
+            } catch {}
+        }
+        render();
+        return;
     }
-    const dx = lx - scrubPrevX;
+
+    // Skip the single transition frame when Pointer Lock engages to avoid OS synthetic jump.
+    if (isLocked !== scrubWasLocked) {
+        scrubWasLocked = isLocked;
+        scrubPrevX = lx;
+        return;
+    }
+
+    const dx = isLocked ? e.movementX : (lx - scrubPrevX);
     scrubPrevX = lx;
+    if (!dx || Math.abs(dx) > 300) return;
+
+    // Grab-the-roll physics: dragging left pulls future notes into the playhead (forward),
+    // dragging right pulls past notes back across the playhead (backward).
     const prevBeat = scrubBeat;
-    const nextBeat = Math.max(0, Math.min(totalBeats, prevBeat + (dx / w) * scrubSpan));
+    const nextBeat = Math.max(0, Math.min(totalBeats, prevBeat - (dx / w) * viewSpan));
     scrubBeat = nextBeat;
     offset = nextBeat;
 
-    // Gentle camera pan if scrubbing close to the left or right canvas edge
-    const rel = (nextBeat - scrubLeft) / scrubSpan;
-    if (rel > 0.84) {
-        scrubLeft = Math.min(Math.max(0, totalBeats - scrubSpan), nextBeat - scrubSpan * 0.84);
-    } else if (rel < 0.16) {
-        scrubLeft = Math.max(0, nextBeat - scrubSpan * 0.16);
-    }
-
-    if (scrubMoved) {
-        scrubSoundBetween(prevBeat, nextBeat);
-    }
+    scrubSoundBetween(prevBeat, nextBeat);
     render();
 });
-function finishCanvasPointer(e) {
+function finishCanvasPointer() {
     if (shiftLoopDrag) {
         shiftLoopDrag = false;
         if (loopActive && loopA !== null) {
@@ -680,26 +705,40 @@ function finishCanvasPointer(e) {
         return;
     }
     if (!scrubbing) return;
-    const finalBeat = scrubBeat;
     const wasMoved = scrubMoved;
     const shouldResume = scrubWasRunning;
+    const targetBeat = wasMoved ? scrubBeat : scrubClickBeat;
     scrubbing = false;
     scrubMoved = false;
+    scrubWasLocked = false;
     canvas.classList.remove('is-scrubbing');
-    offset = finalBeat;
-    if (shouldResume && offset < totalBeats) {
-        schedule();
-    } else {
-        if (!wasMoved) {
-            // Simple click while paused: audition the chord at that exact beat if samples are ready
-            scrubSoundBetween(Math.max(0, finalBeat - 0.04), finalBeat + 0.04);
+    releasePointerLock();
+
+    if (wasMoved) {
+        offset = targetBeat;
+        if (shouldResume && offset < totalBeats) {
+            schedule();
+        } else {
+            play.textContent = offset >= totalBeats ? 'Replay' : 'Play';
+            render();
         }
-        play.textContent = offset >= totalBeats ? 'Replay' : 'Play';
-        render();
+    } else {
+        // Simple click: jump directly to clicked beat (and audition chord if paused)
+        change(() => { offset = targetBeat; });
+        if (!shouldResume) {
+            scrubSoundBetween(Math.max(0, targetBeat - 0.04), targetBeat + 0.04);
+        }
     }
 }
 canvas.addEventListener('pointerup', finishCanvasPointer);
 canvas.addEventListener('pointercancel', finishCanvasPointer);
+window.addEventListener('pointerup', finishCanvasPointer);
+window.addEventListener('blur', finishCanvasPointer);
+document.addEventListener('pointerlockchange', () => {
+    if (scrubbing && document.pointerLockElement !== canvas) {
+        scrubWasLocked = false;
+    }
+});
 function animate(){
     raf=null;
     render();
