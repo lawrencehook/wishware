@@ -5,6 +5,10 @@
    "",
    "https://vivace-music.org/sheets/the-swan-le-cygne-saint-saens-cello-piano.html",
    "https://vivace-music.org/pdfs/the-swan-le-cygne-saint-saens-cello-piano.pdf"
+  ],
+  "recording": [
+   "3qrKjywjo7Q",
+   "Yo-Yo Ma & Kathryn Stott"
   ]
  },
  "saint-saens-danse-macabre": {
@@ -13,6 +17,10 @@
    "",
    "https://vivace-music.org/sheets/danse-macabre-saint-saens-easy-piano.html",
    "https://vivace-music.org/pdfs/danse-macabre-saint-saens-easy-piano.pdf"
+  ],
+  "recording": [
+   "71fZhMXlGT4",
+   "DrGrDo (channel)"
   ]
  },
  "saint-saens-romance-op-36": {
@@ -20,6 +28,10 @@
    "Mutopia · Public Domain",
    "",
    "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/Saint-SaensC/O36/SaintSaensRomance"
+  ],
+  "recording": [
+   "0MleaGVgiAo",
+   "Hasmik Vardanyan"
   ]
  }
 }
