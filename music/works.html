@@ -6,33 +6,28 @@
 <link rel="stylesheet" href="composer.css">
 <style>
 main.works-page{max-width:1180px}
-.crumbs{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;margin-bottom:8px;font-size:13px;color:var(--muted)}
-.crumbs a:hover{color:var(--gold)}
-.works-head{margin:12px 0 24px;padding-bottom:20px;border-bottom:1px solid var(--rule)}
-.works-head .title{margin:0 0 12px;padding:0;border:0;font-size:clamp(44px,6.8vw,82px)}
-.works-sub{max-width:74ch;margin:0;color:var(--muted);font-size:15px}
-.works-note{max-width:74ch;margin:8px 0 0;color:var(--muted);font-size:13px;opacity:.88}
+.works-head{margin:10px 0 18px;padding-bottom:16px;border-bottom:1px solid var(--rule)}
+.works-head-top{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:12px 20px}
+.works-head .title{margin:0;padding:0;border:0;font-size:clamp(42px,6.4vw,76px)}
+.atlas-link{font-size:14px;color:var(--gold);border:1px solid var(--rule);padding:7px 14px;white-space:nowrap}
+.atlas-link:hover{border-color:var(--gold)}
+.works-sub{margin:8px 0 0;color:var(--muted);font-size:14px}
 
-.era-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
-.era-chip{display:inline-flex;align-items:center;gap:7px;background:light-dark(#e3e9e9,#141c1b);border:1px solid var(--rule);color:var(--ink);font:12.5px/1 "Instrument Sans",system-ui,sans-serif;padding:7px 11px;cursor:pointer;transition:border-color .15s,background .15s}
-.era-chip:hover{border-color:var(--gold)}
-.era-chip[aria-pressed="true"]{border-color:var(--gold);background:light-dark(#d8dfdb,#1d2826);color:var(--gold)}
-.era-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.controls-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin:0 0 12px}
+.era-bar,.filter-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.era-chip,.sheet-chip{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--rule);color:var(--muted);font:12.5px/1 "Instrument Sans",system-ui,sans-serif;padding:7px 10px;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.era-chip:hover,.sheet-chip:hover{border-color:var(--gold);color:var(--ink)}
+.era-chip[aria-pressed="true"],.sheet-chip[aria-pressed="true"]{border-color:var(--gold);background:light-dark(rgba(131,107,38,.09),rgba(233,206,128,.1));color:var(--gold)}
+.era-dot{width:7px;height:7px;border-radius:50%;flex:none}
+.ctrl-select{background:transparent;color:var(--ink);border:1px solid var(--rule);font:12.5px "Instrument Sans",system-ui,sans-serif;padding:6px 8px;cursor:pointer}
+.ctrl-select option{background:light-dark(#ecf0f2,#141c1b);color:var(--ink)}
+.ctrl-select:hover,.ctrl-select:focus{border-color:var(--gold);outline:none}
+.reset-btn{background:none;border:0;padding:4px 2px;color:var(--gold);font:12.5px "Instrument Sans",system-ui,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 
-.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 14px;background:light-dark(#e3e9e9,#141c1b);border:1px solid light-dark(#b5bdb3,#36413d)}
-.ctrl{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
-.ctrl select,.ctrl input[type="search"]{background:light-dark(#ecf0f2,#0b1012);color:var(--ink);border:1px solid var(--rule);font:13px "Instrument Sans",system-ui,sans-serif;padding:6px 9px}
-.ctrl select:focus,.ctrl input[type="search"]:focus{outline:2px solid var(--gold);outline-offset:1px}
-.ctrl input[type="search"]{width:220px}
-.ctrl-check{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink);cursor:pointer;user-select:none}
-.ctrl-check input{accent-color:var(--gold)}
+.status-line{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;margin:0 0 8px;font-size:12.5px;color:var(--muted)}
+#audio-status{color:var(--gold)}
 
-.status-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;padding:9px 14px;background:light-dark(#dce3e3,#101716);border:1px solid light-dark(#b5bdb3,#36413d);border-top:0;font-size:12.5px;color:var(--muted)}
-.status-actions{display:flex;align-items:center;gap:10px}
-.reset-btn{background:none;border:1px solid var(--rule);color:var(--muted);font:12px "Instrument Sans",system-ui,sans-serif;padding:3px 9px;cursor:pointer}
-.reset-btn:hover{border-color:var(--gold);color:var(--ink)}
-
-.works-list{margin-top:16px;border-top:1px solid var(--rule)}
+.works-list{margin-top:0;border-top:1px solid var(--rule)}
 .w-row{display:grid;grid-template-columns:50px 36px minmax(0,1fr) minmax(160px,240px) 92px;align-items:center;gap:12px;padding:11px 8px;border-bottom:1px solid var(--rule);transition:background .1s}
 .w-row:hover{background:light-dark(rgba(131,107,38,.06),rgba(233,206,128,.06))}
 .w-row.is-playing{background:light-dark(rgba(131,107,38,.11),rgba(233,206,128,.10))}
@@ -88,55 +83,43 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <main class="works-page">
 
 <header class="works-head">
-  <div class="crumbs" style="justify-content:flex-end">
-    <a href="atlas.html">Timeline &amp; Sound Map →</a>
+  <div class="works-head-top">
+    <h1 class="title">All Works</h1>
+    <a class="atlas-link" href="atlas.html">Timeline &amp; Sound Map →</a>
   </div>
-  <h1 class="title">All Works</h1>
-  <p class="works-sub" id="works-sub">Every playable piece in the catalog, ordered by popularity from universal icons to deep-catalog discoveries. Click ▶ to audition any work for 10 seconds with recorded instrument samples, or open its full piano roll and score.</p>
-  <p class="works-note">Note: Popularity rankings are approximate and subjective — combining an editorial ordering of the top 124 widely recognized pieces with composer Wikipedia readership and catalog prominence for deeper works.</p>
+  <p class="works-sub" id="works-sub">Popularity ranking is approximate and subjective.</p>
 </header>
 
-<div class="era-bar" id="era-bar" role="group" aria-label="Filter by era"></div>
-
-<div class="toolbar">
-  <label class="ctrl">Sort
-    <select id="sort-select">
-      <option value="popular">Most popular</option>
-      <option value="deep">Deepest cuts first</option>
-      <option value="oldest">Oldest first (year)</option>
-      <option value="newest">Newest first (year)</option>
-      <option value="shortest">Shortest first</option>
-      <option value="longest">Longest first</option>
+<div class="controls-row">
+  <div class="era-bar" id="era-bar" role="group" aria-label="Filter by era"></div>
+  <div class="filter-group">
+    <select id="sort-select" class="ctrl-select" aria-label="Sort works">
+      <option value="popular">Popular</option>
+      <option value="deep">Deepest cuts</option>
+      <option value="oldest">Oldest</option>
+      <option value="newest">Newest</option>
+      <option value="shortest">Shortest</option>
+      <option value="longest">Longest</option>
       <option value="title">Title (A–Z)</option>
       <option value="composer">Composer</option>
     </select>
-  </label>
-  <label class="ctrl">Composer
-    <select id="composer-select">
+    <select id="composer-select" class="ctrl-select" aria-label="Filter by composer">
       <option value="">All composers</option>
     </select>
-  </label>
-  <label class="ctrl">Filter
-    <input id="filter-input" type="search" placeholder="Moonlight, Nocturne, BWV 988…" autocomplete="off" spellcheck="false">
-  </label>
-  <label class="ctrl-check">
-    <input id="sheet-only" type="checkbox">
-    Sheet music only
-  </label>
+    <button type="button" id="sheet-only" class="sheet-chip" aria-pressed="false">Sheet music</button>
+    <button type="button" class="reset-btn" id="reset-btn" hidden>Reset</button>
+  </div>
 </div>
 
-<div class="status-bar">
+<div class="status-line">
   <span id="status-count"></span>
-  <div class="status-actions">
-    <span id="audio-status" aria-live="polite"></span>
-    <button type="button" class="reset-btn" id="reset-btn" hidden>Reset filters</button>
-  </div>
+  <span id="audio-status" aria-live="polite"></span>
 </div>
 
 <div class="works-list" id="works-list"></div>
 <div class="pager" id="pager" hidden></div>
 
-<p class="method-note">Popularity ordering is approximate and subjective: the top 124 pieces are ordered editorially by general listener and repertoire familiarity, while the remaining works are ranked heuristically using each composer’s annual Wikipedia readership, featured-shelf placement, piece notes, and movement position.</p>
+<p class="method-note">Popularity combines an editorial ordering of the top 124 works with composer Wikipedia readership and catalog prominence.</p>
 
 <footer>
   <a href="index.html">← All composers</a>
@@ -211,13 +194,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     });
 
     const subEl = document.getElementById('works-sub');
-    subEl.textContent = `Every playable piece in the catalog — ${items.length} works across ${composers.length} composers, ordered by popularity from universal icons to deep-catalog discoveries. Click ▶ to audition any work for 10 seconds with recorded instrument samples, or open its full piano roll and score.`;
+    subEl.textContent = `${items.length} works across ${composers.length} composers · popularity is approximate and subjective.`;
 
     const eraBar = document.getElementById('era-bar');
     const sortSelect = document.getElementById('sort-select');
     const composerSelect = document.getElementById('composer-select');
-    const filterInput = document.getElementById('filter-input');
-    const sheetOnlyInput = document.getElementById('sheet-only');
+    const sheetOnlyBtn = document.getElementById('sheet-only');
     const statusCountEl = document.getElementById('status-count');
     const audioStatusEl = document.getElementById('audio-status');
     const resetBtn = document.getElementById('reset-btn');
@@ -266,7 +248,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         eraBar.append(btn);
         eraChips.push({ btn, eraVal });
     }
-    makeEraChip('', 'All eras');
+    makeEraChip('', 'All');
     for (const era of ERAS) makeEraChip(era, era);
 
     function syncEraColors() {
@@ -852,16 +834,16 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         for (const { btn, eraVal } of eraChips) {
             btn.setAttribute('aria-pressed', String(state.era === eraVal));
         }
+        sheetOnlyBtn.setAttribute('aria-pressed', String(state.sheetOnly));
 
         const filtered = getFilteredAndSorted();
         const anyFilter = Boolean(state.era || state.composer || state.q.trim() || state.sheetOnly || state.sort !== 'popular');
         resetBtn.hidden = !anyFilter;
 
-        const sheetMatches = filtered.reduce((acc, w) => acc + (w.hasSheet ? 1 : 0), 0);
         const shown = Math.min(state.limit, filtered.length);
         statusCountEl.textContent = filtered.length === items.length
-            ? `Showing ${shown} of ${items.length} works · ${sheetMatches} with synchronized sheet music`
-            : `Showing ${shown} of ${filtered.length} matching works (out of ${items.length})`;
+            ? `Showing ${shown} of ${items.length} works`
+            : `Showing ${shown} of ${filtered.length} works`;
 
         listEl.replaceChildren();
         rollObserver.disconnect();
@@ -982,8 +964,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 
     sortSelect.addEventListener('change', () => { state.sort = sortSelect.value; state.limit = PAGE_SIZE; render(); });
     composerSelect.addEventListener('change', () => { state.composer = composerSelect.value; state.limit = PAGE_SIZE; render(); });
-    filterInput.addEventListener('input', () => { state.q = filterInput.value; state.limit = PAGE_SIZE; render(); });
-    sheetOnlyInput.addEventListener('change', () => { state.sheetOnly = sheetOnlyInput.checked; state.limit = PAGE_SIZE; render(); });
+    sheetOnlyBtn.addEventListener('click', () => { state.sheetOnly = !state.sheetOnly; state.limit = PAGE_SIZE; render(); });
     resetBtn.addEventListener('click', () => {
         state.sort = 'popular';
         state.era = '';
@@ -993,8 +974,6 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         state.limit = PAGE_SIZE;
         sortSelect.value = 'popular';
         composerSelect.value = '';
-        filterInput.value = '';
-        sheetOnlyInput.checked = false;
         render();
     });
 
@@ -1009,14 +988,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         state.composer = params.get('composer');
         composerSelect.value = state.composer;
     }
-    if (params.get('q')) {
-        state.q = params.get('q');
-        filterInput.value = state.q;
-    }
-    if (params.get('sheet') === '1') {
-        state.sheetOnly = true;
-        sheetOnlyInput.checked = true;
-    }
+    if (params.get('q')) state.q = params.get('q');
+    if (params.get('sheet') === '1') state.sheetOnly = true;
 
     new MutationObserver(() => { syncEraColors(); redrawVisibleRolls(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     new ResizeObserver(redrawVisibleRolls).observe(listEl);
