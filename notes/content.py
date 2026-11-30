@@ -26,18 +26,62 @@ def add(field, slug, title, summary, formula, prerequisites, definitions, theore
 add('foundations','sets-maps','Sets & maps','Specify the objects and the maps between them before manipulating either.',
  'f⁻¹(B) = {x ∈ X : f(x) ∈ B}', [],
  [('Function','A function f: X → Y assigns exactly one element of Y to each element of X. X is the domain, Y the codomain, and f(X) the image.'),('Injective, surjective, bijective','Injective means f(x)=f(x′) implies x=x′. Surjective means f(X)=Y. Bijective means both.'),('Equivalence relation','A relation that is reflexive, symmetric, and transitive. Its equivalence classes partition the set.')],
- [('Inverse criterion','A function has a two-sided inverse exactly when it is bijective.'),('Preimages preserve set operations','For any function, preimages preserve unions, intersections, and complements relative to the domain and codomain.')],
+ [('Inverse criterion','A function has a two-sided inverse exactly when it is bijective. Injectivity makes each preimage unique, and surjectivity ensures every element of the codomain has a preimage.'),('Preimages preserve set operations','For any function, preimages preserve unions, intersections, and complements relative to the domain and codomain.')],
  [('Quotient constructions','Identify objects related by an equivalence relation: congruence classes, quotient groups, and spaces of solutions.'),('Data transformations','Injectivity records whether a transformation loses information; surjectivity records whether every target can be reached.')],
  ['A codomain is part of the definition. x ↦ x² is not surjective onto ℝ, but is surjective onto [0,∞).','The notation f⁻¹(B) for a preimage does not require an inverse function.'],
  [('Compute','For f: ℝ → ℝ, f(x)=x², find f⁻¹([1,4]).','Solve 1 ≤ x² ≤ 4.','The preimage is [−2,−1] ∪ [1,2].'),('Prove','Show f⁻¹(A ∩ B)=f⁻¹(A) ∩ f⁻¹(B).','Follow one arbitrary element through both membership statements.','x belongs to the left side iff f(x) belongs to both A and B, iff x belongs to both preimages. Thus the sets have the same elements.')], ['foundations/proof','groups/quotients'])
 
 add('foundations','proof','Proof techniques','Choose the logical shape of an argument before choosing its algebra.',
- 'P ⇒ Q  ⇔  ¬Q ⇒ ¬P', ['foundations/sets-maps'],
+ '(P ⇒ Q) ⇔ (¬Q ⇒ ¬P)', ['foundations/sets-maps'],
  [('Direct proof','Assume the hypotheses and derive the conclusion.'),('Contradiction','Assume the negation of the desired claim and derive an impossibility.'),('Induction','Prove a base case and a step from a statement at n to the statement at n+1.')],
  [('Induction principle','If P(0) holds and P(n) implies P(n+1) for every integer n≥0, then P(n) holds for every integer n≥0.'),('Well-ordering of ℕ','Every nonempty subset of the nonnegative integers has a least element; this supports minimal-counterexample arguments.')],
  [('Algorithms','Loop invariants and induction establish that repeated operations preserve correctness.'),('Structure theorems','Induction on dimension or group order reduces large objects to smaller ones.')],
  ['The converse Q ⇒ P does not follow from P ⇒ Q.','To refute “for every,” one counterexample suffices; checking examples cannot prove an infinite universal claim.'],
  [('Prove','Prove 1+⋯+n=n(n+1)/2 for n≥1.','Add n+1 to the induction hypothesis.','The base case is 1=1. If the formula holds at n, the next sum is n(n+1)/2+(n+1)=(n+1)(n+2)/2.'),('Find a counterexample','Is every continuous real function differentiable?','Look for a corner.','No. f(x)=|x| is continuous everywhere, but its left and right derivatives at 0 are −1 and 1.')], ['calculus/limits','groups/basics'])
+
+add('foundations','lean-proofs','Your first proof in Lean','Read a Lean goal, introduce an assumption, and finish a proof you can explain in ordinary language.',
+ 'hp : P    ⊢ P ∧ P', ['foundations/proof'],
+ [('Propositions and proofs','If P : Prop, then P is a proposition. A term hp : P is evidence of P. Lean checks a proof by checking that its type is the proposition stated.'),
+  ('Context and goal','The context lists variables and assumptions available at the current step. The expression after ⊢ is the goal. After introducing hp, the sample goal asks for a proof of P ∧ P using hp : P.'),
+  ('Tactics and proof terms','After by, tactics transform goals. The tactic exact supplies a proof term for the current goal. An implication P → Q can also be written directly as a function from proofs of P to proofs of Q.')],
+ [('Implication introduction','To prove P → Q, assume P and prove Q. In Lean, intro hp names the assumed proof and leaves Q as the new goal.'),
+  ('Conjunction introduction','Given hp : P and hq : Q, And.intro hp hq proves P ∧ Q. Its two inputs are proofs of the corresponding conjuncts.')],
+ [('Read the Infoview','Open the sample in Lean and place the cursor after intro hp. Match the new assumption and target to the ordinary instruction “assume P.”'),
+  ('Check a proof step','Try replacing the final proof term with hp. Its type is P, so the goal P ∧ P still needs a pair of proofs.')],
+ ['Lean checks the proposition actually written. Compare the formal statement to the claim you meant to prove.',
+  'A file containing sorry can be accepted with a warning while the proof remains unfinished. Check that all goals close without sorry.'],
+ [('Predict','After intro hp in the first example, what is the goal and why is hp available twice?','Look at the proposition after the implication arrow.','The goal is P ∧ P. Both conjuncts are P, and you can reuse the same assumption as evidence for each.'),
+  ('Modify','Change the result to P ∧ (P ∧ P). Supply a proof term after intro hp.','Build the inner pair first.','Use exact And.intro hp (And.intro hp hp). The outer pair expects a proof of P and a proof of P ∧ P.')],
+ ['foundations/lean-quantifiers','foundations/lean-induction','computer-science/logic-circuits'])
+
+add('foundations','lean-quantifiers','Quantifiers and witnesses in Lean','Translate “every target has a preimage” into a Lean statement, then decide whether to give witnesses or find a counterexample.',
+ '∀ y : Y, ∃ x : X, f x = y', ['foundations/sets-maps','foundations/lean-proofs'],
+ [('Predicate','A predicate on X has type X → Prop. Given x : X, the expression p x is the proposition that x has the property p.'),
+  ('Universal quantifier','The statement ∀ x : X, p x asks for a proof for an arbitrary x of type X. The tactic intro x adds that arbitrary x to the context.'),
+  ('Existential quantifier','The statement ∃ x : X, p x asks for one witness x and a proof of p x. The term ⟨x, hx⟩ provides both. If h is an existing existential proof, rcases h with ⟨x, hx⟩ puts the witness and its proof into the context.')],
+ [('Surjectivity','A function f : X → Y is surjective exactly when the displayed statement holds. The witness x may depend on which y was introduced.'),
+  ('Refuting a universal statement','To refute ∀ y, p y, exhibit a y for which p y is impossible. In Lean, assume the universal claim as h and apply h to the counterexample.')],
+ [('Construct a preimage','For Boolean negation, choose the opposite Boolean as the witness. The equality of the computed result and the target follows by rfl.'),
+  ('Find a missing target','For Nat.succ, the target 0 gives a contradiction. The tactic cases hx closes the case because an equality between successor and zero has no constructor.')],
+ ['Keep quantifiers in order. ∀ y, ∃ x allows a different x for each y. ∃ x, ∀ y asks one x to work for every y.',
+  'The codomain determines the targets. For Nat.succ : Nat → Nat, zero is a target even though it is outside the image.'],
+ [('Translate','Express “f is injective” using ∀, =, and →. Let f : X → Y.','Start with two arbitrary inputs.','Use ∀ a b : X, f a = f b → a = b. The assumption compares the outputs and the goal compares the inputs.'),
+  ('Adapt','Change the Boolean example to prove that the identity function on Bool is surjective. Which witness works?','For each y, choose the same value as y.','After intro y, use exact ⟨y, rfl⟩. The identity function computes to y at that witness.')],
+ ['foundations/lean-induction','foundations/proof'])
+
+add('foundations','lean-induction','Induction and rewriting in Lean','Prove a recursive fact about lists by exposing the smaller problem and applying the induction hypothesis.',
+ 'countEntries (xs ++ [x]) = countEntries xs + 1', ['foundations/lean-proofs'],
+ [('Lists and constructors','A list is empty ([]) or has a head followed by a tail (head :: tail). The operator ++ appends lists, so xs ++ [x] appends one entry to xs.'),
+  ('Definitional equality','Two expressions can be equal because their definitions compute to the same result. In the example, change exposes the next recursive step. The tactic rfl closes an equality when the two sides are definitionally equal.'),
+  ('Rewriting','The tactic rw [h] uses an equality h from left to right. Use rw [← h] for the reverse direction. The induction hypothesis plays the role of h in the example.')],
+ [('List induction','Prove the claim for the empty list. Then for any head and tail, assume the claim for the tail and establish it for head :: tail. These cases cover all finite lists.')],
+ [('Debug the recursive case','If the induction hypothesis looks relevant but rw cannot find its left side, inspect what the goal computes to. The example uses change to display the matching subexpression explicitly.'),
+  ('Generalize when necessary','If a separate parameter changes in the recursive call, the induction hypothesis may need to cover all its values. Decide which parameters will vary before committing to a proof of the step.')],
+ ['The induction hypothesis is available only in the constructor case with a smaller list.',
+  'The tactic change needs definitional equality. A separate mathematical lemma belongs in a rewrite or another proof step.'],
+ [('Trace','Why does rfl handle the empty list case?','Reduce [] ++ [x] and then evaluate countEntries.','The left side computes to countEntries [x] = countEntries [] + 1. The right side is already countEntries [] + 1.'),
+  ('Adapt','Prove countEntries (x :: xs) = countEntries xs + 1 for an arbitrary x and xs. Is induction needed?','Check which constructor is already visible.','One unfolding of countEntries exposes exactly the right-hand side. A proof consisting of by rfl suffices.')],
+ ['foundations/proof','computer-science/correctness'])
 
 add('algebra','polynomials','Polynomials & roots','Factorization translates an equation into structural information about its roots.',
  'p(x) = (x − a)q(x) + p(a)', ['foundations/sets-maps'],
@@ -60,7 +104,7 @@ add('linear-algebra','spaces-maps','Vector spaces & linear maps','Separate coord
  [('Vector space','A set with vector addition and scalar multiplication over a field F satisfying the usual distributive, associative, identity, and inverse axioms.'),('Basis','A linearly independent spanning set. In finite dimension, each vector has a unique linear combination in that basis.'),('Kernel and image','For a linear map T: V→W, ker T={v:T(v)=0} and im T={T(v):v∈V}; both are subspaces.')],
  [('Rank–nullity','For T: V→W with V finite-dimensional, dim V=dim ker T+dim im T.'),('Basis extension','Every linearly independent set in a finite-dimensional vector space extends to a basis.')],
  [('Constraints','Null spaces describe motions or parameter changes that preserve linear constraints.'),('Representations','A group can act by invertible linear maps on a vector space, turning symmetry into linear algebra.')],
- ['A matrix changes when bases change; the underlying linear map does not.','A set containing the zero vector cannot be linearly independent.'],
+ ['Changing a basis can change the matrix representing a linear map. The map itself sends each vector to the same output vector.','A set containing the zero vector cannot be linearly independent.'],
  [('Compute','For T(x,y,z)=(x+y,y+z), find a basis of ker T and the rank.','Solve x+y=0 and y+z=0.','The kernel is span{(−1,1,−1)}, so nullity=1 and rank=3−1=2.'),('Prove','Show that an injective linear map between two finite-dimensional spaces of the same dimension is surjective.','Injectivity means the kernel is zero.','Rank–nullity gives rank T=dim V=dim W, so the image subspace is all of W.')], ['linear-algebra/eigenvalues','representations/basics'])
 
 add('linear-algebra','eigenvalues','Eigenvalues & diagonalization','Find directions on which a linear transformation acts only by scaling.',
@@ -73,15 +117,15 @@ add('linear-algebra','eigenvalues','Eigenvalues & diagonalization','Find directi
 
 add('linear-algebra','orthogonality','Orthogonality, least squares & SVD','Approximate a vector by its closest point in a subspace.',
  'AᵀAx̂ = Aᵀb;     A = UΣVᵀ', ['linear-algebra/spaces-maps'],
- [('Inner product','Over ℝ, a symmetric positive-definite bilinear form. It defines a norm by ‖v‖=√⟨v,v⟩ and orthogonality by ⟨u,v⟩=0.'),('Orthogonal projection','The unique closest vector to b in a finite-dimensional inner-product subspace S. Its residual is orthogonal to S.'),('Singular values','The nonnegative square roots of the eigenvalues of AᵀA for a real matrix A.')],
- [('Projection theorem','A vector p∈S minimizes ‖b−p‖ exactly when b−p is orthogonal to S.'),('Normal equations','Every least-squares minimizer solves AᵀAx=Aᵀb. The coefficient vector is unique if A has full column rank.'),('Singular value decomposition','Every real m×n matrix has A=UΣVᵀ with orthogonal U,V and rectangular diagonal Σ with nonnegative entries. Complex matrices use conjugate transpose.')],
+ [('Inner product','Over ℝ, a symmetric positive-definite bilinear form. It defines a norm by ‖v‖=√⟨v,v⟩ and orthogonality by ⟨u,v⟩=0.'),('Orthogonal projection','The unique closest vector to b in a finite-dimensional inner-product subspace S. Its residual is orthogonal to S.'),('Singular values','The singular values are the nonnegative diagonal entries of Σ in the SVD, counted up to min(m,n) for an m×n matrix. They are the square roots of the min(m,n) largest eigenvalues of AᵀA, counted with multiplicity.')],
+ [('Projection theorem','A vector p∈S minimizes ‖b−p‖ exactly when b−p is orthogonal to S.'),('Normal equations','A vector x minimizes ‖Ax−b‖² exactly when AᵀAx=Aᵀb. The fitted vector Ax is unique. The coefficient vector x is unique exactly when A has full column rank.'),('Singular value decomposition','Every real m×n matrix has A=UΣVᵀ with orthogonal U,V and rectangular diagonal Σ with nonnegative entries. Complex matrices use conjugate transpose.')],
  [('Regression','Least squares fits a response vector to the column space of a design matrix.'),('Compression','Truncating the SVD to the k largest singular values gives a best rank-at-most-k approximation in Frobenius norm.')],
  ['Normal equations are a characterization, not always a numerically good algorithm; QR or SVD avoids squaring the condition number.','Orthogonality depends on the chosen inner product.'],
  [('Compute','Project b=(2,0) onto span{(1,1)}.','Use ⟨b,u⟩u/⟨u,u⟩.','The projection is (1,1); the residual (1,−1) is orthogonal to (1,1).'),('Compute','Find the singular values of diag(3,−2,0).','Use AᵀA.','AᵀA=diag(9,4,0), so the singular values are 3, 2, and 0.')], ['statistics/regression','linear-algebra/eigenvalues'])
 
 add('calculus','limits','Limits & continuity','Make approximation statements precise by controlling errors.',
  '∀ε>0 ∃δ>0: 0<|x−a|<δ ⇒ |f(x)−L|<ε', ['foundations/proof'],
- [('Limit','The displayed condition defines limₓ→ₐ f(x)=L, with x restricted to the domain and a an accumulation point.'),('Continuity','f is continuous at a if f(a) is defined and limₓ→ₐ f(x)=f(a).'),('Uniform continuity','For every ε>0 one δ>0 works for every pair of points in the domain whose distance is below δ.')],
+ [('Limit','The displayed condition defines limₓ→ₐ f(x)=L, with x restricted to the domain and a an accumulation point.'),('Continuity','A function is continuous at a point a in its domain if for every ε>0 there is δ>0 such that |f(x)−f(a)|<ε for every domain point x with |x−a|<δ. At an accumulation point this is equivalent to limₓ→ₐ f(x)=f(a). Isolated domain points are automatically points of continuity.'),('Uniform continuity','For every ε>0 one δ>0 works for every pair of points in the domain whose distance is below δ.')],
  [('Intermediate value theorem','A continuous real function on [a,b] takes every value between f(a) and f(b).'),('Extreme value theorem','A continuous real function on a compact interval attains both a maximum and a minimum.'),('Heine–Cantor','A continuous function on a compact metric space is uniformly continuous.')],
  [('Root finding','A sign change of a continuous function brackets a root and justifies bisection.'),('Stable approximation','Uniform continuity controls errors across an entire domain rather than at one input.')],
  ['The function need not be defined at a for its limit at a to exist.','A continuous function on an open or unbounded interval need not attain its extrema.'],
@@ -89,7 +133,7 @@ add('calculus','limits','Limits & continuity','Make approximation statements pre
 
 add('calculus','derivatives','Derivatives & Taylor expansion','The derivative is a local linear model; Taylor expansion adds controlled higher-order terms.',
  'f(a+h) = f(a) + f′(a)h + o(h)', ['calculus/limits'],
- [('Derivative','f′(a)=limₕ→₀ [f(a+h)−f(a)]/h when the limit exists.'),('Critical point','An interior point at which the derivative is zero or does not exist; these are candidates for local extrema.'),('Taylor polynomial','The degree-n polynomial at a with coefficients f⁽ᵏ⁾(a)/k!, for 0≤k≤n.')],
+ [('Derivative','f′(a)=limₕ→₀ [f(a+h)−f(a)]/h when the limit exists.'),('Critical point','An interior point at which the derivative is zero or does not exist; these are candidates for local extrema.'),('Taylor polynomial','The polynomial Σₖ₌₀ⁿ f⁽ᵏ⁾(a)(x−a)ᵏ/k!, when the derivatives exist. Its degree is at most n.')],
  [('Mean value theorem','If f is continuous on [a,b] and differentiable on (a,b), then some c∈(a,b) satisfies f′(c)=[f(b)−f(a)]/(b−a).'),('Taylor remainder','If f is Cⁿ⁺¹ on an interval containing a and x, then f(x)=Σₖ₌₀ⁿ f⁽ᵏ⁾(a)(x−a)ᵏ/k! + f⁽ⁿ⁺¹⁾(ξ)(x−a)ⁿ⁺¹/(n+1)! for some ξ between a and x.'),('Chain rule','If g is differentiable at x and f at g(x), then (f∘g)′(x)=f′(g(x))g′(x).')],
  [('Optimization','Derivatives identify stationary candidates and monotonicity intervals.'),('Numerical approximation','Taylor bounds quantify approximation error, rather than just providing a polynomial guess.')],
  ['A zero derivative at a point does not imply an extremum: x³ at 0.','An infinitely differentiable function need not equal its Taylor series.'],
@@ -106,15 +150,15 @@ add('calculus','integrals','Integration & accumulation','Integrals combine local
 add('calculus','multivariable','Gradients, Hessians & change of variables','Local geometry is encoded by first and second derivatives.',
  'Df(x)[h] = ∇f(x)·h;     Hᵢⱼ = ∂²f / ∂xᵢ∂xⱼ', ['calculus/derivatives','linear-algebra/eigenvalues'],
  [('Gradient','For a differentiable scalar function on Euclidean space, the vector representing its derivative under the Euclidean inner product.'),('Jacobian','The matrix of first partial derivatives of a differentiable vector-valued map.'),('Hessian','The matrix of second partial derivatives of a scalar function; symmetric when the second partials are continuous.')],
- [('Second derivative test','At a critical point of a C² function, a positive-definite Hessian gives a strict local minimum, negative-definite a strict local maximum, and indefinite a saddle. Semidefinite cases are inconclusive.'),('Change of variables','For a C¹ diffeomorphism φ between open regions and an integrable function, integration transforms using |det Dφ| as the volume factor.'),('Lagrange multipliers','At a constrained local extremum of differentiable f under g(x)=c, if ∇g≠0, then ∇f=λ∇g for some λ.')],
+ [('Second derivative test','At a critical point of a C² function, a positive-definite Hessian gives a strict local minimum, negative-definite a strict local maximum, and indefinite a saddle. Semidefinite cases are inconclusive.'),('Change of variables','For a C¹ diffeomorphism φ between open regions and an integrable function, integration transforms using |det Dφ| as the volume factor.'),('Lagrange multipliers','Let f be differentiable and g continuously differentiable on an open neighborhood of a constrained local extremum under g(x)=c. If ∇g is nonzero at that point, then ∇f=λ∇g there for some λ.')],
  [('Optimization','Gradients guide descent and Hessians describe local curvature.'),('Density transformations','The Jacobian determinant converts probability densities between coordinate systems.')],
  ['Existence of partial derivatives alone does not imply differentiability.','The Jacobian volume factor uses an absolute value; orientation is a separate issue.'],
  [('Classify','Classify the origin for f(x,y)=x²−y².','Find the Hessian eigenvalues.','∇f(0,0)=0 and H=diag(2,−2), so the origin is a saddle.'),('Compute','Compute the area of a disk of radius R using polar coordinates.','The Jacobian factor is r.','Integrate ∫₀²π∫₀ᴿ r dr dθ=πR², including the Jacobian factor r.')], ['statistics/regression','probability/random-variables'])
 
 add('probability','conditioning','Events, conditioning & Bayes','Update probabilities by restricting the sample space and renormalizing.',
- 'P(A|B) = P(B|A)P(A) / P(B),  P(B)>0', ['foundations/sets-maps'],
+ 'P(A|B) = P(B|A)P(A) / P(B),  P(A), P(B)>0', ['foundations/sets-maps'],
  [('Probability space','A triple (Ω,ℱ,P): outcomes, a σ-algebra of events, and a countably additive measure with P(Ω)=1.'),('Conditional probability','For P(B)>0, P(A|B)=P(A∩B)/P(B).'),('Independence','A and B are independent if P(A∩B)=P(A)P(B). A family is mutually independent when the product rule holds for every finite subfamily.')],
- [('Total probability','For a countable partition {Bᵢ} with positive probabilities, P(A)=ΣᵢP(A|Bᵢ)P(Bᵢ).'),('Bayes rule','The displayed identity follows by writing the joint probability in two ways; the denominator can be expanded by total probability.')],
+ [('Total probability','For a countable partition {Bᵢ} with positive probabilities, P(A)=ΣᵢP(A|Bᵢ)P(Bᵢ).'),('Bayes rule','With both events of positive probability, write P(A∩B) as P(B|A)P(A), then divide by P(B). Total probability can expand the denominator. If P(A)=0 and P(B)>0, P(A|B)=0 directly.')],
  [('Classification','Combine prior class probabilities with evidence likelihoods.'),('Reliability','Break a system into operating scenarios and combine conditional failure probabilities.')],
  ['P(A|B) and P(B|A) are generally different.','Disjoint positive-probability events cannot be independent.'],
  [('Compute','A factory uses machine A for 60% of parts and B for 40%. Defect rates are 1% and 3%. Given a defective part, what is the probability it came from B?','Compute the total defect rate first.','P(defect)=0.6·0.01+0.4·0.03=0.018. Thus P(B|defect)=0.012/0.018=2/3.'),('Explain','For a fair die, are “even” and “greater than 3” independent?','Compare the joint probability with the product.','The joint event is {4,6}, with probability 1/3. The product is (1/2)(1/2)=1/4, so they are not independent.')], ['probability/random-variables','statistics/estimation'])
@@ -145,8 +189,8 @@ add('statistics','estimation','Estimation & likelihood','Choose a model, then di
 
 add('statistics','inference','Confidence intervals & tests','Express sampling uncertainty without confusing the data with the hypothesis.',
  'X̄ ± z₁₋α/₂ σ/√n  (normal data, known σ)', ['probability/limits','statistics/estimation'],
- [('Confidence procedure','A random interval C(X) with coverage Pθ(θ∈C(X))≥1−α for the specified model and parameter range.'),('Null hypothesis and p-value','A p-value is, under the null model, the probability of a test statistic at least as extreme as the observed one in the specified tail or tails.'),('Type I error and power','Type I error rejects a true null. Power is the rejection probability at a specified alternative.')],
- [('Normal mean interval','For iid N(μ,σ²) data with known σ, the displayed interval has exact coverage 1−α. With unknown σ and n≥2, replace σ by s and the normal quantile by a tₙ₋₁ quantile.'),('Union bound for testing','Testing m true null hypotheses each at level α/m gives probability of at least one false rejection at most α, without an independence assumption.')],
+ [('Confidence procedure','A random interval C(X) with coverage Pθ(θ∈C(X))≥1−α for the specified model and parameter range.'),('Null hypothesis and p-value','For a simple null hypothesis, a p-value is the null probability of a test statistic at least as extreme as the observed statistic in the specified tail or tails. For a composite null, a valid p-value must satisfy Pθ(p≤α)≤α for every θ in the null and every 0≤α≤1. Taking the supremum of the tail probability over null parameter values is one construction.'),('Type I error and power','Type I error rejects a true null. Power is the rejection probability at a specified alternative.')],
+ [('Normal mean interval','For iid N(μ,σ²) data with known σ, the displayed interval has exact coverage 1−α. With unknown σ and n≥2, replace σ by s and the normal quantile by a tₙ₋₁ quantile.'),('Union bound for testing','For a family of m hypotheses, test each at level α/m. If m₀ of the nulls are true, the union bound gives a probability of at least one false rejection at most m₀α/m≤α. This holds without independence among tests.')],
  [('Experiments','Intervals show plausible effect sizes and precision; tests quantify incompatibility with a chosen null.'),('Multiple comparisons','Multiplicity corrections help control error when examining many hypotheses.')],
  ['A frequentist 95% confidence statement concerns repeated-sample coverage, not a 95% posterior probability for the fixed parameter.','A p-value is not the probability that the null hypothesis is true. Statistical significance is not effect size.'],
  [('Compute','For normal data with known σ=10, n=100, and X̄=50, give a 95% confidence interval for μ.','Use z₀.₉₇₅≈1.96.','The standard error is 1, so the interval is [48.04,51.96].'),('Compute','What per-test level gives a Bonferroni family-wise level of 0.05 for 20 tests?','Divide the family-wise level by the number of tests.','Use 0.05/20=0.0025 for each test.')], ['statistics/regression','probability/conditioning'])
@@ -154,7 +198,7 @@ add('statistics','inference','Confidence intervals & tests','Express sampling un
 add('statistics','regression','Linear regression','Fit conditional means while keeping the assumptions behind inference visible.',
  'y = Xβ + ε;     β̂ = (XᵀX)⁻¹Xᵀy  (full column rank)', ['linear-algebra/orthogonality','statistics/estimation'],
  [('Design matrix','An n×p matrix whose rows describe observations and whose columns are predictors, optionally including a column of ones.'),('OLS','Ordinary least squares minimizes ‖y−Xβ‖² over β.'),('Residual','The fitted error e=y−Xβ̂. It is not the unobserved model error ε.')],
- [('OLS unbiasedness','With fixed full-column-rank X and E[ε|X]=0, E[β̂|X]=β.'),('Gauss–Markov','If additionally Var(ε|X)=σ²I, OLS has minimum covariance in the positive-semidefinite order among estimators linear in y and unbiased conditional on X. Normal errors are not required.'),('Residual orthogonality','Every OLS fit satisfies Xᵀe=0. With an intercept, residuals sum to zero.')],
+ [('OLS unbiasedness','In the model y=Xβ+ε, assume X has full column rank and E[ε|X]=0. For each such design, E[β̂|X]=β because β̂−β=(XᵀX)⁻¹Xᵀε.'),('Gauss–Markov','If additionally Cov(ε|X)=σ²I, OLS has minimum covariance in the positive-semidefinite order among estimators linear in y and unbiased conditional on X. This result does not require normal errors. Standard tests and intervals need their own distributional or large-sample assumptions.'),('Residual orthogonality','Every OLS fit satisfies Xᵀe=0. With an intercept, residuals sum to zero.')],
  [('Prediction','Approximate a response from measured features, assessing error on data not used to fit.'),('Adjustment','Include measured covariates to model conditional associations; causal interpretation requires additional design or assumptions.')],
  ['Good fit does not establish causation.','Heteroskedasticity changes standard-error calculations even when OLS remains unbiased.'],
  [('Compute','Fit y=a+bx to points (0,1),(1,3),(2,5).','The points lie exactly on a line.','a=1 and b=2, with all residuals zero.'),('Prove','Why do OLS residuals sum to zero when X contains an intercept?','Use the corresponding entry of Xᵀe.','The intercept column is the all-ones vector. Its inner product with e is Σᵢeᵢ, which is zero by the normal equations.')], ['calculus/multivariable','linear-algebra/eigenvalues'])
@@ -377,7 +421,8 @@ add('measure-theory','convergence','Convergence theorems & iterated integrals','
  [('Monotone convergence','If measurable 0≤fₙ↑f pointwise, then ∫fₙ↑∫f, allowing +∞.'),('Fatou lemma','For nonnegative measurable fₙ, ∫liminf fₙ≤liminf∫fₙ.'),('Dominated convergence','If measurable fₙ→f almost everywhere and |fₙ|≤g almost everywhere for one integrable g, then f is integrable and fₙ→f in L¹.'),('Tonelli and Fubini','On σ-finite measure spaces, a nonnegative measurable function on the product has equal iterated and product integrals, possibly infinite (Tonelli). For an absolutely integrable function the same holds with finite values and almost-everywhere-defined sections (Fubini).')],
  [('Limits of expectations','An integrable envelope permits passing to the limit under expectation.'),('Multidimensional integration','Nonnegativity or absolute integrability justifies integrating one coordinate at a time.')],
  ['Pointwise or almost-everywhere convergence alone does not imply convergence of integrals.','The dominating function must work for every n and be integrable.'],
- [('Diagnose','On (0,1), let fₙ=n·1(0,1/n). Find its pointwise limit and integrals.','The spike becomes taller as its support shrinks.','For every fixed x>0, fₙ(x) eventually vanishes, so the limit is zero. But ∫fₙ=1. There is no common integrable dominator; dominated convergence would otherwise force the integrals to tend to zero.'),('Apply','Show ∫₀¹ xⁿ/(1+x) dx→0.','Ignore the endpoint x=1, a null set, and find a bound.','The integrand tends to zero almost everywhere and is bounded by 1 on [0,1]. Dominated convergence gives limit 0.')], ['probability/limits','real-analysis/function-series'])
+ [('Diagnose','On (0,1), let fₙ=n·1(0,1/n). Find its pointwise limit and integrals.','The spike becomes taller as its support shrinks.','For every fixed x>0, fₙ(x) eventually vanishes, so the limit is zero. But ∫fₙ=1. There is no common integrable dominator; dominated convergence would otherwise force the integrals to tend to zero.'),('Apply','Show ∫₀¹ xⁿ/(1+x) dx→0.','Ignore the endpoint x=1, a null set, and find a bound.','The integrand tends to zero almost everywhere and is bounded by 1 on [0,1]. Dominated convergence gives limit 0.'),
+  ('Choose a theorem','On (0,∞), choose a convergence theorem for gₙ(x)=1 when 0<x<n and 0 otherwise, and for hₙ(x)=e⁻ˣ when x>n and 0 otherwise. What is each limit of integrals?','Check direction of change and whether a common bound is integrable.','The gₙ increase pointwise to 1. Monotone convergence gives integrals tending to ∞. The hₙ decrease pointwise to 0 and are bounded by e⁻ˣ, which has integral 1. Dominated convergence gives integrals tending to 0.')], ['probability/limits','real-analysis/function-series'])
 
 add('complex-analysis','holomorphic','Holomorphic functions & power series','Complex differentiability in a neighborhood is far more rigid than real differentiability.',
  'uₓ=vᵧ,  uᵧ=−vₓ  for f=u+iv', ['calculus/multivariable','real-analysis/function-series'],
@@ -397,7 +442,7 @@ add('complex-analysis','contours','Contour integration & Cauchy formulas','Conto
 
 add('complex-analysis','residues','Laurent series, poles & residues','The coefficient of (z−a)⁻¹ records the local contribution to a contour integral.',
  '∮γ f(z) dz = 2πi Σa Res(f,a)  (positive simple boundary)', ['complex-analysis/contours'],
- [('Laurent expansion','On an annulus of holomorphicity about a, f has a unique convergent expansion Σₙ∈ℤ cₙ(z−a)ⁿ.'),('Isolated singularity','Removable if all negative Laurent coefficients vanish; a pole if finitely many are nonzero; essential if infinitely many are nonzero.'),('Residue','Res(f,a)=c₋₁. At a simple pole, it is limz→a (z−a)f(z).')],
+ [('Laurent expansion','On an annulus of holomorphicity about a, f has a unique convergent expansion Σₙ∈ℤ cₙ(z−a)ⁿ.'),('Isolated singularity','Look at the Laurent expansion on a punctured disk around the singularity. It is removable if every negative-power coefficient vanishes, a pole if a finite nonzero number of those coefficients are nonzero, and essential if infinitely many are nonzero.'),('Residue','Res(f,a)=c₋₁. At a simple pole, it is limz→a (z−a)f(z).')],
  [('Residue theorem','If f is holomorphic on a neighborhood of a positively oriented piecewise smooth simple closed contour and its interior except for finitely many isolated singularities inside, its integral is 2πi times their residue sum.'),('Simple quotient pole','If g,h are holomorphic near a, h(a)=0, h′(a)≠0, and g(a)≠0, then Res(g/h,a)=g(a)/h′(a).'),('Removable singularity theorem','A holomorphic function on a punctured neighborhood of a that is bounded near a extends holomorphically across a.')],
  [('Real integrals','Suitable complex contours can evaluate real integrals; estimates must justify any arc contributions being discarded.'),('Coefficient extraction','Contour integrals recover power-series coefficients and support generating-function methods.')],
  ['The pole order is not itself the residue.','A singularity on the integration contour requires separate treatment; the standard residue theorem does not apply directly.'],
@@ -421,7 +466,7 @@ add('topology','fundamental-group','The fundamental group','Encode the ways a ba
 
 add('topology','coverings','Coverings & van Kampen','Lift loops upstairs, or assemble a fundamental group from overlapping pieces.',
  'π₁(U∪V) ≅ π₁(U) *π₁(U∩V) π₁(V)', ['topology/fundamental-group','groups/quotients'],
- [('Covering map','A continuous map p:E→X such that every x has an open neighborhood U whose preimage is a disjoint union of open sets each mapped homeomorphically onto U.'),('Path lift','A path upstairs mapping to a given path downstairs, with a specified starting point in its fiber.'),('Amalgamated free product','A group formed from two groups by identifying images of a common group. In the display, the maps come from inclusions of the overlap.')],
+ [('Covering map','A continuous surjection p:E→X such that every x has an open neighborhood U whose preimage is a disjoint union of open sets each mapped homeomorphically onto U.'),('Path lift','A path upstairs mapping to a given path downstairs, with a specified starting point in its fiber.'),('Amalgamated free product','A group formed from two groups by identifying images of a common group. In the display, the maps come from inclusions of the overlap.')],
  [('Path lifting','For a covering map, a path and a starting point above its initial point determine a unique lift.'),('Injectivity on π₁','A covering map induces an injective homomorphism on fundamental groups at corresponding basepoints.'),('Seifert–van Kampen','If U,V are open and path connected, U∩V is nonempty and path connected, and the basepoint lies in the intersection, the displayed amalgamated-product description holds for X=U∪V.')],
  [('Circle covers','The map z↦zⁿ from S¹ to S¹ realizes the subgroup nℤ of ℤ, for n≥1.'),('Computing presentations','Decompose spaces into pieces and translate overlap identifications into generators and relations.')],
  ['A path upstairs need not close even if its projection is a loop.','The basic two-set van Kampen statement needs a path-connected overlap. Disconnected overlaps require a more general version or a different cover.'],
@@ -470,7 +515,7 @@ add('category-theory','universal','Universal properties, products & adjunctions'
 # Bridge sheets connect the probability and analysis branches.
 add('probability','convergence','Modes of convergence','Distinguish pathwise behavior, small error probabilities, average error, and convergence of laws.',
  'Lᵖ ⇒ probability ⇒ distribution; almost surely ⇒ probability', ['probability/random-variables','measure-theory/convergence'],
- [('Almost sure convergence','Xₙ→X almost surely means P({ω: Xₙ(ω)→X(ω)})=1. Variables are defined on a common probability space.'),('Convergence in probability and Lᵖ','Convergence in probability means P(|Xₙ−X|>ε)→0 for every ε>0. For 1≤p<∞, Lᵖ convergence means E|Xₙ−X|ᵖ→0.'),('Convergence in distribution','For real random variables, Xₙ converges in distribution to X if their distribution functions converge at every continuity point of the distribution function of X. A common probability space is not required.')],
+ [('Almost sure convergence','Xₙ→X almost surely means P({ω: Xₙ(ω)→X(ω)})=1. Variables are defined on a common probability space.'),('Convergence in probability and Lᵖ','Convergence in probability means P(|Xₙ−X|>ε)→0 for every ε>0. For 1≤p<∞ and Xₙ,X∈Lᵖ on the same probability space, Lᵖ convergence means E|Xₙ−X|ᵖ→0.'),('Convergence in distribution','For real random variables, Xₙ converges in distribution to X if their distribution functions converge at every continuity point of the distribution function of X. A common probability space is not required.')],
  [('Implications','Almost sure convergence implies convergence in probability. Lᵖ convergence implies convergence in probability by Markov’s inequality. Convergence in probability implies convergence in distribution.'),('A constant limit','Convergence in distribution to a constant c implies convergence in probability to c.'),('Dominated convergence in Lᵖ','If Xₙ→X almost surely and |Xₙ|≤Y for all n, with E[Yᵖ]<∞, then Xₙ→X in Lᵖ. Apply dominated convergence to |Xₙ−X|ᵖ≤2ᵖYᵖ.')],
  [('Limit theorems','The strong law concerns almost sure convergence of averages; the central limit theorem concerns convergence in distribution of rescaled errors.'),('Interchanging limits and expectations','L¹ convergence guarantees E[Xₙ]→E[X]. Convergence in probability alone does not control rare, large values.')],
  ['Equal distributions do not imply that random variables are close on a given probability space.','Almost sure convergence does not by itself imply convergence of expectations. A domination or uniform integrability condition can supply the missing control.'],
@@ -485,3 +530,59 @@ add('probability','conditional-expectation','Conditional expectation','Average u
  ['E[X|𝒢] is generally a random variable, not a single number.','The tower property requires nested information. Conditioning on an event of probability zero cannot use the elementary ratio formula.'],
  [('Compute','A fair die gives X. You learn only whether X is odd. Find E[X|parity] and verify its expectation.','Average separately on {1,3,5} and {2,4,6}.','The conditional mean is 3 on odd outcomes and 4 on even outcomes. Its expectation is (3+4)/2=3.5=E[X].'),('Prove','Write m=E[X|𝒢] for X∈L². Show E[(X−Z)²]=E[(X−m)²]+E[(m−Z)²] for any 𝒢-measurable Z∈L².','Expand the square and use residual orthogonality.','Write X−Z=(X−m)+(m−Z). The cross term has expectation zero because m−Z is 𝒢-measurable and X−m is orthogonal to L²(𝒢). The two remaining squares give the identity, proving minimality and uniqueness up to almost sure equality.')],
  ['statistics/regression','probability/convergence','measure-theory/measurable-spaces'])
+
+# Each example has a title and an ordered sequence of self-contained steps.
+EXAMPLES = {
+ 'foundations/sets-maps': ('Preimages under a non-injective map', [
+  'Let f: ℝ → ℝ be f(x) = x², and take B = {0, 4}. To find f⁻¹(B), solve x² = 0 or x² = 4.',
+  'The solutions are 0, −2, and 2, so f⁻¹(B) = {−2, 0, 2}. A one-point target such as {4} can have several preimages because distinct inputs can have the same output.'
+ ]),
+ 'foundations/proof': ('Prove a claim by turning it around', [
+  'Claim: if n² is even for an integer n, then n is even. The contrapositive says that if n is odd, then n² is odd.',
+  'Write an odd n as 2k+1. Its square is 4k²+4k+1 = 2(2k²+2k)+1, which is odd. So an odd integer cannot have an even square, and the original implication follows.',
+ ]),
+ 'linear-algebra/spaces-maps': ('Read the image and kernel from one map', [
+  'Let T: ℝ³ → ℝ² send (x, y, z) to (x + 2y, 0). Every output is on the first coordinate axis, and T(a, 0, 0) = (a, 0) reaches every point on that axis. The rank is 1.',
+  'The equation T(x, y, z) = 0 gives x = −2y, with y and z free. Thus (x, y, z) = y(−2, 1, 0) + z(0, 0, 1). The two displayed vectors form a kernel basis, and rank–nullity reads 3 = 2 + 1.'
+ ]),
+ 'calculus/limits': ('Choose δ for a nonlinear function', [
+  'To prove x² → 4 as x → 2, factor |x² − 4| = |x − 2|·|x + 2|. First impose |x − 2| < 1, which gives |x + 2| < 5.',
+  'For any ε > 0 choose δ = min(1, ε/5). Then 0 < |x − 2| < δ implies |x² − 4| < 5δ ≤ ε. The two bounds on δ control the two factors together.'
+ ]),
+ 'calculus/multivariable': ('Why the Jacobian changes area', [
+  'Map the open unit square by φ(u, v) = (2u + v, 3v). Its image is a parallelogram with edge vectors (2, 0) and (1, 3).',
+  'The derivative is constant with rows (2, 1) and (0, 3). Its determinant is 6, so integrating the constant 1 over the parallelogram gives ∫₀¹∫₀¹ 6 du dv = 6. The base and height are 2 and 3, confirming the result geometrically.'
+ ]),
+ 'groups/quotients': ('Reduce a group to the information a map retains', [
+  'Under addition, send n ∈ ℤ to its remainder class modulo 3. Adding integers and then reducing gives the same class as adding their classes, so the map is a homomorphism.',
+  'The kernel is 3ℤ. Its cosets are 3ℤ, 1 + 3ℤ, and 2 + 3ℤ. In the quotient, adding the second and third cosets gives 3 + 3ℤ = 3ℤ, the identity coset.'
+ ]),
+ 'probability/conditioning': ('Update a rare prior with observed evidence', [
+  'A rare component appears in 1% of units. A detector flags 90% of units with the component and 5% of units without it. Imagine 10,000 units with these exact proportions.',
+  'Of the 100 units with the component, 90 are flagged. Of the 9,900 without it, 495 are flagged. There are 585 flagged units, so a flagged unit has probability 90/585 = 2/13, about 15.4%, of containing the component.'
+ ]),
+ 'probability/limits': ('A finite guarantee and a normal approximation', [
+  'Let X₁,…,X₁₀₀ be independent fair Bernoulli variables. The sample mean has mean 0.5 and variance 0.25/100 = 0.0025, so its standard deviation is 0.05.',
+  'Chebyshev bounds the probability of an absolute error greater than 0.1 by 0.0025/0.01 = 0.25. A normal approximation without continuity correction puts the threshold at two standard deviations and estimates the two-tail probability as about 0.046. Chebyshev supplies the upper bound at this exact sample size. The normal calculation is an estimate.'
+ ]),
+ 'probability/conditional-expectation': ('A conditional mean can be nonlinear', [
+  'Let Y be uniform on {−1, 0, 1} and X = Y². Once Y is known, X is already determined, so E[X | Y] = Y² and its mean-squared prediction error is zero.',
+  'An affine predictor a + bY has best slope b = 0 because Cov(Y, X) = E[Y³] = 0. Its best intercept is E[X] = 2/3, and its error is Var(X) = 2/9. Restricting the predictor to a line loses information in this example.'
+ ]),
+ 'statistics/regression': ('Fit a line with nonzero residuals', [
+  'For (x, y) = (0, 1), (1, 2), (2, 2), the means are x̄ = 1 and ȳ = 5/3. The centered cross-product sum Σᵢ(xᵢ−x̄)(yᵢ−ȳ) is 1. The centered sum of squares Σᵢ(xᵢ−x̄)² is 2, so the slope is 1/2. The intercept is ȳ − x̄/2 = 7/6.',
+  'The fitted values are 7/6, 5/3, and 13/6, so the residuals are −1/6, 1/3, and −1/6. Their sum is zero, and their dot product with (0, 1, 2) is zero. These are the two normal equations for a fitted intercept and slope.'
+ ]),
+ 'measure-theory/convergence': ('Find a single integrable bound on an infinite interval', [
+  'On [0, ∞), use fₙ(x) = e⁻ˣ/(1 + x/n). For each fixed x, the denominator tends to 1, so fₙ(x) → e⁻ˣ.',
+  'The function e⁻ˣ bounds |fₙ| for every n and integrates to 1. Dominated convergence therefore gives lim ∫₀∞ fₙ(x) dx = 1. The constant bound 1 would fail the integrability requirement on this domain.'
+ ]),
+ 'complex-analysis/residues': ('The same integrand on two contours', [
+  'Take f(z) = 1/[z(z − 2)]. The simple poles at 0 and 2 have residues −1/2 and 1/2, found by canceling the vanishing factor and evaluating the rest.',
+  'A counterclockwise circle of radius 1 centered at 0 contains only the first pole and gives integral −πi. Increasing the radius to 3 puts both poles inside, and the residues cancel, giving integral 0.'
+ ]),
+ 'topology/coverings': ('Decide when a lift closes', [
+  'Under p(z) = z³ on the circle, lift γ(t) = exp(2πikt) for an integer k and 0 ≤ t ≤ 1, starting at 1. The candidate γ̃(t) = exp(2πikt/3) maps to γ and starts at 1. Path lifting guarantees its uniqueness.',
+  'The endpoint is exp(2πik/3). It equals 1 exactly when k is divisible by 3. The loop classes that lift to closed loops at 1 are precisely the subgroup 3ℤ.'
+ ]),
+}

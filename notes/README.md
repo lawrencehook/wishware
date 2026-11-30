@@ -1,6 +1,6 @@
 # Notes
 
-A personal, undergraduate-to-early-graduate reference for mathematics, computer science, and theory of computation at `/notes/`. It starts with 54 topic sheets across 17 branches and 113 original exercises with hints and worked solutions. Each sheet includes definitions, theorem assumptions, applications, pitfalls, prerequisites, connections, and further-reading links.
+A personal, undergraduate-to-early-graduate reference for mathematics, computer science, and theory of computation at `/notes/`. Each sheet includes definitions, theorem assumptions, applications, pitfalls, prerequisites, connections, further reading, and exercises with hints and worked solutions. The index shows the current totals.
 
 ## Grow the tree
 
@@ -9,11 +9,16 @@ Edit `content.py`, the authoring source. Each `add(...)` call defines one sheet.
 1. Add a field to `FIELDS` if needed, with a name and description, and add its further-reading links to `SOURCES`.
 2. Add a topic using the existing schema: summary, formula, prerequisite topic keys, definitions, theorems, applications, pitfalls, exercise tuples, and related topic keys.
 3. An exercise tuple contains `(kind, question, hint, solution)`. Keep the question self-contained and explain the reasoning in the solution.
-4. Run `python3 notes/build.py`. Commit the generated HTML and search index alongside the source; the site needs no Python at runtime.
+4. Add an optional worked example in `EXAMPLES`, keyed by `field/slug`. Give it a title and a short list of steps that lead from a setup to a conclusion. Both the example title and its steps are searchable.
+5. Run `python3 notes/build.py`. Commit the generated HTML and search index alongside the source. The site needs no Python at runtime.
 
-The builder generates branch overviews, navigation, breadcrumbs, counts, and the search index. Each sheet has at least two exercises; the template counts exercises automatically. Prerequisites also generate reverse “Build on this” links. Search results include a matching definition, theorem, or application when available. Update coverage tests deliberately when adding sheets or exercises. Keep existing slugs stable when renaming titles. Remove obsolete generated directories explicitly when deleting or moving a topic.
+The builder generates branch overviews, navigation, breadcrumbs, counts, and the search index. Each sheet has at least two exercises, and prerequisites generate reverse “Build on this” links. Search results can jump to a matching definition, theorem, application, or worked example. Update coverage tests deliberately when adding sheets or exercises. Keep existing slugs stable when renaming titles. Remove obsolete generated directories explicitly when deleting or moving a topic.
 
-`formulas.py` supplies native MathML for display formulas that need fractions, limits, or overbars; plain-text formulas are the fallback.
+`guidance.py` adds optional proof sketches, comparisons, and exercises linked from reading paths. Use a short sequence of steps for a proof sketch and keep each comparison row focused on one choice. Lean sheets embed the files in `examples/` and link to the same files for download. With Lean 4 installed, run `lean` on each `.lean` file in that directory.
+
+`equations.py` holds the LaTeX source for the display equations. After editing it, install `latex2mathml==3.81.1` and run `python3 notes/render-equations.py` to update the checked-in MathML. The normal site build reads that output and needs only the Python standard library. Equation assumptions wrap in text below the display. Lean code and the prose characterization of decidability use text.
+
+Figure captions and alternative text live in `guidance.py`. To regenerate the exact-coordinate plots, install Pillow and run `python3 notes/figures/render.py`. The site serves the checked-in light and dark images.
 
 `build.py` owns the page template. `style.css` owns the dark gallery-aligned layout and print styles. `app.js` adds search and the mobile tree; all content, navigation links, and solution disclosures work without JavaScript. Search requires JavaScript. `/` focuses search; Escape clears it. On a narrow screen, open Topics to search or browse.
 
