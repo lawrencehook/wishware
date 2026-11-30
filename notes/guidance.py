@@ -150,6 +150,7 @@ PATH_PRACTICE = {
         'linear-algebra/spaces-maps': (1, 'Find a kernel basis and use rank–nullity.'),
         'linear-algebra/orthogonality': (1, 'Project a vector onto a line.'),
         'statistics/regression': (3, 'Explain what happens to the fit when a predictor is duplicated.'),
+        'linear-algebra/fitting-a-line': (2, 'Compare two different coefficients for the same fitted response.'),
     },
     'From conditional probability to prediction': {
         'probability/conditioning': (1, 'Update the probability of a source using defect data.'),

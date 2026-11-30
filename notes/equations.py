@@ -15,6 +15,7 @@ DISPLAY_LATEX = {
     'linear-algebra/eigenvalues': (r'Av=\lambda v,\quad v\ne 0', r'A=PDP^{-1}'),
     'linear-algebra/orthogonality': (r'A^{\mathsf T}A\hat{x}=A^{\mathsf T}b', r'A=U\Sigma V^{\mathsf T}'),
     'linear-algebra/conditioning': (r'\kappa_2(A)=\frac{\sigma_{\max}}{\sigma_{\min}}', r'\kappa_2(A^{\mathsf T}A)=\kappa_2(A)^2'),
+    'linear-algebra/fitting-a-line': (r'\min_\beta\|y-X\beta\|_2^2',),
     'calculus/limits': (
         r'\forall\varepsilon>0\ \exists\delta>0:',
         r'0<|x-a|<\delta',
@@ -81,6 +82,10 @@ WORKED_LATEX = {
     'statistics/regression': (
         r'\hat y=\frac{7}{6}+\frac{1}{2}x',
         r'e=\left(-\frac{1}{6},\,\frac{1}{3},\,-\frac{1}{6}\right)',
+    ),
+    'linear-algebra/fitting-a-line': (
+        r'\hat y=2+0.75x+0.08z',
+        r'b_w=\frac{0.08}{\varepsilon},\quad b_x=0.75-b_w',
     ),
     'complex-analysis/residues': (
         r'\oint_{\gamma_1} f(z)\,dz=-\pi i',

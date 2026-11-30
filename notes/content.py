@@ -175,6 +175,24 @@ add('linear-algebra','conditioning','Conditioning & stable least squares','Disti
   ('Explain','For A=diag(1,10⁻⁶), let x=(1,1) and x̂=(1,0). Compute the 2-norm of the residual and forward error.','The second coordinate is scaled by 10⁻⁶.','The residual norm is 10⁻⁶ and the forward error norm is 1. The second direction is nearly erased, so the residual barely registers the incorrect coordinate.')],
  ['statistics/regression','calculus/optimization'])
 
+add('linear-algebra','fitting-a-line','Fitting a line, from projection to computation','Follow one dataset through projection, QR, and gradient descent, then see how nearly duplicate predictors affect the answer.',
+ 'minβ ‖y−Xβ‖₂²', ['linear-algebra/orthogonality'],
+ [('Fitted line','For one predictor, the fitted value at input x is a+bx. Least squares chooses a and b to minimize the sum of squared differences between observed and fitted responses.'),
+  ('Projection viewpoint','The response vector y is a point in ℝ⁵ in this lesson. The fitted response is the closest point to y in the span of the design columns.'),
+  ('Nearly duplicate predictor','The lesson uses centered vectors x and z with xᵀz=0. A second predictor w=x+εz lies close to x when ε is small. It adds the z-direction for every ε>0.')],
+ [('Projection determines the fitted values','The fitted vector depends only on the column space. Rescaling the new direction by changing ε>0 keeps that space fixed and therefore keeps the two-predictor QR fit fixed.'),
+  ('QR separates geometry from coefficients','Use orthonormal columns Q for the projection QQᵀy. The coefficients solve Rβ=Qᵀy. A small diagonal of R can make the coefficient of w large even when the projection changes little.'),
+  ('Gradient descent works at different speeds','The lesson holds the intercept at the mean because the predictors are centered. Starting from zero slopes, gradient descent takes steps on half the squared error. The step is 0.8 divided by the largest predictor Gram eigenvalue. The shallow direction changes slowly when the smallest eigenvalue is close to zero.')],
+ [('Compare methods on the same data','Use one predictor to recover the straight line, then switch on the nearly duplicate predictor. QR computes the new fit directly. Gradient descent takes longer to recover its shallow-direction component as ε decreases.'),
+  ('Interpret stability','In this dataset, the extra fitted term is 0.08z, so adding w changes each fitted value by at most 0.16. The contribution splits between two large, opposite-signed coefficients as ε decreases.')],
+ ['The five observations are constructed for this lesson. The two-predictor model fits them exactly, which by itself says nothing about prediction on unseen data.',
+  'Changing ε among positive values gives the same column space here. At ε=0 the new direction disappears and the coefficients cease to be unique.',
+  'When evaluating a real fit, examine the data and numerical rank before interpreting individual coefficients.'],
+ [('Compute','For the five observations, find the intercept and slope using just x.','The mean of y is 2, Σx²=10, and the perturbation direction z is orthogonal to x.','The intercept is 2. The coefficient of x is xᵀy/10=7.5/10=0.75. The remaining residual is 0.08z.'),
+  ('Explain','With the second predictor on, compare ε=0.1 and ε=0.01. What changes in the QR coefficients and in the fitted values?','Since w=x+εz, the coefficient of z is ε times the slope for w.','At ε=0.1, the slopes for x and w are −0.05 and 0.8. At ε=0.01, they are −7.25 and 8. The fitted response is 2+0.75x+0.08z in both cases.'),
+  ('Choose a method','You need fitted values from almost collinear predictors, and a colleague wants to interpret each coefficient. What solve would you choose, and what would you check?','Think separately about computing the projection and determining whether the individual slopes are estimable.','Use a stable QR factorization for a reliably full-rank fit. If rank is unclear, use pivoted QR or inspect the singular values with an SVD. Check numerical rank and coefficient sensitivity before assigning meaning to each slope. Good fitted values alone are insufficient.')],
+ ['statistics/regression','linear-algebra/conditioning','calculus/optimization'])
+
 add('calculus','limits','Limits & continuity','Make approximation statements precise by controlling errors.',
  '∀ε>0 ∃δ>0: 0<|x−a|<δ ⇒ |f(x)−L|<ε', ['foundations/proof'],
  [('Limit','The displayed condition defines limₓ→ₐ f(x)=L, with x restricted to the domain and a an accumulation point.'),('Continuity','A function is continuous at a point a in its domain if for every ε>0 there is δ>0 such that |f(x)−f(a)|<ε for every domain point x with |x−a|<δ. At an accumulation point this is equivalent to limₓ→ₐ f(x)=f(a). Isolated domain points are automatically points of continuity.'),('Uniform continuity','For every ε>0 one δ>0 works for every pair of points in the domain whose distance is below δ.')],
@@ -272,7 +290,7 @@ add('statistics','regression','Linear regression','Fit conditional means while k
  ['Good fit does not establish causation.','Heteroskedasticity changes standard-error calculations even when OLS remains unbiased.'],
  [('Compute','Fit y=a+bx to points (0,1),(1,3),(2,5).','The points lie exactly on a line.','a=1 and b=2, with all residuals zero.'),('Prove','Why do OLS residuals sum to zero when X contains an intercept?','Use the corresponding entry of Xᵀe.','The intercept column is the all-ones vector. Its inner product with e is Σᵢeᵢ, which is zero by the normal equations.'),
   ('Cumulative','For the worked data (0,1), (1,2), (2,2), replace the slope predictor x with two copies and fit a+b₁x+b₂x. Find all coefficient triples giving the optimal fit. What stays unique?','Use the fitted intercept and slope from the worked example. Only the sum b₁+b₂ enters a prediction.','Every triple has a=7/6 and b₁+b₂=1/2. The two non-identifiable slope coefficients can trade off while their sum, the fitted values, and the residuals stay fixed.')],
- ['calculus/multivariable','linear-algebra/eigenvalues','linear-algebra/conditioning','calculus/optimization'])
+ ['calculus/multivariable','linear-algebra/eigenvalues','linear-algebra/conditioning','calculus/optimization','linear-algebra/fitting-a-line'])
 
 add('groups','basics','Groups & subgroups','A group isolates the algebra of reversible operations.',
  '|G| = [G:H] · |H|  (G finite)', ['foundations/proof'],
@@ -605,6 +623,12 @@ add('probability','conditional-expectation','Conditional expectation','Average u
 
 # Each example has a title and an ordered sequence of self-contained steps.
 EXAMPLES = {
+ 'linear-algebra/fitting-a-line': ('One dataset, three views of the fit', [
+  'Center the predictors. For the five inputs x = (−2,−1,0,1,2), the mean of y is 2 and xᵀy = 7.5. Projecting onto the intercept and x gives the fitted line 2+0.75x.',
+  'Add w=x+εz, where xᵀz=0 and Σz=0. The QR basis is the normalized intercept, x, and z. Project onto that basis first, then solve for coefficients in the original columns.',
+  'The added direction accounts for 0.08z. Since w contributes ε times its coefficient in that direction, the slope of w is 0.08/ε and the slope of x is 0.75−0.08/ε.',
+  'Set the gradient step count to zero, then raise it. With one predictor, the gradient estimate rapidly approaches the fitted line. With a nearly duplicate predictor, it can look close while still missing the shallow direction.'
+ ]),
  'linear-algebra/linear-systems': ('Follow one variable through elimination', [
   'Solve x+2y+z=4 and 2x+4y−z=5. Subtract twice the first equation from the second. The result is −3z=−3, so z=1.',
   'Substitute into the first equation to get x+2y=3. With y=t, all solutions are (3−2t,t,1). This is (3,0,1)+t(−2,1,0), a particular solution plus the kernel.'
