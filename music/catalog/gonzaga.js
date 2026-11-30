@@ -2,6 +2,7 @@
 module.exports = {
     name: 'Chiquinha Gonzaga',
     years: '1847–1935',
+    era: 'Jazz, Ragtime & Blues',
     about:
         'Francisca “Chiquinha” Gonzaga (1847–1935) was a Brazilian composer, pianist and conductor who pioneered the choro and Brazilian popular piano music. ' +
         'Breaking with nineteenth-century conventions, she became Brazil’s first woman conductor, composed over 70 stage works and hundreds of polkas, maxixes and tangos, and helped found the Brazilian Society of Authors to protect composers’ rights. ' +

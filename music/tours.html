@@ -134,7 +134,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 
 <section class="companion-shelf" aria-labelledby="world-heading">
   <h2 id="world-heading">Beyond Western Staff Notation</h2>
-  <p>Alongside the 1,039 keyboard, chamber and orchestral scores in the main catalog, four dedicated interactive collections explore classical traditions with their own notation systems and tunings.</p>
+  <p>Alongside the 1,057 keyboard, chamber, orchestral and jazz scores in the main catalog, four dedicated interactive collections explore classical traditions with their own notation systems and tunings.</p>
   <div class="companion-grid">
     <a class="companion-card" href="guqin/index.html">
       <span class="companion-kicker">China · Ming dynasty · 1425</span>
@@ -247,30 +247,40 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
         },
         {
             id: 'jazz-ragtime',
-            kicker: 'American & Río de la Plata',
-            title: 'From Ragtime to Jazz, Boogie & Tango',
-            span: '1899–1928',
-            description: 'Trace the thirty-year explosion that reshaped popular music across the Americas: from Missouri ragtime’s crisp stride piano to Montevideo’s immortal tango, New Orleans jazz stomps, symphonic jazz and eight-to-the-bar boogie-woogie.',
+            kicker: 'Ragtime · Stride · Boogie · Blues',
+            title: 'From Ragtime to Stride, Boogie & Blues',
+            span: '1897–1929',
+            description: 'Trace the thirty-two-year explosion across St. Louis, Memphis, New Orleans, Montevideo, Chicago and Harlem that reshaped piano music forever — from the first African-American published rag to blues, stride, novelty piano and locomotive boogie-woogie.',
             stops: [
+                {
+                    key: 'turpin-harlem-rag:0',
+                    context: 'St. Louis · 1897',
+                    note: 'The very first piano rag published by an African-American composer — Tom Turpin’s brassy Rosebud Cafe stomper opened the floodgates for classic Missouri ragtime.',
+                },
                 {
                     key: 'joplin-maple-leaf-rag:0',
                     context: 'Sedalia, Missouri · 1899',
                     note: 'The first instrumental sheet music to sell a million copies — Joplin’s A-flat-major masterpiece locks a rock-steady oom-pah left hand beneath jagged right-hand syncopations that defined the entire ragtime era.',
                 },
                 {
-                    key: 'scott-frog-legs-rag:0',
-                    context: 'St. Louis · 1906',
-                    note: 'Championing young James Scott to publisher John Stark, Joplin spotted an electric new voice. Listen for Scott’s signature sparkling high-register leaps and brisk call-and-response phrasing.',
-                },
-                {
-                    key: 'botsford-black-and-white-rag:0',
-                    context: 'Tin Pan Alley · 1908',
-                    note: 'George Botsford contrasts crisp white-key G-major figures against darting chromatic black-key grace notes — an irresistible finger-twister revived forty-three years later in Winifred Atwell’s smash honky-tonk recording.',
+                    key: 'handy-beale-street-blues:0',
+                    context: 'Memphis · 1916',
+                    note: 'W. C. Handy brings Memphis’s twelve-bar blues directly onto the printed page, pivoting from a brisk ragtime introduction into a rolling, blue-note B-flat chorus.',
                 },
                 {
                     key: 'matos-rodriguez-la-cumparsita:0',
                     context: 'Montevideo & Buenos Aires · 1916',
                     note: 'Written by nineteen-year-old Gerardo Matos Rodríguez as a student carnival march and turned into a tango by Roberto Firpo, its dramatic G-minor unison punch and habanera pulse defined tango worldwide.',
+                },
+                {
+                    key: 'johnson-carolina-shout:0',
+                    context: 'Harlem · 1921',
+                    note: 'The supreme test piece of Harlem rent parties — James P. Johnson stretches the left hand into thunderous tenth-leaping stride while the right hand trades syncopated shout riffs that teenage Duke Ellington learned off a slowed-down piano roll.',
+                },
+                {
+                    key: 'confrey-kitten-on-the-keys:0',
+                    context: 'Chicago & New York · 1921',
+                    note: 'Zez Confrey’s million-selling novelty piano showpiece turns player-piano fireworks into dazzling real-hand acrobatics, leaping across black-and-white clusters at breakneck speed.',
                 },
                 {
                     key: 'morton-king-porter-stomp:0',
@@ -283,9 +293,19 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
                     note: 'Composed in five frantic weeks, Gershwin’s concert rhapsody marries blue-note jazz harmony and Tin Pan Alley swagger to Lisztian keyboard virtuosity — complete with the iconic upward clarinet slide rendered at the piano.',
                 },
                 {
+                    key: 'lewis-honky-tonk-train-blues:0',
+                    context: 'Chicago · 1927',
+                    note: 'Arguably the fiercest boogie-woogie piano solo ever created: Meade Lux Lewis locks a churning locomotive bass ostinato under clashing cross-rhythmic train-whistle chords.',
+                },
+                {
                     key: 'smith-pinetops-boogie-woogie:0',
                     context: 'Chicago · December 1928',
                     note: 'The 1928 session that gave boogie-woogie its name: hear Clarence “Pinetop” Smith’s relentless rolling eight-to-the-bar left-hand blues bass propelling bright, percussive treble riffs straight toward rhythm and blues.',
+                },
+                {
+                    key: 'waller-honeysuckle-rose:0',
+                    context: 'Harlem · 1929',
+                    note: 'James P. Johnson’s star pupil Fats Waller turns Harlem stride into effortless, buoyant swing — gliding through one of jazz’s most joyful standards with dancing right-hand syncopation.',
                 },
             ],
         },

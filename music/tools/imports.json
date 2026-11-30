@@ -5473,5 +5473,131 @@
    "midi": "https://vivace-music.org/library/swallowtail-jig-irish-traditional-piano/musicxml/swallowtail-jig-irish-traditional.mxl",
    "score": "https://vivace-music.org/library/swallowtail-jig-irish-traditional-piano/musicxml/swallowtail-jig-irish-traditional.mxl"
   }
+ ],
+ "lewis-honky-tonk-train-blues": [
+  {
+   "name": "Honky Tonk Train Blues",
+   "midi": "https://bitmidi.com/uploads/58160.mid",
+   "keep_tracks": [
+    5
+   ]
+  }
+ ],
+ "davenport-cow-cow-blues": [
+  {
+   "name": "Cow Cow Blues",
+   "midi": "https://bitmidi.com/uploads/25898.mid",
+   "channels": [
+    2,
+    1
+   ],
+   "upper": [
+    0
+   ]
+  }
+ ],
+ "johnson-carolina-shout": [
+  {
+   "name": "Carolina Shout",
+   "midi": "https://vivace-music.org/library/carolina-shout-james-p-johnson-piano/musicxml/carolina-shout-james-p-johnson.mxl",
+   "score": "https://vivace-music.org/library/carolina-shout-james-p-johnson-piano/musicxml/carolina-shout-james-p-johnson.mxl"
+  }
+ ],
+ "waller-honeysuckle-rose": [
+  {
+   "name": "Honeysuckle Rose",
+   "midi": "https://bitmidi.com/uploads/58147.mid"
+  }
+ ],
+ "handy-beale-street-blues": [
+  {
+   "name": "Beale Street Blues",
+   "midi": "https://bitmidi.com/uploads/64324.mid"
+  }
+ ],
+ "williams-basin-street-blues": [
+  {
+   "name": "Basin Street Blues",
+   "midi": "https://bitmidi.com/uploads/15867.mid"
+  }
+ ],
+ "confrey-kitten-on-the-keys": [
+  {
+   "name": "Kitten on the Keys",
+   "midi": "https://bitmidi.com/uploads/66386.mid"
+  }
+ ],
+ "blake-charleston-rag": [
+  {
+   "name": "Charleston Rag",
+   "midi": "https://bitmidi.com/uploads/23096.mid"
+  }
+ ],
+ "lamb-american-beauty-rag": [
+  {
+   "name": "American Beauty Rag",
+   "midi": "https://bitmidi.com/uploads/6049.mid"
+  }
+ ],
+ "bowman-twelfth-street-rag": [
+  {
+   "name": "Twelfth Street Rag",
+   "midi": "https://vivace-music.org/library/twelfth-street-rag-euday-bowman-piano/musicxml/twelfth-street-rag-euday-bowman.mxl",
+   "score": "https://vivace-music.org/library/twelfth-street-rag-euday-bowman-piano/musicxml/twelfth-street-rag-euday-bowman.mxl"
+  }
+ ],
+ "turpin-harlem-rag": [
+  {
+   "name": "Harlem Rag",
+   "midi": "https://www.mutopiaproject.org/ftp/TurpinT/turpinhar/turpinhar.mid"
+  }
+ ],
+ "turpin-st-louis-rag": [
+  {
+   "name": "St. Louis Rag",
+   "midi": "https://www.mutopiaproject.org/ftp/TurpinT/turpin/turpin.mid"
+  }
+ ],
+ "villoldo-el-choclo": [
+  {
+   "name": "El Choclo",
+   "midi": "https://vivace-music.org/library/el-choclo-angel-villoldo-piano/musicxml/el-choclo-angel-villoldo.mxl",
+   "score": "https://vivace-music.org/library/el-choclo-angel-villoldo-piano/musicxml/el-choclo-angel-villoldo.mxl"
+  }
+ ],
+ "joplin-the-easy-winners": [
+  {
+   "name": "The Easy Winners",
+   "midi": "https://vivace-music.org/library/the-easy-winners-joplin-piano/musicxml/easywinners.mxl",
+   "score": "https://vivace-music.org/library/the-easy-winners-joplin-piano/musicxml/easywinners.mxl"
+  }
+ ],
+ "joplin-elite-syncopations": [
+  {
+   "name": "Elite Syncopations",
+   "midi": "https://vivace-music.org/library/elite-syncopations-rag-joplin-piano/musicxml/elite.mxl",
+   "score": "https://vivace-music.org/library/elite-syncopations-rag-joplin-piano/musicxml/elite.mxl"
+  }
+ ],
+ "joplin-euphonic-sounds": [
+  {
+   "name": "Euphonic Sounds",
+   "midi": "https://vivace-music.org/library/euphonic-sounds-joplin-piano/musicxml/euphonic-sounds-joplin.mxl",
+   "score": "https://vivace-music.org/library/euphonic-sounds-joplin-piano/musicxml/euphonic-sounds-joplin.mxl"
+  }
+ ],
+ "joplin-stoptime-rag": [
+  {
+   "name": "Stoptime Rag",
+   "midi": "https://vivace-music.org/library/stoptime-rag-joplin-piano/musicxml/stoptime.mxl",
+   "score": "https://vivace-music.org/library/stoptime-rag-joplin-piano/musicxml/stoptime.mxl"
+  }
+ ],
+ "joplin-magnetic-rag": [
+  {
+   "name": "Magnetic Rag",
+   "midi": "https://vivace-music.org/library/magnetic-rag-joplin-piano/musicxml/magnetic.mxl",
+   "score": "https://vivace-music.org/library/magnetic-rag-joplin-piano/musicxml/magnetic.mxl"
+  }
  ]
 }

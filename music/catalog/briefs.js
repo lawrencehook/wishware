@@ -1388,4 +1388,78 @@ module.exports = {
         'One of the cornerstones of the traditional Irish session repertoire — a crisp 6/8 double jig in E Dorian whose brisk arpeggiated openings sit effortlessly under both fiddle bow and keyboard.',
         'Swallowtail Jig',
     ],
+
+    // Wave 5 — Boogie-Woogie, Harlem Stride, Blues & Classic Ragtime
+    'lewis-honky-tonk-train-blues': [
+        'First recorded by Meade Lux Lewis for Paramount in 1927, this relentless, locomotive-driven boogie-woogie tour de force pits a pounding left-hand blues ostinato against clashing cross-rhythmic train whistles in the treble.',
+        'Honky Tonk Train Blues',
+    ],
+    'davenport-cow-cow-blues': [
+        'Cow Cow Davenport’s 1928 signature blues — named after the cowcatcher on the front of a train — pairs a chugging eight-to-the-bar left-hand bass with playful barrelhouse riffs.',
+        'Cow Cow Davenport',
+    ],
+    'johnson-carolina-shout': [
+        'Copyrighted in 1921, James P. Johnson’s landmark Harlem stride showpiece became the supreme cutting-contest test piece of New York rent parties; a teenage Duke Ellington learned it by slowing down Johnson’s QRS piano roll.',
+        'Carolina Shout',
+    ],
+    'waller-honeysuckle-rose': [
+        'Composed in 1929 with lyrics by Andy Razaf for the Harlem revue Load of Coal, Fats Waller’s breezy, infectious melody became one of the most improvised-upon standards in jazz history.',
+        'Honeysuckle Rose (song)',
+    ],
+    'handy-beale-street-blues': [
+        'Published in 1916 as an homage to Memphis’s vibrant Black musical avenue, W. C. Handy’s Beale Street Blues marries a crisp ragtime introduction to a rolling twelve-bar blues chorus.',
+        'Beale Street Blues',
+    ],
+    'williams-basin-street-blues': [
+        'Written in 1928 by New Orleans–born pianist Spencer Williams in tribute to the famous Storyville thoroughfare, Basin Street Blues became an early jazz standard through Louis Armstrong’s celebrated recording.',
+        'Basin Street Blues',
+    ],
+    'confrey-kitten-on-the-keys': [
+        'Published in 1921 after Zez Confrey heard his grandmother’s cat walk across the piano, this hyper-athletic novelty rag launched a 1920s craze for sparkling player-piano-style virtuosity.',
+        'Kitten on the Keys',
+    ],
+    'blake-charleston-rag': [
+        'Composed by Eubie Blake around 1899 when he was a teenager in Baltimore and published in 1917, Charleston Rag fuses a rolling left-hand boogie figure with blazing East Coast stride runs.',
+        'Charleston Rag',
+    ],
+    'lamb-american-beauty-rag': [
+        'Published by John Stark in 1913, Joseph Lamb’s most beloved composition blends Missouri ragtime syncopation with lush, Chopin-inflected harmonic turns.',
+        'American Beauty Rag',
+    ],
+    'bowman-twelfth-street-rag': [
+        'Composed in 1914 by Kansas City pianist Euday L. Bowman, Twelfth Street Rag’s unmistakable three-note chromatic triplet figure over a 4/4 pulse became one of the best-selling instrumental hits of the century.',
+        'Twelfth Street Rag',
+    ],
+    'turpin-harlem-rag': [
+        'Published in St. Louis in December 1897, Tom Turpin’s Harlem Rag was the first piano rag ever published by an African-American composer, opening the door for Joplin and the classic ragtime era.',
+        'Harlem Rag',
+    ],
+    'turpin-st-louis-rag': [
+        'Written in 1903 to celebrate the upcoming 1904 St. Louis World’s Fair, Turpin’s brassy, exuberant rag captures the swagger of his legendary Rosebud Cafe.',
+        'Tom Turpin',
+    ],
+    'villoldo-el-choclo': [
+        'Premiered in Buenos Aires around 1903 by Ángel Villoldo, El Choclo (“The Corn Cob”) carried the sharp-edged rhythm of early Argentine tango across Paris, London and New York.',
+        'El Choclo',
+    ],
+    'joplin-the-easy-winners': [
+        'Published in 1901 and reportedly one of Joplin’s own favorites, The Easy Winners opens with a swaggering four-bar fanfare and unfolds in relaxed, sunlit A-flat-major counterpoint.',
+        'The Easy Winners',
+    ],
+    'joplin-elite-syncopations': [
+        'Published in 1902, Elite Syncopations is one of Joplin’s brightest and cleanest two-step rags, balancing crisp rhythmic cross-accents with a buoyant B-flat trio.',
+        'Elite Syncopations',
+    ],
+    'joplin-euphonic-sounds': [
+        'Published in 1909 in New York, Euphonic Sounds breaks free of conventional ragtime marches with unexpected key shifts, stop-time silences and shimmering, modernist harmonies.',
+        'Euphonic Sounds',
+    ],
+    'joplin-stoptime-rag': [
+        'Published in 1910 with explicit instructions in the score to “stamp the heel of one foot heavily upon the floor” on accented beats, Stoptime Rag turns rhythmic silence into pure theater.',
+        'Stoptime Rag',
+    ],
+    'joplin-magnetic-rag': [
+        'Joplin’s final masterpiece published in his lifetime (1914), Magnetic Rag expands ragtime into a sweeping, bittersweet miniature tone poem that swings between B-flat major and brooding G minor.',
+        'Magnetic Rag',
+    ],
 };

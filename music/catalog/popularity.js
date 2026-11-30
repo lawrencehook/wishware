@@ -178,6 +178,16 @@ const TOP_WORKS = [
     'morton-king-porter-stomp:0',                       // King Porter Stomp
     'smith-pinetops-boogie-woogie:0',                   // Pinetop's Boogie Woogie
     'trad-drunken-sailor:0',                            // Drunken Sailor
+    'lewis-honky-tonk-train-blues:0',                   // Honky Tonk Train Blues
+    'johnson-carolina-shout:0',                         // Carolina Shout
+    'waller-honeysuckle-rose:0',                        // Honeysuckle Rose
+    'williams-basin-street-blues:0',                    // Basin Street Blues
+    'bowman-twelfth-street-rag:0',                      // Twelfth Street Rag
+    'confrey-kitten-on-the-keys:0',                     // Kitten on the Keys
+    'villoldo-el-choclo:0',                             // El Choclo
+    'handy-beale-street-blues:0',                       // Beale Street Blues
+    'joplin-magnetic-rag:0',                            // Magnetic Rag
+    'joplin-the-easy-winners:0',                        // The Easy Winners
 ];
 
 // 2025 English Wikipedia annual pageviews per composer (used to order deep-catalog works).
@@ -242,6 +252,18 @@ const COMPOSER_VIEWS = {
     'matos-rodriguez': 48000,
     'james-scott': 42000,
     botsford: 28000,
+    waller: 245000,
+    handy: 165000,
+    'eubie-blake': 115000,
+    'james-p-johnson': 98000,
+    'meade-lux-lewis': 76000,
+    'spencer-williams': 55000,
+    confrey: 49000,
+    'joseph-lamb': 44000,
+    davenport: 41000,
+    turpin: 36000,
+    bowman: 32000,
+    villoldo: 30000,
 };
 
 module.exports = { TOP_WORKS, COMPOSER_VIEWS };
