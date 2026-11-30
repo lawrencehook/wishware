@@ -11,32 +11,48 @@ function open(relative='index.html') {
     return dom;
 }
 test('all generated pages have valid internal routes, assets, and fragment targets', () => {
-    const all = pages(root); assert.equal(all.length,72);
+    const all = pages(root); assert.equal(all.length,75);
+    const fragments = new Map();
+    const linkedFragments = [];
+    const index = open();
     for (const file of all) {
         const dom = new JSDOM(fs.readFileSync(file,'utf8'));
         const doc = dom.window.document;
+        const ids = [...doc.querySelectorAll('[id]')].map(element => element.id);
+        assert.equal(new Set(ids).size, ids.length, file);
+        fragments.set(file, new Set(ids));
         assert.equal(doc.querySelectorAll('h1').length,2); // page and initially hidden search heading
-        for (const node of doc.querySelectorAll('a[href],script[src],link[href]')) {
+        for (const node of doc.querySelectorAll('a[href],script[src],link[href],img[src]')) {
             const href = node.getAttribute('href') || node.getAttribute('src');
             if (/^https?:/.test(href)) continue;
             const [pathname,fragment] = href.split('#');
             const target = pathname ? path.resolve(path.dirname(file),pathname.split('?')[0]) : file;
             assert.ok(fs.existsSync(target),`${file}: missing ${href}`);
             if (fragment && target === file) assert.ok(doc.getElementById(fragment),`${file}: missing #${fragment}`);
+            if (fragment && target !== file) linkedFragments.push({ file, target, fragment });
         }
         if (file.split(path.sep).length === root.split(path.sep).length+3) {
-            for (const id of ['definitions','theorems','applications','exercises']) assert.ok(doc.getElementById(id));
+            for (const id of ['definitions','theorems','applications','assumptions','exercises']) assert.ok(doc.getElementById(id));
             assert.ok(doc.querySelectorAll('.exercise').length>=2);
             assert.equal(doc.querySelectorAll('.solution[open]').length,0);
             assert.equal(doc.querySelectorAll('.tree a[aria-current="page"]').length,1);
         }
         dom.window.close();
     }
+    for (const {file, target, fragment} of linkedFragments) {
+        if (fragments.has(target)) assert.ok(fragments.get(target).has(fragment), `${file}: missing ${target}#${fragment}`);
+    }
+    for (const topic of index.window.MATH_INDEX) {
+        for (const {fragment} of topic.passages) {
+            assert.ok(fragments.get(path.join(root, topic.url)).has(fragment), `${topic.url}#${fragment}`);
+        }
+    }
+    index.window.close();
 });
 test('search finds theorem text, safely handles markup, and recovers from no results', () => {
     const dom=open(), doc=dom.window.document, input=doc.getElementById('topic-search');
     const search=q=>{ input.value=q;input.dispatchEvent(new dom.window.Event('input')); };
-    search('Maschke'); assert.match(doc.querySelector('.search-excerpt').textContent,/Maschke/); assert.ok(doc.querySelector('#result-list a').href.endsWith('/representations/basics/index.html'));
+    search('Maschke'); assert.match(doc.querySelector('.search-excerpt').textContent,/Maschke/); assert.ok(doc.querySelector('#result-list a').href.endsWith('/representations/basics/index.html#theorems-maschke-theorem'));
     assert.equal(doc.getElementById('page-content').hidden,true);
     search('<img src=x onerror=alert(1)>'); assert.equal(doc.querySelectorAll('#result-list img').length,0);
     assert.match(doc.getElementById('search-status').textContent,/0 sheets/);
@@ -59,9 +75,9 @@ test('new branches are indexed by their definitions and named theorems', () => {
     const dom=open(), doc=dom.window.document, input=doc.getElementById('topic-search');
     for (const [query, target] of [['Dijkstra','algorithms/graphs'],['NAND','computer-science/logic-circuits'],['Cook–Levin','computation/complexity'],['dominated convergence','measure-theory/convergence'],['Yoneda','category-theory/functors'],['Reidemeister','knots-braids/knots'],['van Kampen','topology/coverings'],['Cauchy sequence','real-analysis/completeness'],['residue','complex-analysis/residues']]) {
         input.value=query; input.dispatchEvent(new dom.window.Event('input'));
-        assert.ok([...doc.querySelectorAll('#result-list a')].some(a=>a.href.endsWith('/'+target+'/index.html')), query);
+        assert.ok([...doc.querySelectorAll('#result-list a')].some(a=>a.pathname.endsWith('/'+target+'/index.html')), query);
     }
-    assert.equal(dom.window.MATH_INDEX.length,54);
+    assert.equal(dom.window.MATH_INDEX.length,57);
     dom.window.close();
 });
 
@@ -69,5 +85,64 @@ test('prerequisite backlinks connect analysis to prediction', () => {
     const dom=open('measure-theory/integration/index.html');
     const section=[...dom.window.document.querySelectorAll('.connections')].find(s=>s.querySelector('h2').textContent==='Build on this');
     assert.ok([...section.querySelectorAll('a')].some(a=>a.href.endsWith('/probability/conditional-expectation/index.html')));
+    dom.window.close();
+});
+
+test('worked examples are deep-linkable and indexed, and optional on other sheets', () => {
+    const dom = open('statistics/regression/index.html');
+    const doc = dom.window.document;
+    assert.ok(doc.querySelector('.section-nav a[href="#worked-example"]'));
+    assert.match(doc.querySelector('#worked-example h3').textContent, /nonzero residuals/);
+    assert.ok(doc.querySelectorAll('#worked-example ol li').length >= 2);
+    const input = doc.getElementById('topic-search');
+    input.value = 'centered cross-product sum';
+    input.dispatchEvent(new dom.window.Event('input'));
+    assert.match(doc.querySelector('.search-excerpt').textContent, /centered cross-product sum/);
+    doc.querySelector('#result-list a').click();
+    assert.equal(doc.getElementById('page-content').hidden, false);
+    assert.equal(dom.window.location.hash, '#worked-example');
+    assert.equal(doc.activeElement.id, 'worked-example');
+    dom.window.close();
+
+    const other = open('algebra/polynomials/index.html');
+    assert.equal(other.window.document.querySelector('.section-nav a[href="#worked-example"]'), null);
+    other.window.close();
+});
+
+test('Lean sheets present the exact downloadable source and lead into induction', () => {
+    for (const slug of ['lean-proofs', 'lean-quantifiers', 'lean-induction']) {
+        const dom = open(`foundations/${slug}/index.html`);
+        const doc = dom.window.document;
+        const source = fs.readFileSync(path.join(root, 'examples', slug + '.lean'), 'utf8').trimEnd();
+        assert.equal(doc.querySelector('#worked-example code').textContent, source.replace(/\r\n/g, '\n'));
+        assert.ok(doc.querySelector('#worked-example a[download]').href.endsWith('/examples/' + slug + '.lean'));
+        assert.ok(doc.querySelector('.tree a[href$="lean-induction/index.html"]'));
+        dom.window.close();
+    }
+});
+
+test('comparison tables name the dimensions and reading paths link to practice', () => {
+    const dom = open('measure-theory/convergence/index.html');
+    const doc = dom.window.document;
+    assert.ok(doc.querySelector('.section-nav a[href="#compare"]'));
+    assert.deepEqual([...doc.querySelectorAll('#compare th[scope="col"]')].map(th => th.textContent),
+        ['Result', 'What to check', 'What you get']);
+    dom.window.close();
+
+    const home = open();
+    assert.equal(home.window.document.querySelectorAll('.path-practice').length, 11);
+    home.window.close();
+});
+
+test('equations use native MathML and figures have captions and alt text', () => {
+    const dom = open('statistics/regression/index.html');
+    const doc = dom.window.document;
+    assert.equal(doc.querySelectorAll('.topic-intro math[display="block"]').length, 2);
+    assert.equal(doc.querySelectorAll('#worked-example math[display="block"]').length, 2);
+    assert.ok(doc.querySelector('#worked-example math mfrac'));
+    assert.ok(doc.querySelector('.section-nav a[href="#figure"]'));
+    const figure = doc.querySelector('figure#figure');
+    assert.match(figure.querySelector('figcaption').textContent, /vertical differences/);
+    assert.equal(figure.querySelectorAll('img[alt]:not([alt=""])').length, 2);
     dom.window.close();
 });
