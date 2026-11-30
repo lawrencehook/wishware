@@ -496,4 +496,18 @@ module.exports = {
     'puccini-o-mio-babbino-caro': 1918,
     'puccini-nessun-dorma': 1924,
     'gershwin-rhapsody-in-blue': 1924,
+
+    // Wave 4 — Early Jazz, Ragtime, Boogie-Woogie, Tango & Traditional Folk
+    'botsford-black-and-white-rag': 1908,
+    'scott-frog-legs-rag': 1906,
+    'morton-king-porter-stomp': 1924,
+    'morton-black-bottom-stomp': 1926,
+    'matos-rodriguez-la-cumparsita': 1916,
+    'smith-pinetops-boogie-woogie': 1928,
+    'trad-greensleeves': 1580,
+    'trad-drunken-sailor': 1839,
+    'trad-santa-lucia': 1849,
+    'trad-danny-boy': 1855,
+    'trad-kalinka': 1860,
+    'trad-funiculi-funicula': 1880,
 };

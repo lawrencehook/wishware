@@ -5,19 +5,21 @@
     const { composers, pieces } = MUSIC_ATLAS;
     const TOTAL = pieces.length;
 
-    const ERAS = ['Baroque', 'Classical', 'Romantic', 'Late Romantic & Modern'];
+    const ERAS = ['Baroque', 'Classical', 'Romantic', 'Late Romantic & Modern', 'Folk & Traditional'];
     const ERA_COLORS = {
         light: {
             'Baroque': '#a87212',
             'Classical': '#1a7a6c',
             'Romantic': '#a83854',
             'Late Romantic & Modern': '#355aa3',
+            'Folk & Traditional': '#4c7a34',
         },
         dark: {
             'Baroque': '#e6bd64',
             'Classical': '#5cc4b3',
             'Romantic': '#e87a96',
             'Late Romantic & Modern': '#7ca6f2',
+            'Folk & Traditional': '#8bc96b',
         },
     };
 
@@ -75,7 +77,7 @@
             id: 'age',
             label: 'Composer’s age when written',
             short: 'Age',
-            get: (p) => (p[11] != null ? p[11] - composers[p[0]].birth : null),
+            get: (p) => (p[11] != null && composers[p[0]].birth != null ? p[11] - composers[p[0]].birth : null),
             fmt: (v) => Math.round(v) + ' yrs',
             tick: (v) => Math.round(v) + 'y',
             nullable: true,
@@ -93,10 +95,11 @@
             id: 'birth',
             label: 'Composer birth year',
             short: 'Birth year',
-            get: (p) => composers[p[0]].birth,
+            get: (p) => composers[p[0]].birth ?? null,
             fmt: (v) => String(Math.round(v)),
             tick: (v) => String(Math.round(v)),
             discrete: true,
+            nullable: true,
         },
     ];
     const metricById = Object.fromEntries(METRICS.map((m) => [m.id, m]));
@@ -397,8 +400,9 @@
     // -------------------------------------------------------------------------
     // Section 1: Composer Lifespan Timeline
     // -------------------------------------------------------------------------
-    const MIN_BIRTH = Math.min(...composers.map((c) => c.birth));
-    const MAX_DEATH = Math.max(...composers.map((c) => c.death));
+    const timelineRows = composers.map((c, idx) => ({ c, idx })).filter((r) => r.c.birth != null && r.c.death != null);
+    const MIN_BIRTH = Math.min(...timelineRows.map((r) => r.c.birth));
+    const MAX_DEATH = Math.max(...timelineRows.map((r) => r.c.death));
     const TL_MIN = Math.floor((MIN_BIRTH - 6) / 10) * 10;
     const TL_MAX = Math.ceil((MAX_DEATH + 6) / 10) * 10;
     const TL_ROW_H = 21;
@@ -409,7 +413,7 @@
 
     function timelineLayout() {
         const w = timelineCanvas.clientWidth || 800;
-        const h = TL_TOP + composers.length * TL_ROW_H + TL_BOTTOM;
+        const h = TL_TOP + timelineRows.length * TL_ROW_H + TL_BOTTOM;
         const padL = w < 560 ? 96 : TL_PAD_L;
         const padR = w < 560 ? 32 : TL_PAD_R;
         const plotW = Math.max(120, w - padL - padR);
@@ -428,7 +432,7 @@
         const y = state.hoverYear;
         readoutYearEl.textContent = String(y);
         const alive = [];
-        for (const c of composers) {
+        for (const { c } of timelineRows) {
             if (y >= c.birth && y <= c.death) {
                 alive.push(`${c.short} (${y - c.birth})`);
             }
@@ -486,9 +490,9 @@
         }
 
         // Composer bars
-        for (let i = 0; i < composers.length; i++) {
-            const c = composers[i];
-            const rowY = TL_TOP + i * TL_ROW_H;
+        for (let row = 0; row < timelineRows.length; row++) {
+            const { c, idx: i } = timelineRows[row];
+            const rowY = TL_TOP + row * TL_ROW_H;
             const barY = rowY + 4;
             const barH = TL_ROW_H - 8;
             const x1 = yearToX(c.birth, layout);
@@ -574,7 +578,7 @@
         const y = ev.clientY - rect.top;
         const layout = timelineLayout();
         const row = Math.floor((y - TL_TOP) / TL_ROW_H);
-        const composerIndex = row >= 0 && row < composers.length ? row : null;
+        const composerIndex = row >= 0 && row < timelineRows.length ? timelineRows[row].idx : null;
         const year = x >= layout.padL - 8 && x <= layout.padL + layout.plotW + 8 ? xToYear(x, layout) : null;
         return { composerIndex, year };
     }
@@ -1032,7 +1036,9 @@
         }
 
         inspComposerEl.href = 'composer.html?c=' + comp.id;
-        const yearStr = p[11] != null ? ` · ${p[11]} (age ${p[11] - comp.birth})` : ` (${comp.birth}–${comp.death})`;
+        const yearStr = p[11] != null
+            ? (comp.birth != null ? ` · ${p[11]} (age ${p[11] - comp.birth})` : ` · ${p[11]}`)
+            : (comp.birth != null ? ` (${comp.birth}–${comp.death})` : '');
         inspComposerEl.textContent = comp.name + yearStr;
         inspComposerEl.title = comp.name + yearStr;
         inspTitleEl.textContent = p[1];

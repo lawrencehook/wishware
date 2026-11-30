@@ -170,6 +170,14 @@ const TOP_WORKS = [
     'haydn-emperor-hymn:0',                             // Emperor's Hymn
     'rameau-tambourin:0',                               // Tambourin
     'joplin-solace:0',                                  // Solace (A Mexican Serenade)
+    'trad-greensleeves:0',                              // Greensleeves
+    'trad-danny-boy:0',                                 // Danny Boy (Londonderry Air)
+    'matos-rodriguez-la-cumparsita:0',                  // La Cumparsita
+    'trad-kalinka:0',                                   // Kalinka
+    'trad-funiculi-funicula:0',                         // Funiculì, Funiculà
+    'morton-king-porter-stomp:0',                       // King Porter Stomp
+    'smith-pinetops-boogie-woogie:0',                   // Pinetop's Boogie Woogie
+    'trad-drunken-sailor:0',                            // Drunken Sailor
 ];
 
 // 2025 English Wikipedia annual pageviews per composer (used to order deep-catalog works).
@@ -228,6 +236,12 @@ const COMPOSER_VIEWS = {
     chaminade: 30943,
     macdowell: 19737,
     gonzaga: 10881,
+    morton: 185000,
+    traditional: 140000,
+    'pinetop-smith': 52000,
+    'matos-rodriguez': 48000,
+    'james-scott': 42000,
+    botsford: 28000,
 };
 
 module.exports = { TOP_WORKS, COMPOSER_VIEWS };

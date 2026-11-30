@@ -5375,5 +5375,103 @@
    "name": "Hands Across the Sea",
    "midi": "https://vivace-music.org/library/hands-across-the-sea-sousa-piano/musicxml/hands-sea.mxl"
   }
+ ],
+ "botsford-black-and-white-rag": [
+  {
+   "name": "Black and White Rag",
+   "midi": "https://vivace-music.org/library/black-and-white-rag-george-botsford-piano/musicxml/black-and-white-rag-george-botsford.mxl",
+   "score": "https://vivace-music.org/library/black-and-white-rag-george-botsford-piano/musicxml/black-and-white-rag-george-botsford.mxl"
+  }
+ ],
+ "scott-frog-legs-rag": [
+  {
+   "name": "Frog Legs Rag",
+   "midi": "https://vivace-music.org/library/frog-legs-rag-james-scott-piano/musicxml/frog-legs-rag-james-scott.mxl",
+   "score": "https://vivace-music.org/library/frog-legs-rag-james-scott-piano/musicxml/frog-legs-rag-james-scott.mxl"
+  }
+ ],
+ "morton-king-porter-stomp": [
+  {
+   "name": "King Porter Stomp",
+   "midi": "https://vivace-music.org/library/king-porter-stomp-jelly-roll-morton-piano/musicxml/king-porter-stomp-jelly-roll-morton.mxl",
+   "score": "https://vivace-music.org/library/king-porter-stomp-jelly-roll-morton-piano/musicxml/king-porter-stomp-jelly-roll-morton.mxl"
+  }
+ ],
+ "morton-black-bottom-stomp": [
+  {
+   "name": "Black Bottom Stomp",
+   "midi": "https://vivace-music.org/library/black-bottom-stomp-jelly-roll-morton-piano/musicxml/black-bottom-stomp-jelly-roll-morton.mxl",
+   "score": "https://vivace-music.org/library/black-bottom-stomp-jelly-roll-morton-piano/musicxml/black-bottom-stomp-jelly-roll-morton.mxl"
+  }
+ ],
+ "matos-rodriguez-la-cumparsita": [
+  {
+   "name": "La Cumparsita",
+   "midi": "https://vivace-music.org/library/la-cumparsita-tango-gerardo-matos-rodriguez-piano/musicxml/la-cumparsita-tango-gerardo-matos-rodriguez.mxl",
+   "score": "https://vivace-music.org/library/la-cumparsita-tango-gerardo-matos-rodriguez-piano/musicxml/la-cumparsita-tango-gerardo-matos-rodriguez.mxl"
+  }
+ ],
+ "smith-pinetops-boogie-woogie": [
+  {
+   "name": "Pinetop’s Boogie Woogie",
+   "midi": "https://vivace-music.org/library/pinetop-s-boogie-woogie-pinetop-smith-piano/musicxml/pinetop-s-boogie-woogie-pinetop-smith.mxl",
+   "score": "https://vivace-music.org/library/pinetop-s-boogie-woogie-pinetop-smith-piano/musicxml/pinetop-s-boogie-woogie-pinetop-smith.mxl"
+  }
+ ],
+ "trad-greensleeves": [
+  {
+   "name": "Greensleeves",
+   "midi": "https://vivace-music.org/library/greensleeves-easy-piano/musicxml/greensleeves.mxl",
+   "score": "https://vivace-music.org/library/greensleeves-easy-piano/musicxml/greensleeves.mxl"
+  }
+ ],
+ "trad-drunken-sailor": [
+  {
+   "name": "Drunken Sailor",
+   "midi": "https://vivace-music.org/library/drunken-sailor-sea-shanty-easy-piano/musicxml/drunken-sailor-sea-shanty.mxl",
+   "score": "https://vivace-music.org/library/drunken-sailor-sea-shanty-easy-piano/musicxml/drunken-sailor-sea-shanty.mxl"
+  }
+ ],
+ "trad-santa-lucia": [
+  {
+   "name": "Santa Lucia",
+   "midi": "https://vivace-music.org/library/santa-lucia-teodoro-cottrau-piano/musicxml/santa-lucia-teodoro-cottrau.mxl",
+   "score": "https://vivace-music.org/library/santa-lucia-teodoro-cottrau-piano/musicxml/santa-lucia-teodoro-cottrau.mxl"
+  }
+ ],
+ "trad-danny-boy": [
+  {
+   "name": "Danny Boy (Londonderry Air)",
+   "midi": "https://vivace-music.org/library/danny-boy-londonderry-air-piano/musicxml/danny-boy-londonderry-air.mxl",
+   "score": "https://vivace-music.org/library/danny-boy-londonderry-air-piano/musicxml/danny-boy-londonderry-air.mxl"
+  }
+ ],
+ "trad-kalinka": [
+  {
+   "name": "Kalinka",
+   "midi": "https://vivace-music.org/library/kalinka-russian-folk-song-piano/musicxml/kalinka-russian-folk-song.mxl",
+   "score": "https://vivace-music.org/library/kalinka-russian-folk-song-piano/musicxml/kalinka-russian-folk-song.mxl"
+  }
+ ],
+ "trad-funiculi-funicula": [
+  {
+   "name": "Funiculì, Funiculà",
+   "midi": "https://vivace-music.org/library/funiculi-funicula-denza-easy-piano/musicxml/funiculi-funicula-denza.mxl",
+   "score": "https://vivace-music.org/library/funiculi-funicula-denza-easy-piano/musicxml/funiculi-funicula-denza.mxl"
+  }
+ ],
+ "trad-king-of-the-fairies": [
+  {
+   "name": "King of the Fairies",
+   "midi": "https://vivace-music.org/library/king-of-the-fairies-irish-traditional-piano/musicxml/king-of-the-fairies-irish-traditional.mxl",
+   "score": "https://vivace-music.org/library/king-of-the-fairies-irish-traditional-piano/musicxml/king-of-the-fairies-irish-traditional.mxl"
+  }
+ ],
+ "trad-swallowtail-jig": [
+  {
+   "name": "Swallowtail Jig",
+   "midi": "https://vivace-music.org/library/swallowtail-jig-irish-traditional-piano/musicxml/swallowtail-jig-irish-traditional.mxl",
+   "score": "https://vivace-music.org/library/swallowtail-jig-irish-traditional-piano/musicxml/swallowtail-jig-irish-traditional.mxl"
+  }
  ]
 }
