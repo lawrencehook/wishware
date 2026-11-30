@@ -11,7 +11,7 @@ function open(relative='index.html') {
     return dom;
 }
 test('all generated pages have valid internal routes, assets, and fragment targets', () => {
-    const all = pages(root); assert.equal(all.length,75);
+    const all = pages(root); assert.equal(all.length,79);
     const fragments = new Map();
     const linkedFragments = [];
     const index = open();
@@ -77,7 +77,7 @@ test('new branches are indexed by their definitions and named theorems', () => {
         input.value=query; input.dispatchEvent(new dom.window.Event('input'));
         assert.ok([...doc.querySelectorAll('#result-list a')].some(a=>a.pathname.endsWith('/'+target+'/index.html')), query);
     }
-    assert.equal(dom.window.MATH_INDEX.length,57);
+    assert.equal(dom.window.MATH_INDEX.length,61);
     dom.window.close();
 });
 
@@ -110,7 +110,7 @@ test('worked examples are deep-linkable and indexed, and optional on other sheet
 });
 
 test('Lean sheets present the exact downloadable source and lead into induction', () => {
-    for (const slug of ['lean-proofs', 'lean-quantifiers', 'lean-induction']) {
+    for (const slug of ['lean-proofs', 'lean-quantifiers', 'lean-induction', 'lean-sets']) {
         const dom = open(`foundations/${slug}/index.html`);
         const doc = dom.window.document;
         const source = fs.readFileSync(path.join(root, 'examples', slug + '.lean'), 'utf8').trimEnd();
@@ -130,7 +130,7 @@ test('comparison tables name the dimensions and reading paths link to practice',
     dom.window.close();
 
     const home = open();
-    assert.equal(home.window.document.querySelectorAll('.path-practice').length, 11);
+    assert.equal(home.window.document.querySelectorAll('.path-practice').length, 18);
     home.window.close();
 });
 
@@ -144,5 +144,26 @@ test('equations use native MathML and figures have captions and alt text', () =>
     const figure = doc.querySelector('figure#figure');
     assert.match(figure.querySelector('figcaption').textContent, /vertical differences/);
     assert.equal(figure.querySelectorAll('img[alt]:not([alt=""])').length, 2);
+    dom.window.close();
+});
+
+test('opening examples and notation lead into the formal sheet', () => {
+    const dom = open('probability/conditional-expectation/index.html');
+    const doc = dom.window.document;
+    const opening = doc.querySelector('.topic-intro #opening-example');
+    const notation = doc.querySelector('details.notation');
+    assert.match(opening.textContent, /Predict a roll/);
+    assert.match(notation.textContent, /conditioning on σ\(Y\)/);
+    assert.ok(opening.compareDocumentPosition(doc.querySelector('.topic-intro math')) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
+    assert.match(doc.querySelector('#exercise-3').textContent, /Cumulative/);
+    dom.window.close();
+});
+
+test('working with Mathlib pairs the membership argument with its Lean proof', () => {
+    const dom = open('foundations/lean-sets/index.html');
+    const doc = dom.window.document;
+    const sideBySide = doc.querySelector('#worked-example .parallel-proof');
+    assert.match(sideBySide.querySelector('ol').textContent, /arbitrary input/);
+    assert.match(sideBySide.querySelector('code').textContent, /import Mathlib\.Data\.Set\.Image/);
     dom.window.close();
 });

@@ -8,7 +8,10 @@ import unicodedata
 from pathlib import Path
 from content import EXAMPLES, FIELDS, SOURCES, TOPICS
 from equations import DISPLAY_LATEX, FORMULA_NOTES, WORKED_LATEX, equation_digest
-from guidance import COMPARISONS, FIGURES, LEAN_EXAMPLES, LEAN_READING, PATH_PRACTICE, PROOF_SKETCHES
+from guidance import (
+    COMPARISONS, FIGURES, LEAN_EXAMPLES, NOTATION, OPENING_EXAMPLES, PAPER_PROOFS,
+    PATH_ENTRY_HINTS, PATH_PRACTICE, PROOF_SKETCHES, TOPIC_READING,
+)
 ROOT = Path(__file__).resolve().parent
 LOOKUP = {f"{t['field']}/{t['slug']}": t for t in TOPICS}
 e = html.escape
@@ -80,6 +83,11 @@ def worked_example(key, base):
             f'<p class="example-actions"><a href="https://live.lean-lang.org/">Open Lean playground ↗</a>'
             f'<a href="{base}examples/{e(filename, quote=True)}" download>Download {e(filename)}</a></p>'
         )
+        if key in PAPER_PROOFS:
+            code = (
+                '<div class="parallel-proof"><div><h4>Paper proof</h4>'
+                f'{ordered_steps(PAPER_PROOFS[key])}</div><div><h4>Lean proof</h4>{code}</div></div>'
+            )
     else:
         title, steps = EXAMPLES[key]
     equations = math_display(MATHML['worked'][key], 'Worked equations') if key in WORKED_LATEX else ''
@@ -134,10 +142,18 @@ def topic_body(t, base):
     later_example = example_link if key in EXAMPLES else ''
     compare_link = '<a href="#compare">Compare</a>' if key in COMPARISONS else ''
     figure_link = '<a href="#figure">Figure</a>' if key in FIGURES else ''
+    opening = ''
+    if key in OPENING_EXAMPLES:
+        title, text = OPENING_EXAMPLES[key]
+        opening = f'<section class="opening-example" id="opening-example" tabindex="-1"><h2>{e(title)}</h2><p>{e(text)}</p></section>'
+    notation = ''
+    if key in NOTATION:
+        terms = ''.join(f'<div><dt>{e(symbol)}</dt><dd>{e(meaning)}</dd></div>' for symbol, meaning in NOTATION[key])
+        notation = f'<details class="notation"><summary>Notation used on this sheet</summary><dl>{terms}</dl></details>'
     body = f'''<article class="topic-sheet">
 <header class="topic-header"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{base}index.html">Notes</a><span aria-hidden="true">/</span><a href="{base}{field}/index.html">{e(FIELDS[field][0])}</a></nav>
 <div class="page-heading"><h1>{e(t['title'])}</h1><p class="lead">{e(t['summary'])}</p></div></header>
-<div class="topic-reading"><div class="topic-intro"><p class="prerequisites"><strong>Prerequisites</strong> {prereq}</p>{formula}</div>
+<div class="topic-reading"><div class="topic-intro">{opening}<p class="prerequisites"><strong>Prerequisites</strong> {prereq}</p>{formula}{notation}</div>
 <nav class="section-nav" aria-label="On this page"><p class="section-nav-title" aria-hidden="true">On this page</p>{early_example}<a href="#definitions">Definitions</a>{compare_link}<a href="#theorems">Theorems</a>{later_example}{figure_link}<a href="#applications">Applications</a><a href="#assumptions">Assumptions</a><a href="#exercises">Exercises <span>{len(t["exercises"])}</span></a></nav>
 <div class="sheet-sections">'''
     if early_example:
@@ -166,7 +182,7 @@ def topic_body(t, base):
     dependents = [k for k, other in LOOKUP.items() if key in other['prerequisites']]
     if dependents:
         body += '<section class="connections"><h2>Build on this</h2><p>These sheets use this topic as a prerequisite.</p><div>' + ''.join(link(k, base) for k in dependents) + '</div></section>'
-    sources = LEAN_READING.get(key, SOURCES[field])
+    sources = TOPIC_READING.get(key, SOURCES[field])
     body += '<section class="reading"><h2>Further reading</h2><ul>' + ''.join(f'<li><a href="{e(url,quote=True)}">{e(name)} ↗</a></li>' for name, url in sources) + '</ul></section>'
     same = [f"{v['field']}/{v['slug']}" for v in TOPICS if v['field'] == field]; index = same.index(key)
     body += '<nav class="page-turn" aria-label="Adjacent sheets">'
@@ -176,6 +192,7 @@ def topic_body(t, base):
 
 def reading_path(title, keys, base):
     practice = PATH_PRACTICE.get(title, {})
+    entry = f'<p class="path-entry">{e(PATH_ENTRY_HINTS[title])}</p>' if title in PATH_ENTRY_HINTS else ''
     rows = []
     for key in keys:
         step = link(key, base)
@@ -184,7 +201,7 @@ def reading_path(title, keys, base):
             assert 1 <= exercise <= len(LOOKUP[key]['exercises']), f'Missing exercise {exercise}: {key}'
             step += f'<a class="path-practice" href="{base}{key}/index.html#exercise-{exercise}">{e(prompt)}</a>'
         rows.append(f'<li>{step}</li>')
-    return f'<div class="reading-path"><h3>{e(title)}</h3><ol>{"".join(rows)}</ol></div>'
+    return f'<div class="reading-path"><h3>{e(title)}</h3>{entry}<ol>{"".join(rows)}</ol></div>'
 
 def index_body(field=None, base=''):
     heading = FIELDS[field][0] if field else 'Mathematics & computer science notes'
@@ -214,14 +231,16 @@ def index_body(field=None, base=''):
     if not field:
         body += '<section class="paths" id="reading-paths"><h2>Reading paths</h2><div class="path-list">'
         for title, keys in [
-            ('From informal proofs to Lean', ['foundations/proof', 'foundations/lean-proofs', 'foundations/lean-quantifiers', 'foundations/lean-induction']),
+            ('From informal proofs to Lean', ['foundations/proof', 'foundations/lean-proofs', 'foundations/lean-quantifiers', 'foundations/lean-induction', 'foundations/lean-sets']),
             ('From symmetry to matrices', ['groups/basics', 'groups/actions', 'representations/basics', 'representations/characters']),
             ('From randomness to inference', ['probability/conditioning', 'probability/random-variables', 'probability/limits', 'statistics/inference']),
             ('From geometry to fitting data', ['linear-algebra/spaces-maps', 'linear-algebra/orthogonality', 'statistics/regression']),
+            ('From exact systems to stable computation', ['linear-algebra/linear-systems', 'linear-algebra/conditioning', 'calculus/optimization']),
             ('From programs to computational limits', ['computer-science/correctness', 'algorithms/asymptotics', 'computation/computability', 'computation/undecidability', 'computation/complexity']),
             ('From limits to integration', ['real-analysis/completeness', 'real-analysis/function-series', 'measure-theory/integration', 'measure-theory/convergence']),
             ('From loops to structure', ['topology/spaces', 'topology/fundamental-group', 'knots-braids/braids', 'category-theory/functors']),
             ('From integration to prediction', ['measure-theory/integration', 'probability/conditional-expectation', 'statistics/regression']),
+            ('From conditional probability to prediction', ['probability/conditioning', 'probability/random-variables', 'probability/conditional-expectation']),
             ('From derivatives to residues', ['complex-analysis/holomorphic', 'complex-analysis/contours', 'complex-analysis/residues']),
         ]:
             body += reading_path(title, keys, base)
@@ -235,6 +254,9 @@ def build():
     assert generated['display'].keys() == DISPLAY_LATEX.keys() <= LOOKUP.keys(), 'Invalid display equation keys'
     assert generated['worked'].keys() == WORKED_LATEX.keys() <= EXAMPLES.keys(), 'Invalid worked equation keys'
     MATHML.update(generated)
+    assert OPENING_EXAMPLES.keys() <= LOOKUP.keys(), 'Invalid opening example keys'
+    assert NOTATION.keys() <= LOOKUP.keys(), 'Invalid notation keys'
+    assert PAPER_PROOFS.keys() <= LEAN_EXAMPLES.keys(), 'Paper proofs need a matching Lean example'
     for key, (name, _, _, _) in FIGURES.items():
         assert key in LOOKUP and all((ROOT/'figures'/f'{name}-{theme}.png').is_file() for theme in ('light', 'dark')), f'Missing figure: {key}'
     for key, (title, headings, rows) in COMPARISONS.items():
@@ -266,6 +288,9 @@ def build():
         if key in EXAMPLES or key in LEAN_EXAMPLES:
             title, steps = EXAMPLES[key] if key in EXAMPLES else LEAN_EXAMPLES[key][1:]
             passages.extend(dict(fragment='worked-example', text=value) for value in [title, *steps])
+        if key in OPENING_EXAMPLES:
+            title, opening = OPENING_EXAMPLES[key]
+            passages.append(dict(fragment='opening-example', name=title, text=f'{title} — {opening}'))
         text = [topic['formula'], *[p['text'] for p in passages], *topic['pitfalls']]
         text.extend(value for exercise in topic['exercises'] for value in exercise)
         data.append(dict(title=topic['title'], field=FIELDS[topic['field']][0],
