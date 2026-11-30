@@ -114,9 +114,12 @@ def convert(entry, work):
         entry = {**found, **entry}
     midi = mido.MidiFile(file=io.BytesIO(data))
     tpq = midi.ticks_per_beat
+    keep_tracks = set(entry['keep_tracks']) if entry.get('keep_tracks') is not None else None
+    keep_channels = entry.get('channels')
     tempos, meters, keys, tracks = [], [], [], []
-    for track in midi.tracks:
+    for ti, track in enumerate(midi.tracks):
         tick, sounding, notes, name = 0, {}, [], ''
+        by_ch = {}
         for message in track:
             tick += message.time
             if message.type == 'set_tempo':
@@ -128,14 +131,25 @@ def convert(entry, work):
             elif message.type == 'track_name' and not name:
                 name = message.name
             elif message.type in ('note_on', 'note_off'):
+                if keep_tracks is not None and ti not in keep_tracks:
+                    continue
+                if keep_channels is not None and message.channel not in keep_channels:
+                    continue
                 key = (message.channel, message.note)
                 if message.type == 'note_on' and message.velocity:
                     sounding.setdefault(key, []).append((tick, message.velocity))
                 elif sounding.get(key):
                     start, velocity = sounding[key].pop(0)
                     if tick > start:
-                        notes.append((start, message.note, tick - start, velocity))
-        if notes:
+                        if keep_channels is not None and len(keep_channels) > 1:
+                            by_ch.setdefault(message.channel, []).append((start, message.note, tick - start, velocity))
+                        else:
+                            notes.append((start, message.note, tick - start, velocity))
+        if by_ch:
+            for ch in keep_channels:
+                if by_ch.get(ch):
+                    tracks.append((f'{name or "ch"}{ch}', by_ch[ch]))
+        elif notes:
             tracks.append((name, notes))
 
     retempo = {float(beat): 60e6 / bpm for beat, bpm in entry.get('tempo', {}).items()}

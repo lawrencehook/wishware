@@ -35,7 +35,7 @@ Four dedicated non-Western collections ship in this folder and are linked from [
 
 ## Composer list
 
-The composers to showcase, in the order they were added. The list favors keyboard music and select chamber, string, opera, orchestral, ragtime, early jazz, tango, and traditional folk works that the player handles cleanly. Counts are as of 2026-11-30 (59 composers + Traditional & Folk, 1,039 playable works, 491 synced engraved editions).
+The composers to showcase, in the order they were added. The list favors keyboard music and select chamber, string, opera, orchestral, ragtime, early jazz, stride, boogie-woogie, blues, tango, and traditional folk works that the player handles cleanly. Counts are as of 2026-11-30 (71 composers + Traditional & Folk, 1,057 playable works, 501 synced engraved editions).
 
 To add a composer: `tools/survey.py` lists what each sandbox folder holds, `tools/sources.py` writes `catalog/sources/<id>.json` from the credits and recordings on the sandbox pages, you write `catalog/<id>.js` and add the id to `catalog.js`, `tools/migrate.py` moves the note data to `pieces/` and retires the sandbox pages, then run `engrave.py` and `build.js`. Run the tools from the repo root.
 

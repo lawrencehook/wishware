@@ -2,6 +2,7 @@
 module.exports = {
     name: "Jelly Roll Morton",
     years: "1890–1941",
+    era: "Jazz, Ragtime & Blues",
     about: "Ferdinand Joseph LaMothe — known as Jelly Roll Morton (1890–1941) — was a New Orleans pianist, bandleader and jazz’s first great composer and arranger. Bridging ragtime, blues, French quadrilles and what he called the “Spanish tinge,” his published piano stomps and Red Hot Peppers recordings laid the architectural blueprint for both small-group jazz and the swing era.",
     wikipedia: "https://en.wikipedia.org/wiki/Jelly_Roll_Morton",
     sources: require('./sources/morton.json'),

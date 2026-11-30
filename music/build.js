@@ -257,6 +257,11 @@ const SHORT_NAMES = {
     'james-scott': 'James Scott',
     'matos-rodriguez': 'Matos Rodríguez',
     'pinetop-smith': 'Pinetop Smith',
+    'james-p-johnson': 'J. P. Johnson',
+    'meade-lux-lewis': 'M. Lux Lewis',
+    'eubie-blake': 'Eubie Blake',
+    'joseph-lamb': 'Joseph Lamb',
+    'spencer-williams': 'S. Williams',
     traditional: 'Traditional',
 };
 const atlasComposers = directory.map((d) => {
