@@ -191,7 +191,7 @@ add('linear-algebra','fitting-a-line','Fitting a line, from projection to comput
  [('Compute','For the five observations, find the intercept and slope using just x.','The mean of y is 2, Σx²=10, and the perturbation direction z is orthogonal to x.','The intercept is 2. The coefficient of x is xᵀy/10=7.5/10=0.75. The remaining residual is 0.08z.'),
   ('Explain','With the second predictor on, compare ε=0.1 and ε=0.01. What changes in the QR coefficients and in the fitted values?','Since w=x+εz, the coefficient of z is ε times the slope for w.','At ε=0.1, the slopes for x and w are −0.05 and 0.8. At ε=0.01, they are −7.25 and 8. The fitted response is 2+0.75x+0.08z in both cases.'),
   ('Choose a method','You need fitted values from almost collinear predictors, and a colleague wants to interpret each coefficient. What solve would you choose, and what would you check?','Think separately about computing the projection and determining whether the individual slopes are estimable.','Use a stable QR factorization for a reliably full-rank fit. If rank is unclear, use pivoted QR or inspect the singular values with an SVD. Check numerical rank and coefficient sensitivity before assigning meaning to each slope. Good fitted values alone are insufficient.')],
- ['statistics/regression','linear-algebra/conditioning','calculus/optimization'])
+ ['statistics/regression','linear-algebra/conditioning','calculus/optimization','statistics/from-fitting-to-prediction'])
 
 add('calculus','limits','Limits & continuity','Make approximation statements precise by controlling errors.',
  '∀ε>0 ∃δ>0: 0<|x−a|<δ ⇒ |f(x)−L|<ε', ['foundations/proof'],
@@ -291,6 +291,25 @@ add('statistics','regression','Linear regression','Fit conditional means while k
  [('Compute','Fit y=a+bx to points (0,1),(1,3),(2,5).','The points lie exactly on a line.','a=1 and b=2, with all residuals zero.'),('Prove','Why do OLS residuals sum to zero when X contains an intercept?','Use the corresponding entry of Xᵀe.','The intercept column is the all-ones vector. Its inner product with e is Σᵢeᵢ, which is zero by the normal equations.'),
   ('Cumulative','For the worked data (0,1), (1,2), (2,2), replace the slope predictor x with two copies and fit a+b₁x+b₂x. Find all coefficient triples giving the optimal fit. What stays unique?','Use the fitted intercept and slope from the worked example. Only the sum b₁+b₂ enters a prediction.','Every triple has a=7/6 and b₁+b₂=1/2. The two non-identifiable slope coefficients can trade off while their sum, the fitted values, and the residuals stay fixed.')],
  ['calculus/multivariable','linear-algebra/eigenvalues','linear-algebra/conditioning','calculus/optimization','linear-algebra/fitting-a-line'])
+
+add('statistics','from-fitting-to-prediction','From fitting to prediction','Draw samples from a line and compare uncertainty in the mean with uncertainty in a new observation.',
+ 'h₀ = 1/n + (x₀−x̄)²/Sₓₓ;  mean SE = σ√h₀;  prediction SE = σ√(1+h₀)',
+ ['statistics/regression','statistics/inference'],
+ [('Mean response','At x₀, the mean response is μ(x₀)=β₀+β₁x₀. The fitted value ŷ₀ estimates this mean from the training sample.'),
+  ('A new response','A new response at x₀ has the same mean and an independent noise term. It is generated independently of the training sample.'),
+  ('Leverage at a prediction point','For fixed training inputs, h₀=1/n+(x₀−x̄)²/Sₓₓ, where Sₓₓ=Σᵢ(xᵢ−x̄)². It is smallest at the average training input.')],
+ [('Confidence interval for the mean','With fixed inputs, Sₓₓ>0, and independent normal errors of known standard deviation σ, the standard error of ŷ₀ is σ√h₀. The interval ŷ₀ ± 1.96σ√h₀ has approximately 95% pointwise coverage for μ(x₀).'),
+  ('Prediction interval for a new response','The new error is independent of ŷ₀. The variance of Ynew−ŷ₀ is σ²(1+h₀). Use ŷ₀ ± 1.96σ√(1+h₀) for an approximately 95% prediction interval.'),
+  ('When σ is estimated','Under the same normal model with n>2, use the residual standard deviation and the Student t critical value with n−2 degrees of freedom. The demonstration uses known σ to isolate the two sources of uncertainty.')],
+ [('Evaluate a prediction at a chosen input','Compare intervals at the center and edge of the training inputs. Both are wider farther from the center because estimating the slope contributes more uncertainty there.'),
+  ('Separate sources of uncertainty','With dense training inputs over the same range, the fitted mean becomes more precise. A future measurement still has its own noise.')],
+ ['The shaded bands display pointwise intervals. The 95% level applies at each fixed x₀. Covering the entire mean line at once is a different event.',
+  'The intervals assume a linear mean, independent normal errors with constant variance, and a future observation from the same model.',
+  'A single draw may hit or miss either target. Coverage describes the long-run frequency across repeated draws.'],
+ [('Compute','At x₀=x̄, by what factor does the confidence interval’s width change when n goes from 5 to 20 and σ is fixed?','At x̄, h₀=1/n.','The width is proportional to 1/√n, so quadrupling the sample size halves it.'),
+  ('Explain','Keep σ fixed and raise the sample size. Which interval can shrink to a point, and what limits the other?','Compare h₀ with 1+h₀. Assume the design keeps giving information about the same x₀.','As h₀→0, the mean interval’s width tends to zero. The prediction interval narrows toward width 2×1.96σ because a new response carries its own noise.'),
+  ('Interpret','The new response misses the prediction interval on one draw. Does that contradict the 95% claim?','Think of the procedure before the training sample and the new response are drawn.','No. The 95% claim concerns the fraction of repeated sample-and-response draws that are covered at a fixed x₀. Occasional misses are expected.')],
+ ['linear-algebra/fitting-a-line','probability/conditional-expectation'])
 
 add('groups','basics','Groups & subgroups','A group isolates the algebra of reversible operations.',
  '|G| = [G:H] · |H|  (G finite)', ['foundations/proof'],
@@ -623,6 +642,11 @@ add('probability','conditional-expectation','Conditional expectation','Average u
 
 # Each example has a title and an ordered sequence of self-contained steps.
 EXAMPLES = {
+ 'statistics/from-fitting-to-prediction': ('Two intervals around the same fitted value', [
+  'Use the five inputs from the fitting lesson: −2, −1, 0, 1, and 2. Suppose the fitted response at x₀=0 is 2 and the known noise standard deviation is 0.4.',
+  'At the center h₀=1/5. The confidence interval for the mean has half-width about 0.35, so it is approximately [1.65,2.35].',
+  'For a new response, use 1+1/5 under the square root. The half-width is about 0.86, so the prediction interval is approximately [1.14,2.86]. The extra width accounts for the new observation’s noise.'
+ ]),
  'linear-algebra/fitting-a-line': ('One dataset, three views of the fit', [
   'Center the predictors. For the five inputs x = (−2,−1,0,1,2), the mean of y is 2 and xᵀy = 7.5. Projecting onto the intercept and x gives the fitted line 2+0.75x.',
   'Add w=x+εz, where xᵀz=0 and Σz=0. The QR basis is the normalized intercept, x, and z. Project onto that basis first, then solve for coefficients in the original columns.',

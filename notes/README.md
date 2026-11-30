@@ -20,7 +20,7 @@ The builder generates branch overviews, navigation, breadcrumbs, counts, and the
 
 Figure captions and alternative text live in `guidance.py`. To regenerate the exact-coordinate plots, install Pillow and run `python3 notes/figures/render.py`. The site serves the checked-in light and dark images.
 
-`build.py` owns the page template. `style.css` owns the dark gallery-aligned layout and print styles. `app.js` adds search and the mobile tree. `fit_lesson.py` holds the fitting dataset and `fit-lesson.js` adds its plot and controls. The dataset, written walkthrough, navigation links, and solution disclosures work without JavaScript. `/` focuses search, and Escape clears it. On a narrow screen, open Topics to search or browse.
+`build.py` owns the page template. `style.css` owns the dark gallery-aligned layout and print styles. `app.js` adds search and the mobile tree. The fitting and prediction lessons each have a Python template and a JavaScript controller. Both use `lesson-plot.js` to draw responsive canvas plots. The written walkthroughs, fitting dataset, navigation links, and solution disclosures work without JavaScript. `/` focuses search, and Escape clears it. On a narrow screen, open Topics to search or browse.
 
 ## Editorial conventions
 
