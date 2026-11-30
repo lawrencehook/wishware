@@ -14,21 +14,17 @@ Living backlog of not-yet-implemented features and catalog improvements for the 
 
 ## Later / Parking Lot
 
-### Continuous Playback, Radio Mode & Atlas Sampled Previews
-- **Status:** Idea
-- **Idea:** Optional auto-advance through multi-movement works in `piece.html`, shuffle/radio mode through filtered lists in `works.html`, and upgrading `atlas.html` Sound Map previews from the 4-second synth to the shared 10-second sampled instrument engine.
+### Continuous Playback & Radio Mode
+- **Status:** Deferred
+- **Idea:** Optional auto-advance through multi-movement works in `piece.html` and shuffle/radio mode through filtered lists in `works.html`.
+
+### Upgraded Live Harmony Lens with Roman Numerals
+- **Status:** Deferred
+- **Idea:** Enhance `lens.js` with key-relative Roman numerals alongside chord names (e.g. `ii⁶ → V⁷ → I`) and a short progression trail of recent chords.
 
 ### Web MIDI & Computer Keyboard Play-Along
 - **Status:** Idea
 - **Idea:** Connect Web MIDI input (or computer keyboard keys) to the 88-key lens in `lens.js` and the Salamander grand piano samples so listeners can play along with a slowed-down A–B loop or test harmonies live.
-
-### Harmonic & Key-Modulation Ribbon in `piece.html`
-- **Status:** Idea
-- **Idea:** Render a slim color-coded tonal ribbon along the scrubber bar showing local key centers, modulations, and harmonic tension across the entire piece (computed client-side with Krumhansl–Schmuckler key-finding windows — especially illuminating for sonata developments, Bach fugues, and late Romantic chromaticism).
-
-### "Similar Works" Rail via Sound Map Vectors
-- **Status:** Idea
-- **Idea:** Use the existing musical feature vectors in `composers/atlas.js` (tempo, note density, pitch range, chromaticism, era) to surface a compact "Similar texture & mood" / "Listen next" shelf at the bottom of `piece.html`, letting listeners jump across composers by musical kinship rather than just alphabetical lists.
 
 ### Shareable Recital Queues / Custom Playlists
 - **Status:** Idea
@@ -38,6 +34,9 @@ Living backlog of not-yet-implemented features and catalog improvements for the 
 
 ## Recently Implemented (Archive)
 
+- **Harmonic key-modulation ribbon, Similar Works shelf, per-voice instrument swapper, 10s multi-instrument Atlas previews, and shareable moment/loop links** (`piece.html`, `player.js`, `atlas.html`, `atlas.js`) — Added a clickable Krumhansl–Schmuckler + Viterbi key-modulation strip directly below the piano roll; a cross-composer *"Similar texture & mood"* discovery shelf powered by Atlas vectors; per-voice split pills allowing live instrument swapping across all 9 bundled sample banks (`piano`, `harpsichord`, `organ`, `soloViolin`, `violin`, `viola`, `cello`, `flute`, `contrabass`) with one-click reset; upgraded `atlas.html` Sound Map previews to 10-second multi-instrument sampled audio with expressive voicing; and one-click `Share link` deep-linking for exact timestamp (`?t=`), A–B loop (`?a=&z=`), and custom BPM (`?bpm=`).
+- **Zero-shift ±1 BPM tempo stepper & fixed-position zoom pill** (`piece.html`, `player.js`) — Replaced the coarse speed multiplier dropdown with a ±1 BPM stepper (hold-to-repeat, `Shift` ±5, direct typing, always-present `orig` / `↺` reset slot, duration-weighted median BPM + live local BPM readout on multi-tempo pieces) and locked zoom pill button widths so controls never shift horizontally.
+- **41 verified YouTube recordings** (`catalog/sources/*.json`) — Attached embeddable performances with exact movement chapter timestamps for all 12 movements of Vivaldi's *Four Seasons* (Voices of Music), all other new additions, and missing Top-60 staples.
 - **1,001-work catalog milestone (+5 composers, +37 works, +18 synced sheet music editions)** (`catalog/{vivaldi,purcell,clara-schumann,saint-saens,faure}.js`, `tools/midi.py` multi-voice ensemble support, `tools/kern.py` Verovio MIDI fallback) — Added **Antonio Vivaldi** (complete 12-movement *The Four Seasons* scored for solo violin & string orchestra), **Camille Saint-Saëns** (*The Swan* for cello & piano, *Romance Op. 36*, *Danse macabre*), **Gabriel Fauré** (*Pavane Op. 50*, *Après un rêve*), **Clara Schumann** (complete *Quatre Polonaises, Op. 1*), and **Henry Purcell** (*Music for the Funeral of Queen Mary: March*, *The Cold Song*, *Fairest Isle*), plus flagship works for **Haydn** (complete *Sonata Hob. XVI:52*), **Debussy** (*Pour le piano: Sarabande*, *Ballade*), **Ravel** (*Miroirs II: Oiseaux tristes*, *Ma mère l’Oye*), **Brahms** (*Scherzo Op. 4*), **Beethoven** (*“Emperor” Concerto: II. Adagio*), **Schubert** (*Piano Trio No. 2: II. Andante con moto*), **Prokofiev** (*Visions fugitives* Nos. 2 & 3), and **Rachmaninoff** (*Polka italienne*).
 - **+104 synchronized sheet music editions (335 → 439)** (`engrave.py` with `pypdfium2`/Pillow fallback, `tools/typeset.py` with `.mxl` + `resvg_py` + fermata-tolerant alignment) — Added synced notation for 5 Top-25 works (*Ode to Joy*, *Swan Lake*, *Lacrimosa*, *Dance of the Sugar Plum Fairy*, *The Entertainer*), 29 *Goldberg Variations*, 42 *WTC Book II* preludes & fugues, *Handel Sarabande* & *Ombra mai fu*, *Mozart Piano Concerto No. 21 Andante*, *Dance of the Little Swans*, *Nutcracker March* & *Pas de deux*, *Schubert Ständchen*, 13 *Chopin First Editions*, 5 *Rachmaninoff Op. 23 Preludes*, all 3 *Rameau* works, *Joplin Solace* & *Bethena*, *C. P. E. Bach Rondo*, *Scriabin Op. 2/1*, *Brahms Ballade Op. 10/1*, *Ravel Le gibet*, *Holst In the Bleak Midwinter*, and *Grieg Åse's Death*.
 - **Transposition-invariant melodic motif search** (`motifs.html`, `build.js` → `composers/motifs.js`) — Playable 2-octave keyboard + computer-keyboard input + 8 famous motif presets (`B–A–C–H`, *Dies Irae*, *Beethoven's 5th*, *Für Elise*, *Ode to Joy*, *Chromatic Lament*, *Canon Descent*, *Twinkle*), exact-interval / ignore-repeats / contour-only search across all 964 works in ~2 ms, inline matched-contour plots, live sampled excerpt auditioning at each occurrence, and direct `?t=` jump links into `piece.html`.

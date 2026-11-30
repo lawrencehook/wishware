@@ -1068,15 +1068,29 @@
     }
 
     // -------------------------------------------------------------------------
-    // Offline-safe Piano Audio Preview (lazy-loaded previews.js + piano.js)
+    // Offline-safe 10s Multi-Instrument Sampled Audio Preview
+    // (loads pieces/<folder>/notes.js + real instrument banks, with fallback to previews.js)
     // -------------------------------------------------------------------------
+    const PREVIEW_SECONDS = 10;
+    const SAMPLE_LIBS = {
+        piano: { file: 'piano', read: () => ({ piano: PIANO_SAMPLES }) },
+        ensemble: { file: 'ensemble-samples', read: () => ENSEMBLE_SAMPLES },
+        concerto: { file: 'concerto-samples', read: () => CONCERTO_SAMPLES },
+    };
+    const LIB_FOR = {
+        piano: 'piano', organ: 'ensemble', violin: 'ensemble', viola: 'ensemble', cello: 'ensemble',
+        harpsichord: 'concerto', flute: 'concerto', soloViolin: 'concerto', contrabass: 'concerto',
+    };
     let audioCtx = null;
     let masterGain = null;
+    let previewGain = null;
     let previewToken = 0;
     let playingPieceIndex = null;
     let activeSources = [];
     let stopTimer = null;
+    const bankCache = {};
     const decodedRoots = new Map();
+    const scoreCache = new Map();
     const loadedScripts = new Map();
 
     function loadLocalScript(src) {
@@ -1096,10 +1110,42 @@
         return promise;
     }
 
+    async function loadBank(name) {
+        if (bankCache[name]) return bankCache[name];
+        const spec = SAMPLE_LIBS[name];
+        await loadLocalScript('bach-data/' + spec.file + '.js');
+        bankCache[name] = spec.read();
+        return bankCache[name];
+    }
+
+    function loadPieceScore(folder) {
+        if (scoreCache.has(folder)) return scoreCache.get(folder);
+        const promise = fetch('pieces/' + folder + '/notes.js')
+            .then((r) => {
+                if (!r.ok) throw new Error('Score unavailable');
+                return r.text();
+            })
+            .then((src) => new Function(src + '\nreturn score;')());
+        scoreCache.set(folder, promise);
+        promise.catch(() => scoreCache.delete(folder));
+        return promise;
+    }
+
+    async function getDecodedSample(instrument, root, entry) {
+        const key = instrument + ':' + root;
+        if (!decodedRoots.has(key)) {
+            const b64 = typeof entry === 'string' ? entry : entry.data;
+            const bytes = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
+            const buf = await audioCtx.decodeAudioData(bytes.buffer.slice(0));
+            decodedRoots.set(key, { buf, loopStart: entry.loopStart || 0, loopEnd: entry.loopEnd || 0 });
+        }
+        return decodedRoots.get(key);
+    }
+
     function updatePreviewButton(displayIdx) {
         const isPlayingThis = playingPieceIndex !== null && playingPieceIndex === (displayIdx ?? state.lockedPiece);
         previewBtn.setAttribute('aria-pressed', String(isPlayingThis));
-        previewBtn.textContent = isPlayingThis ? '■ Stop preview' : '▶ Preview (4s)';
+        previewBtn.textContent = isPlayingThis ? '■ Stop preview' : '▶ Preview (10s)';
     }
 
     function stopPreview() {
@@ -1108,10 +1154,24 @@
             clearTimeout(stopTimer);
             stopTimer = null;
         }
-        for (const src of activeSources) {
-            try { src.stop(); } catch (_) {}
-        }
+        const oldGain = previewGain;
+        const oldSources = activeSources;
+        previewGain = null;
         activeSources = [];
+        if (oldGain && audioCtx) {
+            const now = audioCtx.currentTime;
+            try {
+                oldGain.gain.cancelScheduledValues(now);
+                oldGain.gain.setValueAtTime(Math.max(0.0001, oldGain.gain.value), now);
+                oldGain.gain.linearRampToValueAtTime(0.0001, now + 0.035);
+            } catch (_) {}
+            setTimeout(() => {
+                for (const src of oldSources) { try { src.stop(); src.disconnect(); } catch (_) {} }
+                try { oldGain.disconnect(); } catch (_) {}
+            }, 45);
+        } else {
+            for (const src of oldSources) { try { src.stop(); } catch (_) {} }
+        }
         playingPieceIndex = null;
         updatePreviewButton(activePieceIndex());
     }
@@ -1128,7 +1188,7 @@
         drawMap();
         updateInspector();
 
-        inspStatusEl.textContent = 'Loading Salamander piano samples…';
+        inspStatusEl.textContent = 'Loading instrument samples…';
         previewBtn.textContent = 'Loading…';
 
         try {
@@ -1137,79 +1197,143 @@
                 const limiter = audioCtx.createDynamicsCompressor();
                 limiter.connect(audioCtx.destination);
                 masterGain = audioCtx.createGain();
-                masterGain.gain.value = 0.55;
+                masterGain.gain.value = 0.62;
                 masterGain.connect(limiter);
             }
             await audioCtx.resume();
 
-            await Promise.all([
-                typeof MUSIC_PREVIEWS === 'undefined' ? loadLocalScript('composers/previews.js') : Promise.resolve(),
-                typeof PIANO_SAMPLES === 'undefined' ? loadLocalScript('bach-data/piano.js') : Promise.resolve(),
-            ]);
+            const pieceRow = pieces[pieceIdx];
+            const folder = pieceRow[3];
+            const mvtIdx = pieceRow[4];
+            let mvt = null;
+            try {
+                const [scoreData] = await Promise.all([loadPieceScore(folder), loadBank('piano')]);
+                mvt = scoreData?.movements?.[mvtIdx] || null;
+            } catch (_) {
+                // Fallback for local file:// environments where fetch() on sibling JS may be restricted
+                await Promise.all([
+                    typeof MUSIC_PREVIEWS === 'undefined' ? loadLocalScript('composers/previews.js') : Promise.resolve(),
+                    loadBank('piano'),
+                ]);
+            }
             if (token !== previewToken) return;
 
-            const snippet = MUSIC_PREVIEWS[pieceIdx];
-            if (!snippet || !snippet.length) {
+            let windowNotes = [];
+            let seating = null;
+            let pieceGainVal = 0.62;
+            const neededLibs = new Set(['piano']);
+
+            if (mvt && mvt.notes && mvt.notes.length) {
+                let t0 = Infinity;
+                for (const n of mvt.notes) if (n[0] < t0) t0 = n[0];
+                if (!Number.isFinite(t0)) t0 = 0;
+                const voiceInsts = mvt.voices?.instruments || null;
+                const noteLevels = typeof computePianoLevels === 'function' ? computePianoLevels(mvt) : null;
+                seating = mvt.seating || null;
+                pieceGainVal = mvt.gain ?? 0.6;
+                for (let i = 0; i < mvt.notes.length; i++) {
+                    const [sec, pitch, len, hand, vel] = mvt.notes[i];
+                    const rel = sec - t0;
+                    if (rel < 0 || rel >= PREVIEW_SECONDS) continue;
+                    const inst = (voiceInsts && voiceInsts[hand]) || 'piano';
+                    neededLibs.add(LIB_FOR[inst] || 'piano');
+                    const clippedLen = Math.min(len, PREVIEW_SECONDS - rel);
+                    const lvl = noteLevels ? noteLevels[i] : Math.min(1, Math.max(0.18, (vel || 80) / 115)) * 0.45;
+                    windowNotes.push({ t: rel, pitch, dur: Math.max(0.05, clippedLen), inst, level: lvl });
+                }
+            } else if (typeof MUSIC_PREVIEWS !== 'undefined' && MUSIC_PREVIEWS[pieceIdx]?.length) {
+                windowNotes = MUSIC_PREVIEWS[pieceIdx].map(([t, pitch, dur]) => ({
+                    t, pitch, dur: Math.max(0.05, dur), inst: 'piano', level: 0.34,
+                }));
+            }
+
+            if (!windowNotes.length) {
                 inspStatusEl.textContent = 'No preview notes available for this work.';
                 updatePreviewButton(pieceIdx);
                 return;
             }
 
-            const roots = Object.keys(PIANO_SAMPLES).map(Number);
-            const needed = new Set();
-            const resolved = snippet.map(([t, pitch, dur]) => {
-                const root = roots.reduce((best, r) => (Math.abs(pitch - r) < Math.abs(pitch - best) ? r : best));
-                needed.add(root);
-                return { t, pitch, dur, root };
+            await Promise.all([...neededLibs].map(loadBank));
+            if (token !== previewToken) return;
+
+            const neededDecodes = new Map();
+            const resolved = windowNotes.map((n) => {
+                const bank = bankCache[LIB_FOR[n.inst] || 'piano'][n.inst];
+                const roots = Object.keys(bank).map(Number);
+                const root = roots.reduce((best, r) => (Math.abs(n.pitch - r) < Math.abs(n.pitch - best) ? r : best));
+                const k = n.inst + ':' + root;
+                if (!neededDecodes.has(k)) neededDecodes.set(k, [n.inst, root, bank[root]]);
+                return { ...n, root };
             });
 
-            await Promise.all([...needed].map(async (root) => {
-                if (decodedRoots.has(root)) return;
-                const raw = PIANO_SAMPLES[root];
-                const b64 = typeof raw === 'string' ? raw : raw.data;
-                const bytes = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
-                const buf = await audioCtx.decodeAudioData(bytes.buffer);
-                decodedRoots.set(root, buf);
-            }));
+            await Promise.all([...neededDecodes.values()].map(([inst, root, entry]) => getDecodedSample(inst, root, entry)));
             if (token !== previewToken) return;
 
             playingPieceIndex = pieceIdx;
             updatePreviewButton(pieceIdx);
-            const comp = composers[pieces[pieceIdx][0]];
-            inspStatusEl.textContent = `Auditioning opening of ${comp.short} — ${pieces[pieceIdx][1]}`;
+            const comp = composers[pieceRow[0]];
+            inspStatusEl.textContent = `Auditioning ${comp.short} — ${pieceRow[1]}`;
+
+            const pGain = audioCtx.createGain();
+            pGain.gain.value = pieceGainVal;
+            pGain.connect(masterGain);
+            previewGain = pGain;
+
+            const panNodes = {};
+            if (seating) {
+                for (const [inst, pan] of Object.entries(seating)) {
+                    const p = audioCtx.createStereoPanner();
+                    p.pan.value = pan;
+                    p.connect(pGain);
+                    panNodes[inst] = p;
+                }
+            }
 
             const now = audioCtx.currentTime + 0.04;
             let maxEnd = 0;
             for (const note of resolved) {
-                const buf = decodedRoots.get(note.root);
-                if (!buf) continue;
+                const sample = decodedRoots.get(note.inst + ':' + note.root);
+                if (!sample) continue;
                 const src = audioCtx.createBufferSource();
-                src.buffer = buf;
+                src.buffer = sample.buf;
                 src.playbackRate.value = Math.pow(2, (note.pitch - note.root) / 12);
-
+                if (sample.loopEnd > sample.loopStart) {
+                    src.loop = true;
+                    src.loopStart = sample.loopStart;
+                    src.loopEnd = sample.loopEnd;
+                }
                 const gain = audioCtx.createGain();
                 const startAt = now + note.t;
-                const stopAt = startAt + note.dur + 0.35;
-                gain.gain.setValueAtTime(0.001, startAt);
-                gain.gain.linearRampToValueAtTime(0.32, startAt + 0.012);
-                gain.gain.setValueAtTime(0.32, startAt + note.dur);
-                gain.gain.exponentialRampToValueAtTime(0.0008, stopAt);
+                const release = note.inst === 'harpsichord' ? 0.08 : note.inst === 'piano' ? 0.24 : 0.16;
+                const stopAt = startAt + note.dur + release;
+                gain.gain.setValueAtTime(0.0001, startAt);
+                gain.gain.linearRampToValueAtTime(note.level, startAt + 0.008);
+                gain.gain.setValueAtTime(note.level, startAt + note.dur);
+                gain.gain.exponentialRampToValueAtTime(0.0001, stopAt);
 
                 src.connect(gain);
-                gain.connect(masterGain);
+                gain.connect(panNodes[note.inst] || pGain);
                 src.start(startAt);
                 src.stop(stopAt + 0.02);
                 activeSources.push(src);
-                if (note.t + note.dur + 0.4 > maxEnd) maxEnd = note.t + note.dur + 0.4;
+                if (note.t + note.dur + release > maxEnd) maxEnd = note.t + note.dur + release;
+            }
+
+            const playDur = Math.min(PREVIEW_SECONDS + 0.45, maxEnd);
+            if (maxEnd >= PREVIEW_SECONDS - 0.1) {
+                const fadeStart = now + Math.max(0.2, PREVIEW_SECONDS - 0.7);
+                pGain.gain.setValueAtTime(pieceGainVal, fadeStart);
+                pGain.gain.linearRampToValueAtTime(0.0001, now + PREVIEW_SECONDS + 0.3);
             }
 
             stopTimer = setTimeout(() => {
                 if (token !== previewToken) return;
                 playingPieceIndex = null;
                 activeSources = [];
+                previewGain = null;
                 updatePreviewButton(activePieceIndex());
                 inspStatusEl.textContent = '';
-            }, Math.ceil(maxEnd * 1000));
+            }, Math.ceil((playDur + 0.15) * 1000));
         } catch (err) {
             if (token !== previewToken) return;
             inspStatusEl.textContent = 'Preview failed: ' + (err && err.message ? err.message : 'audio unavailable');
