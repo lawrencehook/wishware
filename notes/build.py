@@ -8,6 +8,7 @@ import unicodedata
 from pathlib import Path
 from content import EXAMPLES, FIELDS, SOURCES, TOPICS
 from equations import DISPLAY_LATEX, FORMULA_NOTES, WORKED_LATEX, equation_digest
+from fit_lesson import FITTING_TOPIC, fitting_lesson
 from guidance import (
     COMPARISONS, FIGURES, LEAN_EXAMPLES, NOTATION, OPENING_EXAMPLES, PAPER_PROOFS,
     PATH_ENTRY_HINTS, PATH_PRACTICE, PROOF_SKETCHES, TOPIC_READING,
@@ -119,11 +120,12 @@ def tree(base, current):
     return ''.join(out)
 
 def shell(title, body, base='', current='', description='A personal reference for mathematics, computer science, and theory of computation.'):
+    lesson_script = f'<script src="{asset(base, "fit-lesson.js")}" defer></script>' if current == FITTING_TOPIC else ''
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8">{MARK}<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)} · Notes</title><script src="{base}../site-theme.js"></script><meta name="description" content="{e(description, quote=True)}">
 <link rel="icon" href="{base}../favicons/favicon.ico"><link rel="stylesheet" href="{asset(base,"style.css")}">
-<script src="{asset(base,"search-index.js")}" defer></script><script src="{asset(base,"app.js")}" defer></script></head>
+<script src="{asset(base,"search-index.js")}" defer></script><script src="{asset(base,"app.js")}" defer></script>{lesson_script}</head>
 <body data-base="{base}"><a class="skip" href="#main">Skip to content</a>
 <header class="masthead"><a class="brand" href="{base}index.html">Notes</a><nav aria-label="Site sections"><a href="{base}../index.html">Apps</a><a href="{base}../games/index.html">Games</a><a aria-current="page" href="{base}index.html">Notes</a><a href="{base}../music/index.html">Music</a><a href="{base}../sandbox/index.html">Sandbox</a></nav><button id="tree-toggle" type="button" aria-expanded="false" aria-controls="sidebar">Topics</button></header>
 <div class="layout"><aside id="sidebar"><a class="all-topics" href="{base}index.html">All topics <span>↗</span></a><form role="search" id="search-form"><label for="topic-search">Find a concept</label><div class="search-box"><input id="topic-search" type="search" placeholder="e.g. eigenvalues" autocomplete="off"><kbd>/</kbd></div><p id="search-status" class="search-status" role="status"></p></form><nav aria-label="Topic tree" class="tree">{tree(base,current)}</nav><p class="sidebar-note">Undergraduate → early graduate<br>{len(TOPICS)} sheets · {sum(len(t["exercises"]) for t in TOPICS)} exercises</p></aside>
@@ -141,6 +143,7 @@ def topic_body(t, base):
     early_example = example_link if key in LEAN_EXAMPLES else ''
     later_example = example_link if key in EXAMPLES else ''
     compare_link = '<a href="#compare">Compare</a>' if key in COMPARISONS else ''
+    lesson_link = '<a href="#fitting-lesson">Try the fit</a>' if key == FITTING_TOPIC else ''
     figure_link = '<a href="#figure">Figure</a>' if key in FIGURES else ''
     opening = ''
     if key in OPENING_EXAMPLES:
@@ -154,10 +157,12 @@ def topic_body(t, base):
 <header class="topic-header"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{base}index.html">Notes</a><span aria-hidden="true">/</span><a href="{base}{field}/index.html">{e(FIELDS[field][0])}</a></nav>
 <div class="page-heading"><h1>{e(t['title'])}</h1><p class="lead">{e(t['summary'])}</p></div></header>
 <div class="topic-reading"><div class="topic-intro">{opening}<p class="prerequisites"><strong>Prerequisites</strong> {prereq}</p>{formula}{notation}</div>
-<nav class="section-nav" aria-label="On this page"><p class="section-nav-title" aria-hidden="true">On this page</p>{early_example}<a href="#definitions">Definitions</a>{compare_link}<a href="#theorems">Theorems</a>{later_example}{figure_link}<a href="#applications">Applications</a><a href="#assumptions">Assumptions</a><a href="#exercises">Exercises <span>{len(t["exercises"])}</span></a></nav>
+<nav class="section-nav" aria-label="On this page"><p class="section-nav-title" aria-hidden="true">On this page</p>{lesson_link}{early_example}<a href="#definitions">Definitions</a>{compare_link}<a href="#theorems">Theorems</a>{later_example}{figure_link}<a href="#applications">Applications</a><a href="#assumptions">Assumptions</a><a href="#exercises">Exercises <span>{len(t["exercises"])}</span></a></nav>
 <div class="sheet-sections">'''
     if early_example:
         body += worked_example(key, base)
+    if lesson_link:
+        body += fitting_lesson()
     for id_, title in SECTIONS:
         if id_ == 'theorems' and key in COMPARISONS:
             body += comparison(key)
@@ -234,7 +239,7 @@ def index_body(field=None, base=''):
             ('From informal proofs to Lean', ['foundations/proof', 'foundations/lean-proofs', 'foundations/lean-quantifiers', 'foundations/lean-induction', 'foundations/lean-sets']),
             ('From symmetry to matrices', ['groups/basics', 'groups/actions', 'representations/basics', 'representations/characters']),
             ('From randomness to inference', ['probability/conditioning', 'probability/random-variables', 'probability/limits', 'statistics/inference']),
-            ('From geometry to fitting data', ['linear-algebra/spaces-maps', 'linear-algebra/orthogonality', 'statistics/regression']),
+            ('From geometry to fitting data', ['linear-algebra/spaces-maps', 'linear-algebra/orthogonality', 'statistics/regression', FITTING_TOPIC]),
             ('From exact systems to stable computation', ['linear-algebra/linear-systems', 'linear-algebra/conditioning', 'calculus/optimization']),
             ('From programs to computational limits', ['computer-science/correctness', 'algorithms/asymptotics', 'computation/computability', 'computation/undecidability', 'computation/complexity']),
             ('From limits to integration', ['real-analysis/completeness', 'real-analysis/function-series', 'measure-theory/integration', 'measure-theory/convergence']),
@@ -297,7 +302,7 @@ def build():
                          url=f'{key}/index.html', summary=topic['summary'],
                          passages=passages, text=' '.join(text)))
     (ROOT/'search-index.js').write_text('window.MATH_INDEX = '+json.dumps(data,ensure_ascii=False)+';\n', encoding='utf-8')
-    for name in ('style.css', 'search-index.js', 'app.js'):
+    for name in ('style.css', 'search-index.js', 'app.js', 'fit-lesson.js'):
         VERSION[name] = hashlib.sha256((ROOT/name).read_bytes()).hexdigest()[:8]
     pages = [Path('index.html')] + [Path(f, 'index.html') for f in FIELDS] + [Path(t['field'], t['slug'], 'index.html') for t in TOPICS]
     for t in TOPICS:

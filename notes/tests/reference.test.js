@@ -11,7 +11,7 @@ function open(relative='index.html') {
     return dom;
 }
 test('all generated pages have valid internal routes, assets, and fragment targets', () => {
-    const all = pages(root); assert.equal(all.length,79);
+    const all = pages(root); assert.equal(all.length,80);
     const fragments = new Map();
     const linkedFragments = [];
     const index = open();
@@ -77,7 +77,7 @@ test('new branches are indexed by their definitions and named theorems', () => {
         input.value=query; input.dispatchEvent(new dom.window.Event('input'));
         assert.ok([...doc.querySelectorAll('#result-list a')].some(a=>a.pathname.endsWith('/'+target+'/index.html')), query);
     }
-    assert.equal(dom.window.MATH_INDEX.length,61);
+    assert.equal(dom.window.MATH_INDEX.length,62);
     dom.window.close();
 });
 
@@ -130,7 +130,7 @@ test('comparison tables name the dimensions and reading paths link to practice',
     dom.window.close();
 
     const home = open();
-    assert.equal(home.window.document.querySelectorAll('.path-practice').length, 18);
+    assert.equal(home.window.document.querySelectorAll('.path-practice').length, 19);
     home.window.close();
 });
 
@@ -165,5 +165,39 @@ test('working with Mathlib pairs the membership argument with its Lean proof', (
     const sideBySide = doc.querySelector('#worked-example .parallel-proof');
     assert.match(sideBySide.querySelector('ol').textContent, /arbitrary input/);
     assert.match(sideBySide.querySelector('code').textContent, /import Mathlib\.Data\.Set\.Image/);
+    dom.window.close();
+});
+
+test('changing predictor separation moves the coefficients and preserves the QR fitted values', () => {
+    const dom = open('linear-algebra/fitting-a-line/index.html');
+    const doc = dom.window.document;
+    assert.equal(doc.querySelector('#fit-interactive').hidden, true);
+    assert.equal(doc.querySelectorAll('[data-fit-data] tbody tr').length, 5);
+    dom.window.eval(fs.readFileSync(path.join(root, 'fit-lesson.js'), 'utf8'));
+
+    const values = () => [...doc.querySelectorAll('[data-fit-data] tbody tr')].map(row => Number(row.cells[3].textContent));
+    const beta = id => Number(doc.getElementById(id).textContent);
+    const adjust = (id, value) => {
+        const slider = doc.getElementById(id);
+        slider.value = value;
+        slider.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    };
+    assert.deepEqual(values(), [0.5, 1.25, 2, 2.75, 3.5]);
+    assert.equal(doc.querySelector('#fit-separation').disabled, true);
+    doc.querySelector('#fit-duplicate').click();
+    assert.equal(doc.querySelector('#fit-separation').disabled, false);
+    assert.equal(beta('fit-beta-x'), -0.05);
+    assert.equal(beta('fit-beta-w'), 0.8);
+    const twoPredictorValues = values();
+    assert.deepEqual(twoPredictorValues, [0.58, 1.09, 2.16, 2.59, 3.58]);
+    adjust('fit-separation', -2);
+    assert.equal(beta('fit-beta-x'), -7.25);
+    assert.equal(beta('fit-beta-w'), 8);
+    assert.deepEqual(values(), twoPredictorValues);
+    adjust('fit-steps', 0);
+    const initialError = beta('fit-sse');
+    adjust('fit-steps', 200);
+    assert.ok(beta('fit-sse') < initialError);
+    assert.ok(beta('fit-sse') > 0.05);
     dom.window.close();
 });

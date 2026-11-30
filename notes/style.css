@@ -175,6 +175,48 @@ h3 { margin-bottom: 5px; font: 650 16px/1.45 system-ui, sans-serif; }
 .parallel-proof .example-actions { margin-bottom: 0; }
 .worked-example ol, .pitfalls ul { margin: 8px 0 0; padding-left: 1.4em; }
 .worked-example li + li, .pitfalls li + li { margin-top: 8px; }
+.fit-lesson { margin-top: 20px; }
+.fit-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+    gap: 12px 18px;
+    min-width: 0;
+    margin: 0 0 14px;
+    padding: 12px 15px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--surface);
+    font-size: 14px;
+}
+.fit-controls legend { padding: 0 5px; color: var(--ink); font-weight: 650; }
+.fit-controls input { accent-color: var(--accent); }
+.fit-toggle { display: flex; align-items: center; gap: 8px; grid-column: 1 / -1; }
+.fit-toggle input { width: 18px; height: 18px; margin: 0; }
+.fit-control { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 5px; }
+.fit-control output { color: var(--muted); font-variant-numeric: tabular-nums; }
+.fit-control input { grid-column: 1 / -1; width: 100%; margin: 3px 0; }
+.fit-figure { margin: 0; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--muted); }
+.fit-figure canvas { display: block; width: 100%; height: clamp(215px, 30vw, 300px); }
+.fit-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 8px 12px 12px; margin: 0; list-style: none; font-size: 13px; }
+.fit-legend li { display: flex; align-items: center; gap: 6px; }
+.fit-legend li::before { content: ''; width: 16px; border-top: 2px solid currentColor; }
+.fit-legend .fit-observed { color: var(--ink); }
+.fit-legend .fit-observed::before { width: 7px; height: 7px; border: 0; border-radius: 50%; background: currentColor; }
+.fit-baseline { color: var(--accent); }
+.fit-qr { color: light-dark(#854319, #ffbc89); }
+.fit-gradient { color: light-dark(#514595, #c1b6ff); }
+.fit-legend .fit-gradient::before { border-top-style: dashed; }
+.fit-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.fit-metrics > div:last-child { grid-column: span 2; }
+.fit-metrics:has(#fit-extra-metric[hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fit-metrics:has(#fit-extra-metric[hidden]) > div:last-child { grid-column: auto; }
+.fit-metrics > div { padding: 8px 11px; border-radius: 5px; background: var(--wash); }
+.fit-metrics dt { color: var(--muted); font-size: 12px; line-height: 1.4; }
+.fit-metrics dd { margin: 3px 0 0; color: var(--ink); font-size: 17px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.fit-table summary { width: fit-content; color: var(--ink); font-size: 14px; font-weight: 650; }
+.fit-table table { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.fit-table th, .fit-table td { padding: 5px; border-bottom: 1px solid var(--line); text-align: right; }
+.fit-table thead th { vertical-align: bottom; }
 .topic-figure { margin: 26px 0 34px; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
 .topic-figure img { display: block; width: 100%; height: auto; }
 .topic-figure .plot-dark, :root[data-theme="dark"] .topic-figure .plot-light { display: none; }
@@ -299,10 +341,11 @@ footer { display: flex; justify-content: flex-end; max-width: var(--page-width);
     .comparison td { display: block; margin-top: 6px; }
     .comparison-label { display: block; color: var(--muted); font-size: 12px; font-weight: 650; }
     .worked-example pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .fit-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media print {
     :root { --paper: white; --surface: white; --ink: black; --text: black; --muted: #333; --line: #bbb; --wash: white; --example: white; --accent: #444; }
-    .masthead, #sidebar, footer, .section-nav, .page-turn, .skip, .branch-directory, #search-results { display: none !important; }
+    .masthead, #sidebar, footer, .section-nav, .page-turn, .skip, .branch-directory, #search-results, #fit-interactive { display: none !important; }
     .layout { display: block; }
     main { padding: 0; }
     #page-content { max-width: none; }
