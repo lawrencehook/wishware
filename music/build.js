@@ -147,7 +147,8 @@ for (const [id, entry] of Object.entries(require('./catalog.js'))) {
     // What a piece page needs to know about the piece a catalog entry leads to.
     const work = (folder, index, heading, sub, onsets) => {
         const notes = movement(folder, index);
-        return { notes, time: clock(notes), href: link(folder, index), heading, sub, ...brief(folder, index), ...credits(entry.sources[folder], index), portrait: piecePortrait(notes, onsets) };
+        const sheet = fs.existsSync(path.join(HERE, 'notation', folder, index + '.js')) ? 1 : 0;
+        return { notes, time: clock(notes), href: link(folder, index), heading, sub, sheet, ...brief(folder, index), ...credits(entry.sources[folder], index), portrait: piecePortrait(notes, onsets) };
     };
     composers[id] = () => ({
         name: entry.name,
@@ -167,7 +168,7 @@ for (const [id, entry] of Object.entries(require('./catalog.js'))) {
             }),
         ],
         sections: entry.sections.map((section) => {
-            const count = section.count ?? section.rows.length + ' works';
+            const count = section.count ?? section.rows.length + (section.rows.length === 1 ? ' work' : ' works');
             // `pairs` names the two movements that each row of the section holds, as in a book of preludes and fugues.
             if (section.pairs) {
                 return {
@@ -237,7 +238,7 @@ TOP_WORKS.forEach((key, i) => {
     topWorkRank.set(key, i + 1);
 });
 const NOTATION = path.join(HERE, 'notation');
-const SHORT_NAMES = { bach: 'J. S. Bach', 'cpe-bach': 'C. P. E. Bach' };
+const SHORT_NAMES = { bach: 'J. S. Bach', 'cpe-bach': 'C. P. E. Bach', schumann: 'R. Schumann', 'clara-schumann': 'C. Schumann' };
 const atlasComposers = directory.map((d) => {
     const [birth, death] = d.years.split(/[–-]/).map(Number);
     const parts = d.name.split(' ');

@@ -14,15 +14,15 @@ main.quiz-page{max-width:880px}
 .atlas-link{font-size:13.5px;color:var(--gold);border:1px solid var(--rule);padding:7px 13px;white-space:nowrap}
 .atlas-link:hover{border-color:var(--gold)}
 
-.setup-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin:0 0 16px}
-.seg-groups{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.setup-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;margin:0 0 16px}
+.seg-groups{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
 .seg{display:inline-flex;border:1px solid var(--rule);border-radius:7px;overflow:hidden;background:light-dark(rgba(45,44,30,.025),rgba(255,255,255,.02))}
-.seg button{background:transparent;border:0;border-right:1px solid var(--rule);color:var(--muted);font:12.5px/1 "Instrument Sans",system-ui,sans-serif;padding:8px 11px;cursor:pointer;transition:background .12s,color .12s;white-space:nowrap}
+.seg button{background:transparent;border:0;border-right:1px solid var(--rule);color:var(--muted);font:12px/1 "Instrument Sans",system-ui,sans-serif;padding:7px 9px;cursor:pointer;transition:background .12s,color .12s;white-space:nowrap}
 .seg button:last-child{border-right:0}
 .seg button:hover{color:var(--ink);background:light-dark(rgba(45,44,30,.05),rgba(255,255,255,.05))}
 .seg button[aria-pressed="true"]{background:light-dark(rgba(131,107,38,.13),rgba(233,206,128,.13));color:var(--gold);font-weight:600}
 
-.score-strip{display:flex;align-items:center;gap:14px;font:12.5px/1 ui-monospace,monospace;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
+.score-strip{display:flex;align-items:center;gap:11px;font:12px/1 ui-monospace,monospace;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
 .score-strip strong{color:var(--ink);font-weight:600}
 .score-strip .streak-val{color:var(--gold)}
 
@@ -161,7 +161,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
         </div>
       </div>
       <div class="stage-controls">
-        <button type="button" class="q-btn primary" id="play-btn">Play excerpt</button>
+        <button type="button" class="q-btn primary" id="play-btn" hidden>Play excerpt</button>
         <button type="button" class="q-btn" id="renedle-btn" title="Drop the needle at a different moment in the same piece (R)">Another spot</button>
         <button type="button" class="q-btn subtle" id="skip-btn" title="Reveal the answer (S)">Reveal</button>
         <span class="stage-status" id="stage-status" role="status"></span>
@@ -825,6 +825,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
         playReqId = req;
 
         rollOverlay.hidden = true;
+        playBtn.hidden = false;
         stageStatus.textContent = 'Loading instruments…';
         playBtn.disabled = true;
         reneedleBtn.disabled = true;
@@ -995,9 +996,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
         drawQuizRoll(null);
         if (autoPlay && quiz.hasDroppedOnce) {
             rollOverlay.hidden = true;
+        playBtn.hidden = false;
             playCurrentExcerpt(false);
         } else {
             rollOverlay.hidden = false;
+            playBtn.hidden = true;
             startBtn.textContent = quiz.round === 0 ? '▶ Drop the needle' : '▶ Play excerpt';
             startHint.textContent = '12-second sampled excerpt · Press Space';
         }

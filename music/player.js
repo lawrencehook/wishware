@@ -599,19 +599,20 @@ function clearLoop() {
 }
 if (loopBtn) {
     loopBtn.onclick = () => {
-        if (loopActive) { clearLoop(); return; }
+        if (loopActive || loopA !== null) { clearLoop(); return; }
         const cur = position();
-        if (loopA === null) {
-            loopA = measures ? bars[measureIndexAt(cur)] : cur;
-            loopB = null;
-            updateLoopUI();
-            render();
+        if (measures) {
+            const startIdx = measureIndexAt(cur);
+            // Skip a tiny opening pickup if we're sitting at beat 0 and there are full measures ahead
+            const aIdx = (startIdx === 0 && measures > 1 && piece.label(0) === 'Pickup') ? 1 : startIdx;
+            const bIdx = Math.min(measures - 1, aIdx + 3);
+            setLoop(bars[aIdx], measureEndBeat(bIdx));
         } else {
-            const [a, b] = snapRangeToMeasures(loopA, cur);
-            if (b - a < 0.05) { clearLoop(); return; }
+            const a = cur;
+            const b = Math.min(totalBeats, scoreBeat(scoreSeconds(a) + 8));
             setLoop(a, b);
-            change(() => { offset = loopA; });
         }
+        change(() => { offset = loopA; });
     };
     updateLoopUI();
 }
@@ -1053,7 +1054,7 @@ function render(){
  }
  if(running&&t>=totalBeats){stop();return;}
  if(document.activeElement!==seek||running||scrubbing)seek.value=t;showMeasure(t);
- if(liveBpmEl&&!liveBpmEl.hidden){const seg=tempoMap.findLast(e=>e.beat<=t)??tempoMap[0];const curSpeed=running?playbackSpeed:(Number(speed.value)||1);const live=Math.max(1,Math.round((60/seg.secondsPerBeat)*curSpeed));if(live!==lastLiveBpm){lastLiveBpm=live;liveBpmEl.textContent='· '+live+' BPM';}}
+ if(liveBpmEl&&!liveBpmEl.hidden){const seg=tempoMap.findLast(e=>e.beat<=t)??tempoMap[0];const curSpeed=running?playbackSpeed:(Number(speed.value)||1);const live=Math.max(1,Math.round((60/seg.secondsPerBeat)*curSpeed));if(live!==lastLiveBpm){lastLiveBpm=live;liveBpmEl.textContent=live+' BPM';}}
  renderHarmonyRibbon(t);
  lens?.draw(t,enabled);
  const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(3,Math.max(2,devicePixelRatio||1));if(!w||!h)return;if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
@@ -1145,7 +1146,7 @@ function render(){
  // Measure barlines & numbers (thin out barlines gracefully when zoomed far out)
  ctx.font='11px monospace';
  let lastLabelRight=-Infinity, lastBarX=-Infinity;
- for(let i=0;i<measures;i++){const xx=x(bars[i]);if(xx<0)continue;if(xx>w)break;const lbl=piece.label(i).replace('m. ', '');const lw=ctx.measureText(lbl).width;const drewLabel=xx+4>=lastLabelRight+6;if(drewLabel){ctx.fillStyle=light?'#4b5450':'#647371';ctx.fillText(lbl,xx+4,h-12);lastLabelRight=xx+4+lw;}if(drewLabel||xx>=lastBarX+12){ctx.fillStyle=light?'rgba(30,44,42,.15)':'rgba(255,255,255,.065)';ctx.fillRect(xx,18,1,h-48);lastBarX=xx;}}
+ for(let i=0;i<measures;i++){const xx=x(bars[i]);if(xx<0)continue;if(xx>w)break;const lbl=piece.label(i).replace('m. ', '');const lw=ctx.measureText(lbl).width;const drewLabel=xx+4>=lastLabelRight+6&&xx+4+lw<=w-4;if(drewLabel){ctx.fillStyle=light?'#4b5450':'#647371';ctx.fillText(lbl,xx+4,h-12);lastLabelRight=xx+4+lw;}if(drewLabel||xx>=lastBarX+12){ctx.fillStyle=light?'rgba(30,44,42,.15)':'rgba(255,255,255,.065)';ctx.fillRect(xx,18,1,h-48);lastBarX=xx;}}
 
  // Voices: sheer sustain ribbons, edge-trimmed phrase curves, native vector optical-glass heads, and strike ripples
  const activeSparks=[];
