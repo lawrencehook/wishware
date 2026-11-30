@@ -152,6 +152,10 @@ PATH_PRACTICE = {
         'statistics/regression': (3, 'Explain what happens to the fit when a predictor is duplicated.'),
         'linear-algebra/fitting-a-line': (2, 'Compare two different coefficients for the same fitted response.'),
     },
+    'From fitting to uncertainty': {
+        'statistics/inference': (1, 'Compute an interval for a mean with known noise.'),
+        'statistics/from-fitting-to-prediction': (2, 'Predict how the two widths change as the sample grows.'),
+    },
     'From conditional probability to prediction': {
         'probability/conditioning': (1, 'Update the probability of a source using defect data.'),
         'probability/random-variables': (1, 'Find a Bernoulli mean and variance.'),
@@ -260,5 +264,8 @@ TOPIC_READING = {
     'linear-algebra/conditioning': [
         ('Condition estimation for linear least squares · LAPACK Working Note 273', 'https://www.netlib.org/lapack/lawnspdf/lawn273.pdf'),
         ('Normal equations and QR, §2.6 of LAPACK Working Note 149', 'https://www.netlib.org/lapack/lawnspdf/lawn149.pdf'),
+    ],
+    'statistics/from-fitting-to-prediction': [
+        ('Estimating a mean and predicting a new response with estimated noise · Penn State STAT 501', 'https://online.stat.psu.edu/stat501/Lesson03'),
     ],
 }

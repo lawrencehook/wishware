@@ -10,8 +10,11 @@ function open(relative='index.html') {
     for (const script of ['search-index.js','app.js']) dom.window.eval(fs.readFileSync(path.join(root,script),'utf8'));
     return dom;
 }
+function loadLesson(dom, name) {
+    for (const script of ['lesson-plot.js', name]) dom.window.eval(fs.readFileSync(path.join(root,script),'utf8'));
+}
 test('all generated pages have valid internal routes, assets, and fragment targets', () => {
-    const all = pages(root); assert.equal(all.length,80);
+    const all = pages(root); assert.equal(all.length,81);
     const fragments = new Map();
     const linkedFragments = [];
     const index = open();
@@ -77,7 +80,7 @@ test('new branches are indexed by their definitions and named theorems', () => {
         input.value=query; input.dispatchEvent(new dom.window.Event('input'));
         assert.ok([...doc.querySelectorAll('#result-list a')].some(a=>a.pathname.endsWith('/'+target+'/index.html')), query);
     }
-    assert.equal(dom.window.MATH_INDEX.length,62);
+    assert.equal(dom.window.MATH_INDEX.length,63);
     dom.window.close();
 });
 
@@ -130,7 +133,7 @@ test('comparison tables name the dimensions and reading paths link to practice',
     dom.window.close();
 
     const home = open();
-    assert.equal(home.window.document.querySelectorAll('.path-practice').length, 19);
+    assert.equal(home.window.document.querySelectorAll('.path-practice').length, 21);
     home.window.close();
 });
 
@@ -173,7 +176,7 @@ test('changing predictor separation moves the coefficients and preserves the QR 
     const doc = dom.window.document;
     assert.equal(doc.querySelector('#fit-interactive').hidden, true);
     assert.equal(doc.querySelectorAll('[data-fit-data] tbody tr').length, 5);
-    dom.window.eval(fs.readFileSync(path.join(root, 'fit-lesson.js'), 'utf8'));
+    loadLesson(dom, 'fit-lesson.js');
 
     const values = () => [...doc.querySelectorAll('[data-fit-data] tbody tr')].map(row => Number(row.cells[3].textContent));
     const beta = id => Number(doc.getElementById(id).textContent);
@@ -199,5 +202,42 @@ test('changing predictor separation moves the coefficients and preserves the QR 
     adjust('fit-steps', 200);
     assert.ok(beta('fit-sse') < initialError);
     assert.ok(beta('fit-sse') > 0.05);
+    dom.window.close();
+});
+
+test('prediction adds new-response noise and keeps widths fixed across redraws at the same settings', () => {
+    const dom = open('statistics/from-fitting-to-prediction/index.html');
+    const doc = dom.window.document;
+    let seed = 6107;
+    dom.window.Math.random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
+    assert.equal(doc.querySelector('#prediction-interactive').hidden, true);
+    loadLesson(dom, 'prediction-lesson.js');
+    assert.equal(doc.querySelector('#prediction-interactive').hidden, false);
+
+    const get = id => doc.getElementById('prediction-' + id);
+    const width = type => Number(get(type + '-width').textContent);
+    const adjust = (id, value) => {
+        get(id).value = value;
+        get(id).dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    };
+    adjust('size', 5);
+    assert.equal(width('mean'), 0.7);
+    assert.equal(width('new'), 1.72);
+    adjust('size', 20);
+    assert.equal(width('mean'), 0.35);
+    assert.equal(width('new'), 1.61);
+    adjust('target', 2);
+    assert.ok(width('mean') > 0.35);
+    assert.ok(width('new') > 1.61);
+    adjust('target', 0);
+    const previous = get('mean-interval').textContent;
+    get('resample').click();
+    assert.notEqual(get('mean-interval').textContent, previous);
+    assert.equal(width('mean'), 0.35);
+    assert.equal(width('new'), 1.61);
+    adjust('noise', 0.8);
+    assert.equal(width('mean'), 0.7);
+    assert.equal(width('new'), 3.21);
+    assert.match(get('outcome').textContent, /true mean is 2/);
     dom.window.close();
 });

@@ -52,25 +52,13 @@
 
     const canvas = lesson.querySelector('canvas');
     const figure = canvas.parentElement;
-    const context = typeof CanvasRenderingContext2D === 'undefined' ? null : canvas.getContext('2d');
     const legend = Object.fromEntries(['observed', 'baseline', 'qr', 'gradient']
         .map(name => [name, lesson.querySelector('.fit-' + name)]));
     let result;
+    const redraw = window.createNotesLessonPlot(canvas, draw);
 
-    function draw() {
-        if (!context || !result) return;
-        const { width, height } = canvas.getBoundingClientRect();
-        if (!width || !height) return;
-        const scale = window.devicePixelRatio || 1;
-        const backingWidth = Math.round(width * scale);
-        const backingHeight = Math.round(height * scale);
-        if (canvas.width !== backingWidth || canvas.height !== backingHeight) {
-            canvas.width = backingWidth;
-            canvas.height = backingHeight;
-        }
-        context.setTransform(scale, 0, 0, scale, 0, 0);
-        context.clearRect(0, 0, width, height);
-
+    function draw(context, width, height) {
+        if (!result) return;
         const left = 34;
         const right = width - 18;
         const top = 26;
@@ -138,7 +126,7 @@
             row.cells[3].textContent = format.format(result.qr[i]);
             row.cells[4].textContent = format.format(result.gradient[i]);
         });
-        draw();
+        redraw();
     }
 
     for (const cell of lesson.querySelectorAll('[data-fit-data] [hidden]')) cell.hidden = false;
@@ -146,8 +134,5 @@
     duplicate.addEventListener('change', update);
     separation.addEventListener('input', update);
     steps.addEventListener('input', update);
-    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(draw).observe(canvas);
-    else window.addEventListener('resize', draw);
-    new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     update();
 })();

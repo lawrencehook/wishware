@@ -9,6 +9,7 @@ from pathlib import Path
 from content import EXAMPLES, FIELDS, SOURCES, TOPICS
 from equations import DISPLAY_LATEX, FORMULA_NOTES, WORKED_LATEX, equation_digest
 from fit_lesson import FITTING_TOPIC, fitting_lesson
+from prediction_lesson import PREDICTION_TOPIC, prediction_lesson
 from guidance import (
     COMPARISONS, FIGURES, LEAN_EXAMPLES, NOTATION, OPENING_EXAMPLES, PAPER_PROOFS,
     PATH_ENTRY_HINTS, PATH_PRACTICE, PROOF_SKETCHES, TOPIC_READING,
@@ -19,6 +20,10 @@ e = html.escape
 MARK = '<meta name="generator" content="notes/build.py">'
 VERSION = {}
 MATHML = {}
+LESSONS = {
+    FITTING_TOPIC: ('fitting-lesson', 'Try the fit', fitting_lesson, 'fit-lesson.js'),
+    PREDICTION_TOPIC: ('prediction-lesson', 'Run the simulation', prediction_lesson, 'prediction-lesson.js'),
+}
 SECTIONS = (
     ('definitions', 'Definitions'),
     ('theorems', 'Key theorems'),
@@ -120,7 +125,12 @@ def tree(base, current):
     return ''.join(out)
 
 def shell(title, body, base='', current='', description='A personal reference for mathematics, computer science, and theory of computation.'):
-    lesson_script = f'<script src="{asset(base, "fit-lesson.js")}" defer></script>' if current == FITTING_TOPIC else ''
+    lesson_script = ''
+    if current in LESSONS:
+        lesson_script = ''.join(
+            f'<script src="{asset(base, name)}" defer></script>'
+            for name in ('lesson-plot.js', LESSONS[current][3])
+        )
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8">{MARK}<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)} · Notes</title><script src="{base}../site-theme.js"></script><meta name="description" content="{e(description, quote=True)}">
@@ -143,7 +153,11 @@ def topic_body(t, base):
     early_example = example_link if key in LEAN_EXAMPLES else ''
     later_example = example_link if key in EXAMPLES else ''
     compare_link = '<a href="#compare">Compare</a>' if key in COMPARISONS else ''
-    lesson_link = '<a href="#fitting-lesson">Try the fit</a>' if key == FITTING_TOPIC else ''
+    lesson_link = lesson_body = ''
+    if key in LESSONS:
+        section, label, render, _ = LESSONS[key]
+        lesson_link = f'<a href="#{section}">{e(label)}</a>'
+        lesson_body = render()
     figure_link = '<a href="#figure">Figure</a>' if key in FIGURES else ''
     opening = ''
     if key in OPENING_EXAMPLES:
@@ -161,8 +175,7 @@ def topic_body(t, base):
 <div class="sheet-sections">'''
     if early_example:
         body += worked_example(key, base)
-    if lesson_link:
-        body += fitting_lesson()
+    body += lesson_body
     for id_, title in SECTIONS:
         if id_ == 'theorems' and key in COMPARISONS:
             body += comparison(key)
@@ -240,6 +253,7 @@ def index_body(field=None, base=''):
             ('From symmetry to matrices', ['groups/basics', 'groups/actions', 'representations/basics', 'representations/characters']),
             ('From randomness to inference', ['probability/conditioning', 'probability/random-variables', 'probability/limits', 'statistics/inference']),
             ('From geometry to fitting data', ['linear-algebra/spaces-maps', 'linear-algebra/orthogonality', 'statistics/regression', FITTING_TOPIC]),
+            ('From fitting to uncertainty', [FITTING_TOPIC, 'statistics/inference', PREDICTION_TOPIC]),
             ('From exact systems to stable computation', ['linear-algebra/linear-systems', 'linear-algebra/conditioning', 'calculus/optimization']),
             ('From programs to computational limits', ['computer-science/correctness', 'algorithms/asymptotics', 'computation/computability', 'computation/undecidability', 'computation/complexity']),
             ('From limits to integration', ['real-analysis/completeness', 'real-analysis/function-series', 'measure-theory/integration', 'measure-theory/convergence']),
@@ -302,7 +316,7 @@ def build():
                          url=f'{key}/index.html', summary=topic['summary'],
                          passages=passages, text=' '.join(text)))
     (ROOT/'search-index.js').write_text('window.MATH_INDEX = '+json.dumps(data,ensure_ascii=False)+';\n', encoding='utf-8')
-    for name in ('style.css', 'search-index.js', 'app.js', 'fit-lesson.js'):
+    for name in ('style.css', 'search-index.js', 'app.js', 'lesson-plot.js', *(lesson[3] for lesson in LESSONS.values())):
         VERSION[name] = hashlib.sha256((ROOT/name).read_bytes()).hexdigest()[:8]
     pages = [Path('index.html')] + [Path(f, 'index.html') for f in FIELDS] + [Path(t['field'], t['slug'], 'index.html') for t in TOPICS]
     for t in TOPICS:

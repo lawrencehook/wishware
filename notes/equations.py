@@ -31,6 +31,9 @@ DISPLAY_LATEX = {
     'statistics/estimation': (r'\operatorname{MSE}(\hat{\theta})=\operatorname{Var}(\hat{\theta})+\operatorname{Bias}(\hat{\theta})^2',),
     'statistics/inference': (r'\overline X\pm z_{1-\alpha/2}\frac{\sigma}{\sqrt n}',),
     'statistics/regression': (r'y=X\beta+\varepsilon', r'\hat{\beta}=(X^{\mathsf T}X)^{-1}X^{\mathsf T}y'),
+    'statistics/from-fitting-to-prediction': (
+        r'h_0=\frac{1}{n}+\frac{(x_0-\bar{x})^2}{S_{xx}}',
+    ),
     'groups/basics': (r'|G|=[G:H]\,|H|',),
     'groups/quotients': (r'G/\ker\phi\cong\operatorname{im}\phi',),
     'groups/actions': (r'|\operatorname{Orb}(x)|=[G:\operatorname{Stab}(x)]',),
@@ -83,6 +86,10 @@ WORKED_LATEX = {
         r'\hat y=\frac{7}{6}+\frac{1}{2}x',
         r'e=\left(-\frac{1}{6},\,\frac{1}{3},\,-\frac{1}{6}\right)',
     ),
+    'statistics/from-fitting-to-prediction': (
+        r'\hat y_0\pm 1.96\sigma\sqrt{h_0}',
+        r'\hat y_0\pm 1.96\sigma\sqrt{1+h_0}',
+    ),
     'linear-algebra/fitting-a-line': (
         r'\hat y=2+0.75x+0.08z',
         r'b_w=\frac{0.08}{\varepsilon},\quad b_x=0.75-b_w',
@@ -101,6 +108,7 @@ FORMULA_NOTES = {
     'probability/conditioning': 'Both A and B must have positive probability.',
     'statistics/inference': 'This interval assumes independent normal observations with known σ.',
     'statistics/regression': 'The coefficient formula assumes X has full column rank.',
+    'statistics/from-fitting-to-prediction': 'Use h₀ for the mean response and 1 + h₀ for a new response.',
     'groups/basics': 'Here H is a subgroup of a finite group G.',
     'computer-science/correctness': 'If C starts in a state satisfying P and terminates, its final state satisfies Q.',
     'algorithms/sorting-search': 'A lower bound on worst-case comparisons for comparison sorting.',
