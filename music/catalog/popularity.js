@@ -1,4 +1,4 @@
-// Popularity ordering for Wishware's 1,001-work catalog (read by music/build.js).
+// Popularity ordering for Wishware's 1,025-work catalog (read by music/build.js).
 //
 // 1. TOP_WORKS lists the most universally recognized individual pieces in rank order,
 //    synthesized from streaming/YouTube reach (see music/README.md) and standard
@@ -36,6 +36,9 @@ const TOP_WORKS = [
     'saint-saens-the-swan:0',                           // The Swan (Carnival of the Animals)
     'schubert-ave-maria-d-839:0',                       // Ave Maria, D. 839
     'tchaikovsky-waltz-of-the-flowers:0',               // Waltz of the Flowers
+    'strauss-blue-danube:0',                            // The Blue Danube
+    'bizet-carmen-habanera:0',                          // Carmen: Habanera
+    'gershwin-rhapsody-in-blue:0',                      // Rhapsody in Blue
     'joplin-the-entertainer:0',                         // The Entertainer
 
     // Tier 2 — Celebrated concert & popular staples (26–60)
@@ -45,6 +48,23 @@ const TOP_WORKS = [
     'joplin-maple-leaf-rag:0',                          // Maple Leaf Rag
     'handel-hallelujah-chorus:0',                       // Messiah: Hallelujah Chorus
     'mendelssohn-wedding-march:0',                      // Wedding March
+    'offenbach-can-can:0',                              // Infernal Galop (Can-Can)
+    'rimsky-korsakov-flight-of-the-bumblebee:0',        // Flight of the Bumblebee
+    'puccini-nessun-dorma:0',                           // Turandot: Nessun dorma
+    'elgar-pomp-and-circumstance-no-1:0',               // Pomp and Circumstance No. 1
+    'wagner-bridal-chorus:0',                           // Lohengrin: Bridal Chorus
+    'verdi-la-donna-e-mobile:0',                        // Rigoletto: La donna è mobile
+    'paganini-caprice-no-24:0',                         // Caprice No. 24
+    'sousa-stars-and-stripes-forever:0',                // The Stars and Stripes Forever
+    'elgar-nimrod:0',                                   // Enigma Variations: Nimrod
+    'puccini-o-mio-babbino-caro:0',                     // O mio babbino caro
+    'verdi-brindisi:0',                                 // La traviata: Brindisi
+    'bizet-carmen-prelude:0',                           // Carmen: Prelude
+    'mahler-symphony-5-adagietto:0',                    // Symphony No. 5: Adagietto
+    'wagner-liebestod:0',                               // Tristan und Isolde: Liebestod
+    'rimsky-korsakov-scheherazade:0',                   // Scheherazade
+    'offenbach-barcarolle:0',                           // Tales of Hoffmann: Barcarolle
+    'borodin-polovtsian-dances:0',                      // Polovtsian Dances
     'brahms-wiegenlied-op-49-no-4:0',                   // Brahms's Lullaby (Wiegenlied)
     'satie-gnossiennes-nos-13:0',                       // Gnossienne No. 1
     'mozart-sonata-k-545:0',                            // Piano Sonata No. 16 in C (“Sonata facile”)
@@ -160,27 +180,40 @@ const COMPOSER_VIEWS = {
     bach: 1041768,
     tchaikovsky: 838364,
     vivaldi: 785000,
+    wagner: 695000,
+    verdi: 580000,
     liszt: 547170,
     rachmaninoff: 528117,
+    gershwin: 495000,
     debussy: 474446,
+    puccini: 455000,
+    mahler: 440000,
     schubert: 430498,
     handel: 421277,
+    paganini: 410000,
+    'strauss-ii': 395000,
     ravel: 362282,
     haydn: 359347,
     satie: 351347,
+    bizet: 345000,
     brahms: 340768,
     dvorak: 337830,
     mendelssohn: 330880,
+    elgar: 315000,
     prokofiev: 300455,
     schumann: 297685,
+    sousa: 278000,
+    'rimsky-korsakov': 265000,
     'saint-saens': 242000,
     joplin: 258660,
     holst: 248427,
+    offenbach: 238000,
     schoenberg: 230827,
     'clara-schumann': 224000,
     faure: 215000,
     grieg: 206734,
     bartok: 206002,
+    borodin: 175000,
     purcell: 162000,
     mussorgsky: 151824,
     scriabin: 147199,

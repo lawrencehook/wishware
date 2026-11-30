@@ -1232,4 +1232,102 @@ module.exports = {
         'A crisp, sardonic third miniature from Prokofiev’s Visions fugitives, Op. 22 (1915–17).',
         'Visions fugitives',
     ],
+
+    // Wave 3 — Opera, Orchestral & American icons
+    'paganini-caprice-no-24': [
+        'The final piece of Paganini’s 24 Caprices for solo violin (published 1820): a taut A-minor theme followed by eleven dazzling variations and a finale — later borrowed by Liszt, Brahms, Rachmaninoff and Lutosławski.',
+        'Caprice No. 24 (Paganini)',
+    ],
+    'wagner-liebestod': [
+        'Isolde’s transcendent final monologue closing Tristan und Isolde (1859), finally resolving the opera’s famous “Tristan chord” longing in a luminous flood of A-flat major.',
+        'Liebestod',
+    ],
+    'wagner-bridal-chorus': [
+        'Sung as Elsa enters the bridal chamber in Act III of Lohengrin (1850), it became the Western world’s standard wedding processional after Princess Victoria chose it for her 1858 marriage.',
+        'Bridal Chorus',
+    ],
+    'verdi-la-donna-e-mobile': [
+        'The Duke of Mantua’s cheeky Act III canzone from Rigoletto (1851) — so instantly catchy that Verdi kept the manuscript secret from the tenor until dress rehearsal so Venetian gondoliers wouldn’t whistle it before opening night.',
+        'La donna è mobile',
+    ],
+    'verdi-brindisi': [
+        '“Libiamo ne’ lieti calici” — the sparkling Act I champagne toast from La traviata (1853), where Alfredo and Violetta trade buoyant waltz phrases.',
+        'Libiamo ne’ lieti calici',
+    ],
+    'offenbach-can-can': [
+        'The wild Act II “Galop infernal” from Offenbach’s satirical operetta Orpheus in the Underworld (1858), immortalized in Paris’s Moulin Rouge as the quintessential can-can.',
+        'Orpheus in the Underworld',
+    ],
+    'offenbach-barcarolle': [
+        '“Belle nuit, ô nuit d’amour” — the swaying Venetian gondola duet from The Tales of Hoffmann (1880), left unfinished at Offenbach’s death and completed by Ernest Guiraud.',
+        'The Tales of Hoffmann',
+    ],
+    'strauss-blue-danube': [
+        'Composed in 1866 as a choral waltz to lift Viennese spirits after wartime defeat, The Blue Danube became Vienna’s unofficial anthem and famously accompanied docking spacecraft in Stanley Kubrick’s 2001: A Space Odyssey.',
+        'The Blue Danube',
+    ],
+    'strauss-annen-polka': [
+        'Written in 1852 for Vienna’s St Anne’s Day festivities, Annen-Polka is one of Johann Strauss II’s lightest, most affectionate ballroom gems.',
+        'Annen-Polka',
+    ],
+    'borodin-polovtsian-dances': [
+        'The exotic, sweeping choral dances from Act II of Borodin’s unfinished opera Prince Igor (orchestrated after his death by Rimsky-Korsakov and Glazunov).',
+        'Polovtsian Dances',
+    ],
+    'borodin-string-quartet-no-2': [
+        'Written in 1881 and dedicated to Borodin’s wife Ekaterina on their twentieth anniversary, the Second String Quartet is celebrated for its glowing third-movement Nocturne.',
+        'String Quartet No. 2 (Borodin)',
+    ],
+    'bizet-carmen-habanera': [
+        '“L’amour est un oiseau rebelle” — Carmen’s sultry Act I entrance aria (1875), built over a hypnotic chromatic descent and a Cuban habanera rhythm adapted from Sebastián Iradier.',
+        'Habanera (aria)',
+    ],
+    'bizet-carmen-prelude': [
+        'Bursting open with the sunlit Seville bullring fanfare and the Toreador’s swagger before suddenly chilling into the dark augmented-second “fate” motif that seals Carmen’s tragedy.',
+        'Carmen',
+    ],
+    'rimsky-korsakov-flight-of-the-bumblebee': [
+        'Composed in 1899–1900 for Act III of The Tale of Tsar Saltan, where a magic swan transforms Prince Gvidon into an insect to fly across the sea — a relentless chromatic sprint.',
+        'Flight of the Bumblebee',
+    ],
+    'rimsky-korsakov-scheherazade': [
+        'Inspired by One Thousand and One Nights (1888), Scheherazade pits the Sultan’s heavy unison brass theme against the sinuous, storybook solo-violin voice of the narrator.',
+        'Scheherazade (Rimsky-Korsakov)',
+    ],
+    'sousa-stars-and-stripes-forever': [
+        'Composed in his head aboard an ocean liner returning from Europe on Christmas Day 1896, Sousa’s most famous march was officially named the National March of the United States in 1987.',
+        'The Stars and Stripes Forever',
+    ],
+    'sousa-el-capitan': [
+        'Drawn in 1896 from Sousa’s hit comic operetta of the same name, El Capitan bounces along in a crisp 6/8 street-parade cadence.',
+        'El Capitan (march)',
+    ],
+    'sousa-hands-across-the-sea': [
+        'Written in 1899 as a salute to international friendship — dedicated not to one nation, but “to all of America’s friends abroad.”',
+        'Hands Across the Sea',
+    ],
+    'elgar-nimrod': [
+        'The ninth of Elgar’s Enigma Variations (1899), a noble E-flat-major Adagio depicting his friend and publisher August Jaeger (“hunter” in German, hence Nimrod) recalling a late-night walk talking about Beethoven’s slow movements.',
+        'Enigma Variations',
+    ],
+    'elgar-pomp-and-circumstance-no-1': [
+        'Premiered in 1901 and fitted with the words “Land of Hope and Glory” for King Edward VII’s coronation, its broad trio melody became the universal graduation processional in the United States.',
+        'Pomp and Circumstance Marches',
+    ],
+    'mahler-symphony-5-adagietto': [
+        'Written in 1902 for strings and harp alone as a wordless declaration of love to Alma Schindler, this deeply lyrical F-major slow movement later became the haunting centerpiece of Visconti’s Death in Venice.',
+        'Symphony No. 5 (Mahler)',
+    ],
+    'puccini-nessun-dorma': [
+        'Calaf’s triumphant Act III aria from Puccini’s final opera Turandot (completed 1926), building from midnight hush to the ecstatic final cry of “Vincerò!”',
+        'Nessun dorma',
+    ],
+    'puccini-o-mio-babbino-caro': [
+        'Lauretta’s tender, pleading soprano aria from Puccini’s one-act comedy Gianni Schicchi (1918), soaring in a single luminous A-flat-major arch.',
+        'O mio babbino caro',
+    ],
+    'gershwin-rhapsody-in-blue': [
+        'Written in just five weeks in early 1924 for Paul Whiteman’s “Experiment in Modern Music” concert in New York — fusing jazz blue notes, ragtime swagger, and Lisztian piano virtuosity into an American icon.',
+        'Rhapsody in Blue',
+    ],
 };

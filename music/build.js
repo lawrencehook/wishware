@@ -238,7 +238,7 @@ TOP_WORKS.forEach((key, i) => {
     topWorkRank.set(key, i + 1);
 });
 const NOTATION = path.join(HERE, 'notation');
-const SHORT_NAMES = { bach: 'J. S. Bach', 'cpe-bach': 'C. P. E. Bach', schumann: 'R. Schumann', 'clara-schumann': 'C. Schumann' };
+const SHORT_NAMES = { bach: 'J. S. Bach', 'cpe-bach': 'C. P. E. Bach', schumann: 'R. Schumann', 'clara-schumann': 'C. Schumann', 'strauss-ii': 'J. Strauss II', 'rimsky-korsakov': 'Rimsky-Korsakov' };
 const atlasComposers = directory.map((d) => {
     const [birth, death] = d.years.split(/[–-]/).map(Number);
     const parts = d.name.split(' ');

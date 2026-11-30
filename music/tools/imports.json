@@ -5163,5 +5163,217 @@
    "name": "Polka italienne",
    "midi": "https://vivace-music.org/library/polka-italienne-rachmaninoff-piano/musicxml/polka-italienne-rachmaninoff.mxl"
   }
+ ],
+ "gershwin-rhapsody-in-blue": [
+  {
+   "name": "Rhapsody in Blue",
+   "midi": "https://vivace-music.org/library/rhapsody-in-blue-gershwin-piano-solo/musicxml/rhapsody-in-blue-gershwin.mxl",
+   "upper": [
+    0,
+    2
+   ]
+  }
+ ],
+ "strauss-blue-danube": [
+  {
+   "name": "The Blue Danube (An der schönen blauen Donau), Op. 314",
+   "midi": "https://vivace-music.org/library/the-blue-danube-johann-strauss-ii-piano/musicxml/the-blue-danube-johann-strauss-ii.mxl"
+  }
+ ],
+ "strauss-annen-polka": [
+  {
+   "name": "Annen-Polka, Op. 117",
+   "midi": "https://vivace-music.org/library/annen-polka-strauss-piano/musicxml/annen-polka-strauss.mxl"
+  }
+ ],
+ "elgar-nimrod": [
+  {
+   "name": "Enigma Variations, Op. 36: IX. Nimrod",
+   "midi": "https://vivace-music.org/library/nimrod-enigma-variations-elgar-piano/musicxml/nimrod-enigma-variations-elgar.mxl"
+  }
+ ],
+ "elgar-pomp-and-circumstance-no-1": [
+  {
+   "name": "Pomp and Circumstance March No. 1, Op. 39",
+   "midi": "https://vivace-music.org/library/pomp-and-circumstance-march-no-1-elgar-piano/musicxml/pomp-and-circumstance-march-no-1-elgar.mxl"
+  }
+ ],
+ "bizet-carmen-habanera": [
+  {
+   "name": "Carmen: Habanera",
+   "midi": "https://vivace-music.org/library/habanera-carmen-bizet-piano/musicxml/habanera-carmen-bizet.mxl"
+  }
+ ],
+ "bizet-carmen-prelude": [
+  {
+   "name": "Carmen: Prelude",
+   "midi": "https://vivace-music.org/library/carmen-prelude-bizet-piano-duet/musicxml/carmen-prelude-bizet.mxl",
+   "upper": [
+    0,
+    2
+   ]
+  }
+ ],
+ "rimsky-korsakov-flight-of-the-bumblebee": [
+  {
+   "name": "Flight of the Bumblebee",
+   "midi": "https://vivace-music.org/library/flight-of-the-bumblebee-rimsky-korsakov-piano/musicxml/flight-of-the-bumblebee-rimsky-korsakov.mxl"
+  }
+ ],
+ "rimsky-korsakov-scheherazade": [
+  {
+   "name": "Scheherazade, Op. 35",
+   "midi": "https://vivace-music.org/library/scheherazade-rimsky-korsakov-piano/musicxml/scheherazade-rimsky-korsakov.mxl"
+  }
+ ],
+ "offenbach-can-can": [
+  {
+   "name": "Orpheus in the Underworld: Infernal Galop (Can-Can)",
+   "midi": "https://vivace-music.org/library/can-can-infernal-galop-offenbach-piano/musicxml/can-can-infernal-galop-offenbach.mxl"
+  }
+ ],
+ "offenbach-barcarolle": [
+  {
+   "name": "The Tales of Hoffmann: Barcarolle",
+   "midi": "https://vivace-music.org/library/barcarolle-the-tales-of-hoffmann-offenbach-piano/musicxml/barcarolle-the-tales-of-hoffmann-offenbach.mxl"
+  }
+ ],
+ "paganini-caprice-no-24": [
+  {
+   "name": "Caprice No. 24 in A minor, Op. 1",
+   "midi": "https://vivace-music.org/library/caprice-no-24-paganini-violin/musicxml/caprice-no-24-paganini.mxl",
+   "voices": {
+    "names": [
+     "Solo violin"
+    ],
+    "groups": [
+     0
+    ],
+    "instruments": [
+     "soloViolin"
+    ]
+   },
+   "gain": 0.78
+  }
+ ],
+ "mahler-symphony-5-adagietto": [
+  {
+   "name": "Symphony No. 5: IV. Adagietto",
+   "midi": "https://vivace-music.org/library/adagietto-symphony-no-5-mahler-piano/musicxml/adagietto-symphony-no-5-mahler.mxl"
+  }
+ ],
+ "borodin-polovtsian-dances": [
+  {
+   "name": "Prince Igor: Polovtsian Dances",
+   "midi": "https://vivace-music.org/library/polovtsian-dances-borodin-piano/musicxml/polovtsian-dances-borodin.mxl"
+  }
+ ],
+ "borodin-string-quartet-no-2": [
+  {
+   "name": "String Quartet No. 2 in D major (complete)",
+   "midi": "https://vivace-music.org/library/string-quartet-no-2-borodin-chamber-ensemble/musicxml/sq10675759.mxl",
+   "voices": {
+    "names": [
+     "Violin I",
+     "Violin II",
+     "Viola",
+     "Cello"
+    ],
+    "groups": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "instruments": [
+     "violin",
+     "violin",
+     "viola",
+     "cello"
+    ]
+   },
+   "gain": 0.72,
+   "legato": true,
+   "seating": {
+    "violin": -0.35,
+    "viola": 0.18,
+    "cello": 0.36
+   }
+  }
+ ],
+ "verdi-la-donna-e-mobile": [
+  {
+   "name": "Rigoletto: La donna è mobile",
+   "midi": "https://vivace-music.org/library/la-donna-e-mobile-rigoletto-verdi-piano/musicxml/la-donna-e-mobile-rigoletto-verdi.mxl"
+  }
+ ],
+ "verdi-brindisi": [
+  {
+   "name": "La traviata: Brindisi (“Libiamo ne’ lieti calici”)",
+   "midi": "https://vivace-music.org/library/brindisi-libiamo-ne-lieti-calici-verdi-piano/musicxml/brindisi-libiamo-ne-lieti-calici-verdi.mxl"
+  }
+ ],
+ "puccini-nessun-dorma": [
+  {
+   "name": "Turandot: Nessun dorma",
+   "midi": "https://vivace-music.org/library/nessun-dorma-puccini-cello-piano/musicxml/nessun-dorma-puccini.mxl",
+   "voices": {
+    "names": [
+     "Solo cello",
+     "Piano"
+    ],
+    "groups": [
+     0,
+     1,
+     1
+    ],
+    "instruments": [
+     "cello",
+     "piano",
+     "piano"
+    ]
+   },
+   "gain": 0.78,
+   "seating": {
+    "cello": -0.18,
+    "piano": 0.12
+   }
+  }
+ ],
+ "puccini-o-mio-babbino-caro": [
+  {
+   "name": "Gianni Schicchi: O mio babbino caro",
+   "midi": "https://vivace-music.org/library/o-mio-babbino-caro-puccini-piano/musicxml/o-mio-babbino-caro-puccini.mxl"
+  }
+ ],
+ "wagner-liebestod": [
+  {
+   "name": "Tristan und Isolde: Liebestod",
+   "midi": "https://vivace-music.org/library/liebestod-tristan-und-isolde-wagner-piano/musicxml/liebestod-tristan-und-isolde-wagner.mxl"
+  }
+ ],
+ "wagner-bridal-chorus": [
+  {
+   "name": "Lohengrin: Bridal Chorus",
+   "midi": "https://vivace-music.org/library/bridal-chorus-here-comes-the-bride-wagner-piano/musicxml/bridal-chorus-here-comes-the-bride-wagner.mxl"
+  }
+ ],
+ "sousa-stars-and-stripes-forever": [
+  {
+   "name": "The Stars and Stripes Forever",
+   "midi": "https://vivace-music.org/library/stars-and-stripes-forever-march-sousa-piano/musicxml/stars-stripes.mxl"
+  }
+ ],
+ "sousa-el-capitan": [
+  {
+   "name": "El Capitan",
+   "midi": "https://vivace-music.org/library/el-capitan-march-sousa-piano/musicxml/el-capitan.mxl"
+  }
+ ],
+ "sousa-hands-across-the-sea": [
+  {
+   "name": "Hands Across the Sea",
+   "midi": "https://vivace-music.org/library/hands-across-the-sea-sousa-piano/musicxml/hands-sea.mxl"
+  }
  ]
 }
