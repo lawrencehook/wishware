@@ -29,7 +29,7 @@ add('foundations','sets-maps','Sets & maps','Specify the objects and the maps be
  [('Inverse criterion','A function has a two-sided inverse exactly when it is bijective. Injectivity makes each preimage unique, and surjectivity ensures every element of the codomain has a preimage.'),('Preimages preserve set operations','For any function, preimages preserve unions, intersections, and complements relative to the domain and codomain.')],
  [('Quotient constructions','Identify objects related by an equivalence relation: congruence classes, quotient groups, and spaces of solutions.'),('Data transformations','Injectivity records whether a transformation loses information; surjectivity records whether every target can be reached.')],
  ['A codomain is part of the definition. x ↦ x² is not surjective onto ℝ, but is surjective onto [0,∞).','The notation f⁻¹(B) for a preimage does not require an inverse function.'],
- [('Compute','For f: ℝ → ℝ, f(x)=x², find f⁻¹([1,4]).','Solve 1 ≤ x² ≤ 4.','The preimage is [−2,−1] ∪ [1,2].'),('Prove','Show f⁻¹(A ∩ B)=f⁻¹(A) ∩ f⁻¹(B).','Follow one arbitrary element through both membership statements.','x belongs to the left side iff f(x) belongs to both A and B, iff x belongs to both preimages. Thus the sets have the same elements.')], ['foundations/proof','groups/quotients'])
+ [('Compute','For f: ℝ → ℝ, f(x)=x², find f⁻¹([1,4]).','Solve 1 ≤ x² ≤ 4.','The preimage is [−2,−1] ∪ [1,2].'),('Prove','Show f⁻¹(A ∩ B)=f⁻¹(A) ∩ f⁻¹(B).','Follow one arbitrary element through both membership statements.','x belongs to the left side iff f(x) belongs to both A and B, iff x belongs to both preimages. Thus the sets have the same elements.')], ['foundations/proof','groups/quotients','foundations/lean-sets'])
 
 add('foundations','proof','Proof techniques','Choose the logical shape of an argument before choosing its algebra.',
  '(P ⇒ Q) ⇔ (¬Q ⇒ ¬P)', ['foundations/sets-maps'],
@@ -83,6 +83,22 @@ add('foundations','lean-induction','Induction and rewriting in Lean','Prove a re
   ('Adapt','Prove countEntries (x :: xs) = countEntries xs + 1 for an arbitrary x and xs. Is induction needed?','Check which constructor is already visible.','One unfolding of countEntries exposes exactly the right-hand side. A proof consisting of by rfl suffices.')],
  ['foundations/proof','computer-science/correctness'])
 
+add('foundations','lean-sets','Sets and preimages in Lean','Follow the same element through a paper proof and a Mathlib proof of the preimage-of-intersection identity.',
+ 'f⁻¹(A∩B) = f⁻¹(A) ∩ f⁻¹(B)', ['foundations/sets-maps','foundations/lean-quantifiers'],
+ [('Set membership','A Mathlib set s : Set β records a proposition x ∈ s for each x : β. Membership in s ∩ t means membership in both s and t.'),
+  ('Preimage notation','In Lean, f ⁻¹\' s is the set of inputs x for which f x ∈ s. The prime is part of the notation.'),
+  ('Definitional equality','The tactic change can replace a goal by one that is equal after unfolding definitions. In this example both membership conditions unfold to the same conjunction.')],
+ [('Set extensionality','Two sets are equal when every element belongs to the first exactly when it belongs to the second. Applying Set.ext changes the equality into a pointwise membership goal.'),
+  ('Preimages preserve intersection','For any function f and subsets A and B of its codomain, f⁻¹(A∩B) = f⁻¹(A) ∩ f⁻¹(B). Mathlib names this result Set.preimage_inter.')],
+ [('Read a library theorem','Run #check Set.preimage_inter and match its domain, codomain, function, and two sets to the paper statement.'),
+  ('Reuse a proof','When a larger proof reaches precisely the intersection identity, exact Set.preimage_inter supplies the library theorem.')],
+ ['Preimage is defined for every function. No inverse function or injectivity hypothesis is needed.',
+  'Direct images behave differently. In general, a point can be the image of one element from each set without being the image of a common element.'],
+ [('Trace','After Set.ext and intro x, what is the goal?','Ask whether each set contains the same input.','Show x ∈ f ⁻¹\' (s ∩ t) if and only if x ∈ f ⁻¹\' s ∩ f ⁻¹\' t. Both sides reduce to f x ∈ s ∧ f x ∈ t.'),
+  ('Adapt','Replace intersection with union and prove the corresponding preimage identity by membership.','Membership in the union unfolds to ∨.','Use the same Set.ext and intro x steps. Change the goal to (f x ∈ s ∨ f x ∈ t) ↔ (f x ∈ s ∨ f x ∈ t), then use Iff.rfl.'),
+  ('Find the missing hypothesis','For f(x)=x², take A={−1} and B={1}. Compare f(A∩B) and f(A)∩f(B).','The sets are disjoint but their image points coincide.','The first set is empty and the second is {1}. Injectivity would force two inputs with the same output to coincide, restoring equality for all A and B.')],
+ ['foundations/proof','groups/quotients'])
+
 add('algebra','polynomials','Polynomials & roots','Factorization translates an equation into structural information about its roots.',
  'p(x) = (x − a)q(x) + p(a)', ['foundations/sets-maps'],
  [('Polynomial over a field','A finite sum a₀+a₁x+⋯+aₙxⁿ with coefficients in a field F. A nonzero polynomial has degree equal to its highest nonzero exponent.'),('Root and multiplicity','a is a root if p(a)=0; it has multiplicity m if (x−a)ᵐ divides p but (x−a)ᵐ⁺¹ does not.'),('Irreducible polynomial','A nonconstant polynomial that cannot be factored into two positive-degree polynomials over the specified field.')],
@@ -107,6 +123,23 @@ add('linear-algebra','spaces-maps','Vector spaces & linear maps','Separate coord
  ['Changing a basis can change the matrix representing a linear map. The map itself sends each vector to the same output vector.','A set containing the zero vector cannot be linearly independent.'],
  [('Compute','For T(x,y,z)=(x+y,y+z), find a basis of ker T and the rank.','Solve x+y=0 and y+z=0.','The kernel is span{(−1,1,−1)}, so nullity=1 and rank=3−1=2.'),('Prove','Show that an injective linear map between two finite-dimensional spaces of the same dimension is surjective.','Injectivity means the kernel is zero.','Rank–nullity gives rank T=dim V=dim W, so the image subspace is all of W.')], ['linear-algebra/eigenvalues','representations/basics'])
 
+add('linear-algebra','linear-systems','Linear systems & elimination','Use row operations to decide whether a system has no solution, one solution, or a family of solutions.',
+ 'Ax = b;  x = x₀ + z,  z ∈ ker A', ['linear-algebra/spaces-maps'],
+ [('Augmented matrix','Write the coefficients and right-hand side together as [A | b]. Every row represents one equation.'),
+  ('Pivot and free variable','In echelon form, a pivot is the leading nonzero entry of a row. A variable whose coefficient column contains no pivot is free in a consistent system.'),
+  ('Gaussian elimination','Swap rows, multiply a row by a nonzero scalar, or add a multiple of one row to another. Apply each operation to the entire augmented row.')],
+ [('Consistency and rank','Ax=b is consistent exactly when b belongs to the column space of A, or equivalently when rank A equals rank [A | b]. In echelon form a row 0=c with c≠0 proves inconsistency.'),
+  ('All solutions from one','If x₀ solves Ax=b, then the solution set is x₀+ker A. For an m×n matrix, its dimension is n−rank A.'),
+  ('Invertible square systems','An n×n matrix of rank n has one solution for every b. Gaussian elimination followed by back substitution can find it without explicitly forming the inverse.')],
+ [('Find degrees of freedom','Pivot columns reveal which unknowns can be solved in terms of free variables.'),
+  ('Prepare a numerical solve','Partial pivoting chooses a largest-magnitude available entry in the current pivot column to avoid division by a needlessly small pivot.')],
+ ['Row operations preserve the solutions of the system when applied to b as well as A.',
+  'A free variable describes a family only after you have checked consistency.'],
+ [('Compute','Solve x+y=3 and 2x−y=0.','Add the equations to eliminate y.','The sum gives 3x=3, so x=1 and y=2.'),
+  ('Decide','For x+y=2 and 2x+2y=c, which c gives a solution?','Subtract twice the first row from the second.','The last equation is 0=c−4. The system is inconsistent for c≠4. For c=4 the solutions are (2−t,t) for arbitrary t.'),
+  ('Explain','A consistent 3×5 system has rank 3. Can its solution be unique?','Use rank–nullity on the coefficient matrix.','No. The kernel has dimension 5−3=2, so adding any kernel vector to a particular solution gives another solution.')],
+ ['linear-algebra/orthogonality','linear-algebra/conditioning'])
+
 add('linear-algebra','eigenvalues','Eigenvalues & diagonalization','Find directions on which a linear transformation acts only by scaling.',
  'Av = λv,  v ≠ 0;     A = PDP⁻¹', ['linear-algebra/spaces-maps','algebra/polynomials'],
  [('Eigenvalue and eigenspace','λ is an eigenvalue when ker(A−λI) is nonzero. That kernel is the eigenspace, including its zero vector.'),('Diagonalizable','A square matrix over F is diagonalizable over F if it has a basis of eigenvectors in Fⁿ.'),('Algebraic vs geometric multiplicity','Algebraic multiplicity is multiplicity in the characteristic polynomial; geometric multiplicity is the eigenspace dimension.')],
@@ -121,7 +154,26 @@ add('linear-algebra','orthogonality','Orthogonality, least squares & SVD','Appro
  [('Projection theorem','A vector p∈S minimizes ‖b−p‖ exactly when b−p is orthogonal to S.'),('Normal equations','A vector x minimizes ‖Ax−b‖² exactly when AᵀAx=Aᵀb. The fitted vector Ax is unique. The coefficient vector x is unique exactly when A has full column rank.'),('Singular value decomposition','Every real m×n matrix has A=UΣVᵀ with orthogonal U,V and rectangular diagonal Σ with nonnegative entries. Complex matrices use conjugate transpose.')],
  [('Regression','Least squares fits a response vector to the column space of a design matrix.'),('Compression','Truncating the SVD to the k largest singular values gives a best rank-at-most-k approximation in Frobenius norm.')],
  ['Normal equations are a characterization, not always a numerically good algorithm; QR or SVD avoids squaring the condition number.','Orthogonality depends on the chosen inner product.'],
- [('Compute','Project b=(2,0) onto span{(1,1)}.','Use ⟨b,u⟩u/⟨u,u⟩.','The projection is (1,1); the residual (1,−1) is orthogonal to (1,1).'),('Compute','Find the singular values of diag(3,−2,0).','Use AᵀA.','AᵀA=diag(9,4,0), so the singular values are 3, 2, and 0.')], ['statistics/regression','linear-algebra/eigenvalues'])
+ [('Compute','Project b=(4,2) onto span{(1,1)}.','Use ⟨b,u⟩u/⟨u,u⟩.','The projection is (3,3). The residual (1,−1) is orthogonal to (1,1).'),('Compute','Find the singular values of diag(3,−2,0).','Use AᵀA.','AᵀA=diag(9,4,0), so the singular values are 3, 2, and 0.'),
+  ('Explain','A least-squares design has two identical columns. Is the fit unique? Are the coefficients unique?','Separate Ax from x.','The projection onto the column space is unique, so the fitted vector is unique. Adding a multiple of the coefficient vector that is 1 in one repeated column and −1 in the other leaves Ax unchanged.')],
+ ['statistics/regression','linear-algebra/eigenvalues','linear-algebra/conditioning'])
+
+add('linear-algebra','conditioning','Conditioning & stable least squares','Distinguish a sensitive problem from a numerically fragile method, then solve a fit without forming the Gram matrix.',
+ 'κ₂(A) = σmax/σmin;  κ₂(AᵀA) = κ₂(A)²', ['linear-algebra/linear-systems','linear-algebra/orthogonality'],
+ [('Condition number','For a full-column-rank real matrix, κ₂(A)=σmax/σmin, using the largest and smallest singular values. Near zero singular values indicate directions that the matrix nearly erases.'),
+  ('Residual and forward error','For a proposed solution x̂, the residual is b−Ax̂. The forward error is x̂−x, where x is the exact solution. They measure different things.'),
+  ('Reduced QR factorization','For a full-column-rank m×n matrix, A=QR with Q having n orthonormal columns and R square and upper triangular.')],
+ [('Sensitivity to right-hand-side error','For fixed invertible A, nonzero b, and Ax=b, changing b by Δb changes x by Δx=A⁻¹Δb. Thus ‖Δx‖₂/‖x‖₂ ≤ κ₂(A) ‖Δb‖₂/‖b‖₂.'),
+  ('The Gram matrix squares conditioning','For full-column-rank A, the eigenvalues of AᵀA are the squared singular values of A. Its condition number is therefore κ₂(A)².'),
+  ('Least squares from QR','For full-column-rank A=QR, the least-squares coefficient vector solves R x̂=Qᵀb. The residual splits into an orthogonal part outside the column space and the part Q(Qᵀb−Rx̂). The latter can be made zero.')],
+ [('Choose a fitting method','A stable QR factorization, such as Householder QR, avoids forming AᵀA. An SVD can also reveal numerical rank when the columns are nearly dependent.'),
+  ('Interpret a computed answer','Check residuals, but compare them with the conditioning of the matrix before trusting the coefficients.')],
+ ['Avoiding the Gram matrix preserves more numerical information. It cannot make the original problem insensitive to its inputs.',
+  'The square relationship is about the condition numbers of A and AᵀA. It does not say every least-squares solution has the same sensitivity to every kind of perturbation.'],
+ [('Compute','If the largest singular value is 10 and the smallest is 0.01, what are κ₂(A) and κ₂(AᵀA)?','First form the ratio, then square it.','κ₂(A)=1000 and κ₂(AᵀA)=1,000,000.'),
+  ('Choose a method','Two predictor columns are almost proportional. Would you form AᵀA to fit them in floating point?','Distinguish the exact normal equations from the computation.','Prefer stable QR for a full-rank fit or inspect singular values with an SVD when numerical rank is unclear. Forming AᵀA squares the condition number of the matrix used in the solve.'),
+  ('Explain','For A=diag(1,10⁻⁶), let x=(1,1) and x̂=(1,0). Compute the 2-norm of the residual and forward error.','The second coordinate is scaled by 10⁻⁶.','The residual norm is 10⁻⁶ and the forward error norm is 1. The second direction is nearly erased, so the residual barely registers the incorrect coordinate.')],
+ ['statistics/regression','calculus/optimization'])
 
 add('calculus','limits','Limits & continuity','Make approximation statements precise by controlling errors.',
  '∀ε>0 ∃δ>0: 0<|x−a|<δ ⇒ |f(x)−L|<ε', ['foundations/proof'],
@@ -154,6 +206,23 @@ add('calculus','multivariable','Gradients, Hessians & change of variables','Loca
  [('Optimization','Gradients guide descent and Hessians describe local curvature.'),('Density transformations','The Jacobian determinant converts probability densities between coordinate systems.')],
  ['Existence of partial derivatives alone does not imply differentiability.','The Jacobian volume factor uses an absolute value; orientation is a separate issue.'],
  [('Classify','Classify the origin for f(x,y)=x²−y².','Find the Hessian eigenvalues.','∇f(0,0)=0 and H=diag(2,−2), so the origin is a saddle.'),('Compute','Compute the area of a disk of radius R using polar coordinates.','The Jacobian factor is r.','Integrate ∫₀²π∫₀ᴿ r dr dθ=πR², including the Jacobian factor r.')], ['statistics/regression','probability/random-variables'])
+
+add('calculus','optimization','Convex optimization & gradient descent','Read the geometry of a convex objective and see how curvature limits a safe gradient step.',
+ 'xₖ₊₁ = xₖ − η ∇f(xₖ)', ['calculus/multivariable','linear-algebra/orthogonality'],
+ [('Objective','A function you want to minimize. An unconstrained problem permits every input in its domain.'),
+  ('Convex function','On a convex domain, f((1−t)x+ty)≤(1−t)f(x)+tf(y) for x,y in the domain and 0≤t≤1. Restricting to any line segment puts the graph below the chord.'),
+  ('Gradient descent','Update x by taking a step of size η>0 in the direction opposite the gradient. The gradient is computed at the current iterate.')],
+ [('First-order convex bound','For differentiable convex f on an open convex domain, f(y)≥f(x)+∇f(x)·(y−x). Therefore any point with zero gradient is a global minimizer.'),
+  ('Gradient and Hessian of least squares','For f(x)=½‖Ax−b‖², ∇f(x)=Aᵀ(Ax−b) and ∇²f=AᵀA. The objective is convex, and full column rank ensures a unique minimizer.'),
+  ('A safe constant step for least squares','If A has full column rank and L=σmax(A)², any fixed 0<η<2/L gives convergence from every starting point. In Hessian eigenvectors, an error component with eigenvalue λ is multiplied by 1−ηλ at each step.')],
+ [('Recognize a global solution','For a differentiable convex objective, a zero gradient certifies global optimality. A least-squares fit is one example.'),
+  ('Diagnose slow updates','On an elongated quadratic bowl, the steepest direction limits the step size while the shallow directions can make progress slowly.')],
+ ['For a nonconvex objective, a zero gradient can also occur at a maximum or saddle.',
+  'The step-size bound above concerns an unconstrained least-squares quadratic with full column rank. Constraints or a different objective require their own analysis.'],
+ [('Compute','For f(x)=x²/2, start at x₀=4 and take two gradient steps with η=1/2.','The derivative is x.','Each step halves x, so x₁=2 and x₂=1.'),
+  ('Choose a step','For f(x,y)=(x²+9y²)/2, compare the y-coordinate factors for η=1/9 and η=1/3.','The Hessian eigenvalue in the y-direction is 9.','The factors are 0 and −2. The first removes y-error in one step. The second doubles its magnitude whenever y is nonzero.'),
+  ('Connect','Why does gradient descent on ½‖Ax−b‖² have the same stationary-point equation as ordinary least squares?','Set its gradient equal to zero.','Aᵀ(Ax−b)=0 becomes AᵀAx=Aᵀb. That is the orthogonality condition for the residual and characterizes least-squares minimizers.')],
+ ['linear-algebra/conditioning','statistics/regression'])
 
 add('probability','conditioning','Events, conditioning & Bayes','Update probabilities by restricting the sample space and renormalizing.',
  'P(A|B) = P(B|A)P(A) / P(B),  P(A), P(B)>0', ['foundations/sets-maps'],
@@ -201,7 +270,9 @@ add('statistics','regression','Linear regression','Fit conditional means while k
  [('OLS unbiasedness','In the model y=Xβ+ε, assume X has full column rank and E[ε|X]=0. For each such design, E[β̂|X]=β because β̂−β=(XᵀX)⁻¹Xᵀε.'),('Gauss–Markov','If additionally Cov(ε|X)=σ²I, OLS has minimum covariance in the positive-semidefinite order among estimators linear in y and unbiased conditional on X. This result does not require normal errors. Standard tests and intervals need their own distributional or large-sample assumptions.'),('Residual orthogonality','Every OLS fit satisfies Xᵀe=0. With an intercept, residuals sum to zero.')],
  [('Prediction','Approximate a response from measured features, assessing error on data not used to fit.'),('Adjustment','Include measured covariates to model conditional associations; causal interpretation requires additional design or assumptions.')],
  ['Good fit does not establish causation.','Heteroskedasticity changes standard-error calculations even when OLS remains unbiased.'],
- [('Compute','Fit y=a+bx to points (0,1),(1,3),(2,5).','The points lie exactly on a line.','a=1 and b=2, with all residuals zero.'),('Prove','Why do OLS residuals sum to zero when X contains an intercept?','Use the corresponding entry of Xᵀe.','The intercept column is the all-ones vector. Its inner product with e is Σᵢeᵢ, which is zero by the normal equations.')], ['calculus/multivariable','linear-algebra/eigenvalues'])
+ [('Compute','Fit y=a+bx to points (0,1),(1,3),(2,5).','The points lie exactly on a line.','a=1 and b=2, with all residuals zero.'),('Prove','Why do OLS residuals sum to zero when X contains an intercept?','Use the corresponding entry of Xᵀe.','The intercept column is the all-ones vector. Its inner product with e is Σᵢeᵢ, which is zero by the normal equations.'),
+  ('Cumulative','For the worked data (0,1), (1,2), (2,2), replace the slope predictor x with two copies and fit a+b₁x+b₂x. Find all coefficient triples giving the optimal fit. What stays unique?','Use the fitted intercept and slope from the worked example. Only the sum b₁+b₂ enters a prediction.','Every triple has a=7/6 and b₁+b₂=1/2. The two non-identifiable slope coefficients can trade off while their sum, the fitted values, and the residuals stay fixed.')],
+ ['calculus/multivariable','linear-algebra/eigenvalues','linear-algebra/conditioning','calculus/optimization'])
 
 add('groups','basics','Groups & subgroups','A group isolates the algebra of reversible operations.',
  '|G| = [G:H] · |H|  (G finite)', ['foundations/proof'],
@@ -528,11 +599,24 @@ add('probability','conditional-expectation','Conditional expectation','Average u
  [('Tower property','If ℋ⊆𝒢⊆ℱ and X is integrable, E[E[X|𝒢]|ℋ]=E[X|ℋ] almost surely. In particular, taking total expectations recovers E[X].'),('Taking out known factors','For bounded 𝒢-measurable Y and integrable X, E[YX|𝒢]=Y E[X|𝒢] almost surely.'),('Least-squares projection','If X∈L², then E[X|𝒢] uniquely minimizes E[(X−Z)²] among 𝒢-measurable Z∈L², up to almost sure equality. The residual is orthogonal to every such Z.')],
  [('Prediction','E[X|Y] is the best squared-error predictor of X from Y. Ordinary linear regression restricts predictions to linear combinations of features; the conditional mean need not be linear.'),('Variance decomposition','For X∈L², Var(X)=E[Var(X|𝒢)]+Var(E[X|𝒢]). This separates uncertainty remaining after observation from variation explained by it.')],
  ['E[X|𝒢] is generally a random variable, not a single number.','The tower property requires nested information. Conditioning on an event of probability zero cannot use the elementary ratio formula.'],
- [('Compute','A fair die gives X. You learn only whether X is odd. Find E[X|parity] and verify its expectation.','Average separately on {1,3,5} and {2,4,6}.','The conditional mean is 3 on odd outcomes and 4 on even outcomes. Its expectation is (3+4)/2=3.5=E[X].'),('Prove','Write m=E[X|𝒢] for X∈L². Show E[(X−Z)²]=E[(X−m)²]+E[(m−Z)²] for any 𝒢-measurable Z∈L².','Expand the square and use residual orthogonality.','Write X−Z=(X−m)+(m−Z). The cross term has expectation zero because m−Z is 𝒢-measurable and X−m is orthogonal to L²(𝒢). The two remaining squares give the identity, proving minimality and uniqueness up to almost sure equality.')],
+ [('Compute','A fair die gives X. You learn only whether X is odd. Find E[X|parity] and verify its expectation.','Average separately on {1,3,5} and {2,4,6}.','The conditional mean is 3 on odd outcomes and 4 on even outcomes. Its expectation is (3+4)/2=3.5=E[X].'),('Prove','Write m=E[X|𝒢] for X∈L². Show E[(X−Z)²]=E[(X−m)²]+E[(m−Z)²] for any 𝒢-measurable Z∈L².','Expand the square and use residual orthogonality.','Write X−Z=(X−m)+(m−Z). The cross term has expectation zero because m−Z is 𝒢-measurable and X−m is orthogonal to L²(𝒢). The two remaining squares give the identity, proving minimality and uniqueness up to almost sure equality.'),
+  ('Cumulative','Let X be uniform on {0,1,2,3}. Compare the minimum mean squared prediction error when told whether X is below 2 with the error when told only its parity.','For each clue, average within each of its two cells and square the four resulting errors.','The threshold cells have means 1/2 and 5/2, and every squared error is 1/4. The parity cells have means 1 and 2, and every squared error is 1. Both clues split the sample space into two cells, but the threshold is more useful for squared-error prediction of X.')],
  ['statistics/regression','probability/convergence','measure-theory/measurable-spaces'])
 
 # Each example has a title and an ordered sequence of self-contained steps.
 EXAMPLES = {
+ 'linear-algebra/linear-systems': ('Follow one variable through elimination', [
+  'Solve x+2y+z=4 and 2x+4y−z=5. Subtract twice the first equation from the second. The result is −3z=−3, so z=1.',
+  'Substitute into the first equation to get x+2y=3. With y=t, all solutions are (3−2t,t,1). This is (3,0,1)+t(−2,1,0), a particular solution plus the kernel.'
+ ]),
+ 'linear-algebra/conditioning': ('Solve a small fit using QR', [
+  'Let the columns of A be (1,1,0) and (1,−1,0), and take b=(3,1,5). The columns are already orthogonal, so divide each by √2 to get Q. Then R=√2 I.',
+  'The coordinates Qᵀb are (4,2)/√2. Solving R x̂=Qᵀb gives x̂=(2,1). The fitted vector is (3,1,0), and the residual (0,0,5) is perpendicular to both columns. We never had to form AᵀA.'
+ ]),
+ 'calculus/optimization': ('Watch the steep and shallow directions', [
+  'For f(x,y)=(x²+100y²)/2 the gradient is (x,100y). Starting at (1,1) with η=0.01 gives the next point (0.99,0).',
+  'The y-error is gone in one step. The x-error shrinks by only a factor of 0.99 on each step. Curvature in the y-direction sets the upper bound on steps that are safe for every starting point.'
+ ]),
  'foundations/sets-maps': ('Preimages under a non-injective map', [
   'Let f: ℝ → ℝ be f(x) = x², and take B = {0, 4}. To find f⁻¹(B), solve x² = 0 or x² = 4.',
   'The solutions are 0, −2, and 2, so f⁻¹(B) = {−2, 0, 2}. A one-point target such as {4} can have several preimages because distinct inputs can have the same output.'

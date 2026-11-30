@@ -14,7 +14,7 @@ Edit `content.py`, the authoring source. Each `add(...)` call defines one sheet.
 
 The builder generates branch overviews, navigation, breadcrumbs, counts, and the search index. Each sheet has at least two exercises, and prerequisites generate reverse “Build on this” links. Search results can jump to a matching definition, theorem, application, or worked example. Update coverage tests deliberately when adding sheets or exercises. Keep existing slugs stable when renaming titles. Remove obsolete generated directories explicitly when deleting or moving a topic.
 
-`guidance.py` adds optional proof sketches, comparisons, and exercises linked from reading paths. Use a short sequence of steps for a proof sketch and keep each comparison row focused on one choice. Lean sheets embed the files in `examples/` and link to the same files for download. With Lean 4 installed, run `lean` on each `.lean` file in that directory.
+`guidance.py` adds optional opening examples, notation keys, proof sketches, comparisons, and exercises linked from reading paths. Use a short sequence of steps for a proof sketch and keep each comparison row focused on one choice. Lean sheets embed the files in `examples/` and link to the same files for download. Use `lean` to check the core examples and `lake env lean` from a Mathlib project for `lean-sets.lean`.
 
 `equations.py` holds the LaTeX source for the display equations. After editing it, install `latex2mathml==3.81.1` and run `python3 notes/render-equations.py` to update the checked-in MathML. The normal site build reads that output and needs only the Python standard library. Equation assumptions wrap in text below the display. Lean code and the prose characterization of decidability use text.
 
