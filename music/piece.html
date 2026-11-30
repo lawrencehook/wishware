@@ -2,7 +2,7 @@
 <title>Piece · Wishware</title><script src="../site-theme.js"></script>
 <link rel="icon" href="../favicons/favicon.ico">
 <style>
-*{box-sizing:border-box}body{margin:0;background:light-dark(#ecf0f2, #0b1012);color:light-dark(#2d2c1e, #edece1);font:16px "Instrument Sans",system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:clamp(22px,3.5vw,44px) clamp(22px,5vw,68px) clamp(22px,5vw,68px)}header,footer,.controls,.voices{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{border-bottom:1px solid light-dark(#c1cacb, #344041);padding-bottom:22px}h1{font:normal clamp(40px,7vw,86px)/1 Georgia,serif;margin:14px 0 10px;letter-spacing:-.055em}p{margin:0;color:light-dark(#4b5450, #b5bfbb)}.composer,small{font-size:12px;letter-spacing:.09em}.composer{text-transform:uppercase;color:light-dark(#7e703a, #d4c486)}canvas{display:block;width:100%;height:clamp(275px,44vh,480px)}button,select{font:inherit;background:light-dark(#dee5e6, #172022);color:light-dark(#2d2c1e, #edece1);border:1px solid light-dark(#b2bbbc, #445051);padding:9px 13px;border-radius:8px;cursor:pointer}button[aria-pressed=false]{opacity:.52}button i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;box-shadow:inset 0 1px 1.5px rgba(255,255,255,.65),0 0 0 1px rgba(255,255,255,.14)}.voices{justify-content:flex-start;gap:8px}.controls{justify-content:flex-start}.play{background:light-dark(#564c27, #e5dbb4);color:light-dark(#e3e7e6, #171c1b);min-width:90px}input{flex:1;min-width:100px;accent-color:light-dark(#61572e, #ded3a7)}.bar,.live-bpm,.tempo-ctrl{font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{margin:0;background:light-dark(#ecf0f2, #0b1012);color:light-dark(#2d2c1e, #edece1);font:16px "Instrument Sans",system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:clamp(22px,3.5vw,44px) clamp(22px,5vw,68px) clamp(22px,5vw,68px)}header,footer,.controls,.voices{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{border-bottom:1px solid light-dark(#c1cacb, #344041);padding-bottom:22px}h1{font:normal clamp(40px,7vw,86px)/1 Georgia,serif;margin:14px 0 10px;letter-spacing:-.055em}p{margin:0;color:light-dark(#4b5450, #b5bfbb)}.composer,small{font-size:12px;letter-spacing:.09em}.composer{text-transform:uppercase;color:light-dark(#7e703a, #d4c486)}canvas{display:block;width:100%;height:clamp(275px,44vh,480px)}button,select{font:inherit;background:light-dark(#dee5e6, #172022);color:light-dark(#2d2c1e, #edece1);border:1px solid light-dark(#b2bbbc, #445051);padding:9px 13px;border-radius:8px;cursor:pointer}button[aria-pressed=false]{opacity:.52}button i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;box-shadow:inset 0 1px 1.5px rgba(255,255,255,.65),0 0 0 1px rgba(255,255,255,.14)}.voices{justify-content:flex-start;gap:8px}.voice-pill{display:inline-flex;align-items:stretch;background:light-dark(#dee5e6,#172022);border:1px solid light-dark(#b2bbbc,#445051);border-radius:8px;overflow:hidden;transition:opacity .14s,border-color .14s}.voice-pill.is-muted{opacity:.52}.voice-pill.is-swapped{border-color:light-dark(#836b26,#e9ce80)}.voice-pill button{background:transparent;border:0;border-radius:0;padding:8px 11px;opacity:1}.voice-pill button:hover{background:light-dark(rgba(45,44,30,.07),rgba(255,255,255,.07))}.voice-inst{background:transparent;border:0;border-left:1px solid light-dark(#c1cacb,#313d3e);border-radius:0;padding:8px 8px;font-size:12.5px;color:light-dark(#515c59,#a8b4b0);cursor:pointer}.voice-inst:hover{color:light-dark(#2d2c1e,#edece1);background:light-dark(rgba(45,44,30,.05),rgba(255,255,255,.05))}.voice-pill.is-swapped .voice-inst{color:light-dark(#836b26,#e9ce80);font-weight:600}.voice-inst option{background:light-dark(#ecf0f2,#141c1b);color:light-dark(#2d2c1e,#edece1)}.voice-reset{background:transparent;border:1px solid light-dark(#b2bbbc,#445051);padding:8px 11px;font-size:12.5px;color:light-dark(#836b26,#e9ce80);border-color:light-dark(#836b26,#e9ce80)}.controls{justify-content:flex-start}.play{background:light-dark(#564c27, #e5dbb4);color:light-dark(#e3e7e6, #171c1b);min-width:90px}input{flex:1;min-width:100px;accent-color:light-dark(#61572e, #ded3a7)}.bar,.live-bpm,.tempo-ctrl{font-variant-numeric:tabular-nums}
 .live-bpm{font-size:13px;color:light-dark(#515c59,#acb9b5);min-width:68px;text-align:right;white-space:nowrap}
 .tempo-ctrl{display:inline-flex;align-items:stretch;background:light-dark(#dee5e6,#172022);border:1px solid light-dark(#b2bbbc,#445051);border-radius:8px;overflow:hidden;transition:border-color .14s}
 .tempo-ctrl.is-modified{border-color:light-dark(#836b26,#e9ce80)}
@@ -30,6 +30,13 @@ canvas{height:clamp(210px,32vh,340px)}
 .roll-zoom button:disabled{opacity:.35;cursor:default;background:transparent}
 .roll-zoom #zoom-reset{width:46px;font-size:11px;color:light-dark(#515c59,#b5bfbb)}
 .roll-zoom.is-zoomed #zoom-reset{color:light-dark(#836b26,#e9ce80);font-weight:600}
+.harmony-strip{margin:8px 0 12px;user-select:none}
+.harmony-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px;font-size:11.5px;color:light-dark(#515c59,#9eabaa)}
+.harmony-head strong{font-weight:600;color:light-dark(#2d2c1e,#edece1)}
+.harmony-key-meta{font-variant-numeric:tabular-nums;white-space:nowrap}
+.harmony-track{position:relative;height:12px;border-radius:6px;overflow:hidden;cursor:pointer;border:1px solid light-dark(rgba(45,44,30,.13),rgba(255,255,255,.1));background:light-dark(rgba(45,44,30,.05),rgba(255,255,255,.04))}
+.harmony-track canvas{display:block;width:100%;height:100%}
+.harmony-track:focus-visible{outline:2px solid light-dark(#7f6929,#e6ce85);outline-offset:2px}
 .sheet{margin-top:20px}.sheet header{padding:0 0 8px;border:0;align-items:baseline}
 .sheet h2{font:normal 22px Georgia,serif;margin:0}.sheet a{font-size:14px;color:light-dark(#3b443d, #c7d0c9)}
 .paper{overflow-x:auto;background:#f7f5ea;border-radius:5px}.paper svg{display:block;width:100%;min-width:590px}
@@ -37,6 +44,16 @@ canvas{height:clamp(210px,32vh,340px)}
 #measure-highlight{fill:#e4b93d;opacity:.23}#measure-loop{fill:#3f8f82;opacity:.14}#measure-hover{fill:#836b26;opacity:.10}
 [hidden]{display:none!important}
 .neighbours{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:22px;font-size:14px}.neighbours a{color:light-dark(#685930, #ddcd9f);text-underline-offset:4px}.neighbours a:only-child[rel=next]{margin-left:auto}
+.similar{margin-top:28px;padding-top:18px;border-top:1px solid light-dark(#c1cacb,#344041)}
+.similar-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.similar-head h2{font:normal 19px Georgia,serif;margin:0}
+.similar-head a{font-size:13px;color:light-dark(#685930,#ddcd9f);text-underline-offset:3px}
+.similar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.sim-card{display:flex;flex-direction:column;gap:4px;padding:12px 13px;border-radius:8px;text-decoration:none;background:light-dark(rgba(255,255,255,.52),rgba(255,255,255,.025));border:1px solid light-dark(#c1cacb,#293436);transition:border-color .14s,background .14s}
+.sim-card:hover{border-color:light-dark(#836b26,#e9ce80);background:light-dark(rgba(131,107,38,.06),rgba(233,206,128,.06))}
+.sim-eyebrow{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:light-dark(#7e703a,#d4c486)}
+.sim-title{font:normal 16px/1.25 Georgia,serif;color:light-dark(#2d2c1e,#edece1)}
+.sim-meta{font-size:12px;color:light-dark(#515c59,#9eabaa);margin-top:auto;padding-top:3px}
 #brief{max-width:70ch;margin:20px 0 6px;line-height:1.55}
 #brief a{color:light-dark(#685930, #ddcd9f);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .topbar{position:sticky;top:0;z-index:40;display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,440px) minmax(120px,1fr);align-items:center;gap:12px;min-height:58px;padding:0 max(12px,env(safe-area-inset-right)) 0 clamp(14px,3vw,24px);background:light-dark(rgba(236,240,242,.92),rgba(11,16,18,.92));backdrop-filter:blur(8px);border-bottom:1px solid light-dark(#c1cacb,#283334)}
@@ -46,6 +63,8 @@ canvas{height:clamp(210px,32vh,340px)}
 @media(max-width:640px){.topbar{grid-template-columns:auto minmax(0,1fr) 106px;gap:8px;padding-left:12px}.topbar .back{font-size:13px}.topbar-end{min-width:106px}}
 #lens-toggle[aria-pressed=false],#loop-toggle[aria-pressed=false]{opacity:1}
 #lens-toggle[aria-pressed=true],#loop-toggle[aria-pressed=true]{border-color:light-dark(#836b26, #e9ce80);color:light-dark(#836b26, #e9ce80)}
+#share-link{min-width:100px;text-align:center}
+#share-link.is-copied{border-color:light-dark(#836b26,#e9ce80);color:light-dark(#836b26,#e9ce80)}
 .lens{margin-top:16px;padding:14px 16px;background:light-dark(#e3e9e9, #12191a);border:1px solid light-dark(#b5bdb3, #313d3d);border-radius:8px}
 .lens-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:13px;color:light-dark(#4b5450, #b5bfbb)}
 .lens-head strong{color:light-dark(#2d2c1e, #edece1);font-weight:600}
@@ -65,7 +84,8 @@ canvas{height:clamp(210px,32vh,340px)}
 </style><nav class="topbar" aria-label="Piece navigation"><a class="back" href="index.html">← All works</a><div class="topbar-search" data-music-search-slot></div><div class="topbar-end" aria-hidden="true"></div></nav><main><header><div><span class="composer"></span><h1></h1><p></p></div></header>
 <p id="brief"></p>
 <div class="roll-wrap"><canvas aria-label="Piano roll: hover to inspect notes, click to seek, drag the roll left or right to scrub live audio, Shift-drag to loop, Ctrl-scroll or pinch to zoom."></canvas><div class="roll-zoom" role="group" aria-label="Piano roll zoom"><button id="zoom-out" type="button" title="Zoom out (-)" aria-label="Zoom out">−</button><button id="zoom-reset" type="button" title="Reset zoom to 1× (0)" aria-label="Reset zoom">1×</button><button id="zoom-in" type="button" title="Zoom in (+)" aria-label="Zoom in">+</button></div></div>
-<div class="controls"><button class="play" id="play">Play</button><input id="seek" type="range" min="0" max="1" step=".01" value="0" aria-label="Position in piece"><span class="bar" id="bar"></span><span class="live-bpm" id="live-bpm" hidden title="Live tempo at the current measure"></span><div class="tempo-ctrl" id="tempo-ctrl" role="group" aria-label="Playback tempo in BPM"><button id="bpm-down" type="button" title="Decrease tempo by 1 BPM (Shift-click: −5)" aria-label="Decrease tempo by 1 BPM">−</button><label class="bpm-readout" title="Click to type an exact BPM"><span class="bpm-approx" id="bpm-approx" hidden>~</span><input id="bpm-input" type="text" inputmode="numeric" value="60" aria-label="Tempo in BPM"><span class="bpm-unit">BPM</span></label><button id="bpm-up" type="button" title="Increase tempo by 1 BPM (Shift-click: +5)" aria-label="Increase tempo by 1 BPM">+</button><button id="bpm-orig" type="button" class="bpm-orig" title="Original score tempo" disabled>orig 60</button><input id="speed" type="hidden" value="1"></div><button id="loop-toggle" type="button" aria-pressed="false" title="Set an A–B practice loop (or Shift-drag on piano roll / Shift-click sheet music)">Loop A–B</button><button id="lens-toggle" type="button" aria-pressed="false" title="Show live 88-key keyboard and circle of fifths">Keyboard &amp; harmony</button></div>
+<div class="harmony-strip" id="harmony-strip" hidden><div class="harmony-head"><span>Key &amp; modulation map · <strong id="harmony-now"></strong></span><span class="harmony-key-meta" id="harmony-meta"></span></div><div class="harmony-track" id="harmony-track" tabindex="0" role="slider" aria-label="Harmonic key-modulation timeline, click to jump"><canvas id="harmony-ribbon"></canvas></div></div>
+<div class="controls"><button class="play" id="play">Play</button><input id="seek" type="range" min="0" max="1" step=".01" value="0" aria-label="Position in piece"><span class="bar" id="bar"></span><span class="live-bpm" id="live-bpm" hidden title="Live tempo at the current measure"></span><div class="tempo-ctrl" id="tempo-ctrl" role="group" aria-label="Playback tempo in BPM"><button id="bpm-down" type="button" title="Decrease tempo by 1 BPM (Shift-click: −5)" aria-label="Decrease tempo by 1 BPM">−</button><label class="bpm-readout" title="Click to type an exact BPM"><span class="bpm-approx" id="bpm-approx" hidden>~</span><input id="bpm-input" type="text" inputmode="numeric" value="60" aria-label="Tempo in BPM"><span class="bpm-unit">BPM</span></label><button id="bpm-up" type="button" title="Increase tempo by 1 BPM (Shift-click: +5)" aria-label="Increase tempo by 1 BPM">+</button><button id="bpm-orig" type="button" class="bpm-orig" title="Original score tempo" disabled>orig 60</button><input id="speed" type="hidden" value="1"></div><button id="loop-toggle" type="button" aria-pressed="false" title="Set an A–B practice loop (or Shift-drag on piano roll / Shift-click sheet music)">Loop A–B</button><button id="lens-toggle" type="button" aria-pressed="false" title="Show live 88-key keyboard and circle of fifths">Keyboard &amp; harmony</button><button id="share-link" type="button" title="Copy a direct link to the current moment (or active A–B loop and tempo)">Share link</button></div>
 <section class="lens" id="lens" aria-label="Live keyboard and harmony lens" hidden>
 <div class="lens-head"><strong id="lens-chord">No notes sounding</strong><span id="lens-key"></span></div>
 <div class="lens-body"><canvas id="keyboard" aria-label="Live 88-key piano keyboard"></canvas><canvas id="harmony" aria-label="Live circle of fifths pitch-class wheel"></canvas></div>
@@ -81,7 +101,7 @@ canvas{height:clamp(210px,32vh,340px)}
 <p id="performer"></p>
 <button id="watch">Play recording</button>
 </section>
-<footer><div class="voices" aria-label="Audible voices"></div><div class="credit"><a id="edition"></a> · <a id="samples" href="bach-data/piano-credits.txt">Salamander grand piano</a></div></footer><p role="status" id="status"></p><nav class="neighbours" aria-label="Neighbouring works"></nav></main>
+<footer><div class="voices" aria-label="Audible voices"></div><div class="credit"><a id="edition"></a> · <a id="samples" href="bach-data/piano-credits.txt">Salamander grand piano</a></div></footer><p role="status" id="status"></p><nav class="neighbours" aria-label="Neighbouring works"></nav><section class="similar" id="similar" aria-labelledby="similar-heading" hidden><div class="similar-head"><h2 id="similar-heading">Similar texture &amp; mood</h2><a href="atlas.html">Explore Sound Map →</a></div><div class="similar-grid" id="similar-grid"></div></section></main>
 <script src="voicing.js"></script><script src="lens.js"></script><script src="player.js"></script><script>
 // player.js, fed by a piece in pieces/<p>/: notes.js holds
 // {movements: [{name, notes: [[seconds, pitch, length, hand, velocity], ...]}]} and
@@ -245,6 +265,7 @@ if (instruments.some(instrument => instrument !== 'piano')) {
     samples.textContent = concerto ? 'Concerto samples' : instruments.includes('organ') ? 'Pipe organ samples' : 'String samples';
 }
 const keyMap = (notation?.bars ?? []).filter(b => typeof b[3] === 'number').map(([beat, , , fifths]) => [beat, fifths]);
+let tempoApi = null;
 {
     const totalSec = scoreSeconds(totalBeats);
     const segs = tempoMap.map((entry, i) => {
@@ -373,6 +394,18 @@ const keyMap = (notation?.bars ?? []).filter(b => typeof b[3] === 'number').map(
         e.preventDefault();
         setBpm(currentBpm + (e.deltaY < 0 ? 1 : -1), false);
     }, {passive: false});
+    tempoApi = {
+        getBpm: () => currentBpm,
+        getBaseBpm: () => baseBpm,
+        setInitialBpm: val => {
+            if (Number.isFinite(val) && val > 0) setBpm(val, false);
+            if (pendingTimer !== null) { clearTimeout(pendingTimer); pendingTimer = null; }
+        },
+    };
+}
+const initBpmParam = Number(params.get('bpm'));
+if (params.has('bpm') && Number.isFinite(initBpmParam) && initBpmParam > 0) {
+    tempoApi?.setInitialBpm(initBpmParam);
 }
 let video;
 const player = startPlayer({
@@ -389,10 +422,56 @@ const player = startPlayer({
 });
 const startBeatParam = Number(params.get('b'));
 const startSecParam = Number(params.get('t'));
-if (params.has('b') && Number.isFinite(startBeatParam) && startBeatParam > 0) {
+const loopAParam = Number(params.get('a'));
+const loopZParam = Number(params.get('z'));
+if (params.has('a') && params.has('z') && Number.isFinite(loopAParam) && Number.isFinite(loopZParam) && loopZParam > loopAParam) {
+    player.setLoopBeats(Math.max(0, loopAParam), Math.min(totalBeats, loopZParam));
+    player.seekTo(Math.max(0, Math.min(totalBeats, loopAParam)));
+} else if (params.has('b') && Number.isFinite(startBeatParam) && startBeatParam > 0) {
     player.seekTo(Math.min(totalBeats, startBeatParam));
 } else if (params.has('t') && Number.isFinite(startSecParam) && startSecParam > 0) {
     player.seekTo(Math.min(totalBeats, scoreBeat(startSecParam)));
+}
+{
+    const shareBtn = document.querySelector('#share-link');
+    let copiedTimer = null;
+    shareBtn?.addEventListener('click', async () => {
+        const st = player.getState();
+        const url = new URL(location.href);
+        url.search = '';
+        url.searchParams.set('c', composerId);
+        url.searchParams.set('p', folder);
+        if (movementIndex) url.searchParams.set('m', String(movementIndex));
+        if (st.loopActive && st.loopA !== null && st.loopB !== null) {
+            url.searchParams.set('a', st.loopA.toFixed(2).replace(/\.00$/, ''));
+            url.searchParams.set('z', st.loopB.toFixed(2).replace(/\.00$/, ''));
+        } else if (st.seconds >= 0.5) {
+            url.searchParams.set('t', st.seconds.toFixed(1).replace(/\.0$/, ''));
+        }
+        if (tempoApi && tempoApi.getBpm() !== tempoApi.getBaseBpm()) {
+            url.searchParams.set('bpm', String(tempoApi.getBpm()));
+        }
+        const text = url.toString();
+        try {
+            await navigator.clipboard.writeText(text);
+        } catch {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.append(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch {}
+            ta.remove();
+        }
+        shareBtn.textContent = 'Copied!';
+        shareBtn.classList.add('is-copied');
+        clearTimeout(copiedTimer);
+        copiedTimer = setTimeout(() => {
+            shareBtn.textContent = 'Share link';
+            shareBtn.classList.remove('is-copied');
+        }, 1600);
+    });
 }
 if (movement.jump) {
     const jump = document.createElement('button');
@@ -416,6 +495,74 @@ watch.onclick = () => {
 };
 // A click inside the embed moves focus into it; that is the listener starting the recording.
 addEventListener('blur', () => { if (player.isRunning() && document.activeElement === video) player.stop(); });
+
+// Lazy-load Atlas feature vectors to populate the "Similar texture & mood" discovery shelf.
+(async () => {
+    try {
+        if (typeof MUSIC_ATLAS === 'undefined') await load('composers/atlas.js');
+        if (typeof MUSIC_ATLAS === 'undefined') return;
+        const {composers, pieces} = MUSIC_ATLAS;
+        const meIdx = pieces.findIndex(p => p[3] === folder && p[4] === movementIndex);
+        if (meIdx < 0) return;
+        const me = pieces[meIdx];
+        // Feature vector: [log(density+0.5), span, meanPitch, chromaticism, log(dur+10)]
+        const feat = p => [Math.log(p[6] + 0.5), p[7], p[8], p[9], Math.log(p[5] + 10)];
+        const weights = [1.5, 1.0, 1.1, 1.4, 0.55];
+        const vecs = pieces.map(feat);
+        const dim = weights.length;
+        const means = new Array(dim).fill(0), stds = new Array(dim).fill(0);
+        for (const v of vecs) for (let d = 0; d < dim; d++) means[d] += v[d];
+        for (let d = 0; d < dim; d++) means[d] /= vecs.length;
+        for (const v of vecs) for (let d = 0; d < dim; d++) stds[d] += (v[d] - means[d]) ** 2;
+        for (let d = 0; d < dim; d++) stds[d] = Math.sqrt(stds[d] / vecs.length) || 1;
+        const meV = vecs[meIdx];
+        const scored = [];
+        for (let i = 0; i < pieces.length; i++) {
+            const p = pieces[i];
+            if (p[3] === folder) continue; // skip same work / sibling movements
+            const v = vecs[i];
+            let distSq = 0;
+            for (let d = 0; d < dim; d++) {
+                const diff = (v[d] - meV[d]) / stds[d];
+                distSq += weights[d] * diff * diff;
+            }
+            // Gently encourage cross-composer discovery and slightly prefer higher-recognition works on close ties.
+            const sameCompPenalty = p[0] === me[0] ? 0.55 : 0;
+            const popBonus = p[12] ? Math.min(0.18, 0.18 * (1 - p[12] / pieces.length)) : 0;
+            scored.push({p, score: Math.sqrt(distSq) + sameCompPenalty - popBonus});
+        }
+        scored.sort((a, b) => a.score - b.score);
+        const picks = [];
+        const usedComposers = new Set();
+        for (const item of scored) {
+            if (usedComposers.has(item.p[0])) continue;
+            usedComposers.add(item.p[0]);
+            picks.push(item.p);
+            if (picks.length >= 4) break;
+        }
+        if (!picks.length) return;
+        const grid = document.querySelector('#similar-grid');
+        const fmtDur = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+        for (const p of picks) {
+            const comp = composers[p[0]];
+            const a = document.createElement('a');
+            a.className = 'sim-card';
+            a.href = `piece.html?c=${comp.id}&p=${p[3]}&m=${p[4]}`;
+            const eye = document.createElement('span');
+            eye.className = 'sim-eyebrow';
+            eye.textContent = comp.short + (p[11] ? ' · ' + p[11] : '');
+            const title = document.createElement('span');
+            title.className = 'sim-title';
+            title.textContent = p[1];
+            const meta = document.createElement('span');
+            meta.className = 'sim-meta';
+            meta.textContent = `${fmtDur(p[5])} · ${p[6].toFixed(1)} notes/s` + (p[10] ? ' · score' : '');
+            a.append(eye, title, meta);
+            grid.append(a);
+        }
+        document.querySelector('#similar').hidden = false;
+    } catch {}
+})();
 }
 </script>
 <script src="search.js"></script>

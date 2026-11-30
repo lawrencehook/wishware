@@ -35,6 +35,7 @@ for (const part of voices) {
 }
 if (!Number.isFinite(lowest)) { lowest = 60; highest = 72; }
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),play=document.querySelector('#play'),seek=document.querySelector('#seek'),speed=document.querySelector('#speed'),bar=document.querySelector('#bar'),liveBpmEl=document.querySelector('#live-bpm');
+const harmonyStrip=document.querySelector('#harmony-strip'),harmonyTrack=document.querySelector('#harmony-track'),harmonyCanvas=document.querySelector('#harmony-ribbon'),harmonyNowEl=document.querySelector('#harmony-now'),harmonyMetaEl=document.querySelector('#harmony-meta');
 let lastLiveBpm = null;
 seek.max = totalBeats;
 
@@ -108,6 +109,20 @@ let zoom = 1;
 let hoverActive = false, hoverX = 0, hoverY = 0;
 const touchPointers = new Map();
 let pinchStartDist = 0, pinchStartZoom = 1, pinching = false;
+const originalInstruments = [...instruments];
+const INSTRUMENT_LABELS = [
+    ['piano', 'Piano'],
+    ['harpsichord', 'Harpsichord'],
+    ['organ', 'Organ'],
+    ['soloViolin', 'Solo violin'],
+    ['violin', 'Violin'],
+    ['viola', 'Viola'],
+    ['cello', 'Cello'],
+    ['flute', 'Flute'],
+    ['contrabass', 'Contrabass'],
+];
+const decodedSamples = new Map();
+const preparedPairs = new Set();
 let prepPromise = null;
 
 async function prepareInstrument() {
@@ -116,32 +131,45 @@ async function prepareInstrument() {
         connectOutputs(audio);
     }
     await audio.resume();
-    if (samples.size) return;
-    if (prepPromise) return prepPromise;
+    const missingVoices = [];
+    for (let v = 0; v < voices.length; v++) {
+        const pair = v + ':' + instruments[v];
+        if (!preparedPairs.has(pair)) missingVoices.push(v);
+    }
+    if (!missingVoices.length) return;
+    if (prepPromise) {
+        await prepPromise;
+        return prepareInstrument();
+    }
     prepPromise = (async () => {
-        const neededBanks = new Set(instruments.map(instrument => libraryFor[instrument]));
+        const neededBanks = new Set(missingVoices.map(v => libraryFor[instruments[v]]));
         await Promise.all([...neededBanks].map(loadBank));
-        const decoded = new Map();
+        const pendingDecode = [];
         const notes = new Map();
-        for (const [voice, part] of voices.entries()) {
+        for (const voice of missingVoices) {
             const instrument = instruments[voice];
             const bank = banks[libraryFor[instrument]][instrument];
             const roots = Object.keys(bank).map(Number);
-            for (const pitch of new Set(part.flatMap(n => n.pitches))) {
-                const root = roots.reduce((best, r) => Math.abs(pitch-r) < Math.abs(pitch-best) ? r : best);
+            for (const pitch of new Set(voices[voice].flatMap(n => n.pitches))) {
+                const keyFull = instrument + pitch;
+                if (samples.has(keyFull)) continue;
+                const root = roots.reduce((best, r) => Math.abs(pitch - r) < Math.abs(pitch - best) ? r : best);
                 const key = instrument + root;
                 const sample = bank[root];
-                if (!decoded.has(key)) {
+                if (!decodedSamples.has(key)) {
                     const bytes = Uint8Array.from(atob(sample.data || sample), char => char.charCodeAt(0));
-                    decoded.set(key, audio.decodeAudioData(bytes.buffer));
+                    const p = audio.decodeAudioData(bytes.buffer);
+                    decodedSamples.set(key, p);
+                    pendingDecode.push(p);
                 }
-                notes.set(instrument + pitch, {key, root, loopStart:sample.loopStart, loopEnd:sample.loopEnd});
+                notes.set(keyFull, {key, root, loopStart: sample.loopStart, loopEnd: sample.loopEnd});
             }
         }
-        await Promise.all(decoded.values());
-        for (const [key, note] of notes) {
-            samples.set(key, {...note, buffer: await decoded.get(note.key)});
+        await Promise.all(pendingDecode);
+        for (const [keyFull, note] of notes) {
+            samples.set(keyFull, {...note, buffer: await decodedSamples.get(note.key)});
         }
+        for (const voice of missingVoices) preparedPairs.add(voice + ':' + instruments[voice]);
     })().finally(() => { prepPromise = null; });
     return prepPromise;
 }
@@ -159,6 +187,7 @@ function bowOverlap(left, right, voice) {
 
 function sound(pitch, when, duration, age, instrument, level, fadeIn, fadeOut) {
     const sample = samples.get(instrument + pitch);
+    if (!sample) return;
     const source = audio.createBufferSource();
     source.buffer = sample.buffer;
     const transpose = 2 ** ((pitch - sample.root) / 12);
@@ -240,6 +269,260 @@ function keyFifthsAt(beat) {
 function pitchNameAt(midi, beat) {
     const table = keyFifthsAt(beat) < 0 ? FLAT_NAMES : SHARP_NAMES;
     return table[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1);
+}
+
+// Krumhansl-Schmuckler local key-modulation timeline (Viterbi-smoothed across 24 major/minor keys).
+const KS_MAJ = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88];
+const KS_MIN = [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
+const PC_FIFTHS = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5]; // C=0, G=1, D=2 ... F=11 on circle of fifths
+const KEY_SHARP = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+const KEY_FLAT  = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+function spellKeyName(pc, mode, sigFifths) {
+    // Prefer standard key spellings (e.g., E♭/B♭/A♭/D♭ major, F♯/C♯/G♯ minor) with key-signature hint.
+    const preferFlat = mode === 0
+        ? (pc === 5 || pc === 10 || pc === 3 || pc === 8 || pc === 1 || (pc === 6 && sigFifths < 0))
+        : (pc === 2 || pc === 7 || pc === 0 || pc === 5 || pc === 10 || (pc === 3 && sigFifths <= -5));
+    return (preferFlat ? KEY_FLAT[pc] : KEY_SHARP[pc]) + (mode === 0 ? ' major' : ' minor');
+}
+function keyRelationLabel(seg, home) {
+    if (!home) return '';
+    if (seg.pc === home.pc && seg.mode === home.mode) return 'home key';
+    if (seg.pc === home.pc && seg.mode !== home.mode) return seg.mode === 0 ? 'parallel major' : 'parallel minor';
+    if (seg.mode !== home.mode && ((home.mode === 0 && (home.pc + 9) % 12 === seg.pc) || (home.mode === 1 && (home.pc + 3) % 12 === seg.pc))) {
+        return seg.mode === 0 ? 'relative major' : 'relative minor';
+    }
+    if ((home.pc + 7) % 12 === seg.pc) return 'dominant';
+    if ((home.pc + 5) % 12 === seg.pc) return 'subdominant';
+    const d = Math.abs(PC_FIFTHS[seg.pc] - PC_FIFTHS[home.pc]);
+    const fifthDist = Math.min(d, 12 - d);
+    return fifthDist >= 4 ? 'distant modulation' : 'modulation';
+}
+function buildHarmonyMap() {
+    if (!totalBeats || totalBeats < 4) return null;
+    // Pre-normalize 24 key templates for fast dot-product correlation.
+    const templates = [];
+    for (let k = 0; k < 24; k++) {
+        const pc = k % 12, mode = k < 12 ? 0 : 1, base = mode === 0 ? KS_MAJ : KS_MIN;
+        const arr = new Float64Array(12);
+        let mean = 0;
+        for (let i = 0; i < 12; i++) { arr[(i + pc) % 12] = base[i]; mean += base[i]; }
+        mean /= 12;
+        let norm = 0;
+        for (let i = 0; i < 12; i++) { arr[i] -= mean; norm += arr[i] * arr[i]; }
+        norm = Math.sqrt(norm) || 1;
+        for (let i = 0; i < 12; i++) arr[i] /= norm;
+        templates.push({pc, mode, arr, fifth: PC_FIFTHS[mode === 0 ? pc : (pc + 3) % 12]});
+    }
+    // Slice timeline into ~60-110 overlapping harmonic bins (measure-aligned when measures exist).
+    let edges = [];
+    if (measures >= 6) {
+        const step = Math.max(1, Math.round(measures / 90));
+        for (let i = 0; i < measures; i += step) edges.push(bars[i]);
+        edges.push(totalBeats);
+    } else {
+        const count = Math.max(4, Math.min(72, Math.round(totalBeats / 4)));
+        for (let i = 0; i <= count; i++) edges.push(totalBeats * i / count);
+    }
+    const nBins = edges.length - 1;
+    if (nBins < 2) return null;
+    const hist = Array.from({length: nBins}, () => new Float64Array(12));
+    // Accumulate weighted pitch-class duration per bin (with bass emphasis).
+    const allNotes = [];
+    for (let v = 0; v < voices.length; v++) {
+        for (const n of voices[v]) allNotes.push(n);
+    }
+    for (const n of allNotes) {
+        const t0 = n.t, t1 = n.t + Math.min(n.length, 4);
+        // Binary search first bin containing t0
+        let lo = 0, hi = nBins - 1;
+        while (lo < hi) {
+            const mid = (lo + hi) >> 1;
+            if (edges[mid + 1] <= t0) lo = mid + 1; else hi = mid;
+        }
+        for (let b = lo; b < nBins && edges[b] < t1; b++) {
+            const overlap = Math.min(edges[b + 1], t1) - Math.max(edges[b], t0);
+            if (overlap <= 0) continue;
+            for (const p of n.pitches) {
+                const w = overlap * (p < 55 ? 1.35 : 1.0);
+                hist[b][((p % 12) + 12) % 12] += w;
+            }
+        }
+    }
+    // Smooth each bin with its immediate neighbors (0.25, 0.5, 0.25) so harmonic context bridges brief passing chords.
+    const smooth = Array.from({length: nBins}, (_, b) => {
+        const out = new Float64Array(12);
+        const add = (idx, weight) => { if (idx >= 0 && idx < nBins) for (let i = 0; i < 12; i++) out[i] += hist[idx][i] * weight; };
+        add(b - 1, 0.25); add(b, 0.5); add(b + 1, 0.25);
+        return out;
+    });
+    // Score every bin against all 24 keys + Viterbi smoothing.
+    const prev = Array.from({length: nBins}, () => new Int8Array(24));
+    let dp = new Float64Array(24);
+    for (let b = 0; b < nBins; b++) {
+        const vec = smooth[b];
+        let mean = 0, sum = 0;
+        for (let i = 0; i < 12; i++) sum += vec[i];
+        mean = sum / 12;
+        let norm = 0;
+        for (let i = 0; i < 12; i++) { const d = vec[i] - mean; norm += d * d; }
+        norm = Math.sqrt(norm);
+        const scores = new Float64Array(24);
+        if (norm > 1e-6) {
+            for (let k = 0; k < 24; k++) {
+                let dot = 0;
+                const tpl = templates[k].arr;
+                for (let i = 0; i < 12; i++) dot += ((vec[i] - mean) / norm) * tpl[i];
+                scores[k] = dot;
+            }
+        }
+        if (b === 0) {
+            for (let k = 0; k < 24; k++) dp[k] = scores[k];
+        } else {
+            const nextDp = new Float64Array(24);
+            for (let k = 0; k < 24; k++) {
+                let bestVal = -Infinity, bestPrev = 0;
+                const fk = templates[k].fifth;
+                for (let j = 0; j < 24; j++) {
+                    let penalty = 0;
+                    if (j !== k) {
+                        const df = Math.abs(fk - templates[j].fifth);
+                        const dist = Math.min(df, 12 - df);
+                        penalty = 0.32 + dist * 0.045;
+                    }
+                    const val = dp[j] + scores[k] - penalty;
+                    if (val > bestVal) { bestVal = val; bestPrev = j; }
+                }
+                nextDp[k] = bestVal;
+                prev[b][k] = bestPrev;
+            }
+            dp = nextDp;
+        }
+    }
+    let bestK = 0;
+    for (let k = 1; k < 24; k++) if (dp[k] > dp[bestK]) bestK = k;
+    const path = new Int8Array(nBins);
+    path[nBins - 1] = bestK;
+    for (let b = nBins - 2; b >= 0; b--) path[b] = prev[b + 1][path[b + 1]];
+    // Merge adjacent identical keys into clean segments.
+    const segs = [];
+    for (let b = 0; b < nBins; b++) {
+        const k = path[b], pc = k % 12, mode = k < 12 ? 0 : 1;
+        if (segs.length && segs[segs.length - 1].k === k) {
+            segs[segs.length - 1].end = edges[b + 1];
+        } else {
+            const sigF = keyFifthsAt(edges[b]);
+            segs.push({k, pc, mode, start: edges[b], end: edges[b + 1], name: spellKeyName(pc, mode, sigF)});
+        }
+    }
+    // Home key: longest duration segment among opening/closing or overall dominant.
+    const durByKey = new Map();
+    for (const s of segs) durByKey.set(s.k, (durByKey.get(s.k) || 0) + (s.end - s.start));
+    const home = segs.reduce((a, b) => (durByKey.get(b.k) > durByKey.get(a.k) ? b : a), segs[0]);
+    const uniqueKeys = new Set(segs.map(s => s.k)).size;
+    return {segs, home, uniqueKeys};
+}
+const harmonyMap = harmonyStrip ? buildHarmonyMap() : null;
+let harmonyHoverBeat = null;
+function harmonyColor(seg, light) {
+    // Map circle-of-fifths position to a calm, refined hue wheel; shift minor slightly deeper/cooler.
+    const fifth = PC_FIFTHS[seg.mode === 0 ? seg.pc : (seg.pc + 3) % 12];
+    const hue = (42 + fifth * 30) % 360; // C major = warm gold (~42deg), G = olive-gold, D = sage, F = amber...
+    if (light) {
+        const sat = seg.mode === 0 ? 44 : 34;
+        const lit = seg.mode === 0 ? 64 : 50;
+        return `hsl(${hue} ${sat}% ${lit}%)`;
+    }
+    const sat = seg.mode === 0 ? 46 : 36;
+    const lit = seg.mode === 0 ? 48 : 35;
+    return `hsl(${hue} ${sat}% ${lit}%)`;
+}
+function renderHarmonyRibbon(t) {
+    if (!harmonyMap || !harmonyCanvas || !harmonyStrip) return;
+    if (harmonyStrip.hidden) harmonyStrip.hidden = false;
+    const w = harmonyCanvas.clientWidth, h = harmonyCanvas.clientHeight;
+    if (!w || !h) return;
+    const d = Math.min(2, Math.max(1, devicePixelRatio || 1));
+    if (harmonyCanvas.width !== Math.round(w * d) || harmonyCanvas.height !== Math.round(h * d)) {
+        harmonyCanvas.width = Math.round(w * d);
+        harmonyCanvas.height = Math.round(h * d);
+    }
+    const hctx = harmonyCanvas.getContext('2d');
+    hctx.setTransform(d, 0, 0, d, 0, 0);
+    hctx.clearRect(0, 0, w, h);
+    const light = document.documentElement.dataset.theme === 'light';
+    for (let i = 0; i < harmonyMap.segs.length; i++) {
+        const s = harmonyMap.segs[i];
+        const x0 = (s.start / totalBeats) * w;
+        const x1 = (s.end / totalBeats) * w;
+        hctx.fillStyle = harmonyColor(s, light);
+        hctx.fillRect(x0, 0, Math.max(1, x1 - x0), h);
+        if (i > 0) {
+            hctx.fillStyle = light ? 'rgba(255,255,255,.55)' : 'rgba(11,16,18,.65)';
+            hctx.fillRect(Math.round(x0), 0, 1, h);
+        }
+    }
+    // Loop bracket tint if active
+    if (loopActive && loopA !== null && loopB !== null) {
+        const lx0 = (loopA / totalBeats) * w, lx1 = (loopB / totalBeats) * w;
+        hctx.fillStyle = light ? 'rgba(255,255,255,.28)' : 'rgba(233,206,128,.22)';
+        hctx.fillRect(lx0, 0, Math.max(2, lx1 - lx0), h);
+    }
+    // Hover cursor
+    if (harmonyHoverBeat !== null) {
+        const hx = (harmonyHoverBeat / totalBeats) * w;
+        hctx.fillStyle = light ? 'rgba(45,44,30,.55)' : 'rgba(255,255,255,.65)';
+        hctx.fillRect(Math.round(hx), 0, 1.5, h);
+    }
+    // Playhead tick
+    const px = Math.max(1, Math.min(w - 2, (t / totalBeats) * w));
+    hctx.fillStyle = light ? '#1f1d12' : '#fffdf0';
+    hctx.fillRect(px - 1, 0, 2.5, h);
+    // Caption text
+    const activeBeat = harmonyHoverBeat !== null ? harmonyHoverBeat : t;
+    const seg = harmonyMap.segs.find(s => activeBeat >= s.start && activeBeat <= s.end) ?? harmonyMap.segs[harmonyMap.segs.length - 1];
+    if (harmonyNowEl) harmonyNowEl.textContent = seg.name;
+    if (harmonyMetaEl) {
+        if (harmonyHoverBeat !== null) {
+            const rel = keyRelationLabel(seg, harmonyMap.home);
+            const mLbl = measures ? 'm. ' + (measureIndexAt(activeBeat) + 1) : clockText(scoreSeconds(activeBeat));
+            harmonyMetaEl.textContent = `${mLbl} · ${rel}`;
+        } else {
+            const rel = keyRelationLabel(seg, harmonyMap.home);
+            harmonyMetaEl.textContent = harmonyMap.uniqueKeys > 1
+                ? `${rel} · ${harmonyMap.uniqueKeys} key areas`
+                : `stays in ${harmonyMap.home.name}`;
+        }
+    }
+}
+if (harmonyTrack && harmonyMap) {
+    let draggingRibbon = false;
+    const beatFromPointer = e => {
+        const rect = harmonyTrack.getBoundingClientRect();
+        const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+        return frac * totalBeats;
+    };
+    harmonyTrack.addEventListener('pointerdown', e => {
+        if (e.button !== 0) return;
+        draggingRibbon = true;
+        harmonyTrack.setPointerCapture?.(e.pointerId);
+        const target = beatFromPointer(e);
+        harmonyHoverBeat = target;
+        change(() => { offset = target; });
+    });
+    harmonyTrack.addEventListener('pointermove', e => {
+        const b = beatFromPointer(e);
+        harmonyHoverBeat = b;
+        if (draggingRibbon) change(() => { offset = b; });
+        else renderHarmonyRibbon(Math.max(0, position()));
+    });
+    harmonyTrack.addEventListener('pointerup', () => { draggingRibbon = false; });
+    harmonyTrack.addEventListener('pointercancel', () => { draggingRibbon = false; });
+    harmonyTrack.addEventListener('pointerleave', () => {
+        if (!draggingRibbon) {
+            harmonyHoverBeat = null;
+            renderHarmonyRibbon(Math.max(0, position()));
+        }
+    });
 }
 function minZoomForWidth(w) {
     const baseSpan = w < 600 ? piece.span / 2 : piece.span;
@@ -457,7 +740,86 @@ play.onclick = async () => {
     schedule();
 };
 seek.oninput=()=>{const target=Number(seek.value);change(()=>offset=target);};speed.addEventListener('change',()=>change());
-names.forEach((name,v)=>{const b=document.createElement('button'),dot=document.createElement('i');dot.style.background=`light-dark(${lightColors[v % lightColors.length]}, ${colors[v % colors.length]})`;b.append(dot,name);b.setAttribute('aria-pressed','true');b.title='Toggle '+name.toLowerCase()+' voice';b.onclick=()=>change(()=>{enabled[v]=!enabled[v];b.setAttribute('aria-pressed',enabled[v])});document.querySelector('.voices').append(b)});
+const voicesContainer = document.querySelector('.voices');
+const voiceSelects = [];
+const resetInstBtn = document.createElement('button');
+resetInstBtn.type = 'button';
+resetInstBtn.className = 'voice-reset';
+resetInstBtn.textContent = '↺ Reset instruments';
+resetInstBtn.hidden = true;
+function updateSwapUI() {
+    let anySwapped = false;
+    voiceSelects.forEach(({pill, sel, groupIdx}) => {
+        const firstVoice = groups.indexOf(groupIdx);
+        const swapped = firstVoice >= 0 && instruments[firstVoice] !== originalInstruments[firstVoice];
+        pill.classList.toggle('is-swapped', swapped);
+        if (swapped) anySwapped = true;
+    });
+    resetInstBtn.hidden = !anySwapped;
+}
+async function applyGroupInstrument(groupIdx, newInst) {
+    for (let i = 0; i < groups.length; i++) {
+        if (groups[i] === groupIdx) instruments[i] = newInst;
+    }
+    updateSwapUI();
+    if (audio) {
+        const statusEl = document.querySelector('#status');
+        try {
+            if (statusEl) statusEl.textContent = 'Loading instrument…';
+            await prepareInstrument();
+            if (statusEl) statusEl.textContent = '';
+            change();
+        } catch (err) {
+            if (statusEl) statusEl.textContent = 'Could not load instrument samples.';
+            console.error(err);
+        }
+    }
+}
+resetInstBtn.onclick = async () => {
+    for (let i = 0; i < instruments.length; i++) instruments[i] = originalInstruments[i];
+    voiceSelects.forEach(({sel, groupIdx}) => {
+        const firstVoice = groups.indexOf(groupIdx);
+        if (firstVoice >= 0) sel.value = originalInstruments[firstVoice];
+    });
+    updateSwapUI();
+    if (audio) {
+        await prepareInstrument();
+        change();
+    }
+};
+names.forEach((name, v) => {
+    const pill = document.createElement('div');
+    pill.className = 'voice-pill';
+    const b = document.createElement('button');
+    b.type = 'button';
+    const dot = document.createElement('i');
+    dot.style.background = `light-dark(${lightColors[v % lightColors.length]}, ${colors[v % colors.length]})`;
+    b.append(dot, name);
+    b.setAttribute('aria-pressed', 'true');
+    b.title = 'Mute or unmute ' + name.toLowerCase();
+    b.onclick = () => change(() => {
+        enabled[v] = !enabled[v];
+        b.setAttribute('aria-pressed', enabled[v]);
+        pill.classList.toggle('is-muted', !enabled[v]);
+    });
+    const sel = document.createElement('select');
+    sel.className = 'voice-inst';
+    sel.setAttribute('aria-label', name + ' instrument');
+    sel.title = 'Swap instrument for ' + name.toLowerCase();
+    for (const [id, label] of INSTRUMENT_LABELS) {
+        const opt = document.createElement('option');
+        opt.value = id;
+        opt.textContent = label;
+        sel.append(opt);
+    }
+    const firstVoice = groups.indexOf(v);
+    sel.value = firstVoice >= 0 ? instruments[firstVoice] : 'piano';
+    sel.onchange = () => applyGroupInstrument(v, sel.value);
+    pill.append(b, sel);
+    voicesContainer.append(pill);
+    voiceSelects.push({pill, sel, groupIdx: v});
+});
+voicesContainer.append(resetInstBtn);
 
 function clockText(seconds) {
     return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
@@ -692,6 +1054,7 @@ function render(){
  if(running&&t>=totalBeats){stop();return;}
  if(document.activeElement!==seek||running||scrubbing)seek.value=t;showMeasure(t);
  if(liveBpmEl&&!liveBpmEl.hidden){const seg=tempoMap.findLast(e=>e.beat<=t)??tempoMap[0];const curSpeed=running?playbackSpeed:(Number(speed.value)||1);const live=Math.max(1,Math.round((60/seg.secondsPerBeat)*curSpeed));if(live!==lastLiveBpm){lastLiveBpm=live;liveBpmEl.textContent='· '+live+' BPM';}}
+ renderHarmonyRibbon(t);
  lens?.draw(t,enabled);
  const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(3,Math.max(2,devicePixelRatio||1));if(!w||!h)return;if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
  const light=document.documentElement.dataset.theme==='light';
@@ -1291,5 +1654,15 @@ document.addEventListener('keydown', e => {
 });
 render();
 
-return {change, stop, seekTo: beat => change(() => { offset = beat; }), isRunning: () => running};
+return {
+    change,
+    stop,
+    seekTo: beat => change(() => { offset = beat; }),
+    setLoopBeats: (a, b) => setLoop(a, b),
+    getState: () => {
+        const beat = Math.max(0, position());
+        return {beat, seconds: scoreSeconds(beat), loopA, loopB, loopActive, zoom};
+    },
+    isRunning: () => running,
+};
 }
