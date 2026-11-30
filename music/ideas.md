@@ -1,6 +1,6 @@
 # Music Ideas
 
-Living backlog of not-yet-implemented features and catalog improvements for the Wishware music catalog (1,001 timed, multi-voice scores, 457 synced engraved editions, and offline sampled playback across 41 composers; repertoire gaps tracked in [catalog-gaps.md](catalog-gaps.md)).
+Living backlog of not-yet-implemented features and catalog improvements for the Wishware music catalog (1,025 timed, multi-voice scores, 477 synced engraved editions, and offline sampled playback across 54 composers; repertoire gaps tracked in [catalog-gaps.md](catalog-gaps.md)).
 
 ## Up Next (Active Queue)
 
@@ -28,12 +28,23 @@ Living backlog of not-yet-implemented features and catalog improvements for the 
 
 ### Shareable Recital Queues / Custom Playlists
 - **Status:** Idea
-- **Idea:** Lightweight URL-encoded concert programs (`queue.html` or a collapsible queue drawer) so listeners can assemble, reorder, play straight through, and share a custom recital from any works in the 1,001-piece catalog with zero backend required.
+- **Idea:** Lightweight URL-encoded concert programs (`queue.html` or a collapsible queue drawer) so listeners can assemble, reorder, play straight through, and share a custom recital from any works in the catalog with zero backend required.
+
+### Non-Classical Public Domain & Open-Licensed Shelves (Future Expansion)
+- **Status:** Idea (saved for a future pass)
+- **Copyright boundary:** Modern film/game scores (OSRS, Pokémon, *Lord of the Rings*, etc.) remain under active copyright; US public domain currently covers works published **≤ 1930**, plus explicitly open-licensed (`CC0` / `CC BY` / `CC BY-SA` / `GPL`) compositions.
+- **Candidate collections:**
+  1. **Open-Licensed Video Game Soundtracks (`CC0` / `CC BY` / `CC BY-SA` / `GPL`)** — *OpenGameArt.org* (`CC0`/`CC BY` JRPG, medieval/fantasy & chiptune MIDI/tracker scores), *The Battle for Wesnoth* (GPLv2 fantasy orchestral RPG), *0 A.D.* (`CC BY-SA 3.0`), and *Kevin MacLeod / Incompetech* (`CC BY 4.0`).
+  2. **Early Jazz, Ragtime, Blues & Tin Pan Alley (≤ 1930, US PD)** — Jelly Roll Morton (*King Porter Stomp*, *The Pearls*), James P. Johnson (*Charleston*), W. C. Handy (*St. Louis Blues*), Joseph Lamb & James Scott alongside Joplin and Gershwin.
+  3. **Silent Film & Early Cinema Photoplay Scores (1910s–1920s, US PD)** — J. S. Zamecnik's *Sam Fox Moving Picture Music*, Erno Rapée's *Motion Picture Moods* (1924), and Saint-Saëns's *L’Assassinat du duc de Guise* (1908).
+  4. **Traditional Folk, Celtic, Sea Shanties & World Traditions (100% PD)** — *Korobeiniki* (*Tetris* theme, 1861), *Greensleeves*, *Scarborough Fair*, *Danny Boy* (1913), *The Session* Irish/Scottish ABC tune corpus, sea shanties, and linking the four existing non-Western collections (`guqin/`, `jeongganbo/`, `carnatic/`, `ottoman/`).
+  5. **"Classical & Folk in Film & Games" Curated View** — Tag/filter existing PD scores famous from movies and games (*The Blue Danube* / *2001*, *Queen Mary Funeral March* / *A Clockwork Orange*, *Schubert Trio D. 929* / *Barry Lyndon*, *The Entertainer* / *The Sting*, *Korobeiniki* / *Tetris*, *In the Hall of the Mountain King*, *Can-Can*, *William Tell*, *Ride of the Valkyries*).
 
 ---
 
 ## Recently Implemented (Archive)
 
+- **Wave 3 — Opera, Orchestral & American Icons (+13 composers, +24 works, +20 synced scores, +24 YouTube recordings)** (`catalog/{gershwin,strauss-ii,elgar,bizet,rimsky-korsakov,offenbach,paganini,mahler,borodin,verdi,puccini,wagner,sousa}.js`) — Grew the catalog from 41 → **54 composers** and 1,001 → **1,025 works** (477 synced sheet music editions), adding **George Gershwin** (*Rhapsody in Blue*), **Johann Strauss II** (*The Blue Danube*, *Annen-Polka*), **Edward Elgar** (*Nimrod*, *Pomp and Circumstance No. 1*), **Georges Bizet** (*Carmen: Habanera* & *Prelude*), **Nikolai Rimsky-Korsakov** (*Flight of the Bumblebee*, *Scheherazade*), **Jacques Offenbach** (*Can-Can*, *Barcarolle*), **Niccolò Paganini** (*Caprice No. 24* on `soloViolin`), **Gustav Mahler** (*Symphony No. 5: Adagietto*), **Alexander Borodin** (*String Quartet No. 2* on 4-voice strings, *Polovtsian Dances*), **Giuseppe Verdi** (*La donna è mobile*, *Brindisi*), **Giacomo Puccini** (*Nessun dorma* on `cello` + `piano`, *O mio babbino caro*), **Richard Wagner** (*Liebestod*, *Bridal Chorus*), and **John Philip Sousa** (*The Stars and Stripes Forever*, *El Capitan*, *Hands Across the Sea*).
 - **Harmonic key-modulation ribbon, Similar Works shelf, per-voice instrument swapper, 10s multi-instrument Atlas previews, and shareable moment/loop links** (`piece.html`, `player.js`, `atlas.html`, `atlas.js`) — Added a clickable Krumhansl–Schmuckler + Viterbi key-modulation strip directly below the piano roll; a cross-composer *"Similar texture & mood"* discovery shelf powered by Atlas vectors; per-voice split pills allowing live instrument swapping across all 9 bundled sample banks (`piano`, `harpsichord`, `organ`, `soloViolin`, `violin`, `viola`, `cello`, `flute`, `contrabass`) with one-click reset; upgraded `atlas.html` Sound Map previews to 10-second multi-instrument sampled audio with expressive voicing; and one-click `Share link` deep-linking for exact timestamp (`?t=`), A–B loop (`?a=&z=`), and custom BPM (`?bpm=`).
 - **Zero-shift ±1 BPM tempo stepper & fixed-position zoom pill** (`piece.html`, `player.js`) — Replaced the coarse speed multiplier dropdown with a ±1 BPM stepper (hold-to-repeat, `Shift` ±5, direct typing, always-present `orig` / `↺` reset slot, duration-weighted median BPM + live local BPM readout on multi-tempo pieces) and locked zoom pill button widths so controls never shift horizontally.
 - **41 verified YouTube recordings** (`catalog/sources/*.json`) — Attached embeddable performances with exact movement chapter timestamps for all 12 movements of Vivaldi's *Four Seasons* (Voices of Music), all other new additions, and missing Top-60 staples.
