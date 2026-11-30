@@ -136,6 +136,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
         <option value="Classical">Classical</option>
         <option value="Romantic">Romantic</option>
         <option value="Late Romantic & Modern">Late Romantic &amp; Modern</option>
+        <option value="Folk & Traditional">Folk &amp; Traditional</option>
       </select>
       <select id="sort-mode" class="ctrl-select" aria-label="Sort results">
         <option value="popular">Most popular</option>
@@ -147,7 +148,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
   </section>
 
   <div class="status-bar">
-    <span id="status-count">Enter at least 3 notes to search all 1,025 works.</span>
+    <span id="status-count">Enter at least 3 notes to search all 1,039 works.</span>
     <span id="audio-status" role="status"></span>
   </div>
 
@@ -159,6 +160,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
   <footer>
     <a href="index.html">← All composers</a>
     <a href="works.html">All works →</a>
+    <a href="tours.html">Listening Tours →</a>
     <a href="atlas.html">Timeline &amp; Sound Map →</a>
     <a href="quiz.html">Drop the Needle →</a>
   </footer>
@@ -941,7 +943,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
                     piece: p,
                     comp,
                     popRank: p[12] || (pi + 1),
-                    year: p[11] ?? comp.birth + 30,
+                    year: p[11] ?? (comp.birth != null ? comp.birth + 30 : 1850),
                     occs,
                     selectedOcc: 0,
                 });

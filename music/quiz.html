@@ -204,6 +204,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
   <footer>
     <a href="index.html">← All composers</a>
     <a href="works.html">All works →</a>
+    <a href="tours.html">Listening Tours →</a>
     <a href="atlas.html">Timeline &amp; Sound Map →</a>
     <a href="motifs.html">Motif Search →</a>
   </footer>
@@ -529,7 +530,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
             answerIdx = raw.indexOf(target.comp);
             choices = raw.map(c => ({
                 main: c.name,
-                meta: `${c.era} · ${c.birth}–${c.death}`,
+                meta: c.birth != null ? `${c.era} · ${c.birth}–${c.death}` : c.era,
                 comp: c,
             }));
         }

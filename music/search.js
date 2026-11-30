@@ -113,8 +113,8 @@
                     const nameNorm = norm(c.name);
                     const shortNorm = norm(c.short);
                     const eraNorm = norm(c.era);
-                    const yearsStr = `${c.birth}–${c.death}`;
-                    const allNorm = `${nameNorm} ${shortNorm} ${eraNorm} ${c.birth} ${c.death} ${norm(c.id)}`;
+                    const yearsStr = c.birth != null ? `${c.birth}–${c.death}` : c.era;
+                    const allNorm = `${nameNorm} ${shortNorm} ${eraNorm} ${c.birth ?? ''} ${c.death ?? ''} ${norm(c.id)}`;
                     return {
                         idx,
                         id: c.id,

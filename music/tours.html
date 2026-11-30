@@ -1,0 +1,1102 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listening Tours · Wishware</title><script src="../site-theme.js"></script>
+<link rel="icon" href="../favicons/favicon.ico">
+<link rel="stylesheet" href="composer.css">
+<style>
+main.tours-page{max-width:1120px}
+.tours-head{margin:10px 0 20px;padding-bottom:16px;border-bottom:1px solid var(--rule)}
+.tours-head-top{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:12px 20px}
+.tours-head .title{margin:0;padding:0;border:0;font-size:clamp(40px,6vw,72px)}
+.hub-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.atlas-link{font-size:13.5px;color:var(--gold);border:1px solid var(--rule);padding:7px 13px;white-space:nowrap}
+.atlas-link:hover{border-color:var(--gold)}
+.tours-sub{margin:8px 0 0;color:var(--muted);font-size:14.5px;max-width:72ch}
+
+.tour-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:0 0 24px}
+.tour-tab{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:transparent;border:1px solid var(--rule);padding:12px 14px;cursor:pointer;color:var(--ink);font-family:"Instrument Sans",system-ui,sans-serif;transition:border-color .15s,background .15s}
+.tour-tab:hover{border-color:var(--gold);background:light-dark(rgba(131,107,38,.05),rgba(233,206,128,.05))}
+.tour-tab[aria-selected="true"]{border-color:var(--gold);background:light-dark(rgba(131,107,38,.10),rgba(233,206,128,.09))}
+.tour-tab-kicker{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.tour-tab-title{font:normal 17.5px/1.2 Georgia,serif;letter-spacing:-.02em;color:var(--ink)}
+.tour-tab-meta{font-size:12px;color:var(--muted)}
+
+.tour-hero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 24px;padding:18px 0 18px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-bottom:10px}
+.tour-hero-main{max-width:72ch;min-width:0}
+.tour-eyebrow{font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--gold);margin-bottom:5px}
+.tour-title{font:normal clamp(28px,4vw,42px)/1.12 Georgia,serif;letter-spacing:-.03em;margin:0 0 8px;color:var(--ink)}
+.tour-desc{margin:0;color:var(--muted);font-size:14.5px;line-height:1.58}
+.tour-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.tour-play-all{display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:light-dark(#f8f7f2,#121716);border:1px solid var(--gold);font:600 13.5px/1 "Instrument Sans",system-ui,sans-serif;padding:10px 16px;cursor:pointer;transition:opacity .15s}
+.tour-play-all:hover{opacity:.9}
+.tour-play-all.is-active{background:transparent;color:var(--gold)}
+.tour-status{font-size:12.5px;color:var(--gold);min-height:18px;margin:8px 0 4px}
+
+.stops-list{position:relative;list-style:none;margin:0;padding:0}
+.stop-card{position:relative;display:grid;grid-template-columns:46px 40px minmax(0,1fr) minmax(190px,260px);gap:14px 16px;align-items:start;padding:18px 10px;border-bottom:1px solid var(--rule);transition:background .12s}
+.stop-card:hover{background:light-dark(rgba(131,107,38,.045),rgba(233,206,128,.045))}
+.stop-card.is-playing{background:light-dark(rgba(131,107,38,.10),rgba(233,206,128,.09))}
+.stop-num-col{display:flex;flex-direction:column;align-items:center;padding-top:4px}
+.stop-num{font:600 13px/1 ui-monospace,monospace;color:var(--gold);font-variant-numeric:tabular-nums}
+.stop-rail{width:1px;flex:1;min-height:48px;background:var(--rule);margin-top:8px}
+.stop-card:last-child .stop-rail{display:none}
+
+.w-play{position:relative;width:38px;height:38px;display:grid;place-items:center;background:transparent;border:0;color:var(--muted);cursor:pointer;padding:0;border-radius:50%;transition:color .15s,background .15s;margin-top:1px}
+.w-play:hover{color:var(--gold)}
+.w-play[aria-pressed="true"]{color:var(--gold);background:light-dark(rgba(131,107,38,.12),rgba(233,206,128,.11))}
+.w-play-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.w-ring-bg{fill:none;stroke:var(--rule);stroke-width:1.5;transition:stroke .15s}
+.w-play:hover .w-ring-bg{stroke:light-dark(rgba(131,107,38,.48),rgba(233,206,128,.48))}
+.w-play[aria-pressed="true"] .w-ring-bg{stroke:light-dark(rgba(131,107,38,.25),rgba(233,206,128,.24))}
+.w-arc{fill:none;stroke:var(--gold);stroke-width:2.5;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;opacity:0;transition:opacity .12s}
+.w-play[aria-pressed="true"] .w-arc{opacity:1}
+.w-play.is-loading .w-arc{opacity:.85;animation:w-spin .9s linear infinite}
+.w-glyph{position:relative;z-index:1;display:block;width:12px;height:12px;fill:currentColor}
+@keyframes w-spin{to{transform:rotate(270deg)}}
+
+.stop-body{min-width:0}
+.stop-meta-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px;margin-bottom:3px}
+.stop-comp{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--gold)}
+.stop-comp:hover{text-decoration:underline;text-underline-offset:3px}
+.stop-tag{font-size:11.5px;color:var(--muted)}
+.stop-badge{font:9.5px/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:2px 5px;border:1px solid var(--gold);border-radius:2px;color:var(--gold)}
+.stop-title-link{display:inline-block}
+.stop-title-link:hover .stop-title{color:var(--gold)}
+.stop-title{font:normal 21px/1.2 Georgia,serif;letter-spacing:-.025em;color:var(--ink);margin:0 0 6px}
+.stop-note{margin:0 0 10px;font-size:14px;line-height:1.58;color:light-dark(#3b3e36,#c9cec6);max-width:66ch}
+.stop-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:13px}
+.stop-open{color:var(--gold);font-weight:500}
+.stop-open:hover{text-decoration:underline;text-underline-offset:3px}
+.stop-dur{font:12px/1 ui-monospace,monospace;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.stop-roll-col{display:flex;flex-direction:column;gap:5px;padding-top:4px}
+.w-roll-wrap{position:relative;width:100%;height:50px;border-radius:5px;border:1px solid light-dark(rgba(46,44,28,.11),rgba(239,237,224,.10));background:light-dark(rgba(46,44,28,.035),rgba(239,237,224,.03));overflow:hidden;cursor:pointer;transition:border-color .15s,background .15s}
+.w-roll-wrap:hover{border-color:light-dark(rgba(131,107,38,.48),rgba(233,206,128,.48))}
+.stop-card.is-playing .w-roll-wrap{border-color:var(--gold);background:light-dark(rgba(131,107,38,.05),rgba(233,206,128,.05))}
+canvas.w-roll{display:block;width:100%;height:100%}
+html[data-theme="light"] canvas.w-roll{filter:none}
+.roll-caption{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+
+.companion-shelf{margin:34px 0 12px;padding-top:24px;border-top:1px solid var(--rule)}
+.companion-shelf h2{font:normal 24px/1.2 Georgia,serif;letter-spacing:-.02em;margin:0 0 6px}
+.companion-shelf > p{margin:0 0 16px;color:var(--muted);font-size:14px;max-width:70ch}
+.companion-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.companion-card{display:flex;flex-direction:column;gap:4px;border:1px solid var(--rule);padding:14px 16px;transition:border-color .15s,background .15s}
+.companion-card:hover{border-color:var(--gold);background:light-dark(rgba(131,107,38,.05),rgba(233,206,128,.05))}
+.companion-kicker{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.companion-title{font:normal 18px/1.2 Georgia,serif;color:var(--ink)}
+.companion-desc{font-size:13px;line-height:1.48;color:var(--muted)}
+
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){
+  .w-play.is-loading .w-arc{animation:none}
+  *{transition:none!important}
+}
+@media(max-width:820px){
+  .stop-card{grid-template-columns:36px 36px minmax(0,1fr);gap:10px 12px;padding:16px 4px}
+  .stop-roll-col{grid-column:3;padding-top:2px}
+  .w-roll-wrap{height:44px}
+  .stop-title{font-size:19px}
+}
+</style>
+<nav class="topbar" aria-label="Music navigation"><a class="back" href="index.html">← All composers</a><div class="topbar-search" data-music-search-slot></div><div class="topbar-end" aria-hidden="true"></div></nav>
+<main class="tours-page">
+
+<header class="tours-head">
+  <div class="tours-head-top">
+    <h1 class="title">Listening Tours</h1>
+    <div class="hub-links">
+      <a class="atlas-link" href="works.html">All works →</a>
+      <a class="atlas-link" href="atlas.html">Timeline &amp; Sound Map →</a>
+      <a class="atlas-link" href="quiz.html">Drop the Needle →</a>
+    </div>
+  </div>
+  <p class="tours-sub">Six guided journeys across five centuries of classical, ragtime, early jazz, tango and traditional folk scores. Audition a 12-second sampled excerpt at any stop — or let the tour play through automatically — then jump straight into the full interactive score.</p>
+</header>
+
+<div class="tour-tabs" id="tour-tabs" role="tablist" aria-label="Curated listening tours"></div>
+
+<section id="tour-panel" role="tabpanel" aria-live="polite">
+  <div class="tour-hero">
+    <div class="tour-hero-main">
+      <div class="tour-eyebrow" id="tour-eyebrow"></div>
+      <h2 class="tour-title" id="tour-title"></h2>
+      <p class="tour-desc" id="tour-desc"></p>
+    </div>
+    <div class="tour-actions">
+      <button type="button" class="tour-play-all" id="play-all-btn">Play tour from stop 1</button>
+    </div>
+  </div>
+  <div class="tour-status" id="audio-status" aria-live="polite"></div>
+  <ol class="stops-list" id="stops-list"></ol>
+</section>
+
+<section class="companion-shelf" aria-labelledby="world-heading">
+  <h2 id="world-heading">Beyond Western Staff Notation</h2>
+  <p>Alongside the 1,039 keyboard, chamber and orchestral scores in the main catalog, four dedicated interactive collections explore classical traditions with their own notation systems and tunings.</p>
+  <div class="companion-grid">
+    <a class="companion-card" href="guqin/index.html">
+      <span class="companion-kicker">China · Ming dynasty · 1425</span>
+      <span class="companion-title">Guqin · Shenqi Mipu</span>
+      <span class="companion-desc">Seven-string zither tablature from Zhu Quan’s 1425 handbook, with interactive string plucks and original woodblock folio.</span>
+    </a>
+    <a class="companion-card" href="jeongganbo/index.html">
+      <span class="companion-kicker">Korea · Joseon court · 15th c.</span>
+      <span class="companion-title">Jeongganbo · 정간보</span>
+      <span class="companion-desc">King Sejong’s measured vertical-grid court notation across five traditional scores, playable beat by beat.</span>
+    </a>
+    <a class="companion-card" href="carnatic/index.html">
+      <span class="companion-kicker">South India · Muttusvāmi Dīkṣitar</span>
+      <span class="companion-title">Carnatic · The Five Elements</span>
+      <span class="companion-desc">Five Sanskrit temple kṛtis addressing Śiva across five distinct rāgas, paired with phrase-synced playback.</span>
+    </a>
+    <a class="companion-card" href="ottoman/index.html">
+      <span class="companion-kicker">Istanbul · 39 scores · 29 makams</span>
+      <span class="companion-title">Ottoman Saz Semâîsi</span>
+      <span class="companion-desc">Instrumental hâne-and-teslim cycles from the SymbTr corpus with 53-division microtonal playback and cycle visualizer.</span>
+    </a>
+  </div>
+</section>
+
+<footer>
+  <a href="index.html">← All composers</a>
+  <a href="works.html">All works →</a>
+  <a href="atlas.html">Timeline &amp; Sound Map →</a>
+  <a href="quiz.html">Drop the Needle →</a>
+  <a href="motifs.html">Motif Search →</a>
+</footer>
+</main>
+
+<script src="composers/atlas.js"></script>
+<script src="voicing.js"></script>
+<script>
+(() => {
+    if (typeof MUSIC_ATLAS === 'undefined') return;
+
+    const { composers, pieces } = MUSIC_ATLAS;
+    const pieceIndex = new Map();
+    pieces.forEach((p, idx) => {
+        pieceIndex.set(p[3] + ':' + p[4], {
+            idx,
+            comp: composers[p[0]],
+            title: p[1],
+            sub: p[2],
+            folder: p[3],
+            mvt: p[4],
+            dur: p[5],
+            hasSheet: !!p[10],
+            year: p[11],
+        });
+    });
+
+    const TOURS = [
+        {
+            id: 'cinema',
+            kicker: 'Screen & Culture',
+            title: 'Icons in Film & Games',
+            span: '1695–1902',
+            description: 'Long before modern film orchestras or game soundtracks existed, public-domain classical and folk scores gave cinema and arcade games some of their most unforgettable moments — from Kubrick’s spinning space stations to classic chase scenes.',
+            stops: [
+                {
+                    key: 'strauss-blue-danube:0',
+                    context: '2001: A Space Odyssey (1968)',
+                    note: 'Stanley Kubrick replaced a commissioned sci-fi score with Johann Strauss II’s Vienna ballroom waltz, turning an orbital docking sequence into a weightless ballet. Listen for the hushed A-major opening shimmer before the famous waltz tune breaks free.',
+                },
+                {
+                    key: 'purcell-funeral-march:0',
+                    context: 'A Clockwork Orange (1971)',
+                    note: 'Written for Queen Mary II’s state funeral in 1695, Purcell’s stark C-minor brass march became one of cinema’s chillest title themes in Wendy Carlos’s Moog synthesizer realization. Notice how the grinding chromatic bass refuses to settle.',
+                },
+                {
+                    key: 'schubert-piano-trio-no-2-andante:0',
+                    context: 'Barry Lyndon (1975)',
+                    note: 'Schubert’s grave, measured C-minor march — built on a Swedish folk-song cadence — returns throughout Barry Lyndon like an implacable fate. Hear the steady left-hand tread supporting a cello-like lament.',
+                },
+                {
+                    key: 'joplin-the-entertainer:0',
+                    context: 'The Sting (1973)',
+                    note: 'Scott Joplin’s 1902 rag sparked a nationwide ragtime revival seventy years after it was published when Marvin Hamlisch adapted it for Paul Newman and Robert Redford’s Depression-era caper. Notice the sly two-bar octave pickup before the bouncy main strain.',
+                },
+                {
+                    key: 'mahler-symphony-5-adagietto:0',
+                    context: 'Death in Venice (1971)',
+                    note: 'Mahler wrote this luminous F-major movement for strings and harp alone as a wordless love letter to Alma Schindler; Luchino Visconti turned its suspended sighs into the aching sound of twilight Venice.',
+                },
+                {
+                    key: 'grieg-peer-gynt-suite-no-1:1',
+                    context: 'M (1931) · The Social Network · Games',
+                    note: 'Grieg’s creeping B-minor ostinato starts almost inaudibly and tightens the tempo and volume bar by bar until the troll hall erupts — the blueprint for every stealth-to-chase cue in film and video games.',
+                },
+                {
+                    key: 'offenbach-can-can:0',
+                    context: 'Moulin Rouge! · Classic Animation',
+                    note: 'Originally the “Infernal Galop” from Offenbach’s 1858 comic myth Orpheus in the Underworld, this breakneck D-major sprint became synonymous with Parisian cabaret and slapstick cartoon mayhem.',
+                },
+                {
+                    key: 'elgar-nimrod:0',
+                    context: 'Dunkirk (2017) · Elizabeth (1998)',
+                    note: 'Elgar’s portrait of his friend August Jaeger builds from a hushed E-flat-major whisper to an overwhelming brass-and-string climax — famously woven by Hans Zimmer into the ticking-clock climax of Dunkirk.',
+                },
+                {
+                    key: 'trad-kalinka:0',
+                    context: 'Russian Folk & Classic Arcade Tradition',
+                    note: 'Ivan Larionov’s 1860 song pairs a teasing, rubato solo verse with an accelerating A-minor chorus whose punchy syncopated refrain became a staple of European folk concerts and retro puzzle games alike.',
+                },
+            ],
+        },
+        {
+            id: 'jazz-ragtime',
+            kicker: 'American & Río de la Plata',
+            title: 'From Ragtime to Jazz, Boogie & Tango',
+            span: '1899–1928',
+            description: 'Trace the thirty-year explosion that reshaped popular music across the Americas: from Missouri ragtime’s crisp stride piano to Montevideo’s immortal tango, New Orleans jazz stomps, symphonic jazz and eight-to-the-bar boogie-woogie.',
+            stops: [
+                {
+                    key: 'joplin-maple-leaf-rag:0',
+                    context: 'Sedalia, Missouri · 1899',
+                    note: 'The first instrumental sheet music to sell a million copies — Joplin’s A-flat-major masterpiece locks a rock-steady oom-pah left hand beneath jagged right-hand syncopations that defined the entire ragtime era.',
+                },
+                {
+                    key: 'scott-frog-legs-rag:0',
+                    context: 'St. Louis · 1906',
+                    note: 'Championing young James Scott to publisher John Stark, Joplin spotted an electric new voice. Listen for Scott’s signature sparkling high-register leaps and brisk call-and-response phrasing.',
+                },
+                {
+                    key: 'botsford-black-and-white-rag:0',
+                    context: 'Tin Pan Alley · 1908',
+                    note: 'George Botsford contrasts crisp white-key G-major figures against darting chromatic black-key grace notes — an irresistible finger-twister revived forty-three years later in Winifred Atwell’s smash honky-tonk recording.',
+                },
+                {
+                    key: 'matos-rodriguez-la-cumparsita:0',
+                    context: 'Montevideo & Buenos Aires · 1916',
+                    note: 'Written by nineteen-year-old Gerardo Matos Rodríguez as a student carnival march and turned into a tango by Roberto Firpo, its dramatic G-minor unison punch and habanera pulse defined tango worldwide.',
+                },
+                {
+                    key: 'morton-king-porter-stomp:0',
+                    context: 'New Orleans & Chicago · 1924',
+                    note: 'Jelly Roll Morton takes the multi-strain architecture of ragtime and breaks it open with swing phrasing, stopped-time “breaks” and a roaring final stomp chorus that later fueled Benny Goodman’s swing era.',
+                },
+                {
+                    key: 'gershwin-rhapsody-in-blue:0',
+                    context: 'Aeolian Hall, New York · 1924',
+                    note: 'Composed in five frantic weeks, Gershwin’s concert rhapsody marries blue-note jazz harmony and Tin Pan Alley swagger to Lisztian keyboard virtuosity — complete with the iconic upward clarinet slide rendered at the piano.',
+                },
+                {
+                    key: 'smith-pinetops-boogie-woogie:0',
+                    context: 'Chicago · December 1928',
+                    note: 'The 1928 session that gave boogie-woogie its name: hear Clarence “Pinetop” Smith’s relentless rolling eight-to-the-bar left-hand blues bass propelling bright, percussive treble riffs straight toward rhythm and blues.',
+                },
+            ],
+        },
+        {
+            id: 'nature',
+            kicker: 'Program Music',
+            title: 'Storms, Seasons & Water',
+            span: '1725–1905',
+            description: 'How composers painted weather and landscapes in pure sound — from Vivaldi’s birdsong, hailstorms and icy gusts to Beethoven’s dramatic tempest and Debussy and Ravel’s shimmering Impressionist fountains.',
+            stops: [
+                {
+                    key: 'vivaldi-spring:0',
+                    context: 'The Four Seasons · 1725',
+                    note: 'Vivaldi printed sonnets directly above the score: listen for bright E-major ritornellos giving way to trilling birdsong in solo violins, murmuring brooks and a sudden brief April thunderstorm.',
+                },
+                {
+                    key: 'vivaldi-summer:2',
+                    context: 'The Four Seasons · 1725',
+                    note: 'One of the fiercest storms in Baroque music — tearing G-minor scales rip across the strings like hail flattening the summer wheat, driven by relentless sixteenth-note lightning bolts.',
+                },
+                {
+                    key: 'vivaldi-winter:0',
+                    context: 'The Four Seasons · 1725',
+                    note: 'Before the solo violin even enters, Vivaldi piles up icy dissonant eighth notes in F minor to depict teeth chattering in the biting wind — startlingly modern harmony for 1725.',
+                },
+                {
+                    key: 'beethoven-sonata-17:2',
+                    context: '“Tempest” Sonata · 1802',
+                    note: 'When asked what his D-minor Sonata meant, Beethoven reportedly answered, “Read Shakespeare’s Tempest.” This finale never stops its breathless sixteenth-note gallop, like wind whipping across a dark sea.',
+                },
+                {
+                    key: 'liszt-annees-de-pelerinage-1:4',
+                    context: 'Swiss Alps · 1855',
+                    note: 'From Liszt’s Swiss travelogue, Orage unleashes thunderous interlocking octaves and plunging chromatic bolts in C minor — turning the nineteenth-century concert grand into an Alpine squall.',
+                },
+                {
+                    key: 'ravel-jeux-d-eau-m-30:0',
+                    context: 'Paris · 1901',
+                    note: 'Dedicated to his teacher Fauré with an epigraph about “a river god laughing at the water that tickles him,” Ravel’s glittering arpeggios and crystalline ninth chords opened a new era of piano color.',
+                },
+                {
+                    key: 'debussy-estampes-cd-108:2',
+                    context: 'Estampes · 1903',
+                    note: 'Staccato raindrops tap rapidly across the keyboard while two French children’s songs (“Nous n’irons plus au bois” and “Do, do, l’enfant do”) glint through the storm before sunlight breaks in E major.',
+                },
+                {
+                    key: 'debussy-reflets-dans-leau:0',
+                    context: 'Images · 1905',
+                    note: 'A single three-note ripple expands into cascading pentatonic spray and hushed, shimmering reflections — Debussy treating the piano pedal like light dissolving across a quiet pond.',
+                },
+            ],
+        },
+        {
+            id: 'nocturne',
+            kicker: 'Night Pieces',
+            title: 'The Birth of the Nocturne',
+            span: '1831–1890',
+            description: 'From Chopin’s singing Italianate moonscapes to Liszt’s glowing dream of love, Fauré’s twilight elegance and Debussy’s weightless moonlight — follow how nineteenth-century composers made the night their most intimate laboratory.',
+            stops: [
+                {
+                    key: 'chopin-three-nocturnes-op-9:1',
+                    context: 'Paris · 1831',
+                    note: 'Chopin took the singing nocturne invented by John Field and infused it with Bellini’s operatic bel canto: each time the E-flat melody returns, it blooms with fresher trills and delicate filigree.',
+                },
+                {
+                    key: 'chopin-nocturnes-selected:0',
+                    context: 'Paris · 1835',
+                    note: 'Perhaps Chopin’s purest nocturnal lyric — a single long D-flat-major song floating above a gentle six-note rocking bass, swelling through radiant double-note climaxes before evaporating in pianissimo.',
+                },
+                {
+                    key: 'chopin-nocturnes-selected:1',
+                    context: 'Nohant · 1841',
+                    note: 'Nocturne turned tragedy: a stark C-minor lament yields to a solemn C-major chorale, then detonates into a double-tempo storm where the original melody battles crashing bass octaves.',
+                },
+                {
+                    key: 'liszt-liebestraume-s-541:0',
+                    context: 'Weimar · 1850',
+                    note: 'Originally a song setting Ferdinand Freiligrath’s poem “O love, as long as you can love,” Liszt places the warm A-flat-major melody in the thumbs’ rich tenor register surrounded by harp-like arpeggios.',
+                },
+                {
+                    key: 'faure-pavane-op-50:0',
+                    context: 'Paris · 1887',
+                    note: 'A courtly Renaissance dance filtered through Belle Époque nostalgia — Fauré’s winding F-sharp-minor melody glides above soft pizzicato-like pulses with understated French restraint.',
+                },
+                {
+                    key: 'scriabin-etude-op-2-no-1:0',
+                    context: 'Moscow · 1887',
+                    note: 'Written when Scriabin was just fifteen, this brooding C-sharp-minor study already burns with late-Romantic Russian yearning, rich inner countermelodies and Chopin-haunted chromatic swells.',
+                },
+                {
+                    key: 'debussy-suite-bergamasque:2',
+                    context: 'Paris · 1890',
+                    note: 'Named after Paul Verlaine’s moonlit poem, Clair de lune suspends time with floating D-flat-major thirds and rippling harp figures — dissolving the Romantic nocturne into pure Impressionist atmosphere.',
+                },
+            ],
+        },
+        {
+            id: 'women',
+            kicker: 'Pioneers & Trailblazers',
+            title: 'Women Composers Across Two Centuries',
+            span: '1830–1914',
+            description: 'From an eleven-year-old Leipzig prodigy and the trailblazing founder of Brazilian choro to Paris’s most published salon virtuoso and the first woman to win the Prix de Rome.',
+            stops: [
+                {
+                    key: 'clara-schumann-polonaises-op-1:0',
+                    context: 'Leipzig · 1830',
+                    note: 'Composed when Clara Wieck was just ten or eleven years old, her Opus 1 opens with poise and theatrical flair — graceful dotted polonaise rhythms paired with agile, sparkling keyboard runs.',
+                },
+                {
+                    key: 'clara-schumann-polonaises-op-1:2',
+                    context: 'Leipzig · 1830',
+                    note: 'The third of the Quatre Polonaises dances brightly in D major, showcasing the crisp fingerwork and lyrical phrasing that soon made Clara one of Europe’s most revered concert pianists.',
+                },
+                {
+                    key: 'gonzaga-atraente:0',
+                    context: 'Rio de Janeiro · 1877',
+                    note: 'Improvised at a Rio house party and printed fifteen times in its first year, Chiquinha Gonzaga’s infectious polka helped launch Brazilian choro — blending European ballroom elegance with lively Afro-Brazilian syncopation.',
+                },
+                {
+                    key: 'gonzaga-gaucho:0',
+                    context: 'Rio de Janeiro · 1895',
+                    note: 'Subtitled “Corta-jaca,” this irresistible maxixe caused a national political scandal in 1914 when Brazil’s First Lady played it on guitar at the presidential palace — cementing Gonzaga’s legacy as a cultural icon.',
+                },
+                {
+                    key: 'chaminade-6-etudes-de-concert-op-35:0',
+                    context: 'Paris · 1886',
+                    note: 'Cécile Chaminade was so beloved in Europe and America that hundreds of “Chaminade Clubs” bore her name. Automne moves from a golden, bittersweet D-flat opening into a sweeping tempestuous middle section.',
+                },
+                {
+                    key: 'boulanger-3-morceaux:0',
+                    context: 'Rome · 1914',
+                    note: 'A year after becoming the first woman to win the Prix de Rome at nineteen, Lili Boulanger wrote D’un vieux jardin — an aching, luminous study in shifting harmonies and quiet nostalgia.',
+                },
+            ],
+        },
+        {
+            id: 'folk-world',
+            kicker: 'Oral Traditions & Songbooks',
+            title: 'Around the World in Folk & Tradition',
+            span: 'c. 1580–1915',
+            description: 'Travel from Tudor England and Irish fiddle sessions to maritime shanty decks, the Bay of Naples, Russian village song and Bartók’s Transylvanian fieldwork — then continue below into four non-Western notation traditions.',
+            stops: [
+                {
+                    key: 'trad-greensleeves:0',
+                    context: 'England · c. 1580',
+                    note: 'Built on the classic Renaissance romanesca ground bass, Greensleeves was already a household hit in Shakespeare’s London — listen for its signature bittersweet rise to the raised sixth and seventh in A minor.',
+                },
+                {
+                    key: 'trad-danny-boy:0',
+                    context: 'County Londonderry · pub. 1855',
+                    note: 'First jotted down from a street fiddler in Limavady in 1851, the Londonderry Air unfolds in a single breathtaking sixteen-bar arch that climbs to a soaring high climax before subsiding home.',
+                },
+                {
+                    key: 'trad-king-of-the-fairies:0',
+                    context: 'Ireland · Traditional Set Dance',
+                    note: 'A brooding E-minor set dance beloved in Irish sessions, built around crisp dotted hornpipe figures and a striking asymmetric second strain that gives the tune its eerie, ancient sway.',
+                },
+                {
+                    key: 'trad-drunken-sailor:0',
+                    context: 'Atlantic Sailing Ships · c. 1839',
+                    note: 'A classic halyard shanty designed for hauling heavy rigging in lockstep — propelled by an infectious Dorian-mode two-chord bounce between E minor and D major.',
+                },
+                {
+                    key: 'trad-santa-lucia:0',
+                    context: 'Naples · 1849',
+                    note: 'Teodoro Cottrau’s swaying 3/8 barcarolle mimics the gentle rock of a wooden boat across the moonlit Bay of Naples, pairing sunlit Italian cantabile melody with easy rolling accompaniment.',
+                },
+                {
+                    key: 'trad-funiculi-funicula:0',
+                    context: 'Naples · 1880',
+                    note: 'Written to promote the world’s first funicular railway up Mount Vesuvius, Luigi Denza’s irrepressible 6/8 gallop fooled even Richard Strauss into quoting it as an ancient Italian folk tune.',
+                },
+                {
+                    key: 'trad-kalinka:0',
+                    context: 'Saratov, Russia · 1860',
+                    note: 'Ivan Larionov’s infectious folk-style song contrasts a lingering, expressive verse against a brisk, foot-stomping chorus that invites every performer to push the tempo faster.',
+                },
+                {
+                    key: 'bartok-romanian-folk-dances-sz-56:0',
+                    context: 'Transylvania · 1915',
+                    note: 'Collecting village melodies on wax cylinders across rural Transylvania, Béla Bartók preserved this crisp Dorian Stick Dance intact while dressing it in pungent, earthy twentieth-century harmonies.',
+                },
+            ],
+        },
+    ];
+
+    const tabsEl = document.getElementById('tour-tabs');
+    const eyebrowEl = document.getElementById('tour-eyebrow');
+    const titleEl = document.getElementById('tour-title');
+    const descEl = document.getElementById('tour-desc');
+    const playAllBtn = document.getElementById('play-all-btn');
+    const audioStatusEl = document.getElementById('audio-status');
+    const stopsListEl = document.getElementById('stops-list');
+
+    const PREVIEW_SECONDS = 12;
+    const ARC_R = 14;
+    const ARC_CIRC = 2 * Math.PI * ARC_R;
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const isLight = () => document.documentElement.dataset.theme === 'light';
+    const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function formatClock(sec) {
+        const s = Math.max(0, Math.round(sec));
+        return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    }
+
+    // Load 10s piano-roll thumbnails asynchronously
+    const DARK_VOICES = ['#e9ce80', '#8acfc3', '#d9a8c1', '#a6b7eb', '#e8a17b', '#b5c888', '#d1b2ff'];
+    const LIGHT_VOICES = ['#9c7518', '#1f7a6c', '#a34474', '#3c5cb8', '#b8562b', '#527323', '#7a4ec2'];
+    const parsedRolls = new Map();
+    let rollsLoaded = false;
+    let liveRollData = null;
+
+    function getStaticRoll(idx) {
+        if (!rollsLoaded || typeof MUSIC_ROLLS === 'undefined') return null;
+        if (parsedRolls.has(idx)) return parsedRolls.get(idx);
+        const flat = MUSIC_ROLLS[idx];
+        if (!flat || flat.length < 5) return null;
+        const span = Math.max(1.2, flat[0] / 20);
+        const notes = [];
+        let lo = 127, hi = 0;
+        for (let i = 1; i + 3 < flat.length; i += 4) {
+            const rel = flat[i] / 20;
+            const pitch = flat[i + 1];
+            const dur = flat[i + 2] / 20;
+            const voice = flat[i + 3];
+            if (pitch < lo) lo = pitch;
+            if (pitch > hi) hi = pitch;
+            notes.push([rel, pitch, dur, voice]);
+        }
+        const parsed = { span, lo, hi, notes };
+        parsedRolls.set(idx, parsed);
+        return parsed;
+    }
+
+    function drawRoll(canvas, roll, progressSec) {
+        if (!canvas) return;
+        const w = canvas.clientWidth || 220;
+        const h = canvas.clientHeight || 50;
+        if (!w || !h) return;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const tw = Math.round(w * dpr), th = Math.round(h * dpr);
+        if (canvas.width !== tw || canvas.height !== th) {
+            canvas.width = tw;
+            canvas.height = th;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        if (!roll || !roll.notes.length) return;
+
+        const padX = 5, padY = 4;
+        const innerW = Math.max(1, w - padX * 2);
+        const innerH = Math.max(1, h - padY * 2);
+        const span = roll.span;
+        const pitchSpan = Math.max(12, roll.hi - roll.lo);
+        const noteH = Math.max(1.8, Math.min(3.4, innerH / (pitchSpan * 0.65)));
+        const palette = isLight() ? LIGHT_VOICES : DARK_VOICES;
+
+        if (progressSec !== null && progressSec >= 0) {
+            const px = padX + Math.min(1, progressSec / span) * innerW;
+            ctx.fillStyle = isLight() ? 'rgba(131,107,38,0.11)' : 'rgba(233,206,128,0.10)';
+            ctx.fillRect(padX, 0, Math.max(0, px - padX), h);
+            ctx.fillStyle = isLight() ? '#836b26' : '#e9ce80';
+            ctx.fillRect(px - 0.75, 0, 1.5, h);
+        }
+
+        for (const [rel, pitch, dur, voice] of roll.notes) {
+            const x = padX + (rel / span) * innerW;
+            const nw = Math.max(2, (dur / span) * innerW);
+            const normY = 1 - (pitch - roll.lo) / pitchSpan;
+            const y = padY + normY * (innerH - noteH);
+            const active = progressSec !== null && progressSec >= rel && progressSec <= rel + dur + 0.08;
+            ctx.globalAlpha = progressSec === null ? 0.85 : active ? 1 : progressSec > rel ? 0.58 : 0.36;
+            ctx.fillStyle = palette[voice % palette.length];
+            ctx.fillRect(x, y, nw, noteH);
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    function redrawRolls() {
+        for (const c of stopsListEl.querySelectorAll('canvas.w-roll')) {
+            const si = Number(c.dataset.stop);
+            const idx = Number(c.dataset.idx);
+            if (si === playingStop && audioCtx) {
+                const elapsed = Math.max(0, Math.min(playDuration, audioCtx.currentTime - playStartAt));
+                drawRoll(c, liveRollData || getStaticRoll(idx), elapsed);
+            } else {
+                drawRoll(c, getStaticRoll(idx), null);
+            }
+        }
+    }
+
+    const rollScript = document.createElement('script');
+    rollScript.src = 'composers/rolls.js';
+    rollScript.async = true;
+    rollScript.onload = () => { rollsLoaded = true; redrawRolls(); };
+    document.head.append(rollScript);
+
+    // Multi-instrument sampled auditioner
+    const SAMPLE_LIBS = {
+        piano: { file: 'piano', read: () => ({ piano: PIANO_SAMPLES }) },
+        ensemble: { file: 'ensemble-samples', read: () => ENSEMBLE_SAMPLES },
+        concerto: { file: 'concerto-samples', read: () => CONCERTO_SAMPLES },
+    };
+    const LIB_FOR = {
+        piano: 'piano', organ: 'ensemble', violin: 'ensemble', viola: 'ensemble', cello: 'ensemble',
+        harpsichord: 'concerto', flute: 'concerto', soloViolin: 'concerto', contrabass: 'concerto',
+    };
+    const bankCache = {};
+    const bankLoading = {};
+    const decodedBuffers = new Map();
+    const scoreCache = new Map();
+
+    let audioCtx = null;
+    let limiterNode = null;
+    let previewGain = null;
+    let stopTimer = null;
+    let activeSources = [];
+    let playingStop = null;
+    let loadingStop = null;
+    let autoAdvance = false;
+    let playStartAt = 0;
+    let playDuration = PREVIEW_SECONDS;
+    let arcRaf = null;
+    let playReqId = 0;
+    let activeTour = TOURS[0];
+
+    function ensureAudio() {
+        if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new Ctx();
+            limiterNode = audioCtx.createDynamicsCompressor();
+            limiterNode.connect(audioCtx.destination);
+        }
+        return audioCtx.state === 'suspended' ? audioCtx.resume() : Promise.resolve();
+    }
+
+    function loadBank(name) {
+        if (bankCache[name]) return Promise.resolve(bankCache[name]);
+        if (bankLoading[name]) return bankLoading[name];
+        const lib = SAMPLE_LIBS[name];
+        bankLoading[name] = new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = 'bach-data/' + lib.file + '.js';
+            s.onload = () => { bankCache[name] = lib.read(); resolve(bankCache[name]); };
+            s.onerror = () => { s.remove(); delete bankLoading[name]; reject(new Error('Instrument samples unavailable')); };
+            document.head.append(s);
+        });
+        return bankLoading[name];
+    }
+
+    function loadPieceScore(folder) {
+        if (scoreCache.has(folder)) return scoreCache.get(folder);
+        const promise = fetch('pieces/' + folder + '/notes.js')
+            .then((r) => { if (!r.ok) throw new Error('Score unavailable'); return r.text(); })
+            .then((src) => new Function(src + '\nreturn score;')());
+        scoreCache.set(folder, promise);
+        promise.catch(() => scoreCache.delete(folder));
+        return promise;
+    }
+
+    function getDecodedBuffer(instrument, root, sampleEntry) {
+        const key = instrument + ':' + root;
+        if (!decodedBuffers.has(key)) {
+            const b64 = sampleEntry.data || sampleEntry;
+            const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+            const p = audioCtx.decodeAudioData(bytes.buffer.slice(0));
+            decodedBuffers.set(key, p);
+            p.catch(() => decodedBuffers.delete(key));
+        }
+        return decodedBuffers.get(key);
+    }
+
+    function updatePlayAllBtn() {
+        const active = autoAdvance && (playingStop !== null || loadingStop !== null);
+        playAllBtn.classList.toggle('is-active', active);
+        playAllBtn.textContent = active ? 'Stop guided tour' : 'Play tour from stop 1';
+    }
+
+    function syncStopUI() {
+        for (const btn of stopsListEl.querySelectorAll('.w-play')) {
+            const si = Number(btn.dataset.stop);
+            const isPlaying = si === playingStop;
+            const isLoading = si === loadingStop;
+            btn.setAttribute('aria-pressed', String(isPlaying || isLoading));
+            btn.classList.toggle('is-loading', isLoading);
+            const path = btn.querySelector('.w-glyph path');
+            if (path) path.setAttribute('d', (isPlaying || isLoading) ? 'M2.5 2.5h7v7h-7z' : 'M3.2 1.8L10.4 6L3.2 10.2z');
+            const arc = btn.querySelector('.w-arc');
+            if (arc) {
+                if (isLoading) {
+                    arc.setAttribute('stroke-dashoffset', (ARC_CIRC * 0.72).toFixed(2));
+                } else if (isPlaying && audioCtx && playDuration > 0) {
+                    const frac = Math.max(0, Math.min(1, (audioCtx.currentTime - playStartAt) / playDuration));
+                    arc.setAttribute('stroke-dashoffset', (ARC_CIRC * (1 - frac)).toFixed(2));
+                } else {
+                    arc.setAttribute('stroke-dashoffset', ARC_CIRC.toFixed(2));
+                }
+            }
+            btn.closest('.stop-card')?.classList.toggle('is-playing', isPlaying || isLoading);
+        }
+        updatePlayAllBtn();
+    }
+
+    function tickArc() {
+        if (playingStop === null || !audioCtx) { arcRaf = null; return; }
+        const elapsed = Math.max(0, audioCtx.currentTime - playStartAt);
+        const frac = Math.max(0, Math.min(1, elapsed / playDuration));
+        const btn = stopsListEl.querySelector(`.w-play[data-stop="${playingStop}"]`);
+        if (btn) {
+            const arc = btn.querySelector('.w-arc');
+            if (arc) arc.setAttribute('stroke-dashoffset', (ARC_CIRC * (1 - frac)).toFixed(2));
+        }
+        const canvas = stopsListEl.querySelector(`canvas.w-roll[data-stop="${playingStop}"]`);
+        if (canvas) {
+            drawRoll(canvas, liveRollData || getStaticRoll(Number(canvas.dataset.idx)), Math.min(playDuration, elapsed));
+        }
+        if (frac < 1) {
+            arcRaf = requestAnimationFrame(tickArc);
+        } else {
+            arcRaf = null;
+        }
+    }
+
+    function stopAudio(keepAuto = false) {
+        playReqId++;
+        const prev = playingStop;
+        if (!keepAuto) autoAdvance = false;
+        if (stopTimer) { clearTimeout(stopTimer); stopTimer = null; }
+        if (arcRaf) { cancelAnimationFrame(arcRaf); arcRaf = null; }
+        const oldGain = previewGain;
+        const oldSources = activeSources;
+        previewGain = null;
+        activeSources = [];
+        liveRollData = null;
+        if (oldGain && audioCtx) {
+            const now = audioCtx.currentTime;
+            try {
+                oldGain.gain.cancelScheduledValues(now);
+                oldGain.gain.setValueAtTime(Math.max(0.0001, oldGain.gain.value), now);
+                oldGain.gain.linearRampToValueAtTime(0.0001, now + 0.035);
+            } catch {}
+            setTimeout(() => {
+                for (const s of oldSources) { try { s.stop(); s.disconnect(); } catch {} }
+                try { oldGain.disconnect(); } catch {}
+            }, 45);
+        } else {
+            for (const s of oldSources) { try { s.stop(); } catch {} }
+        }
+        playingStop = null;
+        loadingStop = null;
+        if (!keepAuto) audioStatusEl.textContent = '';
+        syncStopUI();
+        if (prev !== null) {
+            const c = stopsListEl.querySelector(`canvas.w-roll[data-stop="${prev}"]`);
+            if (c) drawRoll(c, getStaticRoll(Number(c.dataset.idx)), null);
+        }
+    }
+
+    async function playStop(stopIdx, fromAuto = false) {
+        const stop = activeTour.stops[stopIdx];
+        if (!stop) { stopAudio(); return; }
+        const meta = pieceIndex.get(stop.key);
+        if (!meta) return;
+
+        if (!fromAuto && (playingStop === stopIdx || loadingStop === stopIdx)) {
+            stopAudio();
+            return;
+        }
+        stopAudio(fromAuto);
+        const req = ++playReqId;
+        loadingStop = stopIdx;
+        audioStatusEl.textContent = `Stop ${stopIdx + 1} of ${activeTour.stops.length} · Loading ${meta.title}…`;
+        syncStopUI();
+
+        if (fromAuto) {
+            const card = stopsListEl.querySelector(`.stop-card[data-stop="${stopIdx}"]`);
+            if (card) card.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
+        }
+
+        try {
+            await ensureAudio();
+            const [scoreData] = await Promise.all([loadPieceScore(meta.folder), loadBank('piano')]);
+            if (req !== playReqId) return;
+
+            const mvt = scoreData.movements?.[meta.mvt];
+            if (!mvt || !mvt.notes || !mvt.notes.length) { stopAudio(); return; }
+
+            let t0 = Infinity;
+            for (const n of mvt.notes) if (n[0] < t0) t0 = n[0];
+            if (!Number.isFinite(t0)) t0 = 0;
+            const winStart = stop.startSec != null ? stop.startSec : t0;
+
+            const voiceInsts = mvt.voices?.instruments || null;
+            const voiceHands = [...new Set(mvt.notes.map((n) => n[3]))].sort((a, b) => a - b);
+            const handColorMap = new Map(voiceHands.map((h, vi) => [h, vi]));
+            const neededLibs = new Set(['piano']);
+            const windowNotes = [];
+            const liveNotes = [];
+            let maxNoteEnd = 0;
+            let liveLo = 127, liveHi = 0;
+
+            const noteLevels = typeof computePianoLevels === 'function' ? computePianoLevels(mvt) : null;
+            for (let i = 0; i < mvt.notes.length; i++) {
+                const [sec, pitch, len, hand, vel] = mvt.notes[i];
+                const rel = sec - winStart;
+                if (rel < 0 || rel >= PREVIEW_SECONDS) continue;
+                const inst = (voiceInsts && voiceInsts[hand]) || 'piano';
+                const lib = LIB_FOR[inst] || 'piano';
+                neededLibs.add(lib);
+                const clippedLen = Math.min(len, PREVIEW_SECONDS - rel);
+                if (rel + clippedLen > maxNoteEnd) maxNoteEnd = rel + clippedLen;
+                if (pitch < liveLo) liveLo = pitch;
+                if (pitch > liveHi) liveHi = pitch;
+                const safeLen = Math.max(0.05, clippedLen);
+                const lvl = noteLevels ? noteLevels[i] : (vel ?? 82) / 100;
+                windowNotes.push([rel, pitch, safeLen, inst, lvl]);
+                liveNotes.push([rel, pitch, safeLen, handColorMap.get(hand) ?? 0]);
+            }
+            if (!windowNotes.length) { stopAudio(); return; }
+
+            await Promise.all([...neededLibs].map(loadBank));
+            if (req !== playReqId) return;
+
+            const sampleLookup = new Map();
+            const decodeTasks = [];
+            const rootsByInst = new Map();
+            for (const [, pitch, , inst] of windowNotes) {
+                const key = inst + ':' + pitch;
+                if (sampleLookup.has(key)) continue;
+                const bank = bankCache[LIB_FOR[inst] || 'piano']?.[inst];
+                if (!bank) continue;
+                let roots = rootsByInst.get(inst);
+                if (!roots) {
+                    roots = Object.keys(bank).map(Number);
+                    rootsByInst.set(inst, roots);
+                }
+                const root = roots.reduce((best, r) => (Math.abs(pitch - r) < Math.abs(pitch - best) ? r : best));
+                const entry = bank[root];
+                const bufPromise = getDecodedBuffer(inst, root, entry);
+                sampleLookup.set(key, { root, loopStart: entry.loopStart, loopEnd: entry.loopEnd, bufPromise });
+                decodeTasks.push(bufPromise);
+            }
+            await Promise.all(decodeTasks);
+            if (req !== playReqId) return;
+
+            const resolved = new Map();
+            for (const [key, info] of sampleLookup) {
+                resolved.set(key, { ...info, buffer: await info.bufPromise });
+            }
+            if (req !== playReqId) return;
+
+            const dur = Math.min(PREVIEW_SECONDS, Math.max(1.5, maxNoteEnd));
+            const startAt = audioCtx.currentTime + 0.05;
+            const gain = audioCtx.createGain();
+            const baseGain = mvt.gain ?? 0.62;
+            const fadeLead = Math.min(0.85, dur * 0.25);
+            gain.gain.setValueAtTime(baseGain, startAt);
+            gain.gain.setValueAtTime(baseGain, startAt + Math.max(0.05, dur - fadeLead));
+            gain.gain.linearRampToValueAtTime(0.0001, startAt + dur + 0.05);
+            gain.connect(limiterNode);
+
+            previewGain = gain;
+            activeSources = [];
+
+            for (const [rel, pitch, len, inst, level] of windowNotes) {
+                const s = resolved.get(inst + ':' + pitch);
+                if (!s) continue;
+                const src = audioCtx.createBufferSource();
+                src.buffer = s.buffer;
+                src.playbackRate.value = 2 ** ((pitch - s.root) / 12);
+                if (s.loopEnd > s.loopStart) {
+                    src.loop = true;
+                    src.loopStart = s.loopStart;
+                    src.loopEnd = s.loopEnd;
+                }
+                const env = audioCtx.createGain();
+                const when = startAt + rel;
+                const isPlucked = inst === 'piano' || inst === 'harpsichord';
+                const relTail = isPlucked ? 0.35 : 0.14;
+                const peak = Math.max(0.18, Math.min(1.15, level));
+                env.gain.setValueAtTime(0.0001, when);
+                env.gain.linearRampToValueAtTime(peak, when + (isPlucked ? 0.006 : 0.025));
+                env.gain.setValueAtTime(peak, when + len);
+                env.gain.exponentialRampToValueAtTime(0.0001, when + len + relTail);
+                src.connect(env);
+                env.connect(gain);
+                src.start(when);
+                src.stop(when + len + relTail + 0.05);
+                activeSources.push(src);
+            }
+
+            loadingStop = null;
+            playingStop = stopIdx;
+            playStartAt = startAt;
+            playDuration = dur;
+            liveRollData = { span: dur, lo: liveLo, hi: liveHi, notes: liveNotes };
+            audioStatusEl.textContent = `Playing stop ${stopIdx + 1}/${activeTour.stops.length}: ${meta.comp.name} — ${meta.title}`;
+            syncStopUI();
+            arcRaf = requestAnimationFrame(tickArc);
+
+            stopTimer = setTimeout(() => {
+                if (req !== playReqId) return;
+                if (autoAdvance && stopIdx + 1 < activeTour.stops.length) {
+                    playStop(stopIdx + 1, true);
+                } else {
+                    stopAudio();
+                }
+            }, Math.round((dur + 0.25) * 1000));
+        } catch (err) {
+            if (req !== playReqId) return;
+            stopAudio();
+            audioStatusEl.textContent = 'Could not load audio excerpt.';
+        }
+    }
+
+    function buildPlayButton(stopIdx, meta) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-play';
+        btn.dataset.stop = String(stopIdx);
+        btn.setAttribute('aria-label', `Audition stop ${stopIdx + 1}: ${meta.title} by ${meta.comp.name}`);
+
+        const ringSvg = document.createElementNS(SVG_NS, 'svg');
+        ringSvg.setAttribute('viewBox', '0 0 36 36');
+        ringSvg.setAttribute('aria-hidden', 'true');
+        ringSvg.classList.add('w-play-svg');
+
+        const bg = document.createElementNS(SVG_NS, 'circle');
+        bg.setAttribute('cx', '18');
+        bg.setAttribute('cy', '18');
+        bg.setAttribute('r', '16.5');
+        bg.classList.add('w-ring-bg');
+
+        const arc = document.createElementNS(SVG_NS, 'circle');
+        arc.setAttribute('cx', '18');
+        arc.setAttribute('cy', '18');
+        arc.setAttribute('r', String(ARC_R));
+        arc.setAttribute('stroke-dasharray', ARC_CIRC.toFixed(2));
+        arc.setAttribute('stroke-dashoffset', ARC_CIRC.toFixed(2));
+        arc.classList.add('w-arc');
+        ringSvg.append(bg, arc);
+
+        const glyph = document.createElementNS(SVG_NS, 'svg');
+        glyph.setAttribute('viewBox', '0 0 12 12');
+        glyph.setAttribute('aria-hidden', 'true');
+        glyph.classList.add('w-glyph');
+        const path = document.createElementNS(SVG_NS, 'path');
+        path.setAttribute('d', 'M3.2 1.8L10.4 6L3.2 10.2z');
+        glyph.append(path);
+
+        btn.append(ringSvg, glyph);
+        btn.addEventListener('click', () => playStop(stopIdx, false));
+        return btn;
+    }
+
+    function renderTour(tour, pushUrl = true) {
+        stopAudio();
+        activeTour = tour;
+
+        if (pushUrl) {
+            const url = new URL(location.href);
+            url.searchParams.set('tour', tour.id);
+            history.replaceState(null, '', url.toString());
+        }
+
+        for (const tab of tabsEl.querySelectorAll('.tour-tab')) {
+            const active = tab.dataset.tour === tour.id;
+            tab.setAttribute('aria-selected', String(active));
+        }
+
+        const totalSec = tour.stops.reduce((s, st) => s + (pieceIndex.get(st.key)?.dur ?? 0), 0);
+        const totalMin = Math.round(totalSec / 60);
+        eyebrowEl.textContent = `${tour.kicker} · ${tour.stops.length} stops · ${tour.span} · ~${totalMin} min full listening`;
+        titleEl.textContent = tour.title;
+        descEl.textContent = tour.description;
+
+        stopsListEl.replaceChildren();
+        tour.stops.forEach((stop, i) => {
+            const meta = pieceIndex.get(stop.key);
+            if (!meta) return;
+
+            const pieceHref = `piece.html?c=${encodeURIComponent(meta.comp.id)}&p=${encodeURIComponent(meta.folder)}&m=${meta.mvt}` + (stop.startSec ? `&t=${stop.startSec}` : '');
+
+            const li = document.createElement('li');
+            li.className = 'stop-card';
+            li.dataset.stop = String(i);
+
+            const numCol = document.createElement('div');
+            numCol.className = 'stop-num-col';
+            const num = document.createElement('span');
+            num.className = 'stop-num';
+            num.textContent = String(i + 1).padStart(2, '0');
+            const rail = document.createElement('span');
+            rail.className = 'stop-rail';
+            rail.setAttribute('aria-hidden', 'true');
+            numCol.append(num, rail);
+
+            const playBtn = buildPlayButton(i, meta);
+
+            const body = document.createElement('div');
+            body.className = 'stop-body';
+
+            const metaRow = document.createElement('div');
+            metaRow.className = 'stop-meta-row';
+            const compLink = document.createElement('a');
+            compLink.className = 'stop-comp';
+            compLink.href = 'composer.html?c=' + meta.comp.id;
+            compLink.textContent = meta.comp.name;
+            metaRow.append(compLink);
+
+            if (stop.context) {
+                const tag = document.createElement('span');
+                tag.className = 'stop-tag';
+                tag.textContent = '· ' + stop.context;
+                metaRow.append(tag);
+            }
+            if (meta.hasSheet) {
+                const badge = document.createElement('span');
+                badge.className = 'stop-badge';
+                badge.textContent = 'Sheet music';
+                metaRow.append(badge);
+            }
+
+            const titleLink = document.createElement('a');
+            titleLink.className = 'stop-title-link';
+            titleLink.href = pieceHref;
+            const h3 = document.createElement('h3');
+            h3.className = 'stop-title';
+            h3.textContent = meta.title;
+            titleLink.append(h3);
+
+            const note = document.createElement('p');
+            note.className = 'stop-note';
+            note.textContent = stop.note;
+
+            const links = document.createElement('div');
+            links.className = 'stop-links';
+            const open = document.createElement('a');
+            open.className = 'stop-open';
+            open.href = pieceHref;
+            open.textContent = 'Open full score →';
+            const dur = document.createElement('span');
+            dur.className = 'stop-dur';
+            dur.textContent = `Full work: ${formatClock(meta.dur)}`;
+            links.append(open, dur);
+
+            body.append(metaRow, titleLink, note, links);
+
+            const rollCol = document.createElement('div');
+            rollCol.className = 'stop-roll-col';
+            const rollWrap = document.createElement('div');
+            rollWrap.className = 'w-roll-wrap';
+            rollWrap.title = 'Click to audition 12-second excerpt';
+            rollWrap.addEventListener('click', () => playStop(i, false));
+            const canvas = document.createElement('canvas');
+            canvas.className = 'w-roll';
+            canvas.dataset.stop = String(i);
+            canvas.dataset.idx = String(meta.idx);
+            rollWrap.append(canvas);
+            const cap = document.createElement('div');
+            cap.className = 'roll-caption';
+            cap.innerHTML = `<span>12s sampled preview</span><span>${meta.year ?? ''}</span>`;
+            rollCol.append(rollWrap, cap);
+
+            li.append(numCol, playBtn, body, rollCol);
+            stopsListEl.append(li);
+        });
+
+        requestAnimationFrame(redrawRolls);
+    }
+
+    // Build tour selector tabs
+    for (const tour of TOURS) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tour-tab';
+        btn.role = 'tab';
+        btn.dataset.tour = tour.id;
+        btn.setAttribute('aria-selected', 'false');
+        const k = document.createElement('span');
+        k.className = 'tour-tab-kicker';
+        k.textContent = tour.kicker;
+        const t = document.createElement('span');
+        t.className = 'tour-tab-title';
+        t.textContent = tour.title;
+        const m = document.createElement('span');
+        m.className = 'tour-tab-meta';
+        m.textContent = `${tour.stops.length} stops · ${tour.span}`;
+        btn.append(k, t, m);
+        btn.addEventListener('click', () => renderTour(tour, true));
+        tabsEl.append(btn);
+    }
+
+    playAllBtn.addEventListener('click', () => {
+        if (autoAdvance && (playingStop !== null || loadingStop !== null)) {
+            stopAudio();
+        } else {
+            autoAdvance = true;
+            playStop(0, true);
+        }
+    });
+
+    new ResizeObserver(redrawRolls).observe(stopsListEl);
+    new MutationObserver(redrawRolls).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    const reqTour = new URLSearchParams(location.search).get('tour') || location.hash.replace(/^#/, '');
+    const initial = TOURS.find((t) => t.id === reqTour) || TOURS[0];
+    renderTour(initial, false);
+})();
+</script>
+<script src="search.js"></script>
+</html>

@@ -1330,4 +1330,62 @@ module.exports = {
         'Written in just five weeks in early 1924 for Paul Whiteman’s “Experiment in Modern Music” concert in New York — fusing jazz blue notes, ragtime swagger, and Lisztian piano virtuosity into an American icon.',
         'Rhapsody in Blue',
     ],
+
+    // Wave 4 — Early Jazz, Ragtime, Boogie-Woogie, Tango & Traditional Folk
+    'botsford-black-and-white-rag': [
+        'Published in 1908, Botsford’s sprightly rag plays its bright white-key melody against chromatic black-key turns — later turning into a 1951 British chart phenomenon in Winifred Atwell’s honky-tonk piano recording.',
+        'Black and White Rag',
+    ],
+    'scott-frog-legs-rag': [
+        'James Scott’s breakthrough 1906 rag, published by John Stark in St. Louis after Scott Joplin heard him play it — packed with leaping high-register syncopations and bright Missouri ragtime counterpoint.',
+        'Frog Legs Rag',
+    ],
+    'morton-king-porter-stomp': [
+        'Named after Florida pianist Porter King, Morton’s signature showpiece (first copyrighted in 1924) turns a three-strain rag into a propulsive jazz stomp — later arranged by Fletcher Henderson into Benny Goodman’s 1935 swing-era anthem.',
+        'King Porter Stomp',
+    ],
+    'morton-black-bottom-stomp': [
+        'Recorded in Chicago in September 1926 by Jelly Roll Morton’s Red Hot Peppers, this exuberant New Orleans jazz stomp mixes ragtime breaks, blues inflections and a roaring modulation to the subdominant.',
+        'Black Bottom Stomp',
+    ],
+    'matos-rodriguez-la-cumparsita': [
+        'Sketched in 1916 as a student carnival march in Montevideo by nineteen-year-old Gerardo Matos Rodríguez and reshaped into a tango by Roberto Firpo, La Cumparsita became the single most recognizable tango in the world.',
+        'La cumparsita',
+    ],
+    'smith-pinetops-boogie-woogie': [
+        'Recorded in Chicago on December 29, 1928, Clarence “Pinetop” Smith’s rollicking twelve-bar blues gave boogie-woogie its name, locking a driving eight-to-the-bar bass ostinato beneath dancing treble riffs.',
+        "Pine Top's Boogie Woogie",
+    ],
+    'trad-greensleeves': [
+        'Registered at the London Stationers’ Company in 1580, this English ballad over the Renaissance romanesca ground bass was already old enough for Shakespeare to joke about it twice in The Merry Wives of Windsor.',
+        'Greensleeves',
+    ],
+    'trad-drunken-sailor': [
+        'One of the earliest documented sea shanties — sung aboard nineteenth-century sailing ships to pace the brisk hand-over-hand haul of a halyard, built in driving Dorian mode.',
+        'Drunken Sailor',
+    ],
+    'trad-santa-lucia': [
+        'Adapted from Neapolitan into standard Italian by Teodoro Cottrau in 1849, this swaying 3/8 barcarolle evokes boatmen rowing across the Bay of Naples past the waterfront quarter of Santa Lucia.',
+        'Santa Lucia',
+    ],
+    'trad-danny-boy': [
+        'Jane Ross notated the wordless Londonderry Air from a street fiddler in Limavady, County Londonderry, for George Petrie’s 1855 Irish collection; English lawyer Frederic Weatherly later fitted his lyric “Danny Boy” to the melody in 1913.',
+        'Londonderry Air',
+    ],
+    'trad-kalinka': [
+        'Written in 1860 by Russian composer and folklorist Ivan Larionov for a theatrical production in Saratov, Kalinka (“little snowball tree”) became so deeply absorbed into Russian culture that it is universally heard as a folk song.',
+        'Kalinka (1860 song)',
+    ],
+    'trad-funiculi-funicula': [
+        'Composed in 1880 by Luigi Denza with lyrics by Peppino Turco to celebrate the opening of the first funicular railway up Mount Vesuvius — so infectious that Richard Strauss mistook it for an ancient folk tune and quoted it in Aus Italien.',
+        'Funiculì, Funiculà',
+    ],
+    'trad-king-of-the-fairies': [
+        'A classic Irish traditional set dance in E minor, prized by fiddlers, pipers and accordionists for its brooding modal cadence and long, asymmetric second part.',
+        'Set dance',
+    ],
+    'trad-swallowtail-jig': [
+        'One of the cornerstones of the traditional Irish session repertoire — a crisp 6/8 double jig in E Dorian whose brisk arpeggiated openings sit effortlessly under both fiddle bow and keyboard.',
+        'Swallowtail Jig',
+    ],
 };
