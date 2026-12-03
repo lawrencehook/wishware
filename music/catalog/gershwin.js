@@ -8,23 +8,57 @@ module.exports = {
     sources: require('./sources/gershwin.json'),
     featured: [
         [
-                "gershwin-rhapsody-in-blue",
-                0,
-                "Concert Rhapsody · B-flat major",
-                "Rhapsody in Blue",
-                "1924 · complete solo piano score"
+            "gershwin-rhapsody-in-blue",
+            0,
+            "Concert Rhapsody · B-flat major",
+            "Rhapsody in Blue",
+            "1924 · complete solo piano score"
+        ],
+        [
+            "gershwin-an-american-in-paris",
+            0,
+            "Tone Poem · F major",
+            "An American in Paris",
+            "1928 · solo piano transcription"
+        ],
+        [
+            "gershwin-rialto-ripples",
+            0,
+            "Ragtime · C major",
+            "Rialto Ripples Rag",
+            "1917 · with Will Donaldson"
         ]
-],
+    ],
     sections: [
         {
-                "title": "Concert works",
-                "rows": [
-                        [
-                                "gershwin-rhapsody-in-blue",
-                                "Rhapsody in Blue",
-                                "1924 · complete solo piano version"
-                        ]
+            "title": "Concert works and piano solos",
+            "rows": [
+                [
+                    "gershwin-rhapsody-in-blue",
+                    "Rhapsody in Blue",
+                    "1924 · complete solo piano version"
+                ],
+                [
+                    "gershwin-an-american-in-paris",
+                    "An American in Paris",
+                    "1928 · complete piano transcription"
+                ],
+                [
+                    "gershwin-rialto-ripples",
+                    "Rialto Ripples Rag",
+                    "1917 · early ragtime solo"
+                ],
+                [
+                    "gershwin-swanee",
+                    "Swanee",
+                    "1919 · piano solo"
+                ],
+                [
+                    "gershwin-oh-lady-be-good",
+                    "Oh, Lady Be Good!",
+                    "1924 · piano arrangement"
                 ]
+            ]
         }
-],
+    ],
 };

@@ -13,6 +13,13 @@ module.exports = {
             "Harlem Stride · G major",
             "Carolina Shout",
             "1921"
+        ],
+        [
+            "johnson-snowy-morning-blues",
+            0,
+            "Harlem Stride · E-flat major",
+            "Snowy Morning Blues",
+            "1927"
         ]
     ],
     sections: [
@@ -23,6 +30,11 @@ module.exports = {
                     "johnson-carolina-shout",
                     "Carolina Shout",
                     "G major · 1921"
+                ],
+                [
+                    "johnson-snowy-morning-blues",
+                    "Snowy Morning Blues",
+                    "E-flat major · 1927"
                 ]
             ]
         }

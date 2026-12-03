@@ -20,12 +20,29 @@ module.exports = {
             "New Orleans Jazz · B-flat major",
             "Black Bottom Stomp",
             "1926"
+        ],
+        [
+            "morton-jelly-roll-blues",
+            0,
+            "First Published Jazz · B-flat major",
+            "Original Jelly Roll Blues",
+            "1915"
         ]
     ],
     sections: [
         {
-            "title": "Piano stomps",
+            "title": "Piano stomps and blues",
             "rows": [
+                [
+                    "morton-jelly-roll-blues",
+                    "Original Jelly Roll Blues",
+                    "B-flat major · 1915"
+                ],
+                [
+                    "morton-grandpas-spells",
+                    "Grandpa’s Spells",
+                    "F major · 1923"
+                ],
                 [
                     "morton-king-porter-stomp",
                     "King Porter Stomp",

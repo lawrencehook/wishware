@@ -13,16 +13,40 @@ module.exports = {
             "East Coast Ragtime · C major",
             "Charleston Rag",
             "1917"
+        ],
+        [
+            "blake-chevy-chase",
+            0,
+            "Fox-Trot Rag · B-flat major",
+            "The Chevy Chase",
+            "1914"
+        ],
+        [
+            "blake-memories-of-you",
+            0,
+            "Jazz Standard · E-flat major",
+            "Memories of You",
+            "1930"
         ]
     ],
     sections: [
         {
-            "title": "Piano rags",
+            "title": "Piano rags and standards",
             "rows": [
                 [
                     "blake-charleston-rag",
                     "Charleston Rag",
                     "C major · comp. c. 1899, pub. 1917"
+                ],
+                [
+                    "blake-chevy-chase",
+                    "The Chevy Chase",
+                    "Fox-trot rag · 1914"
+                ],
+                [
+                    "blake-memories-of-you",
+                    "Memories of You",
+                    "Blackbirds of 1930 · solo piano"
                 ]
             ]
         }

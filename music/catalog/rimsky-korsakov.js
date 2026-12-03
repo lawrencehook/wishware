@@ -7,35 +7,58 @@ module.exports = {
     sources: require('./sources/rimsky-korsakov.json'),
     featured: [
         [
-                "rimsky-korsakov-flight-of-the-bumblebee",
-                0,
-                "The Tale of Tsar Saltan · A minor",
-                "Flight of the Bumblebee",
-                "piano transcription"
+            "rimsky-korsakov-flight-of-the-bumblebee",
+            0,
+            "The Tale of Tsar Saltan · A minor",
+            "Flight of the Bumblebee",
+            "piano transcription"
         ],
         [
-                "rimsky-korsakov-scheherazade",
-                0,
-                "Symphonic Suite · E minor",
-                "Scheherazade",
-                "Op. 35 · piano score"
+            "rimsky-korsakov-scheherazade",
+            0,
+            "Symphonic Suite · E minor",
+            "Scheherazade",
+            "Op. 35 · piano score"
+        ],
+        [
+            "rimsky-korsakov-song-of-india",
+            0,
+            "Sadko · G major",
+            "Song of India",
+            "Act IV · piano arrangement"
         ]
-],
+    ],
     sections: [
         {
-                "title": "Orchestral works arranged for piano",
-                "rows": [
-                        [
-                                "rimsky-korsakov-flight-of-the-bumblebee",
-                                "Flight of the Bumblebee",
-                                "The Tale of Tsar Saltan · Act III"
-                        ],
-                        [
-                                "rimsky-korsakov-scheherazade",
-                                "Scheherazade, Op. 35",
-                                "The Sea and Sinbad’s Ship · piano reduction"
-                        ]
+            "title": "Orchestral and stage works arranged for piano",
+            "rows": [
+                [
+                    "rimsky-korsakov-flight-of-the-bumblebee",
+                    "Flight of the Bumblebee",
+                    "The Tale of Tsar Saltan · Act III"
+                ],
+                [
+                    "rimsky-korsakov-scheherazade",
+                    "Scheherazade, Op. 35",
+                    "The Sea and Sinbad’s Ship · piano reduction"
+                ],
+                [
+                    "rimsky-korsakov-song-of-india",
+                    "Sadko: Song of India",
+                    "Act IV · Viking & Indian merchant scene"
                 ]
+            ]
+        },
+        {
+            "title": "Four Pieces for Piano, Op. 11",
+            "count": "4 pieces",
+            "from": "rimsky-korsakov-four-pieces-op-11",
+            "rows": [
+                ["Impromptu", "Op. 11 No. 1 · C minor", 0],
+                ["Novellette", "Op. 11 No. 2 · B minor", 1],
+                ["Scherzino", "Op. 11 No. 3 · C major", 2],
+                ["Étude", "Op. 11 No. 4 · D major", 3]
+            ]
         }
-],
+    ],
 };

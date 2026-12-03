@@ -13,6 +13,20 @@ module.exports = {
             "Novelty Piano · F major",
             "Kitten on the Keys",
             "1921"
+        ],
+        [
+            "confrey-my-pet",
+            0,
+            "Novelty Piano · C major",
+            "My Pet",
+            "1921"
+        ],
+        [
+            "confrey-greenwich-witch",
+            0,
+            "Novelty Piano · G major",
+            "Greenwich Witch",
+            "1921"
         ]
     ],
     sections: [
@@ -23,6 +37,16 @@ module.exports = {
                     "confrey-kitten-on-the-keys",
                     "Kitten on the Keys",
                     "F major · 1921"
+                ],
+                [
+                    "confrey-my-pet",
+                    "My Pet",
+                    "1921"
+                ],
+                [
+                    "confrey-greenwich-witch",
+                    "Greenwich Witch",
+                    "1921"
                 ]
             ]
         }

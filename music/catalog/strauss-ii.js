@@ -7,35 +7,52 @@ module.exports = {
     sources: require('./sources/strauss-ii.json'),
     featured: [
         [
-                "strauss-blue-danube",
-                0,
-                "Waltz · D major",
-                "The Blue Danube",
-                "Op. 314 · complete piano score"
+            "strauss-blue-danube",
+            0,
+            "Waltz · D major",
+            "The Blue Danube",
+            "Op. 314 · complete piano score"
         ],
         [
-                "strauss-annen-polka",
-                0,
-                "Polka · D major",
-                "Annen-Polka",
-                "Op. 117 · piano score"
+            "strauss-tritsch-tratsch-polka",
+            0,
+            "Polka · A major",
+            "Tritsch-Tratsch-Polka",
+            "Op. 214 · piano score"
+        ],
+        [
+            "strauss-thunder-and-lightning",
+            0,
+            "Polka schnell · G major",
+            "Thunder and Lightning Polka",
+            "Op. 324 · Unter Donner und Blitz"
         ]
-],
+    ],
     sections: [
         {
-                "title": "Waltzes and polkas",
-                "rows": [
-                        [
-                                "strauss-blue-danube",
-                                "The Blue Danube (An der schönen blauen Donau)",
-                                "Op. 314 · complete waltz cycle"
-                        ],
-                        [
-                                "strauss-annen-polka",
-                                "Annen-Polka",
-                                "Op. 117 · D major"
-                        ]
+            "title": "Waltzes and polkas",
+            "rows": [
+                [
+                    "strauss-blue-danube",
+                    "The Blue Danube (An der schönen blauen Donau)",
+                    "Op. 314 · complete waltz cycle"
+                ],
+                [
+                    "strauss-annen-polka",
+                    "Annen-Polka",
+                    "Op. 117 · D major"
+                ],
+                [
+                    "strauss-tritsch-tratsch-polka",
+                    "Tritsch-Tratsch-Polka",
+                    "Op. 214 · Polka schnell"
+                ],
+                [
+                    "strauss-thunder-and-lightning",
+                    "Thunder and Lightning Polka (Unter Donner und Blitz)",
+                    "Op. 324 · Polka schnell"
                 ]
+            ]
         }
-],
+    ],
 };

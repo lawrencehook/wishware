@@ -7,23 +7,51 @@ module.exports = {
     sources: require('./sources/paganini.json'),
     featured: [
         [
-                "paganini-caprice-no-24",
-                0,
-                "24 Caprices · A minor",
-                "Caprice No. 24",
-                "Op. 1 No. 24 · solo violin"
+            "paganini-caprice-no-24",
+            0,
+            "24 Caprices · A minor",
+            "Caprice No. 24",
+            "Op. 1 No. 24 · solo violin"
+        ],
+        [
+            "paganini-caprice-no-1",
+            0,
+            "24 Caprices · E major",
+            "Caprice No. 1 (“The Arpeggio”)",
+            "Op. 1 No. 1 · solo violin"
         ]
-],
+    ],
     sections: [
         {
-                "title": "Solo violin",
-                "rows": [
-                        [
-                                "paganini-caprice-no-24",
-                                "Caprice No. 24 in A minor",
-                                "Op. 1 No. 24 · theme and eleven variations"
-                        ]
+            "title": "24 Caprices for solo violin, Op. 1",
+            "count": "5 of 24",
+            "rows": [
+                [
+                    "paganini-caprice-no-1",
+                    "Caprice No. 1 in E major",
+                    "Op. 1 No. 1 · Andante (“The Arpeggio”)"
+                ],
+                [
+                    "paganini-caprice-no-2",
+                    "Caprice No. 2 in B minor",
+                    "Op. 1 No. 2 · Moderato"
+                ],
+                [
+                    "paganini-caprice-no-3",
+                    "Caprice No. 3 in E minor",
+                    "Op. 1 No. 3 · Sostenuto – Presto"
+                ],
+                [
+                    "paganini-caprice-no-23",
+                    "Caprice No. 23 in E-flat major",
+                    "Op. 1 No. 23 · Posato"
+                ],
+                [
+                    "paganini-caprice-no-24",
+                    "Caprice No. 24 in A minor",
+                    "Op. 1 No. 24 · theme and eleven variations"
                 ]
+            ]
         }
-],
+    ],
 };

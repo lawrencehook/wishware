@@ -7,35 +7,52 @@ module.exports = {
     sources: require('./sources/elgar.json'),
     featured: [
         [
-                "elgar-nimrod",
-                0,
-                "Enigma Variations · E-flat major",
-                "Nimrod",
-                "Op. 36 No. 9 · piano score"
+            "elgar-nimrod",
+            0,
+            "Enigma Variations · E-flat major",
+            "Nimrod",
+            "Op. 36 No. 9 · piano score"
         ],
         [
-                "elgar-pomp-and-circumstance-no-1",
-                0,
-                "Military March · D major",
-                "Pomp and Circumstance No. 1",
-                "Op. 39 No. 1 · piano arrangement"
+            "elgar-salut-damour",
+            0,
+            "Salon Piece · E major",
+            "Salut d’Amour",
+            "Op. 12 · piano score"
+        ],
+        [
+            "elgar-pomp-and-circumstance-no-1",
+            0,
+            "Military March · D major",
+            "Pomp and Circumstance No. 1",
+            "Op. 39 No. 1 · piano arrangement"
         ]
-],
+    ],
     sections: [
         {
-                "title": "Orchestral works arranged for piano",
-                "rows": [
-                        [
-                                "elgar-nimrod",
-                                "Enigma Variations: IX. Nimrod",
-                                "Op. 36 · E-flat major · Adagio"
-                        ],
-                        [
-                                "elgar-pomp-and-circumstance-no-1",
-                                "Pomp and Circumstance March No. 1",
-                                "Op. 39 No. 1 · “Land of Hope and Glory”"
-                        ]
+            "title": "Piano and chamber works",
+            "rows": [
+                [
+                    "elgar-nimrod",
+                    "Enigma Variations: IX. Nimrod",
+                    "Op. 36 · E-flat major · Adagio"
+                ],
+                [
+                    "elgar-pomp-and-circumstance-no-1",
+                    "Pomp and Circumstance March No. 1",
+                    "Op. 39 No. 1 · “Land of Hope and Glory”"
+                ],
+                [
+                    "elgar-salut-damour",
+                    "Salut d’Amour",
+                    "Op. 12 · E major · piano version"
+                ],
+                [
+                    "elgar-string-quartet-op-83",
+                    "String Quartet in E minor",
+                    "Op. 83 · complete string quartet"
                 ]
+            ]
         }
-],
+    ],
 };
