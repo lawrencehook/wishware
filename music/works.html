@@ -5,80 +5,88 @@
 <link rel="icon" href="../favicons/favicon.ico">
 <link rel="stylesheet" href="composer.css">
 <style>
-main.works-page{max-width:1180px}
-.works-head{margin:10px 0 18px;padding-bottom:16px;border-bottom:1px solid var(--rule)}
-.works-head-top{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:12px 20px}
-.works-head .title{margin:0;padding:0;border:0;font-size:clamp(42px,6.4vw,76px)}
-.atlas-link{font-size:14px;color:var(--gold);border:1px solid var(--rule);padding:7px 14px;white-space:nowrap}
-.atlas-link:hover{border-color:var(--gold)}
-.works-sub{margin:8px 0 0;color:var(--muted);font-size:14px}
+main.works-page{max-width:1220px;padding-top:clamp(22px,3.2vw,38px)}
+.works-head{padding-bottom:18px}
+.works-head-top{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px 24px}
+.works-head .title{margin:0;padding:0;border:0;font-size:clamp(30px,3.6vw,44px)}
+.works-sub{font:12.5px/1.4 ui-monospace,monospace;color:var(--muted);font-variant-numeric:tabular-nums;margin:0}
+.dir-explore{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-top:14px}
+.dir-explore-label{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);opacity:.78;margin-right:2px}
+.dir-explore a{font-size:14px;font-weight:500;color:var(--ink);padding:2px 0;border-bottom:1.5px solid transparent;transition:color .14s,border-color .14s;white-space:nowrap}
+.dir-explore a:hover{color:var(--gold);border-bottom-color:var(--gold)}
 
-.controls-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 12px}
-.filter-input{flex:1 1 220px;min-width:160px;background:light-dark(#e3e9e9,#141c1b);color:var(--ink);border:1px solid var(--rule);font:13.5px "Instrument Sans",system-ui,sans-serif;padding:7px 11px}
-.filter-input::placeholder{color:var(--muted);opacity:.85}
+.controls-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.filter-input{flex:1 1 220px;min-width:160px;background:light-dark(rgba(37,36,24,.04),rgba(239,237,224,.04));color:var(--ink);border:1px solid var(--rule);border-radius:6px;font:13.5px "Instrument Sans",system-ui,sans-serif;padding:7px 11px;transition:border-color .14s}
+.filter-input::placeholder{color:var(--muted);opacity:.82}
 .filter-input:focus{border-color:var(--gold);outline:none}
-.sheet-chip{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--rule);color:var(--muted);font:12.5px/1 "Instrument Sans",system-ui,sans-serif;padding:8px 11px;cursor:pointer;transition:border-color .15s,color .15s,background .15s;white-space:nowrap}
+.sheet-chip{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--rule);border-radius:6px;color:var(--muted);font:12.5px/1 "Instrument Sans",system-ui,sans-serif;padding:8px 11px;cursor:pointer;transition:border-color .14s,color .14s,background .14s;white-space:nowrap}
 .sheet-chip:hover{border-color:var(--gold);color:var(--ink)}
-.sheet-chip[aria-pressed="true"]{border-color:var(--gold);background:light-dark(rgba(131,107,38,.09),rgba(233,206,128,.1));color:var(--gold)}
-.era-dot{width:7px;height:7px;border-radius:50%;flex:none}
-.ctrl-select{background:transparent;color:var(--ink);border:1px solid var(--rule);font:12.5px "Instrument Sans",system-ui,sans-serif;padding:7px 9px;cursor:pointer}
-.ctrl-select option{background:light-dark(#ecf0f2,#141c1b);color:var(--ink)}
+.sheet-chip[aria-pressed="true"]{border-color:var(--gold);background:light-dark(rgba(120,92,22,.09),rgba(233,206,128,.1));color:var(--gold);font-weight:500}
+.era-dot{width:5.5px;height:5.5px;border-radius:50%;flex:none}
+.ctrl-select{background:transparent;color:var(--ink);border:1px solid var(--rule);border-radius:6px;font:12.5px "Instrument Sans",system-ui,sans-serif;padding:7px 9px;cursor:pointer;transition:border-color .14s}
+.ctrl-select option{background:light-dark(#eaefef,#131b1a);color:var(--ink)}
 .ctrl-select:hover,.ctrl-select:focus{border-color:var(--gold);outline:none}
 .reset-btn{background:none;border:0;padding:4px 2px;color:var(--gold);font:12.5px "Instrument Sans",system-ui,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 
-.status-line{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;margin:0 0 8px;font-size:12.5px;color:var(--muted)}
-#audio-status{color:var(--gold)}
+.status-line{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;padding:13px 10px 15px;font-size:12px;color:var(--muted)}
+.status-left{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px}
+#status-count{font:12px/1 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.status-sep{opacity:.38}
+#audio-status{font-size:12px;color:var(--muted);opacity:.82;transition:color .14s,opacity .14s}
+#audio-status.is-active{color:var(--gold);opacity:1;font-weight:500}
 
-.works-list{margin-top:0;border-top:1px solid var(--rule)}
-.w-row{display:grid;grid-template-columns:50px 36px minmax(0,1fr) minmax(160px,240px) 92px;align-items:center;gap:12px;padding:11px 8px;border-bottom:1px solid var(--rule);transition:background .1s}
-.w-row:hover{background:light-dark(rgba(131,107,38,.06),rgba(233,206,128,.06))}
-.w-row.is-playing{background:light-dark(rgba(131,107,38,.11),rgba(233,206,128,.10))}
-.w-rank{font:600 13px/1 ui-monospace,monospace;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;padding-right:4px}
-.w-rank.top{color:var(--gold)}
-.w-play{position:relative;width:36px;height:36px;display:grid;place-items:center;background:transparent;border:0;color:var(--muted);cursor:pointer;padding:0;border-radius:50%;transition:color .15s,background .15s}
-.w-play:hover{color:var(--gold)}
-.w-play[aria-pressed="true"]{color:var(--gold);background:light-dark(rgba(131,107,38,.12),rgba(233,206,128,.11))}
-.w-play-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.w-ring-bg{fill:none;stroke:var(--rule);stroke-width:1.5;transition:stroke .15s}
-.w-play:hover .w-ring-bg{stroke:light-dark(rgba(131,107,38,.45),rgba(233,206,128,.45))}
-.w-play[aria-pressed="true"] .w-ring-bg{stroke:light-dark(rgba(131,107,38,.24),rgba(233,206,128,.22))}
-.w-arc{fill:none;stroke:var(--gold);stroke-width:2.5;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;opacity:0;transition:opacity .12s}
-.w-play[aria-pressed="true"] .w-arc{opacity:1}
-.w-play.is-loading .w-arc{opacity:.85;animation:w-spin .9s linear infinite}
-.w-glyph{position:relative;z-index:1;display:block;width:12px;height:12px;fill:currentColor}
-@keyframes w-spin{to{transform:rotate(270deg)}}
+/* Sticky columnar table header + aligned rows */
+.w-cols,.w-row{display:grid;grid-template-columns:54px minmax(0,1fr) 176px 56px 56px;align-items:center;column-gap:22px;padding:0 10px}
+.w-cols{position:sticky;top:var(--topbar-h);z-index:15;padding-top:11px;padding-bottom:10px;background:light-dark(rgba(234,239,239,.95),rgba(11,16,18,.95));backdrop-filter:blur(10px);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.w-cols>span{opacity:.82}
+.w-cols .num-col{text-align:right}
+
+.works-list{margin-top:0}
+.w-row{padding-top:11px;padding-bottom:11px;border-bottom:1px solid var(--rule);transition:background .14s,box-shadow .14s}
+.w-row:hover{background:light-dark(rgba(120,92,22,.045),rgba(233,206,128,.045))}
+.w-row.is-playing{background:light-dark(rgba(120,92,22,.085),rgba(233,206,128,.085));box-shadow:inset 2px 0 0 var(--gold)}
+.w-rank{font:12px/1 ui-monospace,monospace;color:var(--muted);opacity:.8;text-align:right;font-variant-numeric:tabular-nums}
+.w-rank.top{color:var(--gold);opacity:1;font-weight:600}
 .w-main{min-width:0}
-.w-comp-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:2px}
-.w-comp{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
-.w-comp:hover{text-decoration:underline;text-underline-offset:3px}
+.w-comp-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-bottom:2px}
+.w-comp{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.w-comp:hover{color:var(--gold)}
 .w-link{display:block;min-width:0}
 .w-link:hover .w-title{color:var(--gold)}
-.w-title{font:normal 19px/1.2 Georgia,serif;letter-spacing:-.025em;color:var(--ink)}
-.w-sub{font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.w-roll-wrap{position:relative;width:100%;height:42px;border-radius:5px;border:1px solid light-dark(rgba(46,44,28,.10),rgba(239,237,224,.09));background:light-dark(rgba(46,44,28,.035),rgba(239,237,224,.03));overflow:hidden;cursor:pointer;transition:border-color .15s,background .15s}
-.w-roll-wrap:hover{border-color:light-dark(rgba(131,107,38,.45),rgba(233,206,128,.45))}
-.w-row.is-playing .w-roll-wrap{border-color:var(--gold);background:light-dark(rgba(131,107,38,.05),rgba(233,206,128,.045))}
-canvas.w-roll{display:block;width:100%;height:100%}
+.w-title{font:normal 18.5px/1.2 Georgia,serif;letter-spacing:-.02em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-sub{font-size:12.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.86}
+.w-sheet{font:10px/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;padding:2px 6px;border-radius:3px;background:light-dark(rgba(120,92,22,.11),rgba(233,206,128,.13));color:var(--gold);flex:none}
+
+/* Direct-click borderless piano roll preview */
+.w-roll-btn{position:relative;display:block;width:100%;height:34px;padding:0;border:0;background:transparent;border-radius:5px;cursor:pointer;color:var(--gold);transition:background .14s,box-shadow .14s}
+.w-roll-btn:hover{background:light-dark(rgba(120,92,22,.075),rgba(233,206,128,.075))}
+.w-roll-btn[aria-pressed="true"]{background:light-dark(rgba(120,92,22,.1),rgba(233,206,128,.1));box-shadow:inset 0 0 0 1px light-dark(rgba(120,92,22,.35),rgba(233,206,128,.35))}
+.w-roll-btn.is-loading{opacity:.72}
+canvas.w-roll{display:block;width:100%;height:100%;border-radius:5px}
 html[data-theme="light"] canvas.w-roll{filter:none}
-.w-aside{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex:none;font:12px/1 ui-monospace,monospace;color:var(--muted);font-variant-numeric:tabular-nums}
-.w-sheet{font:9.5px/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;padding:2px 5px;border:1px solid var(--gold);border-radius:2px;color:var(--gold);flex:none}
-.w-year{width:34px;text-align:right}
-.w-dur{width:44px;text-align:right}
+.w-roll-cue{position:absolute;top:4px;right:5px;width:14px;height:14px;display:grid;place-items:center;border-radius:3px;background:light-dark(rgba(234,239,239,.88),rgba(11,16,18,.82));color:var(--gold);opacity:0;pointer-events:none;transition:opacity .14s}
+.w-roll-btn:hover .w-roll-cue,.w-roll-btn:focus-visible .w-roll-cue{opacity:1}
+.w-roll-cue svg{width:8px;height:8px;fill:currentColor;display:block}
+
+.w-year,.w-dur{text-align:right;font:12px/1.2 ui-monospace,monospace;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.w-year.empty{opacity:.35}
 
 .pager{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:20px 0 6px}
-.pager button{background:transparent;border:1px solid var(--rule);color:var(--ink);font:13.5px "Instrument Sans",system-ui,sans-serif;padding:9px 16px;cursor:pointer}
+.pager button{background:transparent;border:1px solid var(--rule);border-radius:6px;color:var(--ink);font:13px "Instrument Sans",system-ui,sans-serif;padding:8px 15px;cursor:pointer;transition:border-color .14s,color .14s}
 .pager button:hover{border-color:var(--gold);color:var(--gold)}
 .empty-msg{padding:32px 20px;text-align:center;color:var(--muted);border-bottom:1px solid var(--rule)}
-.method-note{margin-top:22px;font-size:12.5px;color:var(--muted);max-width:78ch;line-height:1.5}
+.method-note{margin-top:22px;font-size:12px;color:var(--muted);opacity:.82;max-width:78ch;line-height:1.5}
 
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-@media(max-width:760px){
-  .ctrl input[type="search"]{width:100%}
-  .w-row{grid-template-columns:38px 34px minmax(0,1fr);gap:8px;padding:10px 4px}
-  .w-roll-wrap{grid-column:3;height:36px;margin-top:2px}
-  .w-aside{grid-column:3;justify-content:flex-start;margin-top:2px}
-  .w-play{width:32px;height:32px}
-  .w-title{font-size:17px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:820px){
+  .w-cols,.w-row{grid-template-columns:44px minmax(0,1fr) 136px 48px;column-gap:12px}
+  .w-cols .col-year,.w-year{display:none}
+}
+@media(max-width:580px){
+  .w-cols,.w-row{grid-template-columns:minmax(0,1fr) 108px 44px;column-gap:10px;padding-left:6px;padding-right:6px}
+  .w-cols .col-rank,.w-rank,.w-cols .col-year,.w-year{display:none}
+  .w-title{font-size:16.5px}
 }
 </style>
 <nav class="topbar" aria-label="Music navigation"><a class="back" href="index.html">← All composers</a><div class="topbar-search" data-music-search-slot></div><div class="topbar-end" aria-hidden="true"></div></nav>
@@ -87,9 +95,15 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <header class="works-head">
   <div class="works-head-top">
     <h1 class="title">All Works</h1>
-    <a class="atlas-link" href="atlas.html">Timeline &amp; Sound Map →</a>
+    <p class="works-sub" id="works-sub"></p>
   </div>
-  <p class="works-sub" id="works-sub">Popularity ranking is approximate and subjective.</p>
+  <nav class="dir-explore" aria-label="Explore catalog">
+    <span class="dir-explore-label">Explore</span>
+    <a href="tours.html">Listening tours</a>
+    <a href="atlas.html">Timeline &amp; sound map</a>
+    <a href="quiz.html">Drop the needle</a>
+    <a href="motifs.html">Motif search</a>
+  </nav>
 </header>
 
 <div class="controls-row">
@@ -121,10 +135,20 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 </div>
 
 <div class="status-line">
-  <span id="status-count"></span>
-  <span id="audio-status" aria-live="polite"></span>
+  <div class="status-left">
+    <span id="status-count"></span>
+    <span class="status-sep" aria-hidden="true">·</span>
+    <span id="audio-status" aria-live="polite">Click any preview to listen</span>
+  </div>
 </div>
 
+<div class="w-cols" aria-hidden="true">
+  <span class="num-col col-rank">Rank</span>
+  <span>Work &amp; composer</span>
+  <span>Preview</span>
+  <span class="num-col col-year">Year</span>
+  <span class="num-col">Time</span>
+</div>
 <div class="works-list" id="works-list"></div>
 <div class="pager" id="pager" hidden></div>
 
@@ -132,10 +156,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 
 <footer>
   <a href="index.html">← All composers</a>
-  <a href="tours.html">Listening Tours →</a>
-  <a href="atlas.html">Timeline &amp; Sound Map →</a>
-  <a href="quiz.html">Drop the Needle →</a>
-  <a href="motifs.html">Motif Search →</a>
+  <a href="tours.html">Listening tours</a>
+  <a href="atlas.html">Timeline &amp; sound map</a>
+  <a href="quiz.html">Drop the needle</a>
+  <a href="motifs.html">Motif search</a>
 </footer>
 </main>
 
@@ -211,7 +235,16 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     });
 
     const subEl = document.getElementById('works-sub');
-    subEl.textContent = `${items.length} works across ${composers.length} composers · popularity is approximate and subjective.`;
+    const sheetTotal = items.filter((w) => w.hasSheet).length;
+    subEl.textContent = `${items.length.toLocaleString()} works · ${composers.length} composers · ${sheetTotal} with sheet music`;
+
+    const topbarEl = document.querySelector('.topbar');
+    const syncTopbarHeight = () => {
+        if (!topbarEl) return;
+        document.documentElement.style.setProperty('--topbar-h', Math.round(topbarEl.getBoundingClientRect().height) + 'px');
+    };
+    syncTopbarHeight();
+    if (topbarEl && typeof ResizeObserver !== 'undefined') new ResizeObserver(syncTopbarHeight).observe(topbarEl);
 
     const filterInput = document.getElementById('filter-input');
     const sortSelect = document.getElementById('sort-select');
@@ -492,42 +525,36 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         return decodedBuffers.get(key);
     }
 
-    function buildPlayButton(w) {
+    const IDLE_AUDIO_STATUS = 'Click any preview to listen';
+    function setAudioStatus(text, active) {
+        audioStatusEl.textContent = text || IDLE_AUDIO_STATUS;
+        audioStatusEl.classList.toggle('is-active', !!active);
+    }
+
+    function buildRollButton(w) {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'w-play';
+        btn.className = 'w-roll-btn';
         btn.dataset.idx = String(w.idx);
         btn.setAttribute('aria-label', `Preview ${w.title} by ${w.comp.name} (10 seconds)`);
+        btn.title = `Click to preview: ${w.title}`;
 
-        const ringSvg = document.createElementNS(SVG_NS, 'svg');
-        ringSvg.setAttribute('viewBox', '0 0 36 36');
-        ringSvg.setAttribute('aria-hidden', 'true');
-        ringSvg.classList.add('w-play-svg');
+        const rollCanvas = document.createElement('canvas');
+        rollCanvas.className = 'w-roll';
+        rollCanvas.dataset.idx = String(w.idx);
+        rollCanvas.setAttribute('aria-hidden', 'true');
 
-        const bg = document.createElementNS(SVG_NS, 'circle');
-        bg.setAttribute('cx', '18');
-        bg.setAttribute('cy', '18');
-        bg.setAttribute('r', '16.5');
-        bg.classList.add('w-ring-bg');
+        const cue = document.createElement('span');
+        cue.className = 'w-roll-cue';
+        cue.setAttribute('aria-hidden', 'true');
+        const cueSvg = document.createElementNS(SVG_NS, 'svg');
+        cueSvg.setAttribute('viewBox', '0 0 8 8');
+        const cuePath = document.createElementNS(SVG_NS, 'path');
+        cuePath.setAttribute('d', 'M2 1.2L6.8 4L2 6.8z');
+        cueSvg.append(cuePath);
+        cue.append(cueSvg);
 
-        const arc = document.createElementNS(SVG_NS, 'circle');
-        arc.setAttribute('cx', '18');
-        arc.setAttribute('cy', '18');
-        arc.setAttribute('r', String(ARC_R));
-        arc.setAttribute('stroke-dasharray', ARC_CIRC.toFixed(2));
-        arc.setAttribute('stroke-dashoffset', ARC_CIRC.toFixed(2));
-        arc.classList.add('w-arc');
-
-        ringSvg.append(bg, arc);
-
-        const glyph = document.createElementNS(SVG_NS, 'svg');
-        glyph.setAttribute('viewBox', '0 0 12 12');
-        glyph.setAttribute('aria-hidden', 'true');
-        glyph.classList.add('w-glyph');
-        const shape = document.createElementNS(SVG_NS, 'path');
-        glyph.append(shape);
-
-        btn.append(ringSvg, glyph);
+        btn.append(rollCanvas, cue);
         btn.addEventListener('click', () => togglePreview(w));
         syncButtonState(btn, w.idx);
         return btn;
@@ -538,27 +565,15 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         const isLoading = idx === loadingIdx;
         btn.setAttribute('aria-pressed', String(isPlaying || isLoading));
         btn.classList.toggle('is-loading', isLoading);
-        const shape = btn.querySelector('.w-glyph path');
+        const shape = btn.querySelector('.w-roll-cue path');
         if (shape) {
-            // Crisp stop square when active, optically centered play triangle when idle
-            shape.setAttribute('d', (isPlaying || isLoading) ? 'M2.5 2.5h7v7h-7z' : 'M3.2 1.8L10.4 6L3.2 10.2z');
-        }
-        const arc = btn.querySelector('.w-arc');
-        if (arc) {
-            if (isLoading) {
-                arc.setAttribute('stroke-dashoffset', (ARC_CIRC * 0.72).toFixed(2));
-            } else if (isPlaying && audioCtx && playDuration > 0) {
-                const frac = Math.max(0, Math.min(1, (audioCtx.currentTime - playStartAt) / playDuration));
-                arc.setAttribute('stroke-dashoffset', (ARC_CIRC * (1 - frac)).toFixed(2));
-            } else {
-                arc.setAttribute('stroke-dashoffset', ARC_CIRC.toFixed(2));
-            }
+            shape.setAttribute('d', (isPlaying || isLoading) ? 'M1.8 1.8h4.4v4.4H1.8z' : 'M2 1.2L6.8 4L2 6.8z');
         }
         btn.closest('.w-row')?.classList.toggle('is-playing', isPlaying || isLoading);
     }
 
     function updatePlayButtons() {
-        for (const btn of listEl.querySelectorAll('.w-play')) {
+        for (const btn of listEl.querySelectorAll('.w-roll-btn')) {
             syncButtonState(btn, Number(btn.dataset.idx));
         }
     }
@@ -570,11 +585,6 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         }
         const elapsed = Math.max(0, audioCtx.currentTime - playStartAt);
         const frac = Math.max(0, Math.min(1, elapsed / playDuration));
-        const btn = listEl.querySelector(`.w-play[data-idx="${playingIdx}"]`);
-        if (btn) {
-            const arc = btn.querySelector('.w-arc');
-            if (arc) arc.setAttribute('stroke-dashoffset', (ARC_CIRC * (1 - frac)).toFixed(2));
-        }
         const canvas = listEl.querySelector(`canvas.w-roll[data-idx="${playingIdx}"]`);
         if (canvas) {
             drawRoll(canvas, liveRollData || getStaticRoll(playingIdx), Math.min(playDuration, elapsed));
@@ -612,7 +622,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         }
         playingIdx = null;
         loadingIdx = null;
-        audioStatusEl.textContent = '';
+        setAudioStatus('', false);
         updatePlayButtons();
         if (prevIdx !== null) {
             const prevCanvas = listEl.querySelector(`canvas.w-roll[data-idx="${prevIdx}"]`);
@@ -628,7 +638,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         stopPreview();
         const req = ++playReqId;
         loadingIdx = item.idx;
-        audioStatusEl.textContent = `Loading instrument samples: ${item.title}…`;
+        setAudioStatus(`Loading ${item.comp.short} — ${item.title}…`, true);
         updatePlayButtons();
 
         try {
@@ -755,7 +765,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
             playStartAt = startAt;
             playDuration = dur;
             liveRollData = { span: dur, lo: liveLo, hi: liveHi, notes: liveNotes };
-            audioStatusEl.textContent = `Auditioning: ${item.comp.short} — ${item.title}`;
+            setAudioStatus(`Playing: ${item.comp.short} — ${item.title}`, true);
             updatePlayButtons();
             arcRaf = requestAnimationFrame(tickArc);
 
@@ -765,7 +775,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         } catch (err) {
             if (req === playReqId) {
                 stopPreview();
-                audioStatusEl.textContent = err?.message || 'Preview unavailable';
+                setAudioStatus(err?.message || 'Preview unavailable', false);
             }
         }
     }
@@ -859,8 +869,6 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
             rank.textContent = '#' + w.popRank;
             rank.title = `Popularity rank #${w.popRank} of ${items.length}`;
 
-            const playBtn = buildPlayButton(w);
-
             const main = document.createElement('div');
             main.className = 'w-main';
 
@@ -900,27 +908,17 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 
             main.append(compRow, workLink);
 
-            const rollWrap = document.createElement('div');
-            rollWrap.className = 'w-roll-wrap';
-            rollWrap.title = `Click to audition ${w.title} (10s)`;
-            rollWrap.addEventListener('click', () => togglePreview(w));
-            const rollCanvas = document.createElement('canvas');
-            rollCanvas.className = 'w-roll';
-            rollCanvas.dataset.idx = String(w.idx);
-            rollCanvas.setAttribute('aria-hidden', 'true');
-            rollWrap.append(rollCanvas);
+            const rollBtn = buildRollButton(w);
 
-            const aside = document.createElement('div');
-            aside.className = 'w-aside';
             const yr = document.createElement('span');
-            yr.className = 'w-year';
+            yr.className = 'w-year' + (w.year == null ? ' empty' : '');
             yr.textContent = w.year != null ? String(w.year) : '—';
+
             const dur = document.createElement('span');
             dur.className = 'w-dur';
             dur.textContent = w.clock;
-            aside.append(yr, dur);
 
-            row.append(rank, playBtn, main, rollWrap, aside);
+            row.append(rank, main, rollBtn, yr, dur);
             frag.append(row);
         }
         listEl.append(frag);

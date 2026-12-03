@@ -79,20 +79,7 @@ html[data-theme="light"] canvas.c-roll{filter:none}
 .comp-num.sheets,.comp-num.dur{opacity:.88}
 .comp-num.empty{opacity:.35}
 
-/* Beyond Western Staff Notation: clean hairline 2-column list */
-#other-collections{margin-top:48px;border-top:1px solid var(--rule);padding-top:26px;color:var(--muted)}
-.other-kicker{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 6px}
-#other-collections h2{font:normal 24px/1.15 Georgia,serif;letter-spacing:-.025em;color:var(--ink);margin:0 0 14px}
-#other-collections .trad-list{display:grid;grid-template-columns:1fr 1fr;gap:0 36px;list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
-#other-collections .trad-list li{border-bottom:1px solid var(--rule)}
-#other-collections .trad-list a{display:block;padding:14px 6px;text-decoration:none;transition:background .12s}
-#other-collections .trad-list a:hover{background:light-dark(rgba(120,92,22,.055),rgba(233,206,128,.055))}
-#other-collections .trad-list a:hover .trad-title{color:var(--gold)}
-.trad-origin{display:block;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
-.trad-title{display:block;font:normal 18.5px/1.2 Georgia,serif;letter-spacing:-.02em;color:var(--ink);margin-bottom:3px}
-.trad-desc{display:block;font-size:13px;line-height:1.45;color:var(--muted)}
-
-.dir-footer{margin-top:34px;border-top:1px solid var(--rule);padding-top:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 20px;font-size:13px;color:var(--muted)}
+.dir-footer{margin-top:36px;border-top:1px solid var(--rule);padding-top:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 20px;font-size:13px;color:var(--muted)}
 .dir-footer-links{display:flex;flex-wrap:wrap;gap:16px}
 .dir-footer a{text-decoration:underline;text-underline-offset:3px}
 .dir-footer a:hover{color:var(--gold)}
@@ -111,7 +98,6 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 @media(max-width:580px){
   .dir-cols,.comp-row{grid-template-columns:minmax(0,1fr) 108px 44px;column-gap:12px;padding-left:6px;padding-right:6px}
   .dir-cols .col-years,.comp-years,.dir-cols .col-dur,.comp-num.dur{display:none}
-  #other-collections .trad-list{grid-template-columns:1fr}
 }
 </style>
 <div class="topbar topbar-nav">
@@ -164,17 +150,6 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
     <span class="num-col col-dur">Time</span>
   </div>
   <div class="comp-list" id="comp-list"></div>
-</section>
-
-<section id="other-collections" aria-labelledby="other-heading">
-  <p class="other-kicker">Other traditions</p>
-  <h2 id="other-heading">Beyond Western Staff Notation</h2>
-  <ul class="trad-list">
-    <li><a href="guqin/index.html"><span class="trad-origin">China · Ming dynasty · 1425</span><span class="trad-title">Guqin · Shenqi Mipu</span><span class="trad-desc">Seven-string zither tablature from Zhu Quan’s 1425 handbook with interactive plucks and facsimile folio.</span></a></li>
-    <li><a href="jeongganbo/index.html"><span class="trad-origin">Korea · Joseon court · 15th c.</span><span class="trad-title">Jeongganbo · 정간보</span><span class="trad-desc">King Sejong’s measured vertical-grid notation across five court scores with synchronized beat playback.</span></a></li>
-    <li><a href="carnatic/index.html"><span class="trad-origin">South India · Muttusvāmi Dīkṣitar</span><span class="trad-title">Carnatic · The Five Elements</span><span class="trad-desc">Five Sanskrit temple kṛtis across five distinct rāgas with phrase-synced readings.</span></a></li>
-    <li><a href="ottoman/index.html"><span class="trad-origin">Istanbul · 39 scores · 29 makams</span><span class="trad-title">Ottoman Saz Semâîsi</span><span class="trad-desc">Instrumental hâne-and-teslim rhythmic cycles with 53-TET microtonal playback and bundled editions.</span></a></li>
-  </ul>
 </section>
 
 <footer class="dir-footer">
