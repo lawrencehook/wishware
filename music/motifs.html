@@ -5,21 +5,23 @@
 <link rel="icon" href="../favicons/favicon.ico">
 <link rel="stylesheet" href="composer.css">
 <style>
-main.motif-page{max-width:1060px}
-.motif-head{margin:10px 0 18px;padding-bottom:16px;border-bottom:1px solid var(--rule)}
-.motif-head-top{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:12px 20px}
-.motif-head .title{margin:0;padding:0;border:0;font-size:clamp(36px,5.8vw,66px)}
-.motif-sub{margin:8px 0 0;color:var(--muted);font-size:14.5px;max-width:70ch;line-height:1.45}
-.hub-links{display:flex;flex-wrap:wrap;gap:8px}
-.atlas-link{font-size:13.5px;color:var(--gold);border:1px solid var(--rule);padding:7px 13px;white-space:nowrap}
-.atlas-link:hover{border-color:var(--gold)}
+main.motif-page{max-width:1100px;padding-top:clamp(22px,3.2vw,38px)}
+.motif-head{padding-bottom:20px}
+.motif-head-top{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px 24px}
+.motif-head .title{margin:0;padding:0;border:0;font-size:clamp(30px,3.6vw,44px)}
+.dir-explore{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-top:14px}
+.dir-explore-label{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);opacity:.78;margin-right:2px}
+.dir-explore a{font-size:14px;font-weight:500;color:var(--ink);padding:2px 0;border-bottom:1.5px solid transparent;transition:color .14s,border-color .14s;white-space:nowrap}
+.dir-explore a:hover{color:var(--gold);border-bottom-color:var(--gold)}
+.motif-sub{margin:10px 0 0;color:var(--muted);font-size:14.5px;max-width:72ch;line-height:1.55}
 
-.builder-card{border:1px solid var(--rule);border-radius:10px;padding:16px 18px 15px;background:light-dark(rgba(255,255,255,.48),rgba(255,255,255,.02));margin-bottom:18px}
-.presets-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:13px}
-.presets-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:2px}
-.preset-chip{background:transparent;border:1px solid var(--rule);border-radius:999px;padding:4px 10px;font:12px/1.2 "Instrument Sans",system-ui,sans-serif;color:var(--ink);cursor:pointer;transition:border-color .14s,background .14s,color .14s}
-.preset-chip:hover{border-color:var(--gold);color:var(--gold)}
-.preset-chip.is-active{border-color:var(--gold);background:light-dark(rgba(131,107,38,.12),rgba(233,206,128,.13));color:var(--gold);font-weight:600}
+/* Hairline-framed keyboard studio (zero heavy outer card box) */
+.builder-card{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:16px 0 14px;margin-bottom:18px}
+.presets-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-bottom:14px}
+.presets-label{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);opacity:.8;margin-right:4px}
+.preset-chip{background:transparent;border:0;border-bottom:1.5px solid transparent;padding:3px 0;font:12.5px/1.2 "Instrument Sans",system-ui,sans-serif;color:var(--muted);cursor:pointer;transition:border-color .14s,color .14s}
+.preset-chip:hover{color:var(--ink)}
+.preset-chip.is-active{border-bottom-color:var(--gold);color:var(--gold);font-weight:500}
 
 /* 2-octave playable piano keyboard (C4–C6, 15 white keys + 10 black keys) */
 .kb-wrap{position:relative;width:100%;height:112px;user-select:none;-webkit-user-select:none;margin:4px 0 12px}
@@ -32,63 +34,68 @@ main.motif-page{max-width:1060px}
 .kb-black:hover{background:light-dark(#35403e,#1c282a);color:light-dark(#e6eae8,#c5d1cd)}
 .kb-black.is-down{background:light-dark(#836b26,#c9ae5d);color:light-dark(#fff,#121817);transform:translateY(1px)}
 
-.seq-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;padding-top:10px;border-top:1px solid var(--rule)}
+.seq-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;padding-top:12px;border-top:1px solid var(--rule)}
 .seq-notes{display:flex;flex-wrap:wrap;align-items:center;gap:5px 4px;min-height:30px;flex:1 1 280px}
 .seq-empty{font-size:13px;color:var(--muted)}
-.note-pill{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;font:600 12px/1 ui-monospace,monospace;background:light-dark(rgba(131,107,38,.12),rgba(233,206,128,.13));color:var(--gold);border:1px solid light-dark(rgba(131,107,38,.28),rgba(233,206,128,.28))}
+.note-pill{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:4px;font:600 12px/1 ui-monospace,monospace;background:light-dark(rgba(120,92,22,.11),rgba(233,206,128,.13));color:var(--gold)}
 .iv-tag{font:10.5px/1 ui-monospace,monospace;color:var(--muted);padding:0 2px}
-.seq-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
-.m-btn{background:light-dark(#dee5e6,#172022);color:var(--ink);border:1px solid var(--rule);border-radius:7px;padding:7px 12px;font:13px/1.2 "Instrument Sans",system-ui,sans-serif;cursor:pointer;transition:border-color .14s,background .14s}
-.m-btn:hover:not(:disabled){border-color:var(--gold)}
+.seq-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.m-btn{background:transparent;color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:7px 12px;font:12.5px/1.2 "Instrument Sans",system-ui,sans-serif;cursor:pointer;transition:border-color .14s,color .14s,opacity .14s}
+.m-btn:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
 .m-btn:disabled{opacity:.42;cursor:default}
-.m-btn.primary{background:light-dark(#564c27,#e5dbb4);color:light-dark(#f2f4f3,#141a19);border-color:transparent;font-weight:600}
-.m-btn.subtle{background:transparent;color:var(--muted)}
-.m-btn.subtle:hover:not(:disabled){color:var(--ink)}
+.m-btn.primary{background:var(--gold);color:light-dark(#f8f7f2,#121716);border-color:var(--gold);font-weight:600}
+.m-btn.primary:hover:not(:disabled){opacity:.9;color:light-dark(#f8f7f2,#121716)}
+.m-btn.subtle{background:transparent;border-color:transparent;color:var(--muted);padding-left:6px;padding-right:6px;text-decoration:underline;text-underline-offset:3px}
+.m-btn.subtle:hover:not(:disabled){border-color:transparent;color:var(--ink)}
 
-.controls-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 12px;margin:0 0 12px}
-.seg{display:inline-flex;border:1px solid var(--rule);border-radius:7px;overflow:hidden;background:light-dark(rgba(45,44,30,.025),rgba(255,255,255,.02))}
+.controls-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin:0 0 14px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:transparent}
 .seg button{background:transparent;border:0;border-right:1px solid var(--rule);color:var(--muted);font:12.5px/1 "Instrument Sans",system-ui,sans-serif;padding:8px 11px;cursor:pointer;transition:background .12s,color .12s;white-space:nowrap}
 .seg button:last-child{border-right:0}
-.seg button:hover{color:var(--ink);background:light-dark(rgba(45,44,30,.05),rgba(255,255,255,.05))}
-.seg button[aria-pressed="true"]{background:light-dark(rgba(131,107,38,.13),rgba(233,206,128,.13));color:var(--gold);font-weight:600}
+.seg button:hover{color:var(--ink);background:light-dark(rgba(120,92,22,.05),rgba(233,206,128,.05))}
+.seg button[aria-pressed="true"]{background:light-dark(rgba(120,92,22,.11),rgba(233,206,128,.13));color:var(--gold);font-weight:600}
 .filter-group{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .ctrl-select{background:transparent;color:var(--ink);border:1px solid var(--rule);border-radius:6px;font:12.5px "Instrument Sans",system-ui,sans-serif;padding:7px 9px;cursor:pointer}
-.ctrl-select option{background:light-dark(#ecf0f2,#141c1b);color:var(--ink)}
+.ctrl-select option{background:light-dark(#eaefef,#131b1a);color:var(--ink)}
 
-.status-bar{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;margin:0 0 8px;font-size:13px;color:var(--muted)}
-#audio-status{color:var(--gold);font-size:12.5px}
+.status-bar{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;padding:6px 8px 10px;font-size:12.5px;color:var(--muted)}
+#audio-status{color:var(--gold);font-size:12px}
 
 .results{border-top:1px solid var(--rule)}
-.m-row{display:grid;grid-template-columns:36px minmax(0,1fr) minmax(170px,230px) auto;align-items:center;gap:12px;padding:11px 8px;border-bottom:1px solid var(--rule);transition:background .1s}
-.m-row:hover{background:light-dark(rgba(131,107,38,.055),rgba(233,206,128,.055))}
-.m-row.is-playing{background:light-dark(rgba(131,107,38,.11),rgba(233,206,128,.10))}
-.m-play{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--rule);background:transparent;color:var(--muted);cursor:pointer;padding:0;transition:border-color .14s,color .14s,background .14s}
-.m-play:hover{border-color:var(--gold);color:var(--gold)}
-.m-play[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);background:light-dark(rgba(131,107,38,.12),rgba(233,206,128,.12))}
+.m-row{display:grid;grid-template-columns:minmax(0,1fr) 210px auto;align-items:center;gap:12px 20px;padding:12px 10px;border-bottom:1px solid var(--rule);transition:background .14s,box-shadow .14s}
+.m-row:hover{background:light-dark(rgba(120,92,22,.045),rgba(233,206,128,.045))}
+.m-row.is-playing{background:light-dark(rgba(120,92,22,.085),rgba(233,206,128,.085));box-shadow:inset 2px 0 0 var(--gold)}
 .m-main{min-width:0}
-.m-eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
-.m-title{font:normal 18px/1.2 Georgia,serif;letter-spacing:-.02em;color:var(--ink)}
+.m-eyebrow{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+.m-title{font:normal 18.5px/1.2 Georgia,serif;letter-spacing:-.02em;color:var(--ink)}
 .m-title a:hover{color:var(--gold)}
 .m-meta{margin-top:3px;font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
-.m-occ{display:inline-flex;flex-wrap:wrap;gap:4px;margin-top:5px}
-.occ-btn{background:transparent;border:1px solid var(--rule);border-radius:4px;padding:2px 6px;font:11px/1.2 ui-monospace,monospace;color:var(--muted);cursor:pointer}
-.occ-btn:hover,.occ-btn.is-sel{border-color:var(--gold);color:var(--gold);background:light-dark(rgba(131,107,38,.09),rgba(233,206,128,.10))}
-.m-contour{width:100%;height:44px;border-radius:5px;border:1px solid light-dark(rgba(45,44,30,.10),rgba(255,255,255,.09));background:light-dark(rgba(45,44,30,.03),rgba(255,255,255,.025));overflow:hidden;cursor:pointer;transition:border-color .15s,background .15s}
-.m-contour:hover{border-color:light-dark(rgba(131,107,38,.45),rgba(233,206,128,.45))}
-.m-row.is-playing .m-contour{border-color:var(--gold);background:light-dark(rgba(131,107,38,.05),rgba(233,206,128,.045))}
-.m-contour canvas{display:block;width:100%;height:100%}
-.m-open{font-size:13px;color:var(--gold);white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
+.m-occ{display:inline-flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.occ-btn{background:transparent;border:1px solid var(--rule);border-radius:4px;padding:2px 6px;font:11px/1.2 ui-monospace,monospace;color:var(--muted);cursor:pointer;font-variant-numeric:tabular-nums}
+.occ-btn:hover,.occ-btn.is-sel{border-color:var(--gold);color:var(--gold);background:light-dark(rgba(120,92,22,.09),rgba(233,206,128,.11))}
+
+/* Direct-click borderless contour preview button */
+.m-contour{position:relative;display:block;width:100%;height:42px;padding:0;border:0;border-radius:5px;background:transparent;cursor:pointer;color:var(--gold);transition:background .14s,box-shadow .14s}
+.m-contour:hover{background:light-dark(rgba(120,92,22,.075),rgba(233,206,128,.075))}
+.m-row.is-playing .m-contour{background:light-dark(rgba(120,92,22,.1),rgba(233,206,128,.1));box-shadow:inset 0 0 0 1px light-dark(rgba(120,92,22,.35),rgba(233,206,128,.35))}
+.m-contour canvas{display:block;width:100%;height:100%;border-radius:5px}
+.m-contour-cue{position:absolute;top:4px;right:5px;width:14px;height:14px;display:grid;place-items:center;border-radius:3px;background:light-dark(rgba(234,239,239,.88),rgba(11,16,18,.82));color:var(--gold);opacity:0;pointer-events:none;transition:opacity .14s}
+.m-contour:hover .m-contour-cue,.m-contour:focus-visible .m-contour-cue{opacity:1}
+.m-contour-cue svg{width:8px;height:8px;fill:currentColor;display:block}
+
+.m-open{font:12.5px/1 ui-monospace,monospace;color:var(--gold);white-space:nowrap;text-decoration:underline;text-underline-offset:4px;font-variant-numeric:tabular-nums}
 .empty-msg{padding:34px 16px;text-align:center;color:var(--muted);border-bottom:1px solid var(--rule);font-size:14px}
 .pager{margin:16px 0 6px}
-.kbd-hint{margin-top:14px;font-size:12px;color:var(--muted)}
-.kbd-hint kbd{display:inline-block;padding:1px 5px;border:1px solid var(--rule);border-radius:4px;font:11px/1.3 ui-monospace,monospace;background:light-dark(rgba(45,44,30,.04),rgba(255,255,255,.04));color:var(--ink)}
+.kbd-hint{margin-top:16px;font-size:12px;color:var(--muted);opacity:.85}
+.kbd-hint kbd{display:inline-block;padding:1px 5px;border:1px solid var(--rule);border-radius:4px;font:11px/1.3 ui-monospace,monospace;background:light-dark(rgba(37,36,24,.04),rgba(239,237,224,.04));color:var(--ink)}
 
 button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:740px){
   .kb-wrap{height:94px}
-  .m-row{grid-template-columns:34px minmax(0,1fr);gap:8px}
-  .m-contour{grid-column:2;height:38px}
-  .m-open{grid-column:2;justify-self:start}
+  .m-row{grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 4px}
+  .m-contour{height:38px}
+  .m-open{justify-self:start}
 }
 </style>
 
@@ -98,12 +105,15 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
   <header class="motif-head">
     <div class="motif-head-top">
       <h1 class="title">Melodic Motif Search</h1>
-      <div class="hub-links">
-        <a class="atlas-link" href="works.html">All works →</a>
-        <a class="atlas-link" href="quiz.html">Drop the Needle →</a>
-      </div>
     </div>
-    <p class="motif-sub">Tap a short melody on the keyboard—or pick a famous motif—to search all 1,025 scores regardless of key and jump directly to the matching moment.</p>
+    <nav class="dir-explore" aria-label="Explore catalog">
+      <span class="dir-explore-label">Explore</span>
+      <a href="works.html">All works</a>
+      <a href="tours.html">Listening tours</a>
+      <a href="atlas.html">Timeline &amp; sound map</a>
+      <a href="quiz.html">Drop the needle</a>
+    </nav>
+    <p class="motif-sub" id="motif-sub">Tap a short melody on the keyboard — or pick a famous motif — to search across the catalog regardless of key and jump directly to the matching moment.</p>
   </header>
 
   <section class="builder-card" aria-label="Motif keyboard">
@@ -117,7 +127,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
       <div class="seq-notes" id="seq-notes" aria-live="polite"></div>
       <div class="seq-actions">
         <button type="button" class="m-btn primary" id="play-motif" disabled>▶ Play motif</button>
-        <button type="button" class="m-btn" id="undo-note" disabled>⌫ Undo</button>
+        <button type="button" class="m-btn" id="undo-note" disabled>Undo</button>
         <button type="button" class="m-btn subtle" id="clear-motif" disabled>Clear</button>
       </div>
     </div>
@@ -149,8 +159,8 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
   </section>
 
   <div class="status-bar">
-    <span id="status-count">Enter at least 3 notes to search all 1,057 works.</span>
-    <span id="audio-status" role="status"></span>
+    <span id="status-count">Enter at least 3 notes to search the catalog.</span>
+    <span id="audio-status" role="status">Click any contour to audition</span>
   </div>
 
   <div class="results" id="results"></div>
@@ -160,10 +170,10 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
 
   <footer>
     <a href="index.html">← All composers</a>
-    <a href="works.html">All works →</a>
-    <a href="tours.html">Listening Tours →</a>
-    <a href="atlas.html">Timeline &amp; Sound Map →</a>
-    <a href="quiz.html">Drop the Needle →</a>
+    <a href="works.html">All works</a>
+    <a href="tours.html">Listening tours</a>
+    <a href="atlas.html">Timeline &amp; sound map</a>
+    <a href="quiz.html">Drop the needle</a>
   </footer>
 </main>
 
@@ -177,6 +187,10 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
 
     const { composers, pieces } = MUSIC_ATLAS;
     const { alpha, zero, step, tracks } = MUSIC_MOTIFS;
+    const motifSubEl = document.getElementById('motif-sub');
+    if (motifSubEl) {
+        motifSubEl.textContent = `Tap a short melody on the keyboard — or pick a famous motif — to search all ${pieces.length.toLocaleString()} scores regardless of key and jump directly to the matching moment.`;
+    }
     const PAGE_SIZE = 50;
     const EXCERPT_SEC = 7.5;
     const NOTE_NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
@@ -440,10 +454,11 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
         for (const row of resultsEl.querySelectorAll('.m-row')) {
             const on = row.dataset.key === playingKey;
             row.classList.toggle('is-playing', on);
-            const btn = row.querySelector('.m-play');
+            const btn = row.querySelector('.m-contour');
             if (btn) {
                 btn.setAttribute('aria-pressed', String(on));
-                btn.textContent = on ? '■' : '▶';
+                const p = btn.querySelector('.m-contour-cue path');
+                if (p) p.setAttribute('d', on ? 'M1.8 1.8h4.4v4.4H1.8z' : 'M2 1.2L6.8 4L2 6.8z');
             }
         }
     }
@@ -894,11 +909,15 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
 
         const t0 = performance.now();
         const matches = [];
-        for (let pi = 0; pi < tracks.length; pi++) {
+        const nPieces = Math.min(pieces.length, tracks.length);
+        for (let pi = 0; pi < nPieces; pi++) {
             const p = pieces[pi];
+            if (!p) continue;
             const comp = composers[p[0]];
+            if (!comp) continue;
             if (state.era && comp.era !== state.era) continue;
             const tr = tracks[pi];
+            if (!tr) continue;
 
             const occs = [];
             if (state.matchMode === 'exact') {
@@ -995,14 +1014,6 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
             row.className = 'm-row';
             row.dataset.key = rowKey;
 
-            const playBtn = document.createElement('button');
-            playBtn.type = 'button';
-            playBtn.className = 'm-play';
-            playBtn.setAttribute('aria-pressed', 'false');
-            playBtn.setAttribute('aria-label', `Play ${p[1]} at ${formatClock(occ.sec)}`);
-            playBtn.textContent = '▶';
-            playBtn.addEventListener('click', () => playMatchExcerpt(m.pi, occ, rowKey));
-
             const main = document.createElement('div');
             main.className = 'm-main';
 
@@ -1044,22 +1055,34 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(
                 main.append(occRow);
             }
 
-            const contourBox = document.createElement('div');
+            const contourBox = document.createElement('button');
+            contourBox.type = 'button';
             contourBox.className = 'm-contour';
+            contourBox.setAttribute('aria-pressed', 'false');
+            contourBox.setAttribute('aria-label', `Play ${p[1]} at ${formatClock(occ.sec)}`);
             contourBox.title = `Click to hear ${p[1]} at ${formatClock(occ.sec)}`;
             const c = document.createElement('canvas');
             const win = extractWindowPitches(tracks[m.pi], occ.noteIdx, occ.spanNotes);
             c._win = win;
-            contourBox.append(c);
+            const cue = document.createElement('span');
+            cue.className = 'm-contour-cue';
+            cue.setAttribute('aria-hidden', 'true');
+            const cueSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            cueSvg.setAttribute('viewBox', '0 0 8 8');
+            const cuePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            cuePath.setAttribute('d', 'M2 1.2L6.8 4L2 6.8z');
+            cueSvg.append(cuePath);
+            cue.append(cueSvg);
+            contourBox.append(c, cue);
             contourBox.addEventListener('click', () => playMatchExcerpt(m.pi, occ, rowKey));
             canvasesToDraw.push([c, win]);
 
             const openLink = document.createElement('a');
             openLink.className = 'm-open';
             openLink.href = href;
-            openLink.textContent = jumpSec > 0 ? `Open @ ${formatClock(jumpSec)} →` : 'Open →';
+            openLink.textContent = jumpSec > 0 ? `Open @ ${formatClock(jumpSec)}` : 'Open';
 
-            row.append(playBtn, main, contourBox, openLink);
+            row.append(main, contourBox, openLink);
             resultsEl.append(row);
         }
 

@@ -4,23 +4,41 @@
 <title>Composer · Wishware</title><script src="../site-theme.js"></script>
 <link rel="icon" href="../favicons/favicon.ico">
 <link rel="stylesheet" href="composer.css">
+<style>
+.comp-hero{padding-bottom:18px;border-bottom:1px solid var(--rule);margin-bottom:20px}
+.comp-hero-top{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px 24px;margin-bottom:12px}
+.comp-hero .title{margin:0;padding:0;border:0}
+.comp-hero-meta{font:12.5px/1.4 ui-monospace,monospace;color:var(--muted);font-variant-numeric:tabular-nums;margin:0}
+.section-kicker{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);opacity:.8}
+.work-text{min-width:0}
+.comp-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 20px}
+.comp-footer-credits{display:flex;flex-wrap:wrap;gap:8px 16px}
+.comp-footer-links{display:flex;flex-wrap:wrap;gap:8px 16px}
+</style>
 <nav class="topbar" aria-label="Music navigation"><a class="back" href="index.html">← All composers</a><div class="topbar-search" data-music-search-slot></div><div class="topbar-end" aria-hidden="true"></div></nav>
 <main>
-<h1 class="title" style="margin-top:12px"></h1>
-<p class="about" hidden></p>
+<header class="comp-hero">
+  <div class="comp-hero-top">
+    <h1 class="title"></h1>
+    <p class="comp-hero-meta" id="comp-meta"></p>
+  </div>
+  <p class="about" hidden></p>
+</header>
 <div id="catalog"></div>
-<section id="other-collections" aria-labelledby="other-heading">
-<h2 id="other-heading">Other music collections</h2>
-<ul>
-<li><a href="../sandbox/music-pieces.html">Playable music pieces in the sandbox</a></li>
-</ul>
-</section>
-<footer><a href="archive/index.html">Archive</a></footer>
+<footer class="comp-footer">
+  <div class="comp-footer-credits" id="comp-credits"></div>
+  <div class="comp-footer-links">
+    <a href="works.html">All works</a>
+    <a href="archive/index.html">Archive</a>
+    <a href="../sandbox/music-pieces.html">Sandbox pieces</a>
+  </div>
+</footer>
 </main>
 <script src="portrait.js"></script>
 <script>
 const portraits = [];
 const title = document.querySelector('.title');
+const metaEl = document.querySelector('#comp-meta');
 const catalog = document.querySelector('#catalog');
 
 function el(tag, className, text) {
@@ -41,14 +59,25 @@ function heading(text, count) {
     if (count) row.append(el('span', 'meta', count));
     return row;
 }
+function redrawPortraits() {
+    portraits.forEach(args => portrait(...args));
+}
 
 function render(composer) {
     document.title = composer.name + ' · Wishware';
     title.textContent = composer.name;
+    const totalWorks = composer.sections.reduce((s, sec) => s + (sec.works ? sec.works.length : (sec.pairs ?? []).reduce((ps, p) => ps + p.links.length, 0)), 0);
+    const metaParts = [];
+    if (composer.years) metaParts.push(composer.years);
+    if (totalWorks > 0) metaParts.push(`${totalWorks} ${totalWorks === 1 ? 'work' : 'works'}`);
+    metaEl.textContent = metaParts.join(' · ');
+
     if (composer.about) {
         const about = document.querySelector('.about');
         const link = el('a', '', 'Wikipedia');
         link.href = composer.wikipedia;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
         about.append(composer.about + ' ', link);
         about.hidden = false;
     }
@@ -70,7 +99,7 @@ function render(composer) {
                 const row = el('a', 'work');
                 row.href = work.href;
                 row.setAttribute('aria-label', work.label);
-                const text = el('div');
+                const text = el('div', 'work-text');
                 text.append(el('h3', '', work.title), el('div', 'meta', work.meta));
                 row.append(el('span', 'number', String(work.number ?? index + 1).padStart(2, '0')), text, canvasFor(work.portrait), el('span', 'time', work.time));
                 grid.append(row);
@@ -94,13 +123,14 @@ function render(composer) {
             catalog.append(row);
         }
     }
-    const footer = document.querySelector('footer');
-    for (const credit of [...composer.credits].reverse()) {
+    const creditsEl = document.querySelector('#comp-credits');
+    for (const credit of composer.credits) {
         const item = el(credit.href ? 'a' : 'span', '', credit.text);
         if (credit.href) item.href = credit.href;
-        footer.prepend(item);
+        creditsEl.append(item);
     }
-    new ResizeObserver(() => portraits.forEach(args => portrait(...args))).observe(document.querySelector('main'));
+    new ResizeObserver(redrawPortraits).observe(document.querySelector('main'));
+    new MutationObserver(redrawPortraits).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 }
 
 // The composer id only ever names a generated file in composers/.
