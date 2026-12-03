@@ -13,6 +13,20 @@ module.exports = {
             "Classic Ragtime · B-flat major",
             "American Beauty Rag",
             "1913"
+        ],
+        [
+            "lamb-ragtime-nightingale",
+            0,
+            "Classic Ragtime · A-flat major",
+            "Ragtime Nightingale",
+            "1915"
+        ],
+        [
+            "lamb-sensation-rag",
+            0,
+            "Classic Ragtime · F major",
+            "Sensation — A Rag",
+            "1908 · arr. Scott Joplin"
         ]
     ],
     sections: [
@@ -20,9 +34,39 @@ module.exports = {
             "title": "Piano rags",
             "rows": [
                 [
+                    "lamb-sensation-rag",
+                    "Sensation — A Rag",
+                    "1908 · arranged by Scott Joplin"
+                ],
+                [
+                    "lamb-ethiopia-rag",
+                    "Ethiopia Rag",
+                    "1909"
+                ],
+                [
+                    "lamb-excelsior-rag",
+                    "Excelsior Rag",
+                    "1909"
+                ],
+                [
+                    "lamb-champagne-rag",
+                    "Champagne Rag",
+                    "1910"
+                ],
+                [
                     "lamb-american-beauty-rag",
                     "American Beauty Rag",
                     "B-flat major · 1913"
+                ],
+                [
+                    "lamb-ragtime-nightingale",
+                    "Ragtime Nightingale",
+                    "1915"
+                ],
+                [
+                    "lamb-contentment-rag",
+                    "Contentment Rag",
+                    "1915"
                 ]
             ]
         }

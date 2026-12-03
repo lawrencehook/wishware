@@ -5599,5 +5599,825 @@
    "midi": "https://vivace-music.org/library/magnetic-rag-joplin-piano/musicxml/magnetic.mxl",
    "score": "https://vivace-music.org/library/magnetic-rag-joplin-piano/musicxml/magnetic.mxl"
   }
+ ],
+ "cpe-bach-flute-sonata-wq-132": [
+  {
+   "name": "I. Poco adagio",
+   "midi": "https://www.mutopiaproject.org/ftp/BachCPE/Wq132/Sonata_solo_flute_a_min-fl/Sonata_solo_flute_a_min-fl-mids.zip#Sonata_solo_flute_a_min-fl.mid",
+   "voices": {
+    "names": [
+     "Solo flute"
+    ],
+    "groups": [
+     0
+    ],
+    "instruments": [
+     "flute"
+    ]
+   },
+   "gain": 0.78
+  },
+  {
+   "name": "II. Allegro",
+   "midi": "https://www.mutopiaproject.org/ftp/BachCPE/Wq132/Sonata_solo_flute_a_min-fl/Sonata_solo_flute_a_min-fl-mids.zip#Sonata_solo_flute_a_min-fl-1.mid",
+   "voices": {
+    "names": [
+     "Solo flute"
+    ],
+    "groups": [
+     0
+    ],
+    "instruments": [
+     "flute"
+    ]
+   },
+   "gain": 0.78
+  },
+  {
+   "name": "III. Allegro",
+   "midi": "https://www.mutopiaproject.org/ftp/BachCPE/Wq132/Sonata_solo_flute_a_min-fl/Sonata_solo_flute_a_min-fl-mids.zip#Sonata_solo_flute_a_min-fl-2.mid",
+   "voices": {
+    "names": [
+     "Solo flute"
+    ],
+    "groups": [
+     0
+    ],
+    "instruments": [
+     "flute"
+    ]
+   },
+   "gain": 0.78
+  }
+ ],
+ "paganini-caprice-no-1": [
+  {
+   "name": "Caprice No. 1 in E major, Op. 1",
+   "midi": "https://www.mutopiaproject.org/ftp/PaganiniN/O1/Caprice_1/Caprice_1.mid",
+   "voices": {
+    "names": [
+     "Solo violin"
+    ],
+    "groups": [
+     0
+    ],
+    "instruments": [
+     "soloViolin"
+    ]
+   },
+   "gain": 0.78
+  }
+ ],
+ "paganini-caprice-no-2": [
+  {
+   "name": "Caprice No. 2 in B minor, Op. 1",
+   "midi": "https://www.mutopiaproject.org/ftp/PaganiniN/O1/Caprice_2/Caprice_2.mid",
+   "voices": {
+    "names": [
+     "Solo violin"
+    ],
+    "groups": [
+     0
+    ],
+    "instruments": [
+     "soloViolin"
+    ]
+   },
+   "gain": 0.78
+  }
+ ],
+ "paganini-caprice-no-3": [
+  {
+   "name": "Caprice No. 3 in E minor, Op. 1",
+   "midi": "https://www.mutopiaproject.org/ftp/PaganiniN/O1/Caprice_3/Caprice_3.mid",
+   "voices": {
+    "names": [
+     "Solo violin"
+    ],
+    "groups": [
+     0
+    ],
+    "instruments": [
+     "soloViolin"
+    ]
+   },
+   "gain": 0.78
+  }
+ ],
+ "paganini-caprice-no-23": [
+  {
+   "name": "Caprice No. 23 in E-flat major, Op. 1",
+   "midi": "https://www.mutopiaproject.org/ftp/PaganiniN/O1/Caprice_23/Caprice_23.mid",
+   "voices": {
+    "names": [
+     "Solo violin"
+    ],
+    "groups": [
+     0
+    ],
+    "instruments": [
+     "soloViolin"
+    ]
+   },
+   "gain": 0.78
+  }
+ ],
+ "verdi-aida-triumphal-march": [
+  {
+   "name": "Aida: Triumphal March",
+   "midi": "https://bitmidi.com/uploads/72008.mid"
+  }
+ ],
+ "verdi-traviata-intro": [
+  {
+   "name": "La traviata: Act I Introduction",
+   "midi": "https://www.mutopiaproject.org/ftp/VerdiG/Traviata_01/Traviata_01.mid"
+  }
+ ],
+ "strauss-tritsch-tratsch-polka": [
+  {
+   "name": "Tritsch-Tratsch-Polka, Op. 214",
+   "midi": "https://vivace-music.org/library/tritsch-tratsch-polka-strauss-piano/musicxml/tritsch-tratsch-polka-strauss.mxl",
+   "score": "https://vivace-music.org/library/tritsch-tratsch-polka-strauss-piano/musicxml/tritsch-tratsch-polka-strauss.mxl"
+  }
+ ],
+ "strauss-thunder-and-lightning": [
+  {
+   "name": "Thunder and Lightning Polka (Unter Donner und Blitz), Op. 324",
+   "midi": "https://www.mutopiaproject.org/ftp/StraussJJ/O324/blitz/blitz.mid"
+  }
+ ],
+ "bizet-carmen-act-ii": [
+  {
+   "name": "Carmen: Entr’acte to Act II",
+   "midi": "https://www.mutopiaproject.org/ftp/BizetG/actii/actii.mid"
+  }
+ ],
+ "rimsky-korsakov-four-pieces-op-11": [
+  {
+   "name": "Impromptu, Op. 11 No. 1",
+   "midi": "https://www.mutopiaproject.org/ftp/Rimsky-KorsakovN/O11/rimsky-korsakov-op11-1/rimsky-korsakov-op11-1.mid"
+  },
+  {
+   "name": "Novellette, Op. 11 No. 2",
+   "midi": "https://www.mutopiaproject.org/ftp/Rimsky-KorsakovN/O11/rimsky-korsakov-op11-2/rimsky-korsakov-op11-2.mid"
+  },
+  {
+   "name": "Scherzino, Op. 11 No. 3",
+   "midi": "https://www.mutopiaproject.org/ftp/Rimsky-KorsakovN/O11/rimsky-korsakov-op11-3/rimsky-korsakov-op11-3.mid"
+  },
+  {
+   "name": "Étude, Op. 11 No. 4",
+   "midi": "https://www.mutopiaproject.org/ftp/Rimsky-KorsakovN/O11/rimsky-korsakov-op11-4/rimsky-korsakov-op11-4.mid"
+  }
+ ],
+ "rimsky-korsakov-song-of-india": [
+  {
+   "name": "Sadko: Song of India",
+   "midi": "https://bitmidi.com/uploads/36453.mid"
+  }
+ ],
+ "faure-dolly-berceuse": [
+  {
+   "name": "Dolly Suite, Op. 56: I. Berceuse",
+   "midi": "https://www.mutopiaproject.org/ftp/FaureG/O56/faure_dolly_berceuse/faure_dolly_berceuse.mid",
+   "voices": {
+    "names": [
+     "Flute",
+     "Piano"
+    ],
+    "groups": [
+     0,
+     1
+    ],
+    "instruments": [
+     "flute",
+     "piano"
+    ]
+   },
+   "gain": 0.76,
+   "seating": {
+    "flute": -0.15,
+    "piano": 0.12
+   }
+  }
+ ],
+ "faure-sicilienne": [
+  {
+   "name": "Sicilienne, Op. 78",
+   "midi": "https://www.mutopiaproject.org/ftp/FaureG/O78/faure-sicilienne-guitare-doigtee/faure-sicilienne-guitare-doigtee.mid"
+  }
+ ],
+ "faure-les-roses-dispahan": [
+  {
+   "name": "Les Roses d’Ispahan, Op. 39 No. 4",
+   "midi": "https://www.mutopiaproject.org/ftp/FaureG/O39/les_roses_d_ispahan/les_roses_d_ispahan.mid",
+   "voices": {
+    "names": [
+     "Melody",
+     "Piano"
+    ],
+    "groups": [
+     0,
+     1,
+     1
+    ],
+    "instruments": [
+     "soloViolin",
+     "piano",
+     "piano"
+    ]
+   },
+   "gain": 0.75,
+   "seating": {
+    "soloViolin": -0.15,
+    "piano": 0.12
+   }
+  }
+ ],
+ "faure-string-quartet-op-121": [
+  {
+   "name": "String Quartet in E minor, Op. 121",
+   "midi": "https://vivace-music.org/library/string-quartet-op-121-faure-chamber-ensemble/musicxml/sq7358708.mxl",
+   "voices": {
+    "names": [
+     "Violin I",
+     "Violin II",
+     "Viola",
+     "Cello"
+    ],
+    "groups": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "instruments": [
+     "violin",
+     "violin",
+     "viola",
+     "cello"
+    ]
+   },
+   "gain": 0.72,
+   "legato": true,
+   "seating": {
+    "violin": -0.35,
+    "viola": 0.18,
+    "cello": 0.36
+   }
+  }
+ ],
+ "gonzaga-a-mulatinha": [
+  {
+   "name": "A Mulatinha",
+   "midi": "https://vivace-music.org/library/a-mulatinha-gonzaga-voice/musicxml/lc6608395.mxl",
+   "score": "https://vivace-music.org/library/a-mulatinha-gonzaga-voice/musicxml/lc6608395.mxl",
+   "voices": {
+    "names": [
+     "Melody",
+     "Piano"
+    ],
+    "groups": [
+     0,
+     1,
+     1
+    ],
+    "instruments": [
+     "soloViolin",
+     "piano",
+     "piano"
+    ]
+   },
+   "gain": 0.75,
+   "seating": {
+    "soloViolin": -0.15,
+    "piano": 0.12
+   }
+  }
+ ],
+ "gonzaga-fado-das-tricanas": [
+  {
+   "name": "Fado das Tricanas de Coimbra",
+   "midi": "https://vivace-music.org/library/fado-das-tricanas-de-coimbra-gonzaga-voice/musicxml/lc6611337.mxl",
+   "score": "https://vivace-music.org/library/fado-das-tricanas-de-coimbra-gonzaga-voice/musicxml/lc6611337.mxl",
+   "voices": {
+    "names": [
+     "Melody",
+     "Piano"
+    ],
+    "groups": [
+     0,
+     1,
+     1
+    ],
+    "instruments": [
+     "soloViolin",
+     "piano",
+     "piano"
+    ]
+   },
+   "gain": 0.75,
+   "seating": {
+    "soloViolin": -0.15,
+    "piano": 0.12
+   }
+  }
+ ],
+ "chaminade-scarf-dance": [
+  {
+   "name": "Scarf Dance (Pas des écharpes), Op. 37 No. 3",
+   "midi": "https://bitmidi.com/uploads/83994.mid"
+  }
+ ],
+ "chaminade-air-de-ballet": [
+  {
+   "name": "Air de Ballet, Op. 30",
+   "midi": "https://bitmidi.com/uploads/28575.mid"
+  }
+ ],
+ "chaminade-berceuse": [
+  {
+   "name": "Berceuse",
+   "midi": "https://vivace-music.org/library/berceuse-chaminade-voice/musicxml/lc6264559.mxl",
+   "score": "https://vivace-music.org/library/berceuse-chaminade-voice/musicxml/lc6264559.mxl",
+   "voices": {
+    "names": [
+     "Melody",
+     "Piano"
+    ],
+    "groups": [
+     0,
+     1,
+     1
+    ],
+    "instruments": [
+     "soloViolin",
+     "piano",
+     "piano"
+    ]
+   },
+   "gain": 0.75,
+   "seating": {
+    "soloViolin": -0.15,
+    "piano": 0.12
+   }
+  }
+ ],
+ "chaminade-aubade": [
+  {
+   "name": "Aubade",
+   "midi": "https://vivace-music.org/library/aubade-chaminade-voice/musicxml/lc6262515.mxl",
+   "score": "https://vivace-music.org/library/aubade-chaminade-voice/musicxml/lc6262515.mxl",
+   "voices": {
+    "names": [
+     "Melody",
+     "Piano"
+    ],
+    "groups": [
+     0,
+     1,
+     1
+    ],
+    "instruments": [
+     "soloViolin",
+     "piano",
+     "piano"
+    ]
+   },
+   "gain": 0.75,
+   "seating": {
+    "soloViolin": -0.15,
+    "piano": 0.12
+   }
+  }
+ ],
+ "elgar-salut-damour": [
+  {
+   "name": "Salut d’Amour, Op. 12",
+   "midi": "https://vivace-music.org/library/salut-d-amour-elgar-piano/musicxml/salut-d-amour-elgar.mxl",
+   "score": "https://vivace-music.org/library/salut-d-amour-elgar-piano/musicxml/salut-d-amour-elgar.mxl"
+  }
+ ],
+ "elgar-string-quartet-op-83": [
+  {
+   "name": "String Quartet in E minor, Op. 83",
+   "midi": "https://vivace-music.org/library/string-quartet-op-83-elgar-chamber-ensemble/musicxml/sq7362818.mxl",
+   "voices": {
+    "names": [
+     "Violin I",
+     "Violin II",
+     "Viola",
+     "Cello"
+    ],
+    "groups": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "instruments": [
+     "violin",
+     "violin",
+     "viola",
+     "cello"
+    ]
+   },
+   "gain": 0.72,
+   "legato": true,
+   "seating": {
+    "violin": -0.35,
+    "viola": 0.18,
+    "cello": 0.36
+   }
+  }
+ ],
+ "mahler-rheinlegendchen": [
+  {
+   "name": "Des Knaben Wunderhorn: Rheinlegendchen",
+   "midi": "https://vivace-music.org/library/rheinlegendchen-des-knaben-wunderhorn-mahler-voice/musicxml/lc29746856.mxl",
+   "score": "https://vivace-music.org/library/rheinlegendchen-des-knaben-wunderhorn-mahler-voice/musicxml/lc29746856.mxl",
+   "voices": {
+    "names": [
+     "Melody",
+     "Piano"
+    ],
+    "groups": [
+     0,
+     1,
+     1
+    ],
+    "instruments": [
+     "soloViolin",
+     "piano",
+     "piano"
+    ]
+   },
+   "gain": 0.75,
+   "seating": {
+    "soloViolin": -0.15,
+    "piano": 0.12
+   }
+  }
+ ],
+ "mahler-wenn-dein-mutterlein": [
+  {
+   "name": "Kindertotenlieder: III. Wenn dein Mütterlein",
+   "midi": "https://vivace-music.org/library/wenn-dein-mutterlein-kindertotenlieder-mahler-voice/musicxml/lc5052787.mxl",
+   "score": "https://vivace-music.org/library/wenn-dein-mutterlein-kindertotenlieder-mahler-voice/musicxml/lc5052787.mxl",
+   "voices": {
+    "names": [
+     "Melody",
+     "Piano"
+    ],
+    "groups": [
+     0,
+     1,
+     1
+    ],
+    "instruments": [
+     "soloViolin",
+     "piano",
+     "piano"
+    ]
+   },
+   "gain": 0.75,
+   "seating": {
+    "soloViolin": -0.15,
+    "piano": 0.12
+   }
+  }
+ ],
+ "macdowell-12-etudes-op-39": [
+  {
+   "name": "Hunting Song, Op. 39 No. 1",
+   "midi": "https://vivace-music.org/library/hunting-song-12-etudes-op-39-no-1-macdowell-piano/musicxml/op39-01.mxl",
+   "score": "https://vivace-music.org/library/hunting-song-12-etudes-op-39-no-1-macdowell-piano/musicxml/op39-01.mxl"
+  },
+  {
+   "name": "Alla Tarantella, Op. 39 No. 2",
+   "midi": "https://vivace-music.org/library/alla-tarantella-12-etudes-op-39-no-2-macdowell-piano/musicxml/op39-02.mxl",
+   "score": "https://vivace-music.org/library/alla-tarantella-12-etudes-op-39-no-2-macdowell-piano/musicxml/op39-02.mxl"
+  },
+  {
+   "name": "Romanze, Op. 39 No. 3",
+   "midi": "https://vivace-music.org/library/romanze-12-etudes-op-39-no-3-macdowell-piano/musicxml/op39-03.mxl",
+   "score": "https://vivace-music.org/library/romanze-12-etudes-op-39-no-3-macdowell-piano/musicxml/op39-03.mxl"
+  },
+  {
+   "name": "Arabesque, Op. 39 No. 4",
+   "midi": "https://vivace-music.org/library/arabesque-12-etudes-op-39-no-4-macdowell-piano/musicxml/op39-04.mxl",
+   "score": "https://vivace-music.org/library/arabesque-12-etudes-op-39-no-4-macdowell-piano/musicxml/op39-04.mxl"
+  },
+  {
+   "name": "In the Forest, Op. 39 No. 5",
+   "midi": "https://vivace-music.org/library/in-the-forest-12-etudes-op-39-no-5-macdowell-piano/musicxml/op39-05.mxl",
+   "score": "https://vivace-music.org/library/in-the-forest-12-etudes-op-39-no-5-macdowell-piano/musicxml/op39-05.mxl"
+  },
+  {
+   "name": "Dance of the Gnomes, Op. 39 No. 6",
+   "midi": "https://vivace-music.org/library/dance-of-the-gnomes-12-etudes-op-39-no-6-macdowell-piano/musicxml/op39-06.mxl",
+   "score": "https://vivace-music.org/library/dance-of-the-gnomes-12-etudes-op-39-no-6-macdowell-piano/musicxml/op39-06.mxl"
+  }
+ ],
+ "bartok-evening-in-the-village": [
+  {
+   "name": "Ten Easy Pieces: V. Evening in the Village",
+   "midi": "https://vivace-music.org/library/evening-in-the-village-10-easy-pieces-bartok-piano/musicxml/evening-in-the-village-10-easy-pieces-bartok.mxl",
+   "score": "https://vivace-music.org/library/evening-in-the-village-10-easy-pieces-bartok-piano/musicxml/evening-in-the-village-10-easy-pieces-bartok.mxl"
+  }
+ ],
+ "bartok-bear-dance": [
+  {
+   "name": "Ten Easy Pieces: X. Bear Dance",
+   "midi": "https://bitmidi.com/uploads/28347.mid"
+  }
+ ],
+ "bartok-string-quartet-no-1": [
+  {
+   "name": "String Quartet No. 1, Op. 7 (Sz. 40)",
+   "midi": "https://vivace-music.org/library/string-quartet-no-1-op-7-sz-40-bartok-chamber-ensemble/musicxml/sq7295726.mxl",
+   "voices": {
+    "names": [
+     "Violin I",
+     "Violin II",
+     "Viola",
+     "Cello"
+    ],
+    "groups": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "instruments": [
+     "violin",
+     "violin",
+     "viola",
+     "cello"
+    ]
+   },
+   "gain": 0.72,
+   "legato": true,
+   "seating": {
+    "violin": -0.35,
+    "viola": 0.18,
+    "cello": 0.36
+   }
+  }
+ ],
+ "boulanger-attente": [
+  {
+   "name": "Attente",
+   "midi": "https://vivace-music.org/library/attente-boulanger-voice/musicxml/lc5983850.mxl",
+   "score": "https://vivace-music.org/library/attente-boulanger-voice/musicxml/lc5983850.mxl",
+   "voices": {
+    "names": [
+     "Melody",
+     "Piano"
+    ],
+    "groups": [
+     0,
+     1,
+     1
+    ],
+    "instruments": [
+     "soloViolin",
+     "piano",
+     "piano"
+    ]
+   },
+   "gain": 0.75,
+   "seating": {
+    "soloViolin": -0.15,
+    "piano": 0.12
+   }
+  }
+ ],
+ "boulanger-reflets": [
+  {
+   "name": "Reflets",
+   "midi": "https://vivace-music.org/library/reflets-boulanger-voice/musicxml/lc5983679.mxl",
+   "score": "https://vivace-music.org/library/reflets-boulanger-voice/musicxml/lc5983679.mxl",
+   "voices": {
+    "names": [
+     "Melody",
+     "Piano"
+    ],
+    "groups": [
+     0,
+     1,
+     1
+    ],
+    "instruments": [
+     "soloViolin",
+     "piano",
+     "piano"
+    ]
+   },
+   "gain": 0.75,
+   "seating": {
+    "soloViolin": -0.15,
+    "piano": 0.12
+   }
+  }
+ ],
+ "boulanger-au-pied-de-mon-lit": [
+  {
+   "name": "Clairières dans le ciel: VI. Au pied de mon lit",
+   "midi": "https://vivace-music.org/library/au-pied-de-mon-lit-clairieres-dans-le-ciel-boulanger-voice/musicxml/lc5861338.mxl",
+   "score": "https://vivace-music.org/library/au-pied-de-mon-lit-clairieres-dans-le-ciel-boulanger-voice/musicxml/lc5861338.mxl",
+   "voices": {
+    "names": [
+     "Melody",
+     "Piano"
+    ],
+    "groups": [
+     0,
+     1,
+     1
+    ],
+    "instruments": [
+     "soloViolin",
+     "piano",
+     "piano"
+    ]
+   },
+   "gain": 0.75,
+   "seating": {
+    "soloViolin": -0.15,
+    "piano": 0.12
+   }
+  }
+ ],
+ "scott-grace-and-beauty": [
+  {
+   "name": "Grace and Beauty",
+   "midi": "https://bitmidi.com/uploads/50652.mid",
+   "keep_tracks": [
+    1,
+    2
+   ]
+  }
+ ],
+ "scott-sunburst-rag": [
+  {
+   "name": "Sunburst Rag",
+   "midi": "https://bitmidi.com/uploads/97967.mid"
+  }
+ ],
+ "scott-hilarity-rag": [
+  {
+   "name": "Hilarity Rag",
+   "midi": "https://bitmidi.com/uploads/56517.mid",
+   "keep_tracks": [
+    1,
+    2
+   ]
+  }
+ ],
+ "scott-ragtime-oriole": [
+  {
+   "name": "Ragtime Oriole",
+   "midi": "https://bitmidi.com/uploads/87661.mid",
+   "keep_tracks": [
+    1,
+    2
+   ]
+  }
+ ],
+ "scott-climax-rag": [
+  {
+   "name": "Climax Rag",
+   "midi": "https://bitmidi.com/uploads/24521.mid"
+  }
+ ],
+ "scott-kansas-city-rag": [
+  {
+   "name": "Kansas City Rag",
+   "midi": "https://bitmidi.com/uploads/65315.mid",
+   "keep_tracks": [
+    1,
+    2
+   ]
+  }
+ ],
+ "blake-chevy-chase": [
+  {
+   "name": "The Chevy Chase",
+   "midi": "https://bitmidi.com/uploads/102417.mid"
+  }
+ ],
+ "blake-memories-of-you": [
+  {
+   "name": "Memories of You",
+   "midi": "https://bitmidi.com/uploads/90628.mid"
+  }
+ ],
+ "lamb-sensation-rag": [
+  {
+   "name": "Sensation — A Rag",
+   "midi": "https://bitmidi.com/uploads/92660.mid",
+   "keep_tracks": [
+    1,
+    2
+   ]
+  }
+ ],
+ "lamb-ethiopia-rag": [
+  {
+   "name": "Ethiopia Rag",
+   "midi": "https://bitmidi.com/uploads/44296.mid"
+  }
+ ],
+ "lamb-excelsior-rag": [
+  {
+   "name": "Excelsior Rag",
+   "midi": "https://bitmidi.com/uploads/44780.mid",
+   "keep_tracks": [
+    1,
+    2
+   ]
+  }
+ ],
+ "lamb-champagne-rag": [
+  {
+   "name": "Champagne Rag",
+   "midi": "https://bitmidi.com/uploads/22936.mid"
+  }
+ ],
+ "lamb-ragtime-nightingale": [
+  {
+   "name": "Ragtime Nightingale",
+   "midi": "https://bitmidi.com/uploads/87603.mid"
+  }
+ ],
+ "lamb-contentment-rag": [
+  {
+   "name": "Contentment Rag",
+   "midi": "https://bitmidi.com/uploads/25532.mid"
+  }
+ ],
+ "morton-jelly-roll-blues": [
+  {
+   "name": "Original Jelly Roll Blues",
+   "midi": "https://bitmidi.com/uploads/62657.mid",
+   "keep_tracks": [
+    1,
+    2
+   ]
+  }
+ ],
+ "morton-grandpas-spells": [
+  {
+   "name": "Grandpa’s Spells",
+   "midi": "https://bitmidi.com/uploads/50714.mid",
+   "keep_tracks": [
+    1,
+    2
+   ]
+  }
+ ],
+ "johnson-snowy-morning-blues": [
+  {
+   "name": "Snowy Morning Blues",
+   "midi": "https://bitmidi.com/uploads/94952.mid"
+  }
+ ],
+ "confrey-my-pet": [
+  {
+   "name": "My Pet",
+   "midi": "https://bitmidi.com/uploads/76995.mid"
+  }
+ ],
+ "confrey-greenwich-witch": [
+  {
+   "name": "Greenwich Witch",
+   "midi": "https://bitmidi.com/uploads/51018.mid"
+  }
+ ],
+ "gershwin-rialto-ripples": [
+  {
+   "name": "Rialto Ripples Rag",
+   "midi": "https://www.mutopiaproject.org/ftp/GershwinG/rialto_ripples/rialto_ripples-mids.zip#rialto_ripples-score.mid"
+  }
+ ],
+ "gershwin-swanee": [
+  {
+   "name": "Swanee",
+   "midi": "https://bitmidi.com/uploads/28655.mid"
+  }
+ ],
+ "gershwin-oh-lady-be-good": [
+  {
+   "name": "Oh, Lady Be Good!",
+   "midi": "https://bitmidi.com/uploads/81894.mid"
+  }
+ ],
+ "gershwin-an-american-in-paris": [
+  {
+   "name": "An American in Paris",
+   "midi": "https://bitmidi.com/uploads/6319.mid"
+  }
  ]
 }

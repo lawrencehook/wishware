@@ -7,35 +7,47 @@ module.exports = {
     sources: require('./sources/bizet.json'),
     featured: [
         [
-                "bizet-carmen-habanera",
-                0,
-                "Carmen · D minor",
-                "Habanera",
-                "Act I · piano arrangement"
+            "bizet-carmen-habanera",
+            0,
+            "Carmen · D minor",
+            "Habanera",
+            "Act I · piano arrangement"
         ],
         [
-                "bizet-carmen-prelude",
-                0,
-                "Carmen · A major",
-                "Carmen: Prelude",
-                "four-hand piano score"
+            "bizet-carmen-prelude",
+            0,
+            "Carmen · A major",
+            "Carmen: Prelude",
+            "four-hand piano score"
+        ],
+        [
+            "bizet-carmen-act-ii",
+            0,
+            "Carmen · D minor",
+            "Entr’acte to Act II",
+            "Les Dragons d’Alcala · piano"
         ]
-],
+    ],
     sections: [
         {
-                "title": "Carmen (arranged for piano)",
-                "rows": [
-                        [
-                                "bizet-carmen-prelude",
-                                "Carmen: Prelude",
-                                "opening toreador march and fate motif"
-                        ],
-                        [
-                                "bizet-carmen-habanera",
-                                "Carmen: Habanera",
-                                "“L’amour est un oiseau rebelle”"
-                        ]
+            "title": "Carmen (arranged for piano)",
+            "rows": [
+                [
+                    "bizet-carmen-prelude",
+                    "Carmen: Prelude",
+                    "opening toreador march and fate motif"
+                ],
+                [
+                    "bizet-carmen-habanera",
+                    "Carmen: Habanera",
+                    "“L’amour est un oiseau rebelle”"
+                ],
+                [
+                    "bizet-carmen-act-ii",
+                    "Carmen: Entr’acte to Act II",
+                    "Les Dragons d’Alcala · piano reduction"
                 ]
+            ]
         }
-],
+    ],
 };

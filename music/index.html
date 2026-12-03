@@ -4,57 +4,853 @@
 <title>Composers · Wishware</title><script src="../site-theme.js"></script>
 <link rel="icon" href="../favicons/favicon.ico">
 <link rel="stylesheet" href="composer.css">
+<style>
+:root{--topbar-h:56px}
+main.directory{max-width:1220px;padding-top:clamp(22px,3.2vw,38px)}
+
+/* Editorial hero: clear hierarchy, zero boxes */
+.dir-hero{padding-bottom:22px}
+.dir-hero-top{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px 24px}
+.dir-title{font:normal clamp(30px,3.6vw,44px)/1.06 Georgia,serif;letter-spacing:-.035em;margin:0;color:var(--ink)}
+.dir-summary{font:12.5px/1.4 ui-monospace,monospace;color:var(--muted);font-variant-numeric:tabular-nums;margin:0}
+
+/* Borderless exploration links */
+.dir-explore{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-top:14px}
+.dir-explore-label{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);opacity:.78;margin-right:2px}
+.dir-explore a{font-size:14px;font-weight:500;color:var(--ink);padding:2px 0;border-bottom:1.5px solid transparent;transition:color .14s,border-color .14s;white-space:nowrap}
+.dir-explore a:hover{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* Filter controls: clearly separated from the table below */
+.dir-toolbar{margin:6px 0 0;border-bottom:1px solid var(--rule)}
+.era-tabs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px}
+.era-tab{display:inline-flex;align-items:center;gap:6px;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:11px 0;color:var(--muted);font:13px/1 "Instrument Sans",system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:color .14s,border-color .14s}
+.era-tab:hover{color:var(--ink)}
+.era-tab[aria-pressed="true"]{color:var(--ink);font-weight:500;border-bottom-color:var(--gold)}
+.era-tab .era-n{font:11px/1 ui-monospace,monospace;color:var(--muted);opacity:.72;font-variant-numeric:tabular-nums}
+.era-dot{width:5.5px;height:5.5px;border-radius:50%;flex:none}
+
+/* Subbar: generous breathing room above the sticky table header */
+.dir-subbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 24px;padding:14px 10px 18px;font-size:12.5px;color:var(--muted)}
+.dir-subbar-left{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;min-width:0}
+.dir-subbar-count{font:12px/1 ui-monospace,monospace;color:var(--muted);font-variant-numeric:tabular-nums}
+.dir-subbar-sep{opacity:.38}
+#audio-status{font-size:12px;color:var(--muted);opacity:.82;transition:color .14s,opacity .14s}
+#audio-status.is-active{color:var(--gold);opacity:1;font-weight:500}
+.sort-group{display:inline-flex;align-items:center;gap:16px;font-size:12px;color:var(--muted)}
+.sort-label{opacity:.75}
+.sort-btn{background:none;border:0;padding:3px 0;color:var(--muted);font:12.5px/1 "Instrument Sans",system-ui,sans-serif;cursor:pointer;border-bottom:1.5px solid transparent;transition:color .14s,border-color .14s}
+.sort-btn:hover{color:var(--ink)}
+.sort-btn[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--gold);font-weight:500}
+
+/* Sticky columnar editorial header + aligned composer rows */
+.dir-cols,.comp-row{display:grid;grid-template-columns:82px minmax(260px,1fr) 174px 152px 64px 66px 76px;align-items:center;column-gap:22px;padding:0 10px}
+.dir-cols{position:sticky;top:var(--topbar-h);z-index:15;padding-top:11px;padding-bottom:10px;background:light-dark(rgba(234,239,239,.95),rgba(11,16,18,.95));backdrop-filter:blur(10px);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.dir-cols>span{opacity:.82}
+.dir-cols .num-col{text-align:right}
+
+.comp-list{display:flex;flex-direction:column}
+.comp-row{padding-top:11px;padding-bottom:11px;border-bottom:1px solid var(--rule);transition:background .14s,box-shadow .14s}
+.comp-row:hover{background:light-dark(rgba(120,92,22,.045),rgba(233,206,128,.045))}
+.comp-row.is-playing{background:light-dark(rgba(120,92,22,.085),rgba(233,206,128,.085));box-shadow:inset 2px 0 0 var(--gold)}
+
+.comp-years{font:12px/1.2 ui-monospace,monospace;color:var(--muted);opacity:.85;font-variant-numeric:tabular-nums;white-space:nowrap}
+.comp-link{display:block;min-width:0;text-decoration:none}
+.comp-link:hover .comp-name{color:var(--gold)}
+.comp-name{display:block;font:normal 19px/1.18 Georgia,serif;letter-spacing:-.02em;color:var(--ink);transition:color .12s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.comp-picks{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.86}
+
+.comp-era{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Clickable piano-roll preview: vertical playhead shows progress */
+.c-roll-btn{position:relative;display:block;width:100%;height:34px;padding:0;border:0;background:transparent;border-radius:5px;cursor:pointer;color:var(--gold);transition:background .14s,box-shadow .14s}
+.c-roll-btn:hover{background:light-dark(rgba(120,92,22,.075),rgba(233,206,128,.075))}
+.c-roll-btn[aria-pressed="true"]{background:light-dark(rgba(120,92,22,.1),rgba(233,206,128,.1));box-shadow:inset 0 0 0 1px light-dark(rgba(120,92,22,.35),rgba(233,206,128,.35))}
+.c-roll-btn.is-loading{opacity:.72}
+canvas.c-roll{display:block;width:100%;height:100%;border-radius:5px}
+html[data-theme="light"] canvas.c-roll{filter:none}
+
+.c-roll-cue{position:absolute;top:4px;right:5px;width:14px;height:14px;display:grid;place-items:center;border-radius:3px;background:light-dark(rgba(234,239,239,.88),rgba(11,16,18,.82));color:var(--gold);opacity:0;pointer-events:none;transition:opacity .14s}
+.c-roll-btn:hover .c-roll-cue,.c-roll-btn:focus-visible .c-roll-cue{opacity:1}
+.c-roll-cue svg{width:8px;height:8px;fill:currentColor;display:block}
+
+/* Tabular numeric hierarchy: Works leads, Sheets & Time support */
+.comp-num{text-align:right;font:12px/1.2 ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}
+.comp-num.works{font-size:13px;color:var(--ink);font-weight:500}
+.comp-num.sheets,.comp-num.dur{opacity:.88}
+.comp-num.empty{opacity:.35}
+
+/* Beyond Western Staff Notation: clean hairline 2-column list */
+#other-collections{margin-top:48px;border-top:1px solid var(--rule);padding-top:26px;color:var(--muted)}
+.other-kicker{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 6px}
+#other-collections h2{font:normal 24px/1.15 Georgia,serif;letter-spacing:-.025em;color:var(--ink);margin:0 0 14px}
+#other-collections .trad-list{display:grid;grid-template-columns:1fr 1fr;gap:0 36px;list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+#other-collections .trad-list li{border-bottom:1px solid var(--rule)}
+#other-collections .trad-list a{display:block;padding:14px 6px;text-decoration:none;transition:background .12s}
+#other-collections .trad-list a:hover{background:light-dark(rgba(120,92,22,.055),rgba(233,206,128,.055))}
+#other-collections .trad-list a:hover .trad-title{color:var(--gold)}
+.trad-origin{display:block;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
+.trad-title{display:block;font:normal 18.5px/1.2 Georgia,serif;letter-spacing:-.02em;color:var(--ink);margin-bottom:3px}
+.trad-desc{display:block;font-size:13px;line-height:1.45;color:var(--muted)}
+
+.dir-footer{margin-top:34px;border-top:1px solid var(--rule);padding-top:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 20px;font-size:13px;color:var(--muted)}
+.dir-footer-links{display:flex;flex-wrap:wrap;gap:16px}
+.dir-footer a{text-decoration:underline;text-underline-offset:3px}
+.dir-footer a:hover{color:var(--gold)}
+
+#music-search{margin-top:16px}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:1040px){
+  .dir-cols,.comp-row{grid-template-columns:76px minmax(200px,1fr) 156px 136px 54px 66px;column-gap:16px}
+  .dir-cols .col-sheets,.comp-num.sheets{display:none}
+}
+@media(max-width:820px){
+  .dir-cols,.comp-row{grid-template-columns:72px minmax(160px,1fr) 128px 50px 60px;column-gap:14px}
+  .dir-cols .col-era,.comp-era{display:none}
+}
+@media(max-width:580px){
+  .dir-cols,.comp-row{grid-template-columns:minmax(0,1fr) 108px 44px;column-gap:12px;padding-left:6px;padding-right:6px}
+  .dir-cols .col-years,.comp-years,.dir-cols .col-dur,.comp-num.dur{display:none}
+  #other-collections .trad-list{grid-template-columns:1fr}
+}
+</style>
 <div class="topbar topbar-nav">
 <nav class="topbar-links" aria-label="Site sections"><a href="../index.html">Apps</a><a href="../games/index.html">Games</a><a href="../notes/index.html">Notes</a><a href="index.html" aria-current="page">Music</a><a href="../sandbox/index.html">Sandbox</a></nav>
 <div class="topbar-search" id="music-search-bar"></div>
 <div class="topbar-end" aria-hidden="true"></div>
 </div>
 <main class="directory">
-<div class="section" style="margin:12px 0 26px;padding-bottom:20px;border-bottom:1px solid var(--rule);align-items:baseline;flex-wrap:wrap">
-<h1 class="title" style="margin:0;padding:0;border:0">Composers</h1>
-<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-<a class="atlas-link" href="works.html" style="font-size:14px;color:var(--gold);border:1px solid var(--rule);padding:7px 14px;white-space:nowrap">All works (by popularity) →</a>
-<a class="atlas-link" href="tours.html" style="font-size:14px;color:var(--gold);border:1px solid var(--rule);padding:7px 14px;white-space:nowrap">Listening Tours →</a>
-<a class="atlas-link" href="atlas.html" style="font-size:14px;color:var(--gold);border:1px solid var(--rule);padding:7px 14px;white-space:nowrap">Timeline &amp; Sound Map →</a>
-<a class="atlas-link" href="quiz.html" style="font-size:14px;color:var(--gold);border:1px solid var(--rule);padding:7px 14px;white-space:nowrap">Drop the Needle →</a>
-<a class="atlas-link" href="motifs.html" style="font-size:14px;color:var(--gold);border:1px solid var(--rule);padding:7px 14px;white-space:nowrap">Motif Search →</a>
-</div>
-</div>
+<header class="dir-hero">
+  <div class="dir-hero-top">
+    <h1 class="dir-title">Composers</h1>
+    <p class="dir-summary" id="dir-summary"></p>
+  </div>
+  <nav class="dir-explore" aria-label="Explore catalog">
+    <span class="dir-explore-label">Explore</span>
+    <a href="works.html">All works</a>
+    <a href="tours.html">Listening tours</a>
+    <a href="atlas.html">Timeline &amp; sound map</a>
+    <a href="quiz.html">Drop the needle</a>
+    <a href="motifs.html">Motif search</a>
+  </nav>
+</header>
+
 <div id="music-search"></div>
-<div class="featured" id="composers"></div>
-<section id="other-collections" aria-labelledby="other-heading">
-<h2 id="other-heading">Other music collections</h2>
-<ul>
-<li><a href="guqin/index.html">Guqin · Shenqi Mipu (China, 1425)</a> — Ming-dynasty tablature &amp; seven-string zither plucks</li>
-<li><a href="jeongganbo/index.html">Jeongganbo · 정간보 (Korea, 15th c.)</a> — King Sejong’s measured court-grid notation</li>
-<li><a href="carnatic/index.html">Carnatic · The Five Elements (South India)</a> — Muttusvāmi Dīkṣitar’s five temple rāgas</li>
-<li><a href="ottoman/index.html">Ottoman Saz Semâîsi (39 scores · 29 makams)</a> — 53-TET microtonal playback &amp; rhythmic cycles</li>
-<li><a href="../sandbox/music-pieces.html">Playable music pieces in the sandbox</a></li>
-</ul>
+
+<section id="composers" aria-label="Composer directory">
+  <div class="dir-toolbar">
+    <div class="era-tabs" id="era-tabs" role="group" aria-label="Filter by era"></div>
+  </div>
+  <div class="dir-subbar">
+    <div class="dir-subbar-left">
+      <span class="dir-subbar-count" id="dir-subbar-count"></span>
+      <span class="dir-subbar-sep" aria-hidden="true">·</span>
+      <span id="audio-status" aria-live="polite">Click any preview to listen</span>
+    </div>
+    <div class="sort-group" role="group" aria-label="Sort composers">
+      <span class="sort-label">Sort</span>
+      <button type="button" class="sort-btn" data-sort="chrono" aria-pressed="true">Chronological</button>
+      <button type="button" class="sort-btn" data-sort="works" aria-pressed="false">Most works</button>
+      <button type="button" class="sort-btn" data-sort="alpha" aria-pressed="false">A–Z</button>
+    </div>
+  </div>
+  <div class="dir-cols" aria-hidden="true">
+    <span class="col-years">Years</span>
+    <span>Composer &amp; highlights</span>
+    <span class="col-era">Era</span>
+    <span class="col-preview">Preview</span>
+    <span class="num-col">Works</span>
+    <span class="num-col col-sheets">Sheets</span>
+    <span class="num-col col-dur">Time</span>
+  </div>
+  <div class="comp-list" id="comp-list"></div>
 </section>
-<footer><a href="archive/index.html">Archive</a></footer>
+
+<section id="other-collections" aria-labelledby="other-heading">
+  <p class="other-kicker">Other traditions</p>
+  <h2 id="other-heading">Beyond Western Staff Notation</h2>
+  <ul class="trad-list">
+    <li><a href="guqin/index.html"><span class="trad-origin">China · Ming dynasty · 1425</span><span class="trad-title">Guqin · Shenqi Mipu</span><span class="trad-desc">Seven-string zither tablature from Zhu Quan’s 1425 handbook with interactive plucks and facsimile folio.</span></a></li>
+    <li><a href="jeongganbo/index.html"><span class="trad-origin">Korea · Joseon court · 15th c.</span><span class="trad-title">Jeongganbo · 정간보</span><span class="trad-desc">King Sejong’s measured vertical-grid notation across five court scores with synchronized beat playback.</span></a></li>
+    <li><a href="carnatic/index.html"><span class="trad-origin">South India · Muttusvāmi Dīkṣitar</span><span class="trad-title">Carnatic · The Five Elements</span><span class="trad-desc">Five Sanskrit temple kṛtis across five distinct rāgas with phrase-synced readings.</span></a></li>
+    <li><a href="ottoman/index.html"><span class="trad-origin">Istanbul · 39 scores · 29 makams</span><span class="trad-title">Ottoman Saz Semâîsi</span><span class="trad-desc">Instrumental hâne-and-teslim rhythmic cycles with 53-TET microtonal playback and bundled editions.</span></a></li>
+  </ul>
+</section>
+
+<footer class="dir-footer">
+  <div class="dir-footer-links">
+    <a href="archive/index.html">Archive</a>
+    <a href="../sandbox/music-pieces.html">Playable music pieces in the sandbox</a>
+  </div>
+  <span id="footer-stats"></span>
+</footer>
 </main>
-<script src="portrait.js"></script>
 <script src="composers/index.js"></script>
+<script src="composers/atlas.js"></script>
+<script src="voicing.js"></script>
 <script src="search.js"></script>
 <script>
-const portraits = [];
-for (const composer of COMPOSER_INDEX) {
-    const card = document.createElement('a');
-    card.className = 'feature';
-    card.href = 'composer.html?c=' + composer.id;
-    const parts = [['span', 'eyebrow', composer.years], ['h3', '', composer.name], ['canvas'], ['span', 'meta', composer.works + (composer.works === 1 ? ' work' : ' works')]];
-    for (const [tag, className, text] of parts) {
-        const node = document.createElement(tag);
-        if (className) node.className = className;
-        if (text) node.textContent = text;
-        if (tag === 'canvas') {
-            node.setAttribute('aria-hidden', 'true');
-            portraits.push([node, composer.portrait, true]);
+(() => {
+    const ERA_ORDER = ['Baroque', 'Classical', 'Romantic', 'Late Romantic & Modern', 'Jazz, Ragtime & Blues', 'Folk & Traditional'];
+    const ERA_COLORS = {
+        light: {
+            'Baroque': '#a87212',
+            'Classical': '#1a7a6c',
+            'Romantic': '#a83854',
+            'Late Romantic & Modern': '#355aa3',
+            'Jazz, Ragtime & Blues': '#b8561e',
+            'Folk & Traditional': '#4c7a34',
+        },
+        dark: {
+            'Baroque': '#e6bd64',
+            'Classical': '#5cc4b3',
+            'Romantic': '#e87a96',
+            'Late Romantic & Modern': '#7ca6f2',
+            'Jazz, Ragtime & Blues': '#f09a59',
+            'Folk & Traditional': '#8bc96b',
+        },
+    };
+    const isLight = () => document.documentElement.dataset.theme === 'light';
+    const eraColor = (era) => (ERA_COLORS[isLight() ? 'light' : 'dark'][era] ?? 'var(--gold)');
+
+    // Keep sticky column header flush beneath the sticky topbar at every viewport width
+    const topbarEl = document.querySelector('.topbar');
+    const syncTopbarHeight = () => {
+        if (!topbarEl) return;
+        document.documentElement.style.setProperty('--topbar-h', Math.round(topbarEl.getBoundingClientRect().height) + 'px');
+    };
+    syncTopbarHeight();
+    if (topbarEl && typeof ResizeObserver !== 'undefined') new ResizeObserver(syncTopbarHeight).observe(topbarEl);
+
+    // Enrich COMPOSER_INDEX with era, sheet count, total duration, top 2 highlights, and lead piece for preview playback
+    const atlasById = new Map();
+    const statsById = new Map();
+    let totalWorks = 0, totalSheets = 0;
+
+    const GENERIC_MVT = /^(Prelude|Fugue|Allegro|Andante|Adagio|Adagio sostenuto|Scene|Allemande|Allegro feroce|Presto|Largo|Moderato|Scherzo|Menuetto|Minuet|Rondo|Finale)$/i;
+    function formatPickLabel(title, sub) {
+        let label = title.replace(/\s*\([^)]*\)\s*$/, '').trim();
+        if (GENERIC_MVT.test(label) && sub) {
+            const parent = sub.split('·')[0].trim();
+            if (parent && parent.toLowerCase() !== label.toLowerCase()) {
+                label = `${parent}: ${label}`;
+            }
         }
-        card.append(node);
+        return label;
     }
-    document.querySelector('#composers').append(card);
-}
-new ResizeObserver(() => portraits.forEach(args => portrait(...args))).observe(document.querySelector('main'));
-</script></html>
+
+    if (typeof MUSIC_ATLAS !== 'undefined') {
+        MUSIC_ATLAS.composers.forEach((c, ci) => {
+            atlasById.set(c.id, { ...c, ci });
+            statsById.set(c.id, { sheets: 0, dur: 0, picks: [] });
+        });
+        MUSIC_ATLAS.pieces.forEach((p, idx) => {
+            const c = MUSIC_ATLAS.composers[p[0]];
+            if (!c) return;
+            const st = statsById.get(c.id);
+            totalWorks++;
+            if (p[10]) { st.sheets++; totalSheets++; }
+            st.dur += p[5] || 0;
+            st.picks.push({ idx, title: p[1], sub: p[2] || '', folder: p[3], mvt: p[4], rank: p[12] || 99999 });
+        });
+        for (const st of statsById.values()) {
+            st.picks.sort((a, b) => a.rank - b.rank);
+            st.lead = st.picks[0] || null;
+            const seen = new Set();
+            const top = [];
+            for (const item of st.picks) {
+                const label = formatPickLabel(item.title, item.sub);
+                if (!seen.has(label)) {
+                    seen.add(label);
+                    top.push(label);
+                    if (top.length >= 2) break;
+                }
+            }
+            st.topWorks = top;
+        }
+    }
+
+    const rowsData = COMPOSER_INDEX.map((c, idx) => {
+        const a = atlasById.get(c.id);
+        const st = statsById.get(c.id) ?? { sheets: 0, dur: 0, topWorks: [], lead: null };
+        return {
+            ...c,
+            orderIdx: idx,
+            era: a?.era ?? 'Classical',
+            collection: !!a?.collection,
+            sheets: st.sheets,
+            dur: st.dur,
+            topWorks: st.topWorks ?? [],
+            lead: st.lead,
+        };
+    });
+
+    const peopleCount = rowsData.filter((r) => !r.collection).length;
+    document.getElementById('dir-summary').textContent = `${peopleCount} composers · ${totalWorks.toLocaleString()} playable works · ${totalSheets} with sheet music`;
+    document.getElementById('footer-stats').textContent = `${peopleCount} composers + Traditional & Folk · ${totalWorks.toLocaleString()} works`;
+
+    function fmtTotalDur(sec) {
+        const mins = Math.max(1, Math.round(sec / 60));
+        if (mins < 60) return mins + 'm';
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        return m ? `${h}h ${m}m` : `${h}h`;
+    }
+
+    // Crisp hairline piano-roll bar renderer (from composers/rolls.js + live upgrade during audio preview)
+    const DARK_VOICES = ['#e9ce80', '#7cc7ba', '#d9a8c1', '#9cb2eb', '#e8a17b', '#b5c888'];
+    const LIGHT_VOICES = ['#8f6a14', '#1a7566', '#9e3e6e', '#3655b0', '#b55427', '#4c6e20'];
+    const parsedRolls = new Map();
+    let rollsLoaded = false;
+    let liveRollData = null;
+
+    function getStaticRoll(idx) {
+        if (idx == null || !rollsLoaded || typeof MUSIC_ROLLS === 'undefined') return null;
+        if (parsedRolls.has(idx)) return parsedRolls.get(idx);
+        const flat = MUSIC_ROLLS[idx];
+        if (!flat || flat.length < 5) return null;
+        const span = Math.max(1.2, flat[0] / 20);
+        const notes = [];
+        let lo = 127, hi = 0;
+        for (let i = 1; i + 3 < flat.length; i += 4) {
+            const rel = flat[i] / 20;
+            const pitch = flat[i + 1];
+            const dur = flat[i + 2] / 20;
+            const voice = flat[i + 3];
+            if (pitch < lo) lo = pitch;
+            if (pitch > hi) hi = pitch;
+            notes.push([rel, pitch, dur, voice]);
+        }
+        const parsed = { span, lo, hi, notes };
+        parsedRolls.set(idx, parsed);
+        return parsed;
+    }
+
+    function drawRoll(canvas, roll, progressSec) {
+        if (!canvas) return;
+        const w = canvas.clientWidth || 152;
+        const h = canvas.clientHeight || 34;
+        if (!w || !h) return;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const tw = Math.round(w * dpr), th = Math.round(h * dpr);
+        if (canvas.width !== tw || canvas.height !== th) {
+            canvas.width = tw;
+            canvas.height = th;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        if (!roll || !roll.notes.length) return;
+
+        const padX = 6, padY = 5;
+        const innerW = Math.max(1, w - padX * 2);
+        const innerH = Math.max(1, h - padY * 2);
+        const span = roll.span;
+        const pitchSpan = Math.max(14, roll.hi - roll.lo);
+        const noteH = 1.5;
+        const palette = isLight() ? LIGHT_VOICES : DARK_VOICES;
+
+        if (progressSec !== null && progressSec >= 0) {
+            const px = padX + Math.min(1, progressSec / span) * innerW;
+            ctx.fillStyle = isLight() ? 'rgba(120,92,22,0.11)' : 'rgba(233,206,128,0.11)';
+            ctx.fillRect(padX, 2, Math.max(0, px - padX), h - 4);
+            ctx.fillStyle = isLight() ? '#785c16' : '#e9ce80';
+            ctx.fillRect(px - 0.75, 2, 1.5, h - 4);
+        }
+
+        for (const [rel, pitch, dur, voice] of roll.notes) {
+            const x = padX + (rel / span) * innerW;
+            const nw = Math.max(1.5, (dur / span) * innerW);
+            const normY = 1 - (pitch - roll.lo) / pitchSpan;
+            const y = padY + normY * (innerH - noteH);
+            const active = progressSec !== null && progressSec >= rel && progressSec <= rel + dur + 0.08;
+            ctx.globalAlpha = progressSec === null ? 0.8 : active ? 1 : progressSec > rel ? 0.56 : 0.32;
+            ctx.fillStyle = palette[voice % palette.length];
+            ctx.fillRect(x, y, nw, noteH);
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    // 10-second sampled audio preview engine (same multi-instrument sample banks as works.html)
+    const PREVIEW_SECONDS = 10;
+    const IDLE_STATUS = 'Click any preview to listen';
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const SAMPLE_LIBS = {
+        piano: { file: 'piano', read: () => ({ piano: PIANO_SAMPLES }) },
+        ensemble: { file: 'ensemble-samples', read: () => ENSEMBLE_SAMPLES },
+        concerto: { file: 'concerto-samples', read: () => CONCERTO_SAMPLES },
+    };
+    const LIB_FOR = {
+        piano: 'piano', organ: 'ensemble', violin: 'ensemble', viola: 'ensemble', cello: 'ensemble',
+        harpsichord: 'concerto', flute: 'concerto', soloViolin: 'concerto', contrabass: 'concerto',
+    };
+    const bankCache = {};
+    const bankLoading = {};
+    const decodedBuffers = new Map();
+    const scoreCache = new Map();
+
+    let audioCtx = null;
+    let limiterNode = null;
+    let previewGain = null;
+    let stopTimer = null;
+    let activeSources = [];
+    let playingId = null;
+    let loadingId = null;
+    let playStartAt = 0;
+    let playDuration = PREVIEW_SECONDS;
+    let frameRaf = null;
+    let playReqId = 0;
+
+    const listEl = document.getElementById('comp-list');
+    const eraTabsEl = document.getElementById('era-tabs');
+    const audioStatusEl = document.getElementById('audio-status');
+
+    function setAudioStatus(text, active) {
+        audioStatusEl.textContent = text || IDLE_STATUS;
+        audioStatusEl.classList.toggle('is-active', !!active);
+    }
+
+    function ensureAudio() {
+        if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new Ctx();
+            limiterNode = audioCtx.createDynamicsCompressor();
+            limiterNode.connect(audioCtx.destination);
+        }
+        return audioCtx.state === 'suspended' ? audioCtx.resume() : Promise.resolve();
+    }
+
+    function loadBank(name) {
+        if (bankCache[name]) return Promise.resolve(bankCache[name]);
+        if (bankLoading[name]) return bankLoading[name];
+        const lib = SAMPLE_LIBS[name];
+        bankLoading[name] = new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = 'bach-data/' + lib.file + '.js';
+            s.onload = () => { bankCache[name] = lib.read(); resolve(bankCache[name]); };
+            s.onerror = () => { s.remove(); delete bankLoading[name]; reject(new Error('Samples unavailable')); };
+            document.head.append(s);
+        });
+        return bankLoading[name];
+    }
+
+    function loadPieceScore(folder) {
+        if (scoreCache.has(folder)) return scoreCache.get(folder);
+        const promise = fetch('pieces/' + folder + '/notes.js')
+            .then((r) => { if (!r.ok) throw new Error('Score unavailable'); return r.text(); })
+            .then((src) => new Function(src + '\nreturn score;')());
+        scoreCache.set(folder, promise);
+        promise.catch(() => scoreCache.delete(folder));
+        return promise;
+    }
+
+    function getDecodedBuffer(instrument, root, sampleEntry) {
+        const key = instrument + ':' + root;
+        if (!decodedBuffers.has(key)) {
+            const b64 = sampleEntry.data || sampleEntry;
+            const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+            const p = audioCtx.decodeAudioData(bytes.buffer.slice(0));
+            decodedBuffers.set(key, p);
+            p.catch(() => decodedBuffers.delete(key));
+        }
+        return decodedBuffers.get(key);
+    }
+
+    function syncPreviewButtons() {
+        for (const btn of listEl.querySelectorAll('.c-roll-btn')) {
+            const cid = btn.dataset.cid;
+            const isPlaying = cid === playingId;
+            const isLoading = cid === loadingId;
+            btn.setAttribute('aria-pressed', String(isPlaying || isLoading));
+            btn.classList.toggle('is-loading', isLoading);
+            const glyph = btn.querySelector('.c-roll-cue path');
+            if (glyph) glyph.setAttribute('d', (isPlaying || isLoading) ? 'M1.8 1.8h4.4v4.4H1.8z' : 'M2 1.2L6.8 4L2 6.8z');
+            btn.closest('.comp-row')?.classList.toggle('is-playing', isPlaying || isLoading);
+        }
+    }
+
+    function tickPreview() {
+        if (!playingId || !audioCtx) { frameRaf = null; return; }
+        const elapsed = Math.max(0, audioCtx.currentTime - playStartAt);
+        const frac = Math.max(0, Math.min(1, elapsed / playDuration));
+        const btn = listEl.querySelector(`.c-roll-btn[data-cid="${playingId}"]`);
+        if (btn) {
+            const canvas = btn.querySelector('canvas.c-roll');
+            if (canvas) drawRoll(canvas, liveRollData || getStaticRoll(Number(canvas.dataset.idx)), Math.min(playDuration, elapsed));
+        }
+        if (frac < 1) frameRaf = requestAnimationFrame(tickPreview);
+        else frameRaf = null;
+    }
+
+    function stopPreview() {
+        playReqId++;
+        const prev = playingId;
+        if (stopTimer) { clearTimeout(stopTimer); stopTimer = null; }
+        if (frameRaf) { cancelAnimationFrame(frameRaf); frameRaf = null; }
+        const oldGain = previewGain;
+        const oldSources = activeSources;
+        previewGain = null;
+        activeSources = [];
+        liveRollData = null;
+        if (oldGain && audioCtx) {
+            const now = audioCtx.currentTime;
+            try {
+                oldGain.gain.cancelScheduledValues(now);
+                oldGain.gain.setValueAtTime(Math.max(0.0001, oldGain.gain.value), now);
+                oldGain.gain.linearRampToValueAtTime(0.0001, now + 0.035);
+            } catch {}
+            setTimeout(() => {
+                for (const s of oldSources) { try { s.stop(); s.disconnect(); } catch {} }
+                try { oldGain.disconnect(); } catch {}
+            }, 45);
+        } else {
+            for (const s of oldSources) { try { s.stop(); } catch {} }
+        }
+        playingId = null;
+        loadingId = null;
+        setAudioStatus(IDLE_STATUS, false);
+        syncPreviewButtons();
+        if (prev) {
+            const c = listEl.querySelector(`.c-roll-btn[data-cid="${prev}"] canvas.c-roll`);
+            if (c) drawRoll(c, getStaticRoll(Number(c.dataset.idx)), null);
+        }
+    }
+
+    async function togglePreview(compRow) {
+        const lead = compRow.lead;
+        if (!lead) return;
+        if (playingId === compRow.id || loadingId === compRow.id) {
+            stopPreview();
+            return;
+        }
+        stopPreview();
+        const req = ++playReqId;
+        loadingId = compRow.id;
+        const label = formatPickLabel(lead.title, lead.sub);
+        setAudioStatus(`Loading ${compRow.name} — ${label}…`, true);
+        syncPreviewButtons();
+
+        try {
+            await ensureAudio();
+            const [scoreData] = await Promise.all([loadPieceScore(lead.folder), loadBank('piano')]);
+            if (req !== playReqId) return;
+            const mvt = scoreData.movements?.[lead.mvt];
+            if (!mvt || !mvt.notes || !mvt.notes.length) { stopPreview(); return; }
+
+            let t0 = Infinity;
+            for (const n of mvt.notes) if (n[0] < t0) t0 = n[0];
+            if (!Number.isFinite(t0)) t0 = 0;
+
+            const voiceInsts = mvt.voices?.instruments || null;
+            const voiceHands = [...new Set(mvt.notes.map((n) => n[3]))].sort((a, b) => a - b);
+            const handColorMap = new Map(voiceHands.map((h, vi) => [h, vi]));
+            const neededLibs = new Set(['piano']);
+            const windowNotes = [];
+            const liveNotes = [];
+            let maxNoteEnd = 0;
+            let liveLo = 127, liveHi = 0;
+            const noteLevels = typeof computePianoLevels === 'function' ? computePianoLevels(mvt) : null;
+
+            for (let i = 0; i < mvt.notes.length; i++) {
+                const [sec, pitch, len, hand, vel] = mvt.notes[i];
+                const rel = sec - t0;
+                if (rel < 0 || rel >= PREVIEW_SECONDS) continue;
+                const inst = (voiceInsts && voiceInsts[hand]) || 'piano';
+                neededLibs.add(LIB_FOR[inst] || 'piano');
+                const clippedLen = Math.min(len, PREVIEW_SECONDS - rel);
+                if (rel + clippedLen > maxNoteEnd) maxNoteEnd = rel + clippedLen;
+                if (pitch < liveLo) liveLo = pitch;
+                if (pitch > liveHi) liveHi = pitch;
+                const safeLen = Math.max(0.05, clippedLen);
+                const lvl = noteLevels ? noteLevels[i] : (vel ?? 82) / 100;
+                windowNotes.push([rel, pitch, safeLen, inst, lvl]);
+                liveNotes.push([rel, pitch, safeLen, handColorMap.get(hand) ?? 0]);
+            }
+            if (!windowNotes.length) { stopPreview(); return; }
+
+            await Promise.all([...neededLibs].map(loadBank));
+            if (req !== playReqId) return;
+
+            const sampleLookup = new Map();
+            const decodeTasks = [];
+            const rootsByInst = new Map();
+            for (const [, pitch, , inst] of windowNotes) {
+                const key = inst + ':' + pitch;
+                if (sampleLookup.has(key)) continue;
+                const bank = bankCache[LIB_FOR[inst] || 'piano']?.[inst];
+                if (!bank) continue;
+                let roots = rootsByInst.get(inst);
+                if (!roots) { roots = Object.keys(bank).map(Number); rootsByInst.set(inst, roots); }
+                const root = roots.reduce((best, r) => (Math.abs(pitch - r) < Math.abs(pitch - best) ? r : best));
+                const entry = bank[root];
+                const bufPromise = getDecodedBuffer(inst, root, entry);
+                sampleLookup.set(key, { root, loopStart: entry.loopStart, loopEnd: entry.loopEnd, bufPromise });
+                decodeTasks.push(bufPromise);
+            }
+            await Promise.all(decodeTasks);
+            if (req !== playReqId) return;
+
+            const resolved = new Map();
+            for (const [key, info] of sampleLookup) resolved.set(key, { ...info, buffer: await info.bufPromise });
+            if (req !== playReqId) return;
+
+            const dur = Math.min(PREVIEW_SECONDS, Math.max(1.2, maxNoteEnd));
+            const startAt = audioCtx.currentTime + 0.05;
+            const gain = audioCtx.createGain();
+            const baseGain = mvt.gain ?? 0.62;
+            const fadeLead = Math.min(0.75, dur * 0.25);
+            gain.gain.setValueAtTime(baseGain, startAt);
+            gain.gain.setValueAtTime(baseGain, startAt + Math.max(0.05, dur - fadeLead));
+            gain.gain.linearRampToValueAtTime(0.0001, startAt + dur + 0.05);
+            gain.connect(limiterNode);
+
+            previewGain = gain;
+            activeSources = [];
+
+            for (const [rel, pitch, len, inst, level] of windowNotes) {
+                const s = resolved.get(inst + ':' + pitch);
+                if (!s) continue;
+                const src = audioCtx.createBufferSource();
+                src.buffer = s.buffer;
+                src.playbackRate.value = 2 ** ((pitch - s.root) / 12);
+                if (s.loopEnd > s.loopStart) {
+                    src.loop = true;
+                    src.loopStart = s.loopStart;
+                    src.loopEnd = s.loopEnd;
+                }
+                const env = audioCtx.createGain();
+                const when = startAt + rel;
+                const isPlucked = inst === 'piano' || inst === 'harpsichord';
+                const relTail = isPlucked ? 0.35 : 0.14;
+                const peak = Math.max(0.18, Math.min(1.15, level));
+                env.gain.setValueAtTime(0.0001, when);
+                env.gain.linearRampToValueAtTime(peak, when + (isPlucked ? 0.006 : 0.025));
+                env.gain.setValueAtTime(peak, when + len);
+                env.gain.exponentialRampToValueAtTime(0.0001, when + len + relTail);
+                src.connect(env);
+                env.connect(gain);
+                src.start(when);
+                src.stop(when + len + relTail + 0.05);
+                activeSources.push(src);
+            }
+
+            loadingId = null;
+            playingId = compRow.id;
+            playStartAt = startAt;
+            playDuration = dur;
+            liveRollData = { span: dur, lo: liveLo, hi: liveHi, notes: liveNotes };
+            setAudioStatus(`Playing: ${compRow.name} — ${label}`, true);
+            syncPreviewButtons();
+            frameRaf = requestAnimationFrame(tickPreview);
+
+            stopTimer = setTimeout(() => {
+                if (req === playReqId) stopPreview();
+            }, Math.round((dur + 0.25) * 1000));
+        } catch {
+            if (req === playReqId) {
+                stopPreview();
+                setAudioStatus('Preview unavailable.', false);
+            }
+        }
+    }
+
+    function buildRollButton(c) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'c-roll-btn';
+        btn.dataset.cid = c.id;
+        btn.setAttribute('aria-pressed', 'false');
+        const leadLabel = c.lead ? formatPickLabel(c.lead.title, c.lead.sub) : c.name;
+        btn.setAttribute('aria-label', `Preview ${leadLabel} by ${c.name} (10 seconds)`);
+        btn.title = `Click to preview: ${leadLabel}`;
+
+        const canvas = document.createElement('canvas');
+        canvas.className = 'c-roll';
+        canvas.dataset.cid = c.id;
+        canvas.dataset.idx = c.lead ? String(c.lead.idx) : '';
+        canvas.setAttribute('aria-hidden', 'true');
+
+        const cue = document.createElement('span');
+        cue.className = 'c-roll-cue';
+        cue.setAttribute('aria-hidden', 'true');
+        const cueSvg = document.createElementNS(SVG_NS, 'svg');
+        cueSvg.setAttribute('viewBox', '0 0 8 8');
+        const cuePath = document.createElementNS(SVG_NS, 'path');
+        cuePath.setAttribute('d', 'M2 1.2L6.8 4L2 6.8z');
+        cueSvg.append(cuePath);
+        cue.append(cueSvg);
+
+        btn.append(canvas, cue);
+        btn.addEventListener('click', () => togglePreview(c));
+        return btn;
+    }
+
+    function redrawAllRolls() {
+        for (const canvas of listEl.querySelectorAll('canvas.c-roll')) {
+            const cid = canvas.dataset.cid;
+            const idx = Number(canvas.dataset.idx);
+            if (cid === playingId && audioCtx) {
+                const elapsed = Math.max(0, Math.min(playDuration, audioCtx.currentTime - playStartAt));
+                drawRoll(canvas, liveRollData || getStaticRoll(idx), elapsed);
+            } else {
+                drawRoll(canvas, getStaticRoll(idx), null);
+            }
+        }
+    }
+
+    const rollScript = document.createElement('script');
+    rollScript.src = 'composers/rolls.js';
+    rollScript.async = true;
+    rollScript.onload = () => { rollsLoaded = true; redrawAllRolls(); };
+    document.head.append(rollScript);
+
+    let activeEra = '';
+    let activeSort = 'chrono';
+
+    function buildEraTabs() {
+        eraTabsEl.replaceChildren();
+        const counts = new Map();
+        for (const r of rowsData) counts.set(r.era, (counts.get(r.era) ?? 0) + 1);
+
+        const makeTab = (era, label, count) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'era-tab';
+            btn.dataset.era = era;
+            btn.setAttribute('aria-pressed', String(activeEra === era));
+            if (era) {
+                const dot = document.createElement('span');
+                dot.className = 'era-dot';
+                dot.style.background = eraColor(era);
+                btn.append(dot);
+            }
+            const lbl = document.createElement('span');
+            lbl.textContent = label;
+            const n = document.createElement('span');
+            n.className = 'era-n';
+            n.textContent = String(count);
+            btn.append(lbl, n);
+            btn.addEventListener('click', () => {
+                activeEra = activeEra === era ? '' : era;
+                syncControls();
+                renderList();
+            });
+            return btn;
+        };
+
+        eraTabsEl.append(makeTab('', 'All', rowsData.length));
+        for (const era of ERA_ORDER) {
+            const n = counts.get(era) ?? 0;
+            if (n > 0) eraTabsEl.append(makeTab(era, era, n));
+        }
+    }
+
+    function syncControls() {
+        for (const b of eraTabsEl.querySelectorAll('.era-tab')) {
+            b.setAttribute('aria-pressed', String(b.dataset.era === activeEra));
+            const dot = b.querySelector('.era-dot');
+            if (dot) dot.style.background = eraColor(b.dataset.era);
+        }
+        for (const b of document.querySelectorAll('.sort-btn')) {
+            b.setAttribute('aria-pressed', String(b.dataset.sort === activeSort));
+        }
+    }
+
+    function renderList() {
+        listEl.replaceChildren();
+
+        const items = rowsData
+            .filter((r) => !activeEra || r.era === activeEra)
+            .slice()
+            .sort((a, b) => {
+                if (activeSort === 'works') return b.works - a.works || a.orderIdx - b.orderIdx;
+                if (activeSort === 'alpha') {
+                    if (a.collection !== b.collection) return a.collection ? 1 : -1;
+                    return a.name.localeCompare(b.name);
+                }
+                return a.orderIdx - b.orderIdx;
+            });
+
+        const countEl = document.getElementById('dir-subbar-count');
+        if (countEl) {
+            const wSum = items.reduce((s, r) => s + r.works, 0);
+            countEl.textContent = activeEra
+                ? `${items.length} ${items.length === 1 ? 'entry' : 'composers'} in ${activeEra} · ${wSum.toLocaleString()} works`
+                : `Showing all ${items.length} entries`;
+        }
+
+        const frag = document.createDocumentFragment();
+        for (const c of items) {
+            const row = document.createElement('div');
+            row.className = 'comp-row';
+
+            const years = document.createElement('span');
+            years.className = 'comp-years';
+            years.textContent = c.years;
+
+            const link = document.createElement('a');
+            link.className = 'comp-link';
+            link.href = 'composer.html?c=' + c.id;
+            const name = document.createElement('span');
+            name.className = 'comp-name';
+            name.textContent = c.name;
+            link.append(name);
+            if (c.topWorks.length) {
+                const picks = document.createElement('span');
+                picks.className = 'comp-picks';
+                picks.textContent = c.topWorks.join(' · ');
+                link.append(picks);
+            }
+
+            const era = document.createElement('span');
+            era.className = 'comp-era';
+            const dot = document.createElement('span');
+            dot.className = 'era-dot';
+            dot.dataset.era = c.era;
+            dot.style.background = eraColor(c.era);
+            era.append(dot, document.createTextNode(c.era));
+
+            const rollBtn = buildRollButton(c);
+
+            const worksCol = document.createElement('span');
+            worksCol.className = 'comp-num works';
+            worksCol.textContent = String(c.works);
+
+            const sheetsCol = document.createElement('span');
+            sheetsCol.className = 'comp-num sheets' + (c.sheets === 0 ? ' empty' : '');
+            sheetsCol.textContent = c.sheets > 0 ? String(c.sheets) : '—';
+
+            const durCol = document.createElement('span');
+            durCol.className = 'comp-num dur';
+            durCol.textContent = c.dur > 0 ? fmtTotalDur(c.dur) : '—';
+
+            row.append(years, link, era, rollBtn, worksCol, sheetsCol, durCol);
+            frag.append(row);
+        }
+        listEl.append(frag);
+        syncPreviewButtons();
+        requestAnimationFrame(redrawAllRolls);
+    }
+
+    for (const btn of document.querySelectorAll('.sort-btn')) {
+        btn.addEventListener('click', () => {
+            activeSort = btn.dataset.sort;
+            syncControls();
+            renderList();
+        });
+    }
+
+    buildEraTabs();
+    renderList();
+
+    new ResizeObserver(redrawAllRolls).observe(listEl);
+    new MutationObserver(() => {
+        syncControls();
+        for (const d of listEl.querySelectorAll('.era-dot[data-era]')) {
+            d.style.background = eraColor(d.dataset.era);
+        }
+        redrawAllRolls();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();
+</script>
+</html>

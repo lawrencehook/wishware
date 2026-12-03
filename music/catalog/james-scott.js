@@ -13,6 +13,20 @@ module.exports = {
             "Classic Ragtime · D-flat major",
             "Frog Legs Rag",
             "1906"
+        ],
+        [
+            "scott-grace-and-beauty",
+            0,
+            "Classic Ragtime · B-flat major",
+            "Grace and Beauty",
+            "1909"
+        ],
+        [
+            "scott-ragtime-oriole",
+            0,
+            "Classic Ragtime · E-flat major",
+            "Ragtime Oriole",
+            "1911"
         ]
     ],
     sections: [
@@ -23,6 +37,36 @@ module.exports = {
                     "scott-frog-legs-rag",
                     "Frog Legs Rag",
                     "D-flat major · 1906"
+                ],
+                [
+                    "scott-grace-and-beauty",
+                    "Grace and Beauty",
+                    "A Classy Rag · 1909"
+                ],
+                [
+                    "scott-sunburst-rag",
+                    "Sunburst Rag",
+                    "1909"
+                ],
+                [
+                    "scott-hilarity-rag",
+                    "Hilarity Rag",
+                    "1910"
+                ],
+                [
+                    "scott-ragtime-oriole",
+                    "Ragtime Oriole",
+                    "1911"
+                ],
+                [
+                    "scott-climax-rag",
+                    "Climax Rag",
+                    "1914"
+                ],
+                [
+                    "scott-kansas-city-rag",
+                    "Kansas City Rag",
+                    "1920"
                 ]
             ]
         }

@@ -7,23 +7,47 @@ module.exports = {
     sources: require('./sources/mahler.json'),
     featured: [
         [
-                "mahler-symphony-5-adagietto",
-                0,
-                "Symphony No. 5 · F major",
-                "IV. Adagietto",
-                "piano transcription"
+            "mahler-symphony-5-adagietto",
+            0,
+            "Symphony No. 5 · F major",
+            "IV. Adagietto",
+            "piano transcription"
+        ],
+        [
+            "mahler-rheinlegendchen",
+            0,
+            "Des Knaben Wunderhorn · A major",
+            "Rheinlegendchen",
+            "melody and piano"
+        ],
+        [
+            "mahler-wenn-dein-mutterlein",
+            0,
+            "Kindertotenlieder · C minor",
+            "Wenn dein Mütterlein",
+            "No. 3 · melody and piano"
         ]
-],
+    ],
     sections: [
         {
-                "title": "Symphonic works arranged for piano",
-                "rows": [
-                        [
-                                "mahler-symphony-5-adagietto",
-                                "Symphony No. 5: IV. Adagietto",
-                                "F major · Sehr langsam"
-                        ]
+            "title": "Symphonic works and Lieder",
+            "rows": [
+                [
+                    "mahler-symphony-5-adagietto",
+                    "Symphony No. 5: IV. Adagietto",
+                    "F major · Sehr langsam"
+                ],
+                [
+                    "mahler-rheinlegendchen",
+                    "Des Knaben Wunderhorn: Rheinlegendchen",
+                    "melody and piano"
+                ],
+                [
+                    "mahler-wenn-dein-mutterlein",
+                    "Kindertotenlieder: III. Wenn dein Mütterlein",
+                    "melody and piano"
                 ]
+            ]
         }
-],
+    ],
 };
