@@ -41,9 +41,9 @@ Page-by-page UI fine-tuning tracker for the Wishware Music app (`music/`). Each 
 
 ### 3. Song / Piece Player
 - **File:** `music/piece.html` (+ `player.js`, `lens.js`)
-- **Representative URLs:** `?c=pinetop-smith&p=smith-pinetops-boogie-woogie&m=0` (solo piano + synced sheet music), `?c=vivaldi&p=vivaldi-spring&m=0` (multi-voice ensemble + instrument swapper), `?c=gershwin&p=gershwin-rhapsody-in-blue&m=0` (piano roll only, no sheet music)
-- **What's on the page:** Breadcrumb/composer header, piece title/subtitle/editorial brief, piano roll canvas + floating zoom pill + hover readout, harmonic key-modulation ribbon, 2-tier transport & controls bar (Play, progress scrub, ±1 BPM stepper, A–B loop, voices & live instrument swapper, Share link, Harmony Lens toggle), expandable 88-key + Circle of Fifths lens, synchronized sheet music viewer, embedded YouTube recording, "Similar texture & mood" shelf, score/recording credits.
-- **Status:** `[~] Preliminary pass done`
+- **Representative URLs:** `?c=chopin&p=chopin-three-nocturnes-op-9&m=1` (2-voice piano + synced sheet + recording), `?c=vivaldi&p=vivaldi-spring&m=0` (5-voice ensemble + instrument swapper), `?c=pinetop-smith&p=smith-pinetops-boogie-woogie&m=0` (synced boogie-woogie)
+- **What's on the page:** Compact 2-column header (title/sub left, brief/Wikipedia right), sticky top command bar (`top: 56px`: Play, seek, measure readout, ±1 BPM stepper, Loop A–B, expandable `Voices (N) ▾` tray with live dot indicators), borderless view tabs (`Roll + Sheet` / `Sheet only` / `Keyboard & Harmony` / `Recording` + `Full score (PDF)` & `Share link`), compact piano roll + modulation ribbon + synced sheet music fitting above the fold, single-row Prev/Next + credits, balanced 4-column "Similar texture & mood" shelf.
+- **Status:** `[x] Done`
 
 ### 4. All Works Directory
 - **File:** `music/works.html`
