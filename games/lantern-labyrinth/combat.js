@@ -105,6 +105,7 @@
     class Run {
         constructor(maze, depth = 1) {
             this.depth = depth;
+            this.pastOpening = !!maze.concept && depth >= 2 && depth <= 5 && !maze.warehouse;
             this.archeryXP = 0;
             this.entryRoute = depth > 0 && maze.rooms ? Maze.route(maze.grid, maze.start, maze.exit) : [];
             this.maze = maze; this.rng = Maze.random(maze.seed + '-combat');
@@ -113,11 +114,13 @@
             this.health = this.maxHealth;
             this.hitGraceUntil = 0;
             this.enemies = []; this.arrows = []; this.events = []; this.serial = 0; this.cooldown = 0; this.spawnClock = this.spawnInterval; this.time = 0;
-            if (depth === 0 || maze.warehouse) { this.cells = []; return; }
+            if (depth === 0 || maze.warehouse) { this.spawnCells = this.cells = []; return; }
             const { queue, distance: distances } = Maze.paths(maze.grid, maze.start);
             this.cells = queue;
-            const choices = this.cells.filter(c => !maze.grid.blocked?.has(c.join(',')) && distances.get(c.join(',')) >= 5
-                && c.join(',') !== maze.exit.join(',') && !this.protectedCell(c));
+            // Room boundaries stay fixed. Keep door and sight checks live.
+            this.spawnCells = queue.filter(p=>!this.protectedCell(p));
+            const choices = this.spawnCells.filter(c => !maze.grid.blocked?.has(c.join(',')) && distances.get(c.join(',')) >= 5
+                && c.join(',') !== maze.exit.join(','));
             // Reserve one ambient slot along the first passage. Prefer a sightline
             // from the stairs, and never put the first encounter inside a door.
             if (depth === 1 && this.entryRoute.length > 6) {
@@ -149,6 +152,11 @@
                 const guarded = this.chests.length === 1;
                 this.chests.push({ id: ++this.serial, x: room.cx * CELL, z: room.cz * CELL, room, state: 'closed', guarded, guards: [], reward: (20 + depth * 12) * (guarded ? 1.5 : 1) });
             }
+        }
+        // Apply only to isolated test runs after placement, preserving the
+        // roster, encounter seeds and spawn budget of the paired campaign.
+        omitGuardian() {
+            this.enemies=this.enemies.filter(e=>e.tier!=='guardian');
         }
         seedLineages(){
             const bag=Patterns.bag(this.depth,this.maze.seed);
@@ -197,6 +205,32 @@
             if (room && room.cx === x && room.cz === z) return true;
             return !room && this.entryRoute.slice(0, 6).some(p => p[0] === x && p[1] === z);
         }
+        // Forward posts on the five drawn layouts. Patrols guard the mouths
+        // of their side passages, close enough to support the next group.
+        // A straight run passes both squads. Side routes can outflank them.
+        forwardPosts() {
+            switch (this.maze.layoutId) {
+                case 'layout-24': return { // Twin Moons
+                    barracks:[[9,31],[11,32]], chapel:[[29,30],[29,32]], gallery:[[34,34],[34,32]],
+                    mine:[[48,32],[50,32]], foundry:[[53,32],[55,32]]
+                };
+                case 'layout-02': return { // The Drowned Harp
+                    mine:[[21,26],[21,24]], foundry:[[29,26],[31,25]],
+                    chapel:[[38,26],[40,24]], barracks:[[48,24],[48,22]]
+                };
+                case 'layout-01': return { // Nautilus Keep
+                    mine:[[19,28],[21,29]], barracks:[[31,43],[33,45]]
+                };
+                case 'layout-03': return { // Antler Wood
+                    foundry:[[28,35],[30,34]],
+                    barracks:[[35,26],[33,27]], chapel:[[32,24],[34,25]]
+                };
+                case 'layout-04': return { // The Unblinking Eye
+                    gallery:[[20,24],[20,22]], cistern:[[32,20],[33,18]]
+                };
+                default: return {};
+            }
+        }
         placeEncounters() {
             // Give each chamber a recognizable first threat. Keep most of the
             // floor's enemies in their rooms until they actually see someone.
@@ -209,11 +243,15 @@
                 mine: ['hunter', this.ambientTier()],
                 cistern: ['wanderer', this.depth >= 10 ? 'cinder' : this.ambientTier()]
             };
+            const watch = this.maze.concept && this.depth <= 3;
+            const posts = this.maze.concept ? this.forwardPosts() : {};
+            const reserved = Object.values(posts).flat();
             for (const room of this.maze.rooms) {
                 const roles = plans[room.kind];
                 if (!roles) continue;
                 const free = room.cells.filter(([x, z]) => (x !== room.cx || z !== room.cz)
                     && !this.maze.grid.blocked.has(x + ',' + z)
+                    && reserved.every(([u,v]) => (x-u)**2+(z-v)**2 >= 2)
                     && this.enemies.every(e => Math.hypot(x * CELL - e.x, z * CELL - e.z) >= 5));
                 let first;
                 for (const role of roles) {
@@ -221,18 +259,35 @@
                     // Opposite sides of a room keep the two silhouettes distinct.
                     const apart = first && free.filter(([x, z]) =>
                         (x - room.cx) * (first.patrol[0] - room.cx) + (z - room.cz) * (first.patrol[1] - room.cz) < 0);
-                    const pool = apart?.length ? apart : free;
-                    const point = pool[Math.floor(this.rng() * pool.length)];
-                    free.splice(free.indexOf(point), 1);
+                    let pool = apart?.length ? apart : free;
+                    // Opposite edges of large chambers used to put guards
+                    // out of earshot. Prefer a loose, mutually visible pair.
+                    if (watch && first && !posts[room.kind]) {
+                        const connected = ([x,z]) => {
+                            const p = { x:x*CELL, z:z*CELL };
+                            const d = Math.hypot(p.x-first.x,p.z-first.z);
+                            return d >= 4 && d <= 3*CELL && this.clearLine(first,p);
+                        };
+                        const support = pool.filter(connected);
+                        const nearby = support.length ? support : free.filter(connected);
+                        if (nearby.length) pool = nearby;
+                    }
+                    // Consume the same placement roll for a fixed post so it
+                    // does not reroll the roaming population or the next room.
+                    const roll = this.rng();
+                    const point = posts[room.kind]?.[first ? 1 : 0] || pool[Math.floor(roll * pool.length)];
+                    if (!posts[room.kind]) free.splice(free.indexOf(point), 1);
                     const enemy = this.spawn(role, point);
                     enemy.posted = true;
                     enemy.heading = enemy.postHeading = Math.atan2(point[0] - room.cx, point[1] - room.cz);
                     if (!first && (room.kind === 'hall' || room.kind === 'cistern')) {
-                        enemy.ward = true;
                         enemy.name = room.kind === 'hall' ? 'Oathkeeper' : 'Spring keeper';
                     }
                     if (!first) first = enemy;
-                    else if (['hall','barracks','mine'].includes(room.kind)) this.pair(first, enemy);
+                    else if (watch || ['hall','barracks','mine'].includes(room.kind)) {
+                        this.pair(first, enemy);
+                        if (watch) first.watch = enemy.watch = true;
+                    }
                 }
             }
         }
@@ -332,11 +387,12 @@
         shoot(origin, direction) {
             if (this.cooldown > 0 || this.health <= 0) return false;
             this.cooldown = BOWS[this.bowStyle].cooldown;
+            const volley = this.serial + 1;
             const count = 1 + this.multishotLevel * 2, factor = [1, 0.65, 0.5][this.multishotLevel];
             for (let i = 0; i < count; i++) {
                 const angle = (i - (count - 1) / 2) * Math.PI / 30, c = Math.cos(angle), s = Math.sin(angle);
                 const arrow = { id: ++this.serial, x: origin.x, y: origin.y, z: origin.z, source: cell(origin),
-                    originX:origin.x, originZ:origin.z,
+                    originX:origin.x, originZ:origin.z, volley,
                     vx: (direction.x * c + direction.z * s) * 32, vy: direction.y * 32,
                     vz: (-direction.x * s + direction.z * c) * 32, life: 2.5,
                     damage: Math.max(1, Math.round(this.damage * factor)), pierce: BOWS[this.bowStyle].pierce, hitIds: new Set() };
@@ -344,8 +400,21 @@
             }
             this.events.push({ type: 'shot' }); return true;
         }
-        hurtEnemy(enemy, damage, headshot = false) {
+        // A direct hit overrides the notice radius, never line of sight.
+        // If the shooter has already ducked behind cover, remember only
+        // where the attack came from until ordinary pursuit memory expires.
+        provoke(enemy, source) {
+            if (this.passive || (this.duel && this.duel !== enemy)) return;
+            enemy.provoked = true;
+            enemy.alert = SEARCH_SECONDS;
+            enemy.lastSeen = source || enemy.lastSeen;
+            enemy.search = null;
+            enemy.path.length = 0;
+            enemy.think = 0;
+        }
+        hurtEnemy(enemy, damage, headshot = false, source) {
             if (enemy.health <= 0) return;
+            if (damage > 0 && damage < enemy.health) this.provoke(enemy, source && cell(source));
             if (!enemy.pattern && enemy.tier === 'guardian' && !enemy.echoClock && !enemy.bellClock) {
                 enemy.resonance = Math.min(2,(enemy.resonance || 0)+1);
             }
@@ -399,19 +468,17 @@
                 }
                 hits.sort((a, b) => a.t - b.t);
                 for (const hit of hits) {
-                    // A struck enemy can investigate where the shot came from.
-                    // It has no information about where the archer went next.
-                    if (!hit.enemy.alert && Math.hypot(hit.enemy.x - arrow.source[0] * CELL, hit.enemy.z - arrow.source[1] * CELL) <= 5 * CELL) {
-                        this.investigate(hit.enemy, arrow.source);
-                    }
                     const blocked = hit.enemy.ward && !hit.headshot;
                     if (blocked) {
+                        this.provoke(hit.enemy, arrow.source);
                         hit.enemy.ward = false;
                         hit.enemy.flash = 0.14;
                         this.events.push({ type:'ward', id:hit.enemy.id });
-                    } else this.hurtEnemy(hit.enemy, arrow.damage * (hit.headshot ? 2 : 1), hit.headshot);
-                    if (this.pastOpening && hit.enemy.health > 0 && !hit.enemy.pattern)
+                    } else this.hurtEnemy(hit.enemy, arrow.damage * (hit.headshot ? 2 : 1), hit.headshot, {x:arrow.originX,z:arrow.originZ});
+                    const guardian = this.maze.concept && hit.enemy.tier==='guardian';
+                    if ((this.pastOpening || guardian) && hit.enemy.health > 0 && !hit.enemy.pattern)
                         this.answerArrow(hit.enemy,arrow,blocked,hit.headshot);
+                    if (this.pastOpening && hit.enemy.watch) this.coverPartner(hit.enemy, arrow);
                     arrow.hitIds.add(hit.enemy.id);
                     if (--arrow.pierce <= 0) { arrow.life = 0; break; }
                 }
@@ -420,15 +487,49 @@
             }
             this.arrows = this.arrows.filter(a => a.life > 0);
         }
+        // A patrol attacks on sight. Lock the mark at release, so cover and
+        // real changes of direction always work. A second guard waits for
+        // the first to finish before committing to the new position.
+        openAttack(enemy,player,distance) {
+            if (enemy.pattern || enemy.caster || enemy.tier==='guardian' ||
+                enemy.stagger>0 || enemy.attack>0 || enemy.tell || enemy.sidestep ||
+                enemy.chargePhase!=='idle' || enemy.counterReady>this.time ||
+                distance<2.6 || distance>18 || this.throwReady>this.time) return;
+            const scout=enemy.tier==='wanderer';
+            if (scout && distance>8) return;
+            if (this.enemies.some(e=>e.health>0 && (e.tell || e.echoClock>0 || e.markClock>0 ||
+                e.bellClock>0 || e.chargePhase==='windup'))) return;
+            const hunter=enemy.tier==='hunter';
+            const duration=hunter?.7:scout?.8:.88;
+            const dx=player.x-enemy.x,dz=player.z-enemy.z;
+            const lane=hunter || scout;
+            enemy.tell={counter:true,chain:!scout,word:'dart',label:hunter?'Hook throw':scout?'Sling stone':'Stone burst',
+                fromX:enemy.x,fromZ:enemy.z,x:player.x+(lane?dx/distance:0),z:player.z+(lane?dz/distance:0),
+                lane,radius:lane?.86:1.9,inner:0,low:false,duration,remaining:duration};
+            enemy.heading=Math.atan2(-dx,-dz);
+            enemy.counterReady=this.time+3;
+            this.throwReady=this.time+.45;
+        }
         // A shot gives away its point of origin, never the player's future
         // position. Leave the first kill, warehouse demos and arena unchanged.
         answerArrow(enemy,arrow,blocked,headshot) {
             const x = arrow.originX, z = arrow.originZ;
             const dx = x-enemy.x, dz = z-enemy.z, d = Math.hypot(dx,dz);
-            if (d < 3 || d > 24 || !this.clearLine(enemy,{x,z})) return;
-            const repeat = this.time < enemy.arrowUntil;
+            if (d < .01 || (enemy.tier!=='guardian' && (d < 3 || d > 24)) || !this.clearLine(enemy,{x,z})) return;
+            if (arrow.volley != null && enemy.lastVolley===arrow.volley) return;
+            enemy.lastVolley=arrow.volley;
+            const repeat = this.time < enemy.arrowUntil &&
+                Math.hypot(x-enemy.archerX,z-enemy.archerZ)<1.5;
+            enemy.archerX=x; enemy.archerZ=z;
             enemy.arrowUntil = this.time + 1.5;
-            if (enemy.tier === 'hunter' && !headshot) {
+            if (enemy.tier === 'guardian' && enemy.echoClock>0 && repeat) {
+                // Only a volley from inside the warning circle sustains a second
+                // peal. Both rings stay on the same patch of ground.
+                if (!enemy.aftershock && Math.hypot(x-enemy.echoX,z-enemy.echoZ)<BELL_RADIUS)
+                    enemy.sustain=true;
+                return;
+            }
+            if (enemy.tier === 'hunter' && !headshot && !enemy.tell && !blocked) {
                 // Break the archer's aim after stagger. The flank is chosen
                 // once and ends before the hunter can attack again.
                 if (!enemy.evadeReady || this.time >= enemy.evadeReady) {
@@ -436,17 +537,18 @@
                     enemy.sidestep = {x:-side*dz/d,z:side*dx/d,remaining:1.5};
                     enemy.evadeReady = this.time + 3;
                 }
-                return;
+                if (enemy.caster || d<5) return;
             }
             if (enemy.echoClock>0 || enemy.bellClock>0 || enemy.tell || enemy.counterReady>this.time ||
                 this.enemies.some(e=>e.echoClock>0 || e.markClock>0 || e.tell || e.chargePhase==='windup')) return;
-            if (enemy.tier === 'guardian' && repeat && !(enemy.echoReady > this.time)) {
+            if (enemy.tier === 'guardian' && (repeat || blocked) && !(enemy.echoReady > this.time)) {
                 enemy.echoX=x; enemy.echoZ=z; enemy.echoClock=ECHO_DELAY; enemy.resonance=0;
-            } else if (d<15 && !headshot && (blocked || (enemy.tier==='sentinel' && repeat))) {
-                // The gold shield returns a blocked arrow. Sentinels need
-                // two body hits. Both wind up along a fixed, sidesteppable lane.
-                const duration=blocked?.7:.92;
-                enemy.tell={counter:true,word:'dart',label:blocked?'Ward rebound':'Bolt return',
+            } else if (d<18 && !headshot && (blocked || enemy.tier==='sentinel' || enemy.tier==='hunter' && !enemy.caster)) {
+                // Hunters throw before breaking sideways. Sentinels wind up
+                // more slowly. Neither can retarget once the lane appears.
+                const hunter=enemy.tier==='hunter';
+                const duration=blocked?.7:hunter?.68:.84;
+                enemy.tell={counter:true,word:'dart',label:blocked?'Ward rebound':hunter?'Hook throw':'Bolt return',
                     fromX:enemy.x,fromZ:enemy.z,x:x+dx/d,z:z+dz/d,lane:true,
                     radius:.86,low:false,duration,remaining:duration};
                 enemy.heading=Math.atan2(-dx,-dz);
@@ -456,12 +558,25 @@
         answerStep(enemy,player,dt) {
             const t=enemy.tell;
             if (t?.counter) {
-                if (enemy.staggerDuration >= 1) { enemy.tell=null; return false; }
+                if (enemy.staggerDuration >= 1 && enemy.stagger>0) { enemy.tell=null; enemy.sidestep=null; return false; }
+                enemy.stagger=Math.max(0,enemy.stagger-dt);
                 t.remaining=Math.max(0,t.remaining-dt);
                 if (!t.remaining) {
-                    if (Patterns.inside(t,player) && this.clearLine(enemy,player))
+                    const clear=this.clearLine(enemy,player);
+                    if (clear && Patterns.inside(t,player))
                         this.hurtPlayer(enemy,Math.round(enemy.damage*.75));
                     enemy.tell=null;
+                    // A hunter catches a first dodge with a second throw.
+                    // Sentinels crack the original patch again to deny reentry.
+                    // Both windups are fixed and can be interrupted independently.
+                    if (t.chain && clear && enemy.alert>0 && !this.enemies.some(e=>e!==enemy &&
+                        (e.tell || e.echoClock>0 || e.markClock>0 || e.bellClock>0 || e.chargePhase==='windup'))) {
+                        const duration=t.lane?.65:1.1;
+                        const x=t.lane?player.x:t.x,z=t.lane?player.z:t.z;
+                        enemy.tell={...t,chain:false,label:t.lane?'Second hook':'Aftershock',
+                            x,z,duration,remaining:duration};
+                        enemy.heading=Math.atan2(enemy.x-x,enemy.z-z);
+                    }
                     enemy.attack=1;
                 }
                 return true;
@@ -550,7 +665,14 @@
                     if (Math.hypot(player.x-enemy.echoX,player.z-enemy.echoZ) <= BELL_RADIUS && this.clearLine(enemy,player)) {
                         this.hurtPlayer(enemy,Math.round(enemy.damage*0.67));
                     }
-                    enemy.echoReady = this.time + 2.6;
+                    if (enemy.sustain && this.clearLine(enemy,player)) {
+                        enemy.sustain=false;
+                        enemy.aftershock=true;
+                        enemy.echoClock=ECHO_DELAY;
+                    } else {
+                        enemy.aftershock=enemy.sustain=false;
+                        enemy.echoReady = this.time + 2.6;
+                    }
                 }
                 return true;
             }
@@ -602,19 +724,85 @@
             enemy.markClock = MARK_DELAY;
             return true;
         }
+        // Patrols take turns covering an approach while their partner closes.
+        // A released volley stays fixed in world space even if the thrower dies.
+        supportFire(enemy,player,distance) {
+            // The narrow fork on Antler Wood needs mobile hunters off the
+            // central lane. They close behind the sentinel's covering fire.
+            if (enemy.tier==='hunter' && !enemy.caster && (this.maze.layoutId==='layout-03' ||
+                (this.maze.layoutId==='layout-01' && distance<12))) return false;
+            if (this.fire || !enemy.posted || (enemy.pattern && (this.depth!==5 || enemy.dash || enemy.beat)) ||
+                enemy.tier==='wanderer' ||
+                enemy.fireReady>this.time || enemy.stagger>0 || enemy.attack>0 || enemy.tell ||
+                enemy.chargePhase!=='idle' || distance<4 || distance>22) return false;
+            const kind=enemy.caster?'Embers':enemy.tier==='sentinel'?'Fissure':'Volley';
+            this.fire={x:player.x,z:player.z,fromX:enemy.x,fromZ:enemy.z,kind,
+                dx:(player.x-enemy.x)/distance,dz:(player.z-enemy.z)/distance,
+                id:enemy.id,radius:enemy.caster?MARK_RADIUS:1.12,length:enemy.caster?0:7,
+                damage:enemy.damage,next:this.time+MARK_DELAY,pulses:enemy.pattern?2:3,initial:true};
+            enemy.heading=Math.atan2(enemy.x-player.x,enemy.z-player.z);
+            enemy.fireReady=this.time+7;
+            enemy.attack=1.25;
+            enemy.markCooldown=3.2;
+            enemy.counterReady=this.time+1.25;
+            return true;
+        }
+        inFire(player) {
+            const f=this.fire;
+            if(!f)return false;
+            const x=player.x-f.x,z=player.z-f.z;
+            if(!f.length)return x*x+z*z<=f.radius*f.radius;
+            return Math.abs(x*f.dz-z*f.dx)<f.radius && Math.abs(x*f.dx+z*f.dz)<f.length;
+        }
+        burn(player) {
+            const f=this.fire;
+            if (this.time<f.next) return;
+            if (this.inFire(player) && this.clearLine(f,player)) this.hurtPlayer(f,f.damage);
+            f.initial=false;
+            f.next=this.time+.85;
+            if (!--f.pulses) this.fire=null;
+        }
         investigate(enemy, goal) {
             enemy.search = { goal, until: this.time + 5 };
             enemy.path = []; enemy.think = 0;
+        }
+        coverPartner(enemy, arrow) {
+            const partner = this.warnPartner(enemy, arrow.source);
+            if (!partner || partner.pattern || partner.caster || partner.stagger > 0 ||
+                partner.chargePhase !== 'idle' || partner.attack > 0 ||
+                (partner.tier !== 'hunter' && partner.tier !== 'sentinel')) return;
+            // Crossfire uses the same telegraph, cooldown and line-of-sight
+            // checks as a direct counter. The first tell gets priority.
+            this.answerArrow(partner, arrow, false, false);
+        }
+        // A witnessed arrow gives away one firing cell to one nearby ally.
+        // A routine call still requires the player's own proximity.
+        warnPartner(enemy, goal, player) {
+            const partner = this.enemies.find(e => e.id === enemy.partner && e.health > 0);
+            if (!partner || (player && partner.alert) ||
+                Math.hypot(partner.x - enemy.x, partner.z - enemy.z) > 3 * CELL ||
+                (player ? Math.hypot(partner.x-player.x,partner.z-player.z) > partner.notice :
+                    Math.hypot(partner.x-goal[0]*CELL,partner.z-goal[1]*CELL) > 5 * CELL) ||
+                !this.clearLine(enemy, partner)) return;
+            if (!partner.alert && !partner.search) this.investigate(partner, goal);
+            return partner;
         }
         sense(enemy, dt, player, distance) {
             if (enemy.search && this.time >= enemy.search.until) {
                 enemy.search = null; enemy.think = 0; enemy.path = [];
             }
+            // A visible shot crossing a post alerts its guards. Confirm
+            // sight of the shooter separately before beginning pursuit.
+            if (this.pastOpening && this.maze.concept && enemy.posted && !enemy.alert &&
+                distance<=22 && this.arrows.length && this.clearLine(enemy,player) &&
+                this.arrows.some(a=>Math.hypot(a.x-enemy.x,a.z-enemy.z)<13 && this.clearLine(enemy,a)))
+                this.provoke(enemy,cell(player));
             const engaged = enemy.alert > 0;
-            const inRange = distance <= enemy.notice + (engaged ? CELL : 0);
+            const inRange = (engaged && enemy.provoked) || distance <= enemy.notice + (engaged ? CELL : 0);
             if (!inRange || !this.clearLine(enemy, player)) {
                 enemy.alert = inRange ? Math.max(0, enemy.alert - dt) : 0;
                 if (engaged && !enemy.alert) {
+                    enemy.provoked = false;
                     enemy.lastSeen = null; enemy.think = 0; enemy.path = [];
                 }
                 if (enemy.tier === 'guardian') enemy.resonance = 0;
@@ -626,20 +814,89 @@
             if (!engaged) {
                 enemy.think = 0; enemy.path = [];
                 // A partner can hear a call nearby, never inherit live sight.
-                if (enemy.partner) {
-                    const partner = this.enemies.find(e => e.id === enemy.partner && e.health > 0);
-                    if (partner && !partner.alert &&
-                        Math.hypot(partner.x - player.x, partner.z - player.z) <= partner.notice &&
-                        Math.hypot(partner.x - enemy.x, partner.z - enemy.z) <= 3 * CELL &&
-                        this.clearLine(enemy, partner)) this.investigate(partner, enemy.lastSeen);
+                if (enemy.partner) this.warnPartner(enemy, enemy.lastSeen, player);
+            }
+            return true;
+        }
+        // An incoming projectile can be seen before its shooter. Commit to
+        // one short cut after a reaction delay, spending normal travel only.
+        evadeFlight(enemy,dt) {
+            if (enemy.tier==='guardian' || enemy.pattern || enemy.caster || enemy.chargePhase!=='idle' || enemy.tell) return false;
+            if (!(enemy.cutUntil > this.time)) {
+                if (enemy.cutReady > this.time) return false;
+                for (const a of this.arrows) {
+                    const x=enemy.x-a.x,z=enemy.z-a.z;
+                    if (x*x+z*z>16*16 || a.hitIds.has(enemy.id)) continue;
+                    const speed=Math.hypot(a.vx,a.vz);
+                    if (!speed) continue;
+                    const dx=a.vx/speed,dz=a.vz/speed,eta=(dx*x+dz*z)/speed;
+                    if (eta<.16 || eta>.55) continue;
+                    const across=dx*z-dz*x, height=a.y+eta*(a.vy-1.5*eta);
+                    if (Math.abs(across)>enemy.radius+.24 || height<0 || height>enemy.height+.15 || !this.clearLine(enemy,a)) continue;
+                    const side=Math.abs(across)>.06?Math.sign(across):-(enemy.flank||enemy.laneSide||1);
+                    enemy.cutX=-dz*side; enemy.cutZ=dx*side;
+                    enemy.cutStart=this.time+.1;
+                    enemy.cutUntil=this.time+eta+.09;
+                    enemy.cutReady=this.time+1.2;
+                    // Follow the visible portion of the flight, never a hidden archer.
+                    enemy.cutSource=cell(a);
+                    break;
                 }
             }
+            if (!(enemy.cutUntil>this.time && this.time>=enemy.cutStart)) return false;
+            if (enemy.cutSource) {
+                if (!enemy.alert && !enemy.search) this.investigate(enemy,enemy.cutSource);
+                enemy.cutSource=null;
+            }
+            const travel=enemy.speed*dt;
+            const x=enemy.x+enemy.cutX*travel,z=enemy.z+enemy.cutZ*travel;
+            if (!this.canStand(x,z,enemy.radius)) {
+                enemy.cutUntil=0;
+                return false;
+            }
+            enemy.x=x; enemy.z=z; enemy.path.length=0; enemy.think=0;
+            return true;
+        }
+        // Break a file into two approaches. Commit to the chosen side for a
+        // short run so the archer can lead the shot. No aim or input reads.
+        approachLane(enemy,dx,dz,distance,travel) {
+            if (distance <= 2.6 || enemy.tier === 'guardian' || enemy.pattern) return false;
+            if (!(enemy.laneUntil > this.time)) {
+                let side = enemy.flank || 0;
+                for (const ally of this.enemies) {
+                    if (ally === enemy || ally.health <= 0) continue;
+                    const x = ally.x - enemy.x, z = ally.z - enemy.z;
+                    const ahead = dx*x + dz*z, across = dx*z - dz*x;
+                    if (ahead > 0 && ahead < Math.min(distance, 5) && Math.abs(across) < 1) {
+                        side = Math.abs(across) > .1 ? -Math.sign(across) : side || 1;
+                        break;
+                    }
+                }
+                if (!side && (enemy.tier === 'hunter' || enemy.search || enemy.health < enemy.maxHealth))
+                    side = -enemy.laneSide || (enemy.id%2 ? 1 : -1);
+                enemy.laneSide = side;
+                enemy.laneUntil = this.time + (side ? .85 + (enemy.id%4)*.12 : .25);
+            }
+            if (!enemy.laneSide) return false;
+            // Open a gap, then drive in hard while a partner draws fire.
+            // A continuous wide spiral used to cost half the closing speed.
+            const crossing = enemy.laneUntil-this.time>.55;
+            const side = enemy.laneSide * Math.min(crossing?.82:.26,(distance-2.6)*.4);
+            const forward = Math.sqrt(1-side*side);
+            const x = enemy.x + travel*(dx*forward - dz*side);
+            const z = enemy.z + travel*(dz*forward + dx*side);
+            if (!this.canStand(x,z,enemy.radius)) {
+                enemy.laneSide = -enemy.laneSide;
+                return false;
+            }
+            enemy.x=x; enemy.z=z; enemy.path.length=0; enemy.think=0;
             return true;
         }
         update(dt, player) {
             if (this.health <= 0 || this.depth === 0) return;
             this.time += dt; this.cooldown = Math.max(0, this.cooldown - dt);
             this.updateArrows(dt);
+            if(this.fire)this.burn(player);
             for (const door of this.maze.doors || []) if (!door.open && this.enemies.some(e => e.health > 0 && e.stagger <= 0 && Math.hypot(e.x - door.x * CELL, e.z - door.z * CELL) < 2.6)) {
                 door.open = true; this.maze.grid.blocked.delete(`${door.x},${door.z}`);
             }
@@ -651,11 +908,13 @@
                     enemy.stagger=Math.max(0,enemy.stagger-dt);
                     enemy.bellClock=enemy.echoClock=enemy.markClock=0;
                     enemy.chargePhase='idle';
-                    enemy.alert=0;
+                    enemy.alert=0; enemy.provoked=false; enemy.lastSeen=null;
                     continue;
                 }
                 const distance = Math.hypot(enemy.x - player.x, enemy.z - player.z);
                 const visible = this.sense(enemy, dt, player, distance);
+                if (visible && this.pastOpening && this.maze.concept && this.supportFire(enemy,player,distance)) continue;
+                if (visible && this.pastOpening && this.maze.concept) this.openAttack(enemy,player,distance);
                 if (!enemy.pattern && enemy.tier === 'guardian' && (visible || enemy.echoClock > 0) && this.echo(enemy, dt, player)) continue;
                 if (this.pastOpening && this.answerStep(enemy,player,dt)) continue;
                 if (enemy.stagger > 0) {
@@ -672,6 +931,19 @@
                     this.hurtPlayer(enemy, enemy.damage);
                     enemy.attack = 1.25;
                 }
+                const tactical = this.maze.concept && this.depth <= 5 && (this.depth !== 1 || this.pastOpening);
+                if (tactical && (this.arrows.length || enemy.cutUntil>this.time) && this.evadeFlight(enemy,dt)) continue;
+                // A partner's warning only gives away the shooter's old cell.
+                if (tactical && !visible && enemy.search && !enemy.pattern && enemy.tier !== 'guardian') {
+                    const [u,v] = enemy.search.goal;
+                    const x = u*CELL, z = v*CELL, dx = x-enemy.x, dz = z-enemy.z;
+                    const range = Math.hypot(dx,dz);
+                    if (range > 3 && this.clearLine(enemy,{x,z}) &&
+                        this.approachLane(enemy,dx/range,dz/range,range,enemy.speed*dt)) {
+                        enemy.heading = Math.atan2(-dx,-dz);
+                        continue;
+                    }
+                }
                 // Travel directly across clear ground before paying for pathfinding.
                 // Partners take opposite arcs, closing in for the last few steps.
                 if (visible) {
@@ -679,7 +951,9 @@
                     const travel = Math.min(distance - enemy.radius - 0.65, enemy.speed * dt);
                     const dx = (player.x - enemy.x) / distance, dz = (player.z - enemy.z) / distance;
                     let nx = enemy.x + dx * travel, nz = enemy.z + dz * travel;
-                    if ((enemy.tier === 'hunter' || enemy.flank) && distance > 3) {
+                    if (tactical) {
+                        if (this.approachLane(enemy,dx,dz,distance,travel)) continue;
+                    } else if ((enemy.tier === 'hunter' || enemy.flank) && distance > 3) {
                         const weave = Math.sin(this.time * 3.9 + enemy.id * 2.4);
                         const drift = travel * Math.min(1, (distance - 3) / 3) * (enemy.flank ? 0.65 * enemy.flank + 0.34 * weave : weave);
                         if (this.canStand(nx - dz * drift, nz + dx * drift, enemy.radius)) {
@@ -736,9 +1010,9 @@
             if (this.spawnClock <= 0) {
                 this.spawnClock = this.spawnInterval;
                 if (this.enemies.filter(e => e.tier !== 'guardian').length < this.enemyLimit) {
-                    const options = this.cells.filter(([x, z]) => {
+                    const options = this.spawnCells.filter(([x, z]) => {
                         const p = { x: x * CELL, z: z * CELL }, d = Math.hypot(p.x - player.x, p.z - player.z);
-                        return d > 10 && d < 26 && !this.protectedCell([x, z]) && !this.maze.grid.blocked?.has(`${x},${z}`) && !this.clearLine(p, player) && !this.enemies.some(e => Math.hypot(e.x - p.x, e.z - p.z) < 4);
+                        return d > 10 && d < 26 && !this.maze.grid.blocked?.has(`${x},${z}`) && !this.clearLine(p, player) && !this.enemies.some(e => Math.hypot(e.x - p.x, e.z - p.z) < 4);
                     });
                     if (options.length) {
                         const tier = this.ambientTier();

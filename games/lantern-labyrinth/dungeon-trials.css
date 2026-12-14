@@ -47,3 +47,5 @@ footer{padding:5px 1px}
 #inspect{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:9px;padding:10px 12px;font-size:12px}
 @media(max-width:1110px){#trials{grid-template-columns:repeat(10,1fr)}.legend small{margin-left:0}}
 @media(max-width:640px){#trials{grid-template-columns:repeat(5,1fr)}.tools,.key,nav{margin-left:0}.row{gap:7px}header .row{padding:8px 0}#inspect{gap:6px}}
+
+.delta{display:block;color:var(--muted);font-size:11px;line-height:1.35}

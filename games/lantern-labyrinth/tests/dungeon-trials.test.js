@@ -61,3 +61,18 @@ test('the trials board starts floor one only, resumes on the next pair and retai
         assert.equal(doc.querySelectorAll('#trials a').length,200);
     }finally{w.close()}
 });
+
+test('boss-free board replays the same mode and omits incomparable checkpoint deltas',()=>{
+    const {window:w}=new JSDOM(read('dungeon-trials.html'),{url:'http://localhost/dungeon-trials.html?boss=off',runScripts:'outside-only'});
+    try{
+        w.Worker=class{
+            postMessage(data){
+                assert.ok(data.noBoss);
+                this.onmessage({data:runPair(data.depth,data.start,true)});
+            }
+        };
+        for(const s of w.document.scripts)w.eval(read(s.getAttribute('src')));
+        assert.match(w.document.querySelector('#trials a').href,/boss=off#playtest/);
+        assert.doesNotMatch(w.document.querySelector('thead').textContent,/Δ/);
+    }finally{w.close()}
+});

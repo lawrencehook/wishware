@@ -4,10 +4,11 @@ const {openGame}=require('./harness');
 const {runPair}=require('../dungeon-trials-worker');
 const Floor=require('../campaign-floor');
 const Maze=require('../maze');
-for(const mode of ['spam','ranger'])test('Live dungeon matches worker for '+mode,t=>{
-    const game=openGame({town:true,query:'?opening=1&pilot='+mode+'&trial=0#playtest'});
+for(const [mode,noBoss] of [['spam',false],['ranger',false],['spam',true],['ranger',true]])test('Live dungeon matches worker for '+mode+(noBoss?' without guardian':''),t=>{
+    const game=openGame({town:true,query:'?opening=1&pilot='+mode+'&trial=0'+(noBoss?'&boss=off':'')+'#playtest'});
     t.after(()=>game.dom.window.close());
-    const expected=runPair(1,0)[mode],doc=game.window.document;
+    const expected=runPair(1,0,noBoss)[mode],doc=game.window.document;
+    assert.equal(game.api.state.combat.enemies.some(e=>e.tier==='guardian'),!noBoss);
     doc.getElementById('pilotRate').value='8';
     let now=game.window.performance.now();
     for(let i=0;i<500&&game.api.state.phase==='playing';i++)game.tick(now+=50);

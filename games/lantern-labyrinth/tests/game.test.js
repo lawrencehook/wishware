@@ -400,6 +400,23 @@ test('paused frames render at a reduced rate and a failing save is not retried e
     } finally { game.dom.window.close(); }
 });
 
+test('right click sweeps in melee range without firing an arrow', t => {
+    const game=openGame(), {window,api}=game;
+    t.after(()=>game.dom.window.close());
+    api.start();
+    const world=window.document.getElementById('world');
+    const run=api.state.combat;
+    const foe=run.spawn('hunter',run.maze.start);
+    api.setHeading(0);
+    foe.x=api.position.x;
+    foe.z=api.position.z-1;
+    world.dispatchEvent(new window.PointerEvent('pointerdown',{pointerId:1,pointerType:'mouse',button:2,bubbles:true}));
+    assert.ok(foe.health<foe.maxHealth);
+    assert.ok(run.sweepWait>0);
+    assert.equal(run.arrows.length,0);
+    assert.deepEqual(game.errors,[]);
+});
+
 test('blocked pointer lock allows drag aiming and firing across resume', async () => {
     const game = openGame();
     const { window, api } = game;
@@ -419,10 +436,14 @@ test('blocked pointer lock allows drag aiming and firing across resume', async (
     pointer('pointerup', 2, 80);
     assert.ok(before.angleTo(api.state.camera.quaternion) > 0.1);
     assert.equal(api.state.combat.arrows.length, 0);
+    assert.ok(!api.state.combat.sweepWait, 'dragging should only aim');
     pointer('pointerdown', 0, 80);
     pointer('pointerup', 0, 80);
     for (let i = 0; i < 5; i++) api.animateBow(0.05);
     assert.equal(api.state.combat.arrows.length, 1);
+    pointer('pointerdown', 2, 80);
+    pointer('pointerup', 2, 80);
+    assert.ok(api.state.combat.sweepWait>0);
     game.dom.window.close();
 });
 

@@ -62,7 +62,7 @@ The scripted opening in `design/playthrough.js` walks the route, fights, returns
 
 Offer a free choice of three disciplines at the start. A six-point cap across nine skills gives returning players a reason to experiment. Refunds in town cost nothing. Preserve existing XP as Mastery and test whether players can find the next rank without instruction.
 
-The opening Wanderer teaches aim. The Oathkeeper in Pillar Hall tests whether the player can switch tactics against a gold ward. In the Chapel, watch for a decision to interrupt the caster or leave the violet circle. Ask which enemy the player chose to deal with first and why. Compare the first use of each ability in the Playtest tab against what players remember doing.
+The opening Wanderer teaches aim. Patrols at the junctions use crossfire and split approaches. A hunter aims its second throw at the new position while a sentinel threatens a return to the original spot. In the Chapel, watch for a decision to interrupt the caster or leave the violet circle. Ask which enemy the player chose to deal with first and why. Compare the first use of each ability in the Playtest tab against what players remember doing.
 
 The five districts change the opening encounter. Across the first five floors, the landing leads toward Pillar Hall, the Old Cistern, Iron Foundry, Deep Vein and Bell Chapel in that order. The next five change that sequence. The journal gives context to each room even when it is revisited from a different direction.
 
@@ -86,7 +86,11 @@ Start with five fresh-save players. Let them play without instructions. Record g
 
 Villagers work until the player comes within 3.1 world units outside. They return to work beyond 3.4 units to avoid rapid reversals. Talk with F inside 2.1 units, or 1.8 near shop entrances.
 
-Sight requires a clear line. Wanderers notice at 6.5 units, sentinels at 8, hunters at 9.6, moths at 10.4 and guardians at 11.2. An engaged enemy has one more tile (3.2 units) of pursuit range. Breaking sight leaves a last known position for 2.5 seconds. A distant hit may send a creature to investigate the firing point. Test stealth by moving away under cover and watching where it searches.
+[Dungeon Trials](../dungeon-trials.html) runs 100 paired seeds on each opening floor. The [boss-free comparison](../dungeon-trials.html?boss=off) removes only the guardian after encounter placement. Both pilots still travel to the same exit. Use `node design/trial-report.js --check --no-boss` for the corresponding regression check. Removing `--no-boss` restores the guardian. Neither pilot carries purchases or levels from earlier floors.
+
+Patrols can spot a projectile crossing their sightline. They need a separate clear view of the player before engaging. A posted squad can commit one volley, fissure or ember field at a time. The marked area is fixed at release, survives the attacker's death and warns for 1.15 seconds before its first impact. Move sideways and wait for the final pulse before returning. All arrows that land still deal damage.
+
+Sight requires a clear line. Wanderers notice at 6.5 units, sentinels at 8, hunters at 9.6, moths at 10.4 and guardians at 11.2. Enemies that spot the player normally pursue for one extra tile (3.2 units). A direct hit, including a shot blocked by a ward, provokes the target at any distance. The target keeps pursuing while it can see the player. Breaking sight leaves a last known position for 2.5 seconds, then normal detection resumes. Test stealth by moving away under cover and watching where it searches.
 
 ## Contact sheet workflow
 

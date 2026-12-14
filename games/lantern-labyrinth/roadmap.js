@@ -9,7 +9,7 @@ window.labRoadmap=[
     [0,'active','Combat rules','Arena and dungeon share sweep range, pulse effects and volley timing. The Ranger is still an arena proxy.','Compare movement, collisions and attack timing in the warehouse.','./?warehouse'],
     [0,'active','Player movement','Jump timing and movement drills are playable in the warehouse.','Try late jumps and landing inputs, then tune recovery.','./?warehouse'],
     [0,'next','Dungeon loadouts','The lab can simulate specialist kits. Campaign heroes still use dungeon equipment.','Connect one reviewed kit to inventory, combat and save data.','ranger-studio.html'],
-    [0,'active','Dungeon AI','100 paired runs per floor compare bow spam with an evasive Ranger. Both still clear floor 1 reliably.','Review first damage and counterplay on the same seed.','dungeon-trials.html'],
+    [0,'active','Dungeon AI','Patrols guard junctions, split their approaches and coordinate attacks. Compare 100 paired runs per floor with or without the guardian.','Check whether the ground warnings leave enough room to dodge on floors 1–5.','dungeon-trials.html'],
     [0,'review','Playtest shortcuts','Start a floor or duel with a chosen build and stats.','Try the same foe with two builds.','jumps.html'],
     [0,'next','First 30 minutes','The opening plan has time targets. Actual first-time player pacing remains unmeasured.','Play from the village through a return trip. Record first choice, first setback and first upgrade.','./'],
     [1,'active','Monster identity','Ten primary families have arena tactics. Reed Choir has the deepest animation and sound work.','Review frog motion and sound before extending the pass to the other nine.','dashboard.html?status=review'],

@@ -44,7 +44,7 @@
         hero.actionWait = Rules.recovery;
         for (const e of hero.enemies) {
             if (!reaches(hero,kind,origin,yaw,e)) continue;
-            hero.hurtEnemy(e, power);
+            hero.hurtEnemy(e, power, false, origin);
             if (magic && Rules.canStagger(e.tier)) {
                 e.staggerDuration = e.stagger = art.stagger;
                 Rules.delayAttack(e,art);

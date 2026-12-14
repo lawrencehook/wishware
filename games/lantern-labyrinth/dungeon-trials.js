@@ -1,13 +1,21 @@
 (() => {
     'use strict';
     const $=id=>document.getElementById(id);
+    const noBoss=new URLSearchParams(location.search).get('boss')==='off';
+    if(noBoss){
+        $('variant').href='dungeon-trials.html';
+        $('variant').textContent='With guardian ↗';
+        document.querySelector('h2').textContent='Can arrows alone reach the exit without a guardian?';
+        $('comparison').textContent='Same placements and starting stats. Only the exit guardian is removed.';
+        for(const th of document.querySelectorAll('th'))th.textContent=th.textContent.split(' · Δ')[0];
+    }
     const groups=Array.from({length:5},()=>[]);
     let active=1,worker=null,all=false,selection=0;
     const modes=['spam','ranger'];
     const title={spam:'Arrow spam',ranger:'Active Ranger'};
     const outcome=r=>r.clear?'clear':r.timeout?'timeout':'dead';
     const symbols={clear:'✓',dead:'×',timeout:'◷'};
-    const href=(r,mode)=>'./?opening='+r.depth+'&pilot='+mode+'&trial='+r.i+'#playtest';
+    const href=(r,mode)=>'./?opening='+r.depth+'&pilot='+mode+'&trial='+r.i+(noBoss?'&boss=off':'')+'#playtest';
     const fixed=n=>n.toFixed(1);
     function story(r,mode){
         const s=r[mode];
@@ -32,6 +40,15 @@
         cells[6].innerHTML=pair(m=>data.filter(r=>r[m].clear&&r[m].untouched).length);
         for(const [j,key] of ['beforeKill','damage','kills','shots','seconds'].entries())
             cells[7+j].innerHTML=pair(m=>fixed(total(m,key)/n)+(key==='seconds'?'s':''));
+        if(n===100&&!noBoss){
+            const results=modes.map(m=>DungeonCheckpoint.compare(data,m));
+            for(const [column,key] of [[2,'clear'],[6,'flawless'],[8,'damage']]){
+                cells[column].insertAdjacentHTML('beforeend','<small class="delta">Δ '+results.map(r=>{
+                    const v=r[key+'Change'];
+                    return (v>0?'+':'')+(key==='damage'?fixed(v):v);
+                }).join(' / ')+'</small>');
+            }
+        }
     }
     function inspect(r){
         selection=r.i;
@@ -81,7 +98,7 @@
                     all=false;status('100 pairs · 200 attempts');
                 }
             };
-            task.postMessage({depth,start:data.length});
+            task.postMessage({depth,start:data.length,...(noBoss?{noBoss:true}:{})});
             status('Running paired trials…');
         }catch{failed()}
     }
