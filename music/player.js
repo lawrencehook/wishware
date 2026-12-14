@@ -48,6 +48,80 @@ function scoreBeat(seconds) {
     return segment.beat + (seconds - segment.seconds) / segment.secondsPerBeat;
 }
 
+// Optional real-recording beat synchronization (piece.syncedAudio = {url, performer, license, sourceUrl, points: [[beat, sec], ...]}).
+const syncedAudio = piece.syncedAudio?.url && piece.syncedAudio.points?.length >= 2 ? piece.syncedAudio : null;
+let audioMode = syncedAudio ? 'recording' : 'synth';
+let syncAudio = null, syncAudioPromise = null;
+const origLiveBpmHidden = liveBpmEl ? liveBpmEl.hidden : true;
+
+function syncSecAt(beat) {
+    const pts = syncedAudio.points;
+    if (beat <= pts[0][0]) return pts[0][1];
+    const last = pts.length - 1;
+    if (beat >= pts[last][0]) return pts[last][1];
+    let lo = 0, hi = last;
+    while (lo + 1 < hi) {
+        const mid = (lo + hi) >> 1;
+        if (pts[mid][0] <= beat) lo = mid; else hi = mid;
+    }
+    const [b0, s0] = pts[lo], [b1, s1] = pts[hi];
+    const frac = b1 > b0 ? (beat - b0) / (b1 - b0) : 0;
+    return s0 + frac * (s1 - s0);
+}
+function syncBeatAt(sec) {
+    const pts = syncedAudio.points;
+    if (sec <= pts[0][1]) return pts[0][0];
+    const last = pts.length - 1;
+    if (sec >= pts[last][1]) return totalBeats;
+    let lo = 0, hi = last;
+    while (lo + 1 < hi) {
+        const mid = (lo + hi) >> 1;
+        if (pts[mid][1] <= sec) lo = mid; else hi = mid;
+    }
+    const [b0, s0] = pts[lo], [b1, s1] = pts[hi];
+    const frac = s1 > s0 ? (sec - s0) / (s1 - s0) : 0;
+    return Math.min(totalBeats, b0 + frac * (b1 - b0));
+}
+function syncLocalBpmAt(beat) {
+    const b0 = Math.max(0, beat - 2), b1 = Math.min(totalBeats, beat + 2);
+    const dt = syncSecAt(b1) - syncSecAt(b0);
+    return dt > 0.05 ? (60 * (b1 - b0)) / dt : (piece.bpm || 60);
+}
+function prepareSyncedAudio() {
+    if (!syncedAudio) return Promise.reject(new Error('No synced recording'));
+    if (syncAudio && syncAudio.readyState >= 1) return Promise.resolve();
+    if (syncAudioPromise) return syncAudioPromise;
+    syncAudioPromise = new Promise((resolve, reject) => {
+        const el = syncAudio || new Audio();
+        el.preload = 'auto';
+        el.preservesPitch = true;
+        el.webkitPreservesPitch = true;
+        el.mozPreservesPitch = true;
+        const onReady = () => { cleanup(); resolve(); };
+        const onErr = () => { cleanup(); reject(new Error('Synced recording could not be loaded')); };
+        const cleanup = () => {
+            el.removeEventListener('loadedmetadata', onReady);
+            el.removeEventListener('canplay', onReady);
+            el.removeEventListener('error', onErr);
+        };
+        el.addEventListener('loadedmetadata', onReady);
+        el.addEventListener('canplay', onReady);
+        el.addEventListener('error', onErr);
+        if (!syncAudio) {
+            el.addEventListener('ended', () => {
+                if (running && audioMode === 'recording') {
+                    offset = totalBeats;
+                    stop();
+                }
+            });
+            el.src = syncedAudio.url;
+            syncAudio = el;
+        }
+        el.load();
+    }).finally(() => { syncAudioPromise = null; });
+    return syncAudioPromise;
+}
+
 const SUSTAINED = new Set(['violin', 'viola', 'cello', 'soloViolin', 'contrabass', 'flute', 'organ']);
 const BOWED = new Set(['violin', 'viola', 'cello', 'soloViolin', 'contrabass']);
 // Ensemble string FLACs have a 350-450ms -24dB fade-in before reaching steady tone at loopStart.
@@ -411,6 +485,9 @@ function sound(pitch, when, duration, age, instrument, level, fadeIn, fadeOut, v
 function position() {
     if (scrubbing && scrubMoved) return scrubBeat;
     if (!running) return offset;
+    if (audioMode === 'recording' && syncAudio) {
+        return Math.max(0, Math.min(totalBeats, syncBeatAt(syncAudio.currentTime)));
+    }
     return Math.min(totalBeats, scoreBeat(startSeconds + Math.max(0, audio.currentTime - start) * playbackSpeed));
 }
 
@@ -866,15 +943,34 @@ function stop() {
     running = false;
     clearInterval(clock);
     if (raf !== null) { cancelAnimationFrame(raf); raf = null; }
+    if (syncAudio && !syncAudio.paused) syncAudio.pause();
     playing.forEach(release);
     play.textContent = offset >= totalBeats ? 'Replay' : 'Play';
     render();
 }
 
 function schedule() {
+    playbackSpeed = Number(speed.value) || 1;
+    if (audioMode === 'recording' && syncAudio) {
+        syncAudio.playbackRate = Math.max(0.25, Math.min(2.5, playbackSpeed));
+        const targetSec = syncSecAt(offset);
+        if (Math.abs(syncAudio.currentTime - targetSec) > 0.08) {
+            try { syncAudio.currentTime = targetSec; } catch {}
+        }
+        running = true;
+        play.textContent = 'Pause';
+        const p = syncAudio.play();
+        if (p && typeof p.catch === 'function') {
+            p.catch(err => {
+                console.error(err);
+                if (running && audioMode === 'recording') stop();
+            });
+        }
+        animate();
+        return;
+    }
     start = audio.currentTime + .025;
     startSeconds = scoreSeconds(offset);
-    playbackSpeed = Number(speed.value);
     nextNote = voices.map(notes => {
         const index = notes.findIndex(n => n.t + n.length > offset);
         return index < 0 ? notes.length : index;
@@ -897,19 +993,107 @@ function change(fn) {
     }
 }
 
+const audioModeWrap = document.querySelector('#audio-mode');
+const audioModeBtns = audioModeWrap ? [...audioModeWrap.querySelectorAll('button[data-mode]')] : [];
+const voiceTrayHint = document.querySelector('.voice-tray-hint');
+const origVoiceTrayHint = voiceTrayHint ? voiceTrayHint.textContent : '';
+
+function updateAudioModeUI() {
+    if (!audioModeWrap) return;
+    audioModeWrap.hidden = !syncedAudio;
+    if (!syncedAudio) return;
+    audioModeBtns.forEach(btn => {
+        const isRec = btn.dataset.mode === 'recording';
+        btn.setAttribute('aria-pressed', String(btn.dataset.mode === audioMode));
+        if (isRec) btn.title = `Synced real recording · ${syncedAudio.performer} (${syncedAudio.license})`;
+        else btn.title = 'Interactive browser synthesizer (supports voice muting & instrument swapping)';
+    });
+    if (voiceTrayHint) {
+        voiceTrayHint.textContent = audioMode === 'recording'
+            ? 'Voice muting & instrument swapping switch to Synth mode'
+            : origVoiceTrayHint;
+    }
+    if (liveBpmEl) {
+        liveBpmEl.hidden = audioMode === 'recording' ? false : origLiveBpmHidden;
+        lastLiveBpm = null;
+    }
+}
+
+async function setAudioMode(nextMode, statusNote = '') {
+    if (!syncedAudio || (nextMode !== 'recording' && nextMode !== 'synth') || nextMode === audioMode) return;
+    const wasRunning = running;
+    const curBeat = position();
+    if (wasRunning) stop();
+    audioMode = nextMode;
+    offset = curBeat;
+    updateAudioModeUI();
+    const statusEl = document.querySelector('#status');
+    if (statusEl && statusNote) statusEl.textContent = statusNote;
+    else if (statusEl && !wasRunning) statusEl.textContent = '';
+    if (!wasRunning) { render(); return; }
+    const id = ++playRequest;
+    play.disabled = true;
+    play.textContent = 'Loading…';
+    try {
+        if (audioMode === 'recording') await prepareSyncedAudio();
+        else await prepareInstrument();
+        if (id !== playRequest) return;
+        if (statusEl && !statusNote) statusEl.textContent = '';
+    } catch (err) {
+        console.error(err);
+        if (id === playRequest && audioMode === 'recording') {
+            audioMode = 'synth';
+            updateAudioModeUI();
+            if (statusEl) statusEl.textContent = 'Recording unavailable in this browser — switched to Synth.';
+            try { await prepareInstrument(); } catch { play.disabled = false; play.textContent = 'Retry'; return; }
+        } else {
+            play.disabled = false;
+            play.textContent = 'Retry';
+            return;
+        }
+    } finally {
+        play.disabled = false;
+    }
+    if (id !== playRequest) return;
+    piece.onPlay?.();
+    schedule();
+}
+
+audioModeBtns.forEach(btn => {
+    btn.addEventListener('click', () => setAudioMode(btn.dataset.mode));
+});
+updateAudioModeUI();
+
 play.onclick = async () => {
     if (running) { stop(); return; }
     const id = ++playRequest;
     play.disabled = true;
     play.textContent = 'Loading…';
+    const statusEl = document.querySelector('#status');
     try {
-        await prepareInstrument();
+        if (audioMode === 'recording') {
+            try {
+                await prepareSyncedAudio();
+            } catch (recErr) {
+                console.warn('Synced recording fallback to synth:', recErr);
+                audioMode = 'synth';
+                updateAudioModeUI();
+                if (statusEl) statusEl.textContent = 'Recording format unavailable here — switched to Synth.';
+                await prepareInstrument();
+            }
+        } else {
+            await prepareInstrument();
+        }
         if (id !== playRequest) return;
-        document.querySelector('#status').textContent = '';
+        if (statusEl && audioMode === 'recording') {
+            statusEl.textContent = `Playing synced recording · ${syncedAudio.performer}`;
+        } else if (statusEl && !statusEl.textContent.includes('switched to Synth')) {
+            statusEl.textContent = '';
+        }
     } catch (error) {
         if (id === playRequest) {
             play.textContent = 'Retry';
-            document.querySelector('#status').textContent = 'Instrument samples could not be loaded. Please try again.';
+            if (statusEl) statusEl.textContent = 'Audio could not be loaded. Please try again.';
         }
         console.error(error);
         return;
@@ -945,6 +1129,10 @@ async function applyGroupInstrument(groupIdx, newInst) {
         if (groups[i] === groupIdx) instruments[i] = newInst;
     }
     updateSwapUI();
+    if (audioMode === 'recording') {
+        await setAudioMode('synth', 'Switched to Synth to swap instruments.');
+        return;
+    }
     if (audio) {
         const statusEl = document.querySelector('#status');
         try {
@@ -980,11 +1168,16 @@ names.forEach((name, v) => {
     b.append(dot, name);
     b.setAttribute('aria-pressed', 'true');
     b.title = 'Mute or unmute ' + name.toLowerCase();
-    b.onclick = () => change(() => {
+    b.onclick = () => {
         enabled[v] = !enabled[v];
         b.setAttribute('aria-pressed', enabled[v]);
         pill.classList.toggle('is-muted', !enabled[v]);
-    });
+        if (audioMode === 'recording') {
+            setAudioMode('synth', 'Switched to Synth to mute/solo voices.');
+        } else {
+            change();
+        }
+    };
     const sel = document.createElement('select');
     sel.className = 'voice-inst';
     sel.setAttribute('aria-label', name + ' instrument');
@@ -1236,7 +1429,7 @@ function render(){
  }
  if(running&&t>=totalBeats){stop();return;}
  if(document.activeElement!==seek||running||scrubbing)seek.value=t;showMeasure(t);
- if(liveBpmEl&&!liveBpmEl.hidden){const seg=tempoMap.findLast(e=>e.beat<=t)??tempoMap[0];const curSpeed=running?playbackSpeed:(Number(speed.value)||1);const live=Math.max(1,Math.round((60/seg.secondsPerBeat)*curSpeed));if(live!==lastLiveBpm){lastLiveBpm=live;liveBpmEl.textContent=live+' BPM';}}
+ if(liveBpmEl&&!liveBpmEl.hidden){const curSpeed=running?playbackSpeed:(Number(speed.value)||1);const live=audioMode==='recording'&&syncedAudio?Math.max(1,Math.round(syncLocalBpmAt(t)*curSpeed)):Math.max(1,Math.round((60/(tempoMap.findLast(e=>e.beat<=t)??tempoMap[0]).secondsPerBeat)*curSpeed));if(live!==lastLiveBpm){lastLiveBpm=live;liveBpmEl.textContent=live+' BPM';}}
  renderHarmonyRibbon(t);
  lens?.draw(t,enabled);
  const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(3,Math.max(2,devicePixelRatio||1));if(!w||!h)return;if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
