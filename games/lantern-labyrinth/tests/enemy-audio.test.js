@@ -53,3 +53,17 @@ test('crowds have bounded sound overlap and completed samples disconnect', () =>
     assert.ok(sources[0].disconnected);
     audio.silence(); assert.equal(audio.voices.size, 0);
 });
+
+test('simultaneous footsteps prioritize the nearest and removed enemies immediately fall silent', () => {
+    const audio = new EnemyAudio(context()), listener = { x: 0, z: 0 };
+    const enemies = [8, 4, 6].map(x => ({ id: x, tier: 'wanderer', health: 10, x, z: 0 }));
+    const run = { enemies, clearLine: () => true };
+    audio.update(0, run, listener, 0);
+    for (const enemy of enemies) enemy.z += 1;
+    audio.update(0.1, run, listener, 0);
+    assert.equal([...audio.voices][0].enemy.id, 4);
+    enemies.splice(1, 1);
+    audio.update(0.01, run, listener, 0);
+    assert.equal(audio.steps.has(4), false);
+    assert.equal(audio.voices.size, 0);
+});

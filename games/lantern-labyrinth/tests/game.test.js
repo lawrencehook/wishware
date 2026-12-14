@@ -1,51 +1,7 @@
-// Real Three.js scene geometry and raycasting; only GPU and browser audio are stubbed.
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const fs = require('node:fs');
-const path = require('node:path');
-const { JSDOM, VirtualConsole } = require('jsdom');
-const THREE = require('../../../libs/three-0.128.0/three.min.js');
-const root = path.resolve(__dirname, '..');
+const { openGame, press, THREE } = require('./harness.js');
 
-function openGame({ webgl = true, town = false, saved = null, skip = null } = {}) {
-    const errors = [], vc = new VirtualConsole();
-    vc.on('jsdomError', e => errors.push(e));
-    if (webgl) vc.on('error', (...args) => errors.push(args));
-    const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/<script[\s\S]*?<\/script>/g, '');
-    const dom = new JSDOM(html, { url: 'http://localhost/games/lantern-labyrinth/', runScripts: 'outside-only', pretendToBeVisual: true, virtualConsole: vc });
-    const window = dom.window;
-    window.HTMLCanvasElement.prototype.getContext = () => ({ fillRect() {}, beginPath() {}, arc() {}, fill() {}, save() {}, restore() {}, rect() {}, clip() {}, moveTo() {}, lineTo() {}, closePath() {}, stroke() {}, translate() {}, rotate() {}, fillText() {} });
-    if (saved) window.localStorage.setItem('dungeon-progress-v1', JSON.stringify(saved));
-    let frame = null, renders = 0;
-    window.requestAnimationFrame = cb => { frame = cb; return 1; };
-    window.cancelAnimationFrame = () => { frame = null; };
-    window.HTMLElement.prototype.setPointerCapture = () => {};
-    window.matchMedia = query => ({ matches: query.includes('prefers-reduced-motion') });
-    let locked = null;
-    Object.defineProperty(window.document, 'pointerLockElement', { get: () => locked });
-    window.document.getElementById('world').requestPointerLock = () => { locked = window.document.getElementById('world'); window.document.dispatchEvent(new window.Event('pointerlockchange')); return Promise.resolve(); };
-    window.document.exitPointerLock = () => { locked = null; window.document.dispatchEvent(new window.Event('pointerlockchange')); };
-    window.THREE = { ...THREE, WebGLRenderer: class {
-        constructor() { if (!webgl) throw new Error('WebGL disabled'); }
-        setPixelRatio() {} setSize() {} render(scene, camera) { renders++; scene.updateMatrixWorld(); camera.updateMatrixWorld(); }
-    } };
-    for (const file of ['maze.js', 'town.js', 'combat.js', 'enemy-audio.js', 'progress.js']) if (file !== skip) window.eval(fs.readFileSync(path.join(root, file), 'utf8'));
-    const original = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
-    assert.equal(original.split('let depth = 0,').length, 2, 'depth hook anchor must appear exactly once in game.js');
-    assert.ok(original.endsWith('\n})();\n') && original.split('\n})();').length === 2, 'test hook anchor must close game.js');
-    const source = original.replace('let depth = 0,', `let depth = ${town ? 0 : 1},`);
-    // Test-only access; production exposes no debug, route, or teleport controls.
-    window.eval(source.replace('\n})();', `
-    window.gameTest = { start, move, pause, newMaze, travel, fastTravel, spray, jump, shoot, animateBow, openShop, die, syncCombat, clearInput, createMaze, updateCamera, position,
-        setHeading(angle) { yaw = angle; avatar.rotation.y = angle; updateCamera(0); },
-        get state() { return { groundHeight, townWorld, depth, phase, maze, keys, camera, walls, marks, avatar, world, wallTextures, jumpHeight, verticalSpeed, combat, bow, weaponRig, leftArm, rightArm, bowString }; } };
-})();`));
-    window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
-    return { dom, window, api: window.gameTest, errors, tick: now => frame?.(now), get renders() { return renders; } };
-}
-function press(game, code, type = 'keydown') {
-    game.window.document.getElementById('world').dispatchEvent(new game.window.KeyboardEvent(type, { code, key: code, bubbles: true, cancelable: true }));
-}
 function walkRoute(game, route) {
     for (const target of route.slice(1)) {
         const dx = target[0] * 3.2 - game.api.position.x, dz = target[1] * 3.2 - game.api.position.z;
@@ -90,9 +46,12 @@ test('play, pause, resume, complete the maze by walking, and generate a fresh ma
         window.document.getElementById('play').click(); assert.equal(api.state.phase, 'playing');
         const maze = api.state.maze;
         walkRoute(game, window.MazeWorld.route(maze.grid, maze.start, maze.exit));
+        press(game,'KeyF'); assert.equal(api.state.depth,1,'a live guardian seals the stairs');
+        const guardian=api.state.combat.enemies.find(e=>e.tier==='guardian');
+        api.state.combat.hurtEnemy(guardian,guardian.health);
         press(game, 'KeyF'); assert.equal(api.state.depth, 2);
          assert.equal(api.state.phase, 'playing');
-        assert.equal(api.state.maze.size, 31); assert.equal(api.state.marks.size, 0);
+        assert.equal(api.state.maze.layout, "The Drowned Harp"); assert.equal(api.state.maze.size, api.state.maze.grid.length); assert.equal(api.state.marks.size, 0);
         assert.deepEqual(game.errors, []);
     } finally { game.dom.window.close(); }
 });
@@ -138,7 +97,9 @@ test('camera stays clear of opaque walls at tight corners, across all headings',
             assert.ok(window.MazeWorld.canStand(maze.grid, cam.x, cam.z, 3.2, 0.24));
         }
         for (const wall of api.state.walls) { assert.equal(wall.material.transparent, false); assert.equal(wall.material.opacity, 1); }
-        assert.equal(new Set(api.state.walls.filter(w => w.material.map).map(w => w.material.map)).size, 3);
+        const masonry = new Set(api.state.walls.filter(w => w.userData.arcs && w.material.map).map(w => w.material.map));
+        assert.equal(masonry.size, 3);
+        for (const door of api.state.walls.filter(w => !w.userData.arcs && w.material.map)) assert.ok(!masonry.has(door.material.map));
     } finally { game.dom.window.close(); }
 });
 
@@ -149,9 +110,14 @@ test('spray paints the facing wall, stays on that face, and cannot paint through
         window.document.getElementById('spray').click();
         assert.equal(api.state.marks.size, 1); assert.equal(window.document.activeElement.id, 'world');
         const decal = [...api.state.marks.values()][0], n = new THREE.Vector3(0, 0, 1).applyQuaternion(decal.quaternion);
-        assert.ok(n.dot(new THREE.Vector3(-dx, 0, -dz)) > 0.99);
-        assert.ok(Math.abs(decal.position.x - (x * 3.2 + dx * (1.6 - 0.012))) < 0.001);
-        assert.ok(Math.abs(decal.position.z - (z * 3.2 + dz * (1.6 - 0.012))) < 0.001);
+        const ray = new THREE.Raycaster(new THREE.Vector3(x*3.2,1.4,z*3.2),new THREE.Vector3(dx,0,dz));
+        const hit = ray.intersectObjects(api.state.walls,false)[0];
+        assert.ok(hit.object.userData.arcs);
+        assert.ok(n.dot(hit.face.normal) > 0.999);
+        assert.ok(decal.position.distanceTo(hit.point.addScaledVector(n,0.012)) < 0.001);
+        const uv = decal.geometry.attributes.uv;
+        assert.equal(uv.getX(0),0);
+        assert.equal(uv.getX(uv.count-1),1);
         assert.equal(decal.material.depthTest, true);
         assert.ok(decal.material.map.image.data.some((v, i) => i % 4 === 3 && v > 100));
         assert.ok(decal.material.map.image.data.some((v, i) => i % 4 === 3 && v === 0));
@@ -374,7 +340,7 @@ test('closing the map ignores mouse recapture displacement but resumes normal ai
 test('checkpoints unlock every five floors and survive defeat and fresh sessions', () => {
     const game = openGame({ town: true, saved: { version: 1, bowLevel: 12, vitalityLevel: 4, highestDepth: 11, coins: 200 } }), { api } = game;
     try {
-        api.start(); assert.equal(api.state.combat.damage, 169); assert.equal(api.state.combat.maxHealth, 180);
+        api.start(); assert.equal(api.state.combat.damage, 172); assert.equal(api.state.combat.maxHealth, 190);
         api.openShop('waygate'); assert.equal(api.fastTravel(15), false); assert.equal(api.fastTravel(7), false);
         assert.equal(api.fastTravel(10), true); assert.equal(api.state.depth, 10);
         api.state.combat.health = 0; api.die(); api.start(); assert.equal(api.state.depth, 0);
@@ -432,4 +398,383 @@ test('paused frames render at a reduced rate and a failing save is not retried e
         assert.match(window.document.getElementById('saveStatus').textContent, /unavailable/);
         api.state.combat.coins += 5; game.tick(now += 16); assert.equal(writes, 2, 'a new change is attempted immediately');
     } finally { game.dom.window.close(); }
+});
+
+test('blocked pointer lock allows drag aiming and firing across resume', async () => {
+    const game = openGame();
+    const { window, api } = game;
+    const world = window.document.getElementById('world');
+    world.requestPointerLock = () => Promise.reject(new Error('blocked'));
+    api.start();
+    await Promise.resolve();
+    window.document.dispatchEvent(new window.Event('pointerlockerror'));
+    assert.equal(api.state.phase, 'playing');
+    api.pause();
+    api.start();
+    const pointer = (type, button, clientX) => world.dispatchEvent(new window.PointerEvent(type,
+        { pointerType: 'mouse', pointerId: 1, clientX, button, bubbles: true }));
+    const before = api.state.camera.quaternion.clone();
+    pointer('pointerdown', 2, 10);
+    pointer('pointermove', 2, 80);
+    pointer('pointerup', 2, 80);
+    assert.ok(before.angleTo(api.state.camera.quaternion) > 0.1);
+    assert.equal(api.state.combat.arrows.length, 0);
+    pointer('pointerdown', 0, 80);
+    pointer('pointerup', 0, 80);
+    for (let i = 0; i < 5; i++) api.animateBow(0.05);
+    assert.equal(api.state.combat.arrows.length, 1);
+    game.dom.window.close();
+});
+
+test('Mastery advances the opening goal, survives travel and defeat, and resets on confirmation', () => {
+    const game = openGame({ town: true }), { api, window } = game;
+    const label = id => window.document.getElementById(id).textContent;
+    try {
+        api.start(); api.openShop('waygate'); api.fastTravel(1);
+        const run = api.state.combat;
+        assert.match(label('step'), /wanderer/i);
+        let now = window.performance.now();
+        for (let i = 0; i < 3; i++) {
+            const enemy = run.spawn('wanderer', run.maze.start);
+            run.hurtEnemy(enemy, 100);
+            game.tick(now += 40);
+            if (i === 0) assert.match(label('step'), /level 2/);
+        }
+        assert.equal(label('level'), 'Mastery 2');
+        assert.match(label('xpGain'), /\+3 base damage/);
+        assert.match(label('goal'), /floor 2/);
+        api.travel(); assert.equal(api.state.depth, 0);
+        assert.equal(api.state.combat.archeryXP, 105);
+        api.openShop('waygate'); api.fastTravel(1);
+        api.die(); api.start();
+        assert.equal(api.state.combat.archeryXP, 105);
+        const saved = JSON.parse(window.localStorage.getItem('dungeon-progress-v1'));
+        const fresh = openGame({ town: true, saved });
+        try { assert.equal(fresh.api.state.combat.damage, 28); }
+        finally { fresh.dom.window.close(); }
+        api.pause(); window.confirm = () => true;
+        window.document.getElementById('resetProgress').click();
+        assert.equal(api.state.combat.archeryXP, 0);
+    } finally { game.dom.window.close(); }
+});
+
+function speakTo(game, name, x, z) {
+    const { api, window } = game;
+    const doc = window.document;
+    Object.assign(api.position, { x, z });
+    game.tick(window.performance.now() + 30);
+    assert.match(doc.getElementById('travel').textContent, new RegExp('Talk to ' + name));
+    press(game, 'KeyF');
+    assert.equal(api.state.phase, 'dialogue');
+    assert.equal(doc.getElementById('speaker').textContent, name);
+    assert.equal(doc.pointerLockElement, null);
+    assert.equal(doc.activeElement, doc.getElementById('talkAction'));
+}
+
+function descendAtExit(game) {
+    const { api } = game;
+    const { depth, maze, combat } = api.state;
+    combat.chests.slice(0,2).forEach(c=>c.state='open');
+    api.position.x = maze.exit[0] * 3.2;
+    api.position.z = maze.exit[1] * 3.2;
+    press(game, 'KeyF');
+    assert.equal(api.state.depth, depth + 1);
+}
+
+test('Kit offers the project map and Escape returns control from both map and conversation', () => {
+    const game = openGame({ town: true }), { api, window } = game;
+    const doc = window.document;
+    try {
+        api.start();
+        speakTo(game, 'Kit', 22.4, 27.2);
+        assert.match(doc.getElementById('advice').textContent, /floor 2/i);
+        doc.getElementById('talkAction').click();
+        assert.equal(api.state.phase, 'map');
+        assert.ok(doc.getElementById('dialogue').classList.contains('hidden'));
+        assert.match(doc.querySelector('#projects .current').textContent, /Floor 2\b/);
+        press(game, 'Escape');
+        assert.equal(api.state.phase, 'playing');
+        assert.equal(doc.pointerLockElement, doc.getElementById('world'));
+        speakTo(game, 'Kit', 22.4, 27.2);
+        press(game, 'Escape');
+        assert.equal(api.state.phase, 'playing');
+        assert.equal(doc.pointerLockElement, doc.getElementById('world'));
+        assert.equal(window.localStorage.getItem('bellwick-test-v1'), null);
+        assert.deepEqual(game.errors, []);
+    } finally { game.dom.window.close(); }
+});
+
+test('Bram and Tansy open functional Workshop and Inn services through dialogue', () => {
+    const game = openGame({ town: true }), { api, window } = game;
+    const doc = window.document;
+    try {
+        api.start();
+        api.state.combat.coins = api.state.combat.cost('bow');
+        speakTo(game, 'Bram', 18.4, 15.8);
+        doc.getElementById('talkAction').click();
+        assert.equal(api.state.phase, 'shop');
+        assert.equal(doc.getElementById('shopTitle').textContent, 'Workshop');
+        doc.getElementById('buyBow').click();
+        assert.equal(api.state.combat.bowLevel, 1);
+        press(game, 'Escape');
+        api.state.combat.health = 41;
+        speakTo(game, 'Tansy', 21, 31.6);
+        doc.getElementById('talkAction').click();
+        assert.equal(api.state.phase, 'shop');
+        assert.equal(doc.getElementById('shopTitle').textContent, 'Inn');
+        doc.getElementById('buyHeal').click();
+        assert.equal(api.state.combat.health, api.state.combat.maxHealth);
+        assert.equal(api.state.combat.coins, 0);
+        press(game, 'Escape');
+        assert.equal(api.state.phase, 'playing');
+        assert.deepEqual(game.errors, []);
+    } finally { game.dom.window.close(); }
+});
+
+test('the square is lit once on floor 2, retaining injury, project progress and the new goal', () => {
+    const game = openGame({ town: true }), { api, window } = game;
+    const doc = window.document;
+    try {
+        api.start(); api.openShop('waygate'); api.fastTravel(1);
+        api.state.combat.health = 72;
+        descendAtExit(game);
+        assert.equal(api.state.combat.maxHealth, 110);
+        assert.equal(api.state.combat.health, 82);
+        assert.match(doc.getElementById('revelation').textContent, /\+10 max health/);
+        assert.match(doc.getElementById('goal').textContent, /Rowan.*floor 5/i);
+        press(game, 'KeyM');
+        assert.match(doc.querySelector('#projects .done').textContent, /Floor 2\b/);
+        assert.match(doc.querySelector('#projects .current').textContent, /Floor 5\b/);
+        press(game, 'Escape'); press(game, 'KeyF');
+        assert.equal(api.state.depth, 0);
+        api.openShop('waygate'); api.fastTravel(1); descendAtExit(game);
+        assert.equal(api.state.combat.health, 82, 'revisiting cannot grant the benefit twice');
+        assert.doesNotMatch(doc.getElementById('revelation').textContent, /\+10 max health/);
+        const saved = JSON.parse(window.localStorage.getItem('dungeon-progress-v1'));
+        assert.equal(saved.highestDepth, 2);
+        const fresh = openGame({ town: true, saved });
+        try {
+            fresh.api.start();
+            assert.equal(fresh.api.state.combat.maxHealth, 110);
+            assert.match(fresh.window.document.getElementById('goal').textContent, /Rowan.*floor 5/i);
+            assert.deepEqual(fresh.errors, []);
+        } finally { fresh.dom.window.close(); }
+        assert.deepEqual(game.errors, []);
+    } finally { game.dom.window.close(); }
+});
+
+test('Rowan joins the village after the floor 5 rescue and points to the market', () => {
+    const game = openGame({ town: true }), { api, window } = game;
+    const doc = window.document;
+    try {
+        api.start();
+        assert.doesNotMatch(doc.getElementById('nameplates').textContent, /Rowan/);
+        api.openShop('waygate'); api.fastTravel(1);
+        for (let floor = 2; floor <= 5; floor++) descendAtExit(game);
+        press(game, 'KeyF');
+        assert.equal(api.state.depth, 0);
+        speakTo(game, 'Rowan', 24.6, 9.6);
+        assert.match(doc.getElementById('advice').textContent, /floor 10/i);
+        doc.getElementById('talkAction').click();
+        assert.equal(doc.querySelectorAll('#projects .done').length, 2);
+        assert.match(doc.querySelector('#projects .current').textContent, /market/i);
+        assert.deepEqual(game.errors, []);
+    } finally { game.dom.window.close(); }
+});
+
+test('#playtest starts a temporary hero and records first moments without touching the regular save', () => {
+    const saved = { version: 1, highestDepth: 10, coins: 125, archeryXP: 700, bowLevel: 4 };
+    const game = openGame({ town: true, playtest: true, saved }), { api, window } = game;
+    const results = () => JSON.parse(window.localStorage.getItem('bellwick-test-v1'));
+    try {
+        assert.equal(window.location.hash, '#playtest');
+        api.start();
+        assert.equal(api.state.combat.highestDepth, 1);
+        assert.equal(api.state.combat.coins, 0);
+        assert.equal(api.state.combat.archeryXP, 0);
+        assert.equal(api.state.combat.bowLevel, 0);
+        speakTo(game, 'Kit', 22.4, 27.2);
+        press(game, 'Escape');
+        api.openShop('waygate'); api.fastTravel(1);
+        const firstGate = results().gate;
+        let now = window.performance.now();
+        const run = api.state.combat;
+        for (let i = 0; i < 4; i++) {
+            const enemy = run.spawn('wanderer', run.maze.start);
+            run.hurtEnemy(enemy, enemy.health);
+            game.tick(now += 1000);
+        }
+        descendAtExit(game); press(game, 'KeyF');
+        api.openShop('bowyer'); window.document.getElementById('buyBow').click();
+        assert.equal(api.state.combat.bowLevel, 1);
+        press(game, 'Escape');
+        api.openShop('waygate'); api.fastTravel(1);
+        assert.equal(results().gate, firstGate);
+        for (const event of ['start', 'talk', 'gate', 'kill', 'level', 'floor2', 'upgrade']) {
+            assert.ok(Number.isFinite(results()[event]), event);
+        }
+        assert.ok(results().level > results().kill);
+        assert.equal(window.localStorage.getItem('dungeon-progress-v1'), JSON.stringify(saved));
+        assert.deepEqual(game.errors, []);
+    } finally { game.dom.window.close(); }
+});
+
+test('Kit works at spawn, notices the player before talk range and restores the view after conversation', () => {
+    const game = openGame({ town: true }), { api, window } = game;
+    try {
+        api.start();
+        const kit = api.state.world.getObjectByName('guide');
+        let now = window.performance.now();
+        game.tick(now += 40);
+        assert.ok(kit.getObjectByName('Route map'));
+        const working = kit.rotation.y;
+        press(game, 'KeyF');
+        assert.equal(api.state.phase, 'playing');
+        Object.assign(api.position, { x: 23.85, z: 30 });
+        game.tick(now += 40);
+        assert.ok(Math.abs(kit.rotation.y) < 0.001);
+        press(game, 'KeyF');
+        assert.equal(api.state.phase, 'playing');
+        Object.assign(api.position, { x: 22.4, z: 27.2 });
+        game.tick(now += 40);
+        const heading = api.state.camera.quaternion.clone();
+        press(game, 'KeyF');
+        assert.equal(window.document.getElementById('speaker').textContent, 'Kit');
+        assert.ok(heading.angleTo(api.state.camera.quaternion) > 0.1);
+        press(game, 'Escape');
+        assert.ok(heading.angleTo(api.state.camera.quaternion) < 1e-6);
+        Object.assign(api.position, { x: 22.4, z: 32 });
+        game.tick(now += 40);
+        assert.ok(Math.abs(kit.rotation.y - working) < 0.001);
+    } finally { game.dom.window.close(); }
+});
+
+test('a completed refuge restores four projects and all four residents on reload', () => {
+    const game = openGame({ town: true, saved: { version: 1, highestDepth: 15 } });
+    try {
+        game.api.start();
+        assert.equal(game.api.state.combat.health, 130);
+        const doc = game.window.document;
+        assert.equal(doc.querySelectorAll('#nameplates span').length, 4);
+        press(game, 'KeyM');
+        assert.equal(doc.querySelectorAll('#projects .done').length, 4);
+        assert.equal(doc.querySelector('#projects .current'), null);
+        assert.deepEqual(game.errors, []);
+    } finally { game.dom.window.close(); }
+});
+
+test('a keyboard tap between frames fires and Shift gives precise control of both axes', () => {
+    const game = openGame(), { api } = game;
+    try {
+        api.start(); api.setHeading(0, 0);
+        press(game, 'ShiftLeft'); press(game, 'KeyE'); press(game, 'KeyI');
+        api.move(0.05); api.updateCamera(0);
+        const rotation = api.state.camera.rotation;
+        assert.ok(Math.abs(rotation.x - 0.0123) < 1e-6);
+        assert.ok(Math.abs(rotation.y + 0.027) < 1e-6);
+        press(game, 'KeyJ'); press(game, 'KeyJ', 'keyup');
+        api.animateBow(0.19);
+        assert.equal(api.state.combat.arrows.length, 1);
+    } finally { game.dom.window.close(); }
+});
+
+test('incoming hit marker tracks relative heading and expires in active time', () => {
+    const game = openGame(), { api, window } = game;
+    try {
+        api.start(); api.setHeading(0);
+        const marker = window.document.getElementById('damageDirection');
+        api.state.combat.hurtPlayer({ x: api.position.x + 2, z: api.position.z }, 7);
+        let now = window.performance.now();
+        game.tick(now += 40);
+        assert.equal(marker.hidden, false);
+        assert.ok(marker.style.transform.includes(Math.PI / 2 + 'rad'));
+        api.setHeading(-Math.PI / 2);
+        game.tick(now += 40);
+        assert.ok(marker.style.transform.includes('rotate(0rad)'));
+        for (let i = 0; i < 24; i++) game.tick(now += 40);
+        assert.equal(marker.hidden, true);
+    } finally { game.dom.window.close(); }
+});
+
+test('Kit pays once after reloading a completed request, even if the player never spoke to Kit before', () => {
+    const game = openGame({ town:true }), { api, window } = game;
+    try {
+        api.start(); api.openShop('waygate'); api.fastTravel(1);
+        const run = api.state.combat;
+        let now = window.performance.now();
+        for (let i = 0; i < 2; i++) {
+            run.hurtEnemy(run.spawn('wanderer', run.maze.start), 100);
+            game.tick(now += 40);
+        }
+        assert.match(window.document.getElementById('step').textContent, /Trail home/);
+        const saved = JSON.parse(window.localStorage.getItem('dungeon-progress-v1'));
+        const fresh = openGame({ town:true, saved });
+        try {
+            fresh.api.start();
+            speakTo(fresh, 'Kit', 22.4, 27.2);
+            assert.equal(fresh.api.state.combat.coins, 16);
+            press(fresh, 'Escape'); press(fresh, 'KeyF');
+            assert.equal(fresh.api.state.combat.coins, 16);
+            assert.equal(JSON.parse(fresh.window.localStorage.getItem('dungeon-progress-v1')).coins, 16);
+        } finally { fresh.dom.window.close(); }
+    } finally { game.dom.window.close(); }
+});
+
+test('late Waygate menus stay bounded and allow direct travel to an old checkpoint', () => {
+    const game = openGame({town:true, saved:{version:1, highestDepth:20000}});
+    try {
+        game.api.start(); game.api.openShop('waygate');
+        const choices = game.window.document.getElementById('checkpointChoices');
+        assert.equal(choices.querySelectorAll('button').length, 7);
+        const field = choices.querySelector('input');
+        field.value = '18';
+        assert.equal(field.checkValidity(),false);
+        field.value = '35';
+        choices.querySelector('form').dispatchEvent(new game.window.Event('submit',{cancelable:true}));
+        assert.equal(game.api.state.depth,35);
+        assert.ok(game.api.state.world.getObjectByName('Miners’ enamel inlays'));
+    } finally { game.dom.window.close(); }
+});
+
+test('the southern path reaches Clover and gives an immediate interaction response', () => {
+    const game = openGame({town:true});
+    try {
+        game.api.start();
+        Object.assign(game.api.position,{x:24,z:48});
+        press(game,'KeyF');
+        assert.match(game.window.document.getElementById('travel').textContent,/two hops/);
+    } finally { game.dom.window.close(); }
+});
+
+test('jump buffers a late press once and forgets an early press',t=>{
+    const game=openGame(),{api}=game;
+    t.after(()=>game.window.close());
+    api.start();
+    const ticks=n=>{for(let i=0;i<n;i++)api.move(.02)};
+    assert.ok(api.jump());
+    ticks(28);
+    assert.equal(api.jump(),false);
+    ticks(5);
+    assert.ok(api.state.verticalSpeed>0);
+    assert.equal(api.jump(),false);
+    ticks(18);
+    assert.equal(api.jump(),false);
+    ticks(15);
+    assert.equal(api.state.jumpHeight,0);
+    assert.equal(api.state.verticalSpeed,0);
+});
+
+test('walking off a warehouse platform gives one brief jump opportunity',t=>{
+    const game=openGame({warehouse:true,motion:true}),{api}=game;
+    t.after(()=>game.window.close());
+    game.window.document.querySelector('.shelf button').click();
+    api.position.x=9.6;api.position.z=52.9;api.setHeading(0);
+    api.jump();api.move(.2);
+    press(game,'KeyW');api.move(.15);press(game,'KeyW','keyup');
+    for(let i=0;i<20;i++)api.move(.02);
+    api.position.z=52.46;
+    press(game,'KeyS');api.move(.02);api.move(.04);
+    assert.ok(api.state.jumpHeight>0);
+    assert.ok(api.jump());
+    assert.equal(api.jump(),false);
 });

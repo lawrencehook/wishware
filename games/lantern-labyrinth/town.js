@@ -2,9 +2,14 @@
 (function (root) {
     'use strict';
     function build(map) {
-        const boxes = [], ramps = [], floors = [], bounds = [];
+        const boxes = [], ramps = [], floors = [], bounds = [], furnishings = [];
+        // A building occupies a tile on the map, but only its actual walls,
+        // stairs and furniture are solid in the world. Bake this distinction
+        // once instead of searching building footprints on every motion step.
+        const exterior = map.grid.map(row => row.slice());
         const box = (x, y, z, w, h, d, kind = 'wall', building) => boxes.push({ x, y, z, w, h, d, kind, building });
         for (const b of map.buildings) {
+            for (const [column, row] of b.cells) exterior[row][column] = 0;
             const x = b.x * 3.2, z = b.z * 3.2, w = b.width * 3.2, d = b.length * 3.2;
             const x1 = x - w / 2, x2 = x + w / 2, z1 = z - d / 2, z2 = z + d / 2;
             const stories = Math.max(1, Math.floor((b.height - 0.3) / 2.8));
@@ -55,10 +60,36 @@
             box(x, b.height - 0.1, z, w - 0.2, 0.2, d - 0.2, 'ceiling', b.id);
             // A narrow sideboard gives the room a purpose without blocking stairs.
             box(x < 22.4 ? x2 - 0.65 : x1 + 0.65, 0.45, z + 2, 0.7, 0.9, 1.2, 'furniture', b.id);
+            // The renderer uses these same furniture footprints. Where the
+            // rear wall has stairs, move furniture to the south wall.
+            const dir = x < 22.4 ? 1 : -1;
+            function place(kind, offset, width, height, depth, rear = false) {
+                const px = rear ? x - dir*(w/2 - 0.13 - depth/2) : x + offset;
+                const pz = rear ? z + offset : z2 - 0.13 - depth/2;
+                furnishings.push({ kind, building: b.id, x: px, y: height/2, z: pz, h: height,
+                    w: rear ? depth : width, d: rear ? width : depth, yaw: rear ? dir*Math.PI/2 : Math.PI });
+            }
+            if (stories === 1) {
+                place('bench', 0, 2.64, 1.19, 1.05, true);
+                for (const side of [-1, 1]) {
+                    place('shelves', side*2.09, 1.44, 2.72, 0.58, true);
+                    place('tub', side*1.97, 0.9, 1.09, 0.9);
+                }
+                if (b.id === 'workshop') {
+                    for (const side of [-1,1]) place('tub', side*3.49, 0.99, 1.22, 0.99, true);
+                }
+            } else {
+                place('shelves', dir*1.75, 1.74, 2.35, 0.51);
+                if (b.id === 'inn') {
+                    place('bench', -2.64, 2.85, 1.17, 1.06);
+                    place('tub', 3.8, 0.92, 1.11, 0.92);
+                }
+            }
         }
-        box(5.8 * 3.2, 0.42, 6.4 * 3.2, 2.35, 0.84, 2.35, 'fountain');
+        box(5.8 * 3.2, 0.44, 6.4 * 3.2, 2.38, 0.88, 2.38, 'fountain');
+        for (const x of [1.96,7.64]) box(x,1.8,24.36,0.24,3.6,0.24,'porch','inn');
         for (const b of boxes) if (b.kind === 'floor') floors.push(b);
-        return { boxes, ramps, floors, bounds };
+        return { boxes, ramps, floors, bounds, furnishings, exterior };
     }
     function rampHeight(r, z) { const t = Math.max(0, Math.min(1, (z - r.z1) / (r.z2 - r.z1))); return r.base + (r.reverse ? 1 - t : t) * (r.top - r.base); }
     function support(town, x, z, feet) {
@@ -73,12 +104,20 @@
     function canStand(map, town, x, z, feet, radius = 0.32, height = 1.75) {
         const cx = Math.round(x / 3.2), cz = Math.round(z / 3.2);
         for (let iz = cz - 1; iz <= cz + 1; iz++) for (let ix = cx - 1; ix <= cx + 1; ix++) {
-            if (map.grid[iz]?.[ix] === 0 || map.buildings.some(b => b.cells.some(c => c[0] === ix && c[1] === iz))) continue;
+            if (town.exterior[iz]?.[ix] === 0) continue;
             const dx = Math.max(0, Math.abs(x - ix * 3.2) - 1.6), dz = Math.max(0, Math.abs(z - iz * 3.2) - 1.6);
             if (dx * dx + dz * dz < radius * radius) return false;
         }
+        for (const b of town.furnishings) {
+            if (feet >= b.h) continue;
+            if (Math.abs(x - b.x) < b.w/2 + radius && Math.abs(z - b.z) < b.d/2 + radius) return false;
+        }
         for (const b of town.boxes) {
             if (b.kind === 'step' || feet >= b.y + b.h / 2 - (b.kind === 'floor' ? 0.32 : 0.015) || feet + height <= b.y - b.h / 2) continue;
+            if (b.kind === 'fountain') {
+                if ((x - b.x) ** 2 + (z - b.z) ** 2 < (b.w / 2 + radius) ** 2) return false;
+                continue;
+            }
             const dx = Math.max(0, Math.abs(x - b.x) - b.w / 2), dz = Math.max(0, Math.abs(z - b.z) - b.d / 2);
             if (dx * dx + dz * dz < radius * radius) return false;
         }

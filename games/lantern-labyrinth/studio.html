@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monster Studio · The Hollow Bell</title>
+<link rel="stylesheet" href="arena.css"><link rel="stylesheet" href="studio.css">
+<script defer src="../../libs/three-0.128.0/three.min.js"></script>
+<script defer src="maze.js"></script><script defer src="patterns.js"></script><script defer src="enemy-model.js"></script>
+<script defer src="design/sculpts-a.js"></script><script defer src="design/sculpts-b.js"></script><script defer src="design/sculpts-c.js"></script><script defer src="design/sculpts-live.js"></script><script defer src="frog-skin.js"></script><script defer src="design/studio.js"></script>
+<script defer src="field-models.js"></script><script defer src="combat-rules.js"></script><script defer src="arena-sim.js"></script><script defer src="arena-stage.js"></script>
+<script defer src="frog-recordings.js"></script><script defer src="frog-audio.js"></script><script defer src="studio-pond.js"></script><script defer src="monster-studio.js"></script></head>
+<body><header><h1>Monster Studio</h1><select id="family" aria-label="Monster family"></select><nav><a href="overview.html" target="_top">← Overview</a><a href="dashboard.html">Dashboard</a>
+<a href="primaries.html">Primaries ↗</a><a href="arena.html">Arena ↗</a><button id="sound" aria-pressed="false">Sound off</button></nav></header>
+<div id="bench">
+<main><div id="viewport"><canvas id="portrait" aria-label="Rotatable monster study"></canvas><canvas id="battle" hidden aria-label="Ability demonstration"></canvas>
+<div id="badge"></div><div id="views"><button id="detail">Close-up</button><button id="spin" aria-pressed="false">Rotate</button><button id="reset">Reset view</button></div>
+<div id="tip">Drag to turn · Scroll to zoom</div></div>
+<div id="evolutions" aria-label="Choose a life stage"></div></main>
+<aside><div id="title"></div><div id="tabs"><button data-tab="motion">Motion</button><button data-tab="combat">Combat</button><button data-tab="study">Field notes</button></div>
+<section id="motion">
+<div class="row spread"><h3 id="abilityHeading">Abilities</h3><button id="tour" aria-pressed="false">▶ Play all</button></div><div id="abilities" role="group" aria-labelledby="abilityHeading"></div>
+<div id="gaits" role="group" aria-label="Directional movement"></div>
+<div class="row"><button id="pause">Pause</button><button id="step">+1 frame</button><select id="speed" aria-label="Animation speed"><option value=".25">¼×</option><option value=".5">½×</option><option selected value="1">1×</option><option value="2">2×</option></select><label><input type="checkbox" id="loop" checked> Loop</label></div>
+<input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Scrub animation"><div class="row spread"><small id="clip"></small><small id="time"></small></div>
+<div id="actions" role="group" aria-label="Expressions and actions"></div>
+<div id="acoustics"><h3>Sound palette</h3><a href="calls.html" target="_blank" rel="noopener">Listen to all nine calls ↗</a><div id="sounds"></div><p id="soundInfo"></p><p>Freesound & NPS · <a href="assets/fen.md" target="_blank">Credits ↗</a></p></div>
+</section>
+<section id="combat" hidden></section><section id="study" hidden></section>
+</aside></div></body></html>

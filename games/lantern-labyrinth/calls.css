@@ -1,0 +1,32 @@
+body{display:block;height:auto;color:#f7efd9;background:radial-gradient(ellipse at 15% 0,#214349,transparent 62vh),#0a131e}
+header{padding:10px 4vw}
+main{max-width:1320px;padding:0 4vw 60px;margin:auto;overflow:visible}
+.intro,.transport,.heading,.line{display:flex;gap:12px;align-items:center}
+.intro{margin:18px 0}.portrait{--size:100px;background-position:73.33333% 9.09091%;filter:drop-shadow(0 6px 8px #05111b)}
+small{color:var(--mint);letter-spacing:.14em}
+h2{font-size:clamp(28px,3.3vw,44px);color:#fff2d7;margin:4px 0}
+p{margin:5px 0;color:#bacdd1;line-height:1.5}
+.transport{position:sticky;top:0;z-index:3;flex-wrap:wrap;padding:10px 12px;background:#101e2bf7;border:1px solid #38505d;border-radius:9px;box-shadow:0 5px 20px #030d1680}
+#now{font-size:13px;color:var(--mint)}.keys{margin-left:auto;font-size:12px;color:#9ab2bb}
+#loop[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
+button:disabled{opacity:.55}
+.heading{margin:18px 0 9px}
+h3{margin:0;font-size:21px}
+.heading button{background:none;color:var(--tint);padding:4px 9px;border-color:#415461}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.clip{min-width:0;text-align:left;background:linear-gradient(130deg,#1b3040,#111f30);border:1px solid #324859;padding:11px 13px;border-radius:10px;display:flex;flex-direction:column;gap:6px}
+.clip:hover,.clip.playing{border-color:var(--tint);background:#1e3644}
+.clip.playing{box-shadow:inset 0 0 0 1px var(--tint)}
+.line{align-self:stretch;gap:8px}
+.code{font:700 12px system-ui;color:var(--tint);letter-spacing:.06em}
+.line strong{font:18px Georgia;color:#fff1d6}
+.line time{font:12px system-ui;color:#abc0cb;margin-left:auto}
+.wave{display:flex;width:100%;gap:2px;align-items:center;height:34px}
+.wave i{background:var(--tint);border-radius:4px;opacity:.61;flex:1}
+.wave i.past{background:#fff;opacity:1}
+.caption{color:#b4c8d2;font:12px system-ui}
+#credits{padding:24px 0;border-top:1px solid #283f4c;margin-top:32px;font-size:13px}
+#sources{margin:18px 0;display:grid;gap:5px}
+#credits a{padding:0;color:#8ee7ce}
+@media(max-width:930px){.grid{grid-template-columns:1fr 1fr}.keys{display:none}.portrait{--size:74px}}
+@media(max-width:580px){header a{display:inline-block}.intro i{display:none}.grid{gap:6px}.line{flex-wrap:wrap;gap:4px}.line strong{order:3;width:100%;font-size:16px}.clip{padding:9px}.transport{gap:5px}.wave{gap:1px}.transport button{padding:6px}#now{flex-basis:100%}.heading h3{font-size:18px}.heading button{margin-left:auto;white-space:nowrap}}

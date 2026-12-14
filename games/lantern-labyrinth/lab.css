@@ -1,0 +1,27 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;background:#08141e;color:#d5e4e8;font:13px/1.4 system-ui;--gold:#f4d399;--mint:#82e3cf;--line:#263c4a;--muted:#9ab2c0}
+body{margin:0;background:radial-gradient(ellipse 65% 45% at 24% 0%,#183d42,transparent);min-height:100vh}
+header,.line,nav,.meters a{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header{min-height:46px;background:#091822;border-bottom:1px solid var(--line);padding:8px 2%}
+header b{font:18px Georgia;color:var(--gold)}nav{margin-left:auto}
+main{width:min(96%,1580px);margin:auto;padding-bottom:24px}
+a{color:var(--mint);text-decoration:none}a:hover{text-decoration:underline;color:white}
+h1,h2,h3{font:normal 25px Georgia;color:#ffebc7;margin:0}h2{font-size:20px}h3{font-size:18px}
+.line{justify-content:space-between;gap:6px;margin:13px 0 9px}
+.line span,small,footer{font-size:12px;color:var(--muted)}
+.meters,.paths{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.review{--tone:#ffd084}.active{--tone:#91ccfc}.next{--tone:#c8b0f8}.done{--tone:#8ce0bc}.later{--tone:#a7b5c4}
+.meters a,article,.scroll{background:#112332;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.meters a{padding:8px 13px;gap:9px;color:var(--tone);border-top:2px solid var(--tone)}
+.meters b{font:26px Georgia}
+.meters a[aria-current],.meters a:hover{background:#223c48}
+.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:900px;text-align:left;font-size:12px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line)}
+thead{background:#1c3140;color:var(--muted);font-size:10px;letter-spacing:.09em;text-transform:uppercase}
+tbody th{font-weight:550;width:18%}tbody td:first-child{color:var(--gold);font-variant-numeric:tabular-nums}
+tbody td:nth-last-child(-n+2){width:34%}tbody tr:hover{background:#193446}
+.badge{color:var(--tone);white-space:nowrap;border-radius:4px;padding:3px 7px;background:color-mix(in srgb,var(--tone) 10%,transparent)}
+footer{margin-top:12px}
+.paths{grid-template-columns:repeat(3,1fr)}article{padding:12px}
+@media(max-width:780px){.meters{grid-template-columns:repeat(2,1fr)}.paths{grid-template-columns:1fr}nav{margin-left:0}header,nav{gap:10px}}

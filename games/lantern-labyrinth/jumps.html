@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Playtest shortcuts · The Hollow Bell</title>
+<link rel="stylesheet" href="jumps.css">
+<script defer src="maze.js"></script><script defer src="patterns.js"></script><script defer src="combat.js"></script>
+<script defer src="combat-rules.js"></script><script defer src="arts.js"></script>
+<script defer src="jump-kit.js"></script><script defer src="ranger-builds.js"></script><script defer src="jumps.js"></script>
+</head><body>
+<header><div class="wrap row">
+<a href="overview.html" target="_top">← Overview</a><h1>Playtest shortcuts</h1>
+<nav><a href="dungeon-trials.html">Dungeon trials</a><a href="opening.html">Opening</a><a href="ranger-studio.html">Ranger Studio</a><a href="matchups.html">Matchups</a><a href="./?warehouse">Warehouse</a></nav>
+</div></header>
+<main class="wrap">
+<div class="heading"><h2>Choose an opponent</h2><small>37 families · 185 forms</small><a id="link" href="jumps.html">Link to this setup ↗</a></div>
+<section class="specimen">
+<label>Family<select id="model"></select></label>
+<div id="ranks" aria-label="Evolution" role="group"></div>
+<a id="monster">Monster Studio ↗</a>
+</section>
+<div class="heading"><h2>Play as the Ranger</h2><small>Temporary build · Your campaign save stays untouched</small></div>
+<div class="workspace">
+<section class="build">
+<div class="row"><h3>Dungeon loadout</h3><select id="preset" aria-label="Preset"><option value="custom" disabled>Custom</option><option value="fresh">Fresh arrival</option><option value="archer">Trained archer</option><option value="brawler">Melee specialist</option><option value="mage">Chime specialist</option><option value="full">All skills</option></select></div>
+<div class="fields" id="gear"></div>
+<div id="stats"></div>
+<div id="skills"></div>
+<small id="points"></small>
+</section>
+<section>
+<h3>Warehouse</h3>
+<div class="checks"><label><input type="checkbox" id="heal">Auto-heal</label><label><input type="checkbox" id="refill">Fast recharge</label></div>
+<div class="row"><a class="play" id="duel"></a><a id="visit">Inspect ↗</a></div>
+<p>G toggles combat. P edits the loadout. B opens the roster.</p>
+<div class="row"><h3>Opening floors</h3><select id="pilot" aria-label="Floor pilot"><option value="">Play myself</option><option value="ranger">Watch AI Ranger</option><option value="spam">Watch AI spam</option></select></div>
+<div id="floors"></div>
+<small>Same loadout with the floor’s village bonuses.</small>
+</section>
+<section>
+<h3>Watch the AI Ranger</h3>
+<p>Arena simulations use a separate set of specialist kits.</p>
+<div class="fields" id="arenaFields"></div>
+<div id="summary"></div>
+<a id="watch" class="play">▶ Watch duel</a>
+<a class="more" id="studio">Test 100 seeds in Ranger Studio ↗</a>
+</section>
+</div>
+<footer>J fires the bow, V sweeps and R rings the chime. Return here with the browser’s Back button to adjust the same setup.</footer>
+</main></body></html>

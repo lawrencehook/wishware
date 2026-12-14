@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ranger Studio · The Hollow Bell</title>
+<link rel="stylesheet" href="ranger-studio.css">
+<script defer src="../../libs/three-0.128.0/three.min.js"></script>
+<script defer src="maze.js"></script><script defer src="patterns.js"></script>
+<script defer src="enemy-model.js"></script><script defer src="design/sculpts-a.js"></script>
+<script defer src="design/sculpts-b.js"></script><script defer src="design/sculpts-c.js"></script>
+<script defer src="design/sculpts-live.js"></script><script defer src="frog-skin.js"></script><script defer src="design/studio.js"></script>
+<script defer src="field-models.js"></script><script defer src="ranger-builds.js"></script><script defer src="combat-rules.js"></script><script defer src="arena-sim.js"></script>
+<script defer src="arena-stage.js"></script><script defer src="ranger-studio.js"></script>
+</head>
+<body>
+<header><div class="wrap row">
+<a href="overview.html" target="_top">← Overview</a><h1>Ranger Studio</h1>
+<nav><a id="jump" href="jumps.html">Shortcuts</a><a href="progression.html">Progression</a><a href="matchups.html">Matchups</a><a id="studio" href="studio.html">Monster Studio</a><a href="arena.html">Arena</a></nav>
+</div></header>
+<main class="wrap">
+<section class="toolbar row" aria-label="Opponent">
+<label for="family">Opponent</label><select id="family"></select>
+<div id="forms" role="group" aria-label="Evolution"></div>
+<span id="opponent"></span>
+<small id="status" role="status">Preparing trials…</small>
+</section>
+<div class="workspace">
+<section class="deck"><h2>Loadouts <small>Gear + skill</small></h2><div id="kits"></div><div class="mods"><label>Accessory<select id="accessory"></select></label><label>Focus<select id="focus"></select></label><small id="mods"></small></div></section>
+<section class="arena">
+<div class="hud"><div><span id="hero"></span><b id="hp0"></b><meter id="life0" aria-label="Ranger health"></meter></div>
+<span id="clock">0.0s</span>
+<div><span id="monster"></span><b id="hp1"></b><meter id="life1" aria-label="Monster health"></meter></div></div>
+<div class="scene"><canvas id="stage" aria-label="Live test duel"></canvas><span id="caption"></span></div>
+<div class="row controls">
+<button id="pause">Pause</button><button id="restart" title="Replay this seed">↺ Replay</button>
+<select id="speed" aria-label="Speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+<select id="camera" aria-label="Camera" title="Drag and scroll in Free view"><option value="auto">Director</option><option value="orbit">Free view</option><option value="overhead">Top down</option></select>
+<button id="next">Seed 19 →</button>
+<a id="arena">Arena ↗</a>
+</div></section>
+<section class="inspector"><h2 id="kit"></h2>
+<div id="gear"></div><p id="description"></p>
+<div id="score" aria-live="polite"></div>
+<div id="comparison"></div><button id="swap">Try baseline</button>
+</section>
+<section class="grid">
+<h2>Ranger win rate <small>100 duels per cell · Select a score to watch</small></h2>
+<table><thead id="columns"></thead><tbody id="matrix"></tbody></table>
+</section>
+<section class="trace"><h2>Fight log <small id="seed"></small></h2>
+<div id="log"></div></section>
+</div>
+<footer>Accessory and focus apply to all five specialists. Baseline stays fixed. All trials share seeds 19–118. Wins include decisions. These experiments leave dungeon saves untouched.</footer>
+</main>
+</body></html>
+
+

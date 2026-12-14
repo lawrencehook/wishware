@@ -1,0 +1,63 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm');
+const {JSDOM}=require('jsdom');
+const read=name=>fs.readFileSync(require.resolve('../'+name),'utf8');
+const {runPair}=require('../dungeon-trials-worker');
+
+test('trial worker imports its own game dependencies and matches both headless policies',()=>{
+    const messages=[];
+    const realm=vm.createContext({
+        postMessage:m=>messages.push(JSON.parse(JSON.stringify(m))),
+        importScripts(...files){
+            for(const file of files)vm.runInContext(read(file),realm,{filename:file});
+        }
+    });
+    realm.importScripts('dungeon-trials-worker.js');
+    realm.onmessage({data:{depth:1,start:99}});
+    assert.deepEqual(messages,[runPair(1,99)]);
+    const [pair]=messages;
+    assert.equal(pair.seed,'archer-99');
+    for(const policy of [pair.spam,pair.ranger]){
+        assert.ok(policy.done);
+        assert.ok(policy.seconds>0&&policy.seconds<121);
+        assert.ok(policy.clear||policy.timeout||policy.health<=0);
+    }
+});
+
+test('the trials board starts floor one only, resumes on the next pair and retains exact replay URLs',()=>{
+    const {window:w}=new JSDOM(read('dungeon-trials.html'),{url:'http://localhost/dungeon-trials.html',runScripts:'outside-only'});
+    const tasks=[];
+    w.Worker=class {
+        postMessage(opts){this.opts={...opts};tasks.push(this)}
+        terminate(){this.stopped=true}
+        emit(i){
+            const r={timeout:false,clear:1,seconds:42,kills:4,damage:10,beforeKill:0,shots:8,pulses:1,sweeps:0,untouched:0};
+            this.onmessage({data:{i,depth:this.opts.depth,spam:{...r,clear:0},ranger:r}});
+        }
+    };
+    try{
+        const doc=w.document;
+        for(const s of doc.scripts)w.eval(read(s.getAttribute('src')));
+        assert.equal(tasks.length,1);
+        assert.deepEqual(tasks[0].opts,{depth:1,start:0});
+        tasks[0].emit(0);
+        doc.getElementById('pause').click();
+        assert.ok(tasks[0].stopped);
+        tasks[0].emit(1);
+        doc.getElementById('pause').click();
+        assert.deepEqual(tasks[1].opts,{depth:1,start:1});
+        for(let i=1;i<100;i++)tasks[1].emit(i);
+        assert.equal(tasks.length,2);
+        assert.equal(doc.querySelectorAll('#trials a').length,200);
+        assert.match(doc.getElementById('rows').textContent,/\+100 pp/);
+        assert.equal(doc.querySelector('#trials div:last-child a:last-child').getAttribute('href'),'./?opening=1&pilot=ranger&trial=99#playtest');
+        doc.querySelector('[data-depth="5"]').click();
+        assert.deepEqual(tasks[2].opts,{depth:5,start:0});
+        tasks[2].emit(0);
+        assert.equal(doc.querySelector('#trials a').getAttribute('href'),'./?opening=5&pilot=spam&trial=0#playtest');
+        doc.querySelector('[data-depth="1"]').click();
+        assert.equal(tasks.length,3);
+        assert.equal(doc.querySelectorAll('#trials a').length,200);
+    }finally{w.close()}
+});

@@ -2,29 +2,114 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#161616"><meta name="description" content="Find the exit in a first-person dungeon with a bow, roaming enemies, and an exit guardian.">
-<title>Dungeon · Games by AI</title><script src="../../site-theme.js"></script><link rel="icon" href="../../favicons/favicon.ico"><link rel="stylesheet" href="style.css?v=9">
-<script src="../../libs/three-0.128.0/three.min.js" defer></script><script src="maze.js?v=19" defer></script><script src="town.js?v=23" defer></script><script src="combat.js?v=15" defer></script><script src="enemy-audio.js?v=3" defer></script><script src="progress.js?v=20" defer></script><script src="game.js?v=24" defer></script>
+<meta name="theme-color" content="#161616"><meta name="description" content="Bring Rowan home and rebuild Bellwick into a refuge through first-person dungeon expeditions.">
+<link rel="preload" href="assets/bellwick.png" as="image"><title>The Hollow Bell · Wishware</title><link rel="icon" href="../../favicons/favicon.ico"><link rel="stylesheet" href="style.css?v=42"><link rel="stylesheet" href="combat-feedback.css">
+<script src="../../libs/three-0.128.0/three.min.js" defer></script><script src="maze.js?v=44" defer></script><script defer src="design/layouts.js"></script><script defer src="plan-geometry.js"></script><script defer src="campaign-floor.js"></script><script src="town.js?v=36" defer></script><script src="patterns.js" defer></script><script src="combat.js?v=45" defer></script><script defer src="frog-recordings.js"></script><script defer src="frog-audio.js"></script><script src="enemy-audio.js?v=42" defer></script><script src="soundscape.js?v=42" defer></script><script src="progress.js?v=42" defer></script><script src="requests.js" defer></script><script src="campaign.js" defer></script><script src="critters.js" defer></script><script src="villagers.js?v=34" defer></script><script src="trail.js?v=34" defer></script><script src="refuge.js?v=42" defer></script><script src="interiors.js" defer></script><script src="combat-rules.js" defer></script><script src="arts.js" defer></script><script src="enemy-model.js?v=1" defer></script>
+<script src="design/sculpts-a.js" defer></script><script src="design/sculpts-b.js" defer></script><script src="design/sculpts-c.js" defer></script><script src="design/sculpts-live.js" defer></script><script defer src="frog-skin.js"></script><script src="design/studio.js?v=2" defer></script>
+<script src="field-models.js" defer></script><script src="warehouse.js?v=2" defer></script><script src="jump-kit.js" defer></script><script src="training.js?v=3" defer></script>
+<link rel="stylesheet" href="training.css?v=2"><script defer src="dungeon-pilot.js"></script><script src="game.js?v=45" defer></script>
 </head>
 <body>
-<canvas id="world" tabindex="0" aria-label="First-person dungeon. W and S to move. A and D to strafe. Mouse to look. Space to jump. T to spray a nearby wall. Left click to shoot. B opens the shop. Escape releases the mouse and pauses."></canvas>
+<output hidden id="frameStats" style="position:fixed;bottom:6px;right:10px;pointer-events:none;z-index:5;padding:3px 7px;background:#081624db;color:#c5f4e5;font:12px monospace"></output>
+<canvas id="world" tabindex="0" aria-label="Bellwick and the dungeon. WASD to move. F to interact. M for the map and journal. Look with mouse or Q, E, I and K. Hold Shift for fine keyboard aim. Fire with J or left click. Space to jump. T to spray a nearby wall. B for nearby services. Escape to pause."></canvas>
+<aside id="pilotPanel" hidden>
+<div><b id="pilotName"></b> <span id="pilotAction"></span></div>
+<progress id="pilotPath" max="1" aria-label="Route progress"></progress>
+<div id="pilotStats"></div>
+<div><select id="pilotRate" aria-label="Simulation speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
+<a id="pilotReplay" href="">Replay</a> <a id="pilotSwap">Switch AI</a> <a id="pilotPlay">Play seed</a> <a href="dungeon-trials.html">Trials ↗</a></div></aside>
 <button id="pause" class="pause hidden" aria-label="Pause" title="Pause (Escape)">Ⅱ</button>
 <button id="spray" class="spray hidden" aria-label="Spray a yellow smiley on a nearby wall" title="Spray a nearby wall (T)">Spray</button>
 <span id="paintStatus" class="sr-only" role="status" aria-live="polite"></span>
 <canvas id="minimap" class="minimap hidden" width="192" height="192" aria-label="Nearby explored areas, heading and field of view"></canvas>
-<div id="combatHud" class="combat-hud hidden"><span id="location">Town</span><span>Health <strong id="health">100</strong></span><span><strong id="coins">0</strong> coins</span><button id="openMap" title="Map (M)">Map</button><button id="openShop" title="Shop (B)">Shop</button></div>
+<div id="combatHud" class="combat-hud hidden">
+  <div class="compass" aria-hidden="true"><span>N</span></div><div id="nameplates"></div><div id="damageDirection" hidden aria-hidden="true"></div><div id="favorAlert" role="status" hidden></div>
+  <div class="objective"><span id="location"></span><div id="goal"></div><div id="step"></div><div id="revelation" role="status"></div></div>
+  <div class="vitals"><div id="labResults"></div>
+    <div class="stat"><svg class="heart" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21L3 12Q-2 4 6 3Q10 2 12 6Q14 2 18 3Q26 4 21 12Z"/><path d="M5 9Q5 5 9 6" stroke="#ffe6c0" fill="none" stroke-width="2" stroke-linecap="round"/></svg><strong id="health"></strong><span class="gold"><i></i><b id="coins"></b> coins</span></div>
+    <div class="meter"><div id="hpFill"></div></div>
+    <div class="stat"><span id="level"></span><span id="xp"></span></div>
+    <div class="meter thin"><div id="xpFill"></div></div>
+    <div id="xpGain" role="status"></div>
+  </div>
+  <div class="mapActions"><button id="openMap" title="Map and journal (M)">Map · M</button><button id="openArts" title="Skills (P)">Skills · P</button><button id="openShop" title="Nearby service (B)">Shop</button></div>
+  <div id="artsBar" hidden><button id="sweep">V · Sweep</button><button id="pulse">R · Chime</button></div>
+  <div class="tips"><span id="lookHint" class="hidden">Right-drag to look · </span><span id="actionHint"></span></div>
+</div>
 <div id="crosshair" class="crosshair hidden" aria-hidden="true"></div><div id="targetInfo" class="target-info" aria-hidden="true"></div><div id="hurtFrame" class="hurt-frame" aria-hidden="true"></div>
 <button id="travel" class="travel hidden"></button>
-<section id="mapPanel" class="menu hidden" role="dialog" aria-modal="true" aria-labelledby="mapTitle"><div class="panel"><h1 id="mapTitle">Map</h1><canvas id="exploredMap" aria-label="Explored areas. Dark areas are undiscovered."></canvas><p>Gold: heading + view · pale blue: stairs · dark: unexplored</p><button id="closeMap">Return</button></div></section>
+<section id="arts" class="menu hidden" role="dialog" aria-modal="true" aria-labelledby="artsTitle">
+<div class="panel"><div class="eyebrow">Bellwick · Skills</div><h1 id="artsTitle">Three disciplines</h1>
+<p id="points" role="status"></p><div id="paths"></div>
+<p id="respecNote">Learn in order. Return to Bellwick to reassign points for free.</p>
+<button id="respec">Refund points</button> <button id="closeArts">Return</button></div></section>
+<section id="mapPanel" class="menu hidden" role="dialog" aria-modal="true" aria-labelledby="mapTitle"><div class="panel"><div class="eyebrow">Field journal</div><h1 id="mapTitle">Map</h1><div class="mapBody" id="journalPages" tabindex="0" role="region" aria-label="Map and village projects"><div class="projectPane"><h2>Rebuild Bellwick</h2><p id="journal"></p><div id="projects"></div><p id="roomNote" hidden></p><div id="favorJournal" hidden></div></div><div><canvas id="exploredMap" aria-label="Explored areas. Dark areas are undiscovered."></canvas><p id="mapLegend"></p><button id="trailToggle" aria-pressed="false">Trail to descent</button> <button id="homeTrail" aria-pressed="false">Trail home</button> <button id="chestTrail" aria-pressed="false">Seek treasure</button><p id="trailKey" class="hidden">Gold dots lead to the stairs. Amber diamonds mark closed doors.</p></div></div><button id="closeMap">Return</button></div></section>
+<section id="dialogue" class="menu hidden" role="dialog" aria-modal="true" aria-labelledby="speaker">
+  <div class="panel">
+    <div id="role"></div><h1 id="speaker"></h1>
+    <p id="speech"></p><p id="advice"></p><div id="favorTalk" hidden></div>
+    <button id="talkAction"></button><button id="leave">Goodbye</button>
+  </div>
+</section>
 <main>
-<section id="menu" class="menu" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
-<div class="panel"><h1 id="menuTitle">Dungeon</h1><p id="menuCopy">Visit the Workshop, Inn, and Waygate. Explore the depths below.</p>
-<div class="actions"><button id="play">Enter</button></div>
-<details id="controls"><summary>Controls</summary><p>W S / ↑ ↓ — move<br>A D / ← → — strafe<br>Mouse — look<br>Left click — shoot<br>B — nearby town service<br>F — doors / stairs<br>M — explored map<br>Space — jump<br>T — spray a wall<br>Esc — release mouse / pause</p><p class="touch-help">Touch: use the pad to move and strafe. Drag the scene to look.</p><label class="sound-setting"><input id="sound" type="checkbox" checked> Sound</label><button id="testEnemySound">Test enemy sound</button><span id="audioStatus" role="status"></span><p id="saveStatus">Upgrades and coins save automatically.</p><button id="resetProgress">Reset saved progress</button></details>
+<section id="bench" class="hidden" role="dialog" aria-modal="true" aria-labelledby="benchName">
+<div class="bench-box">
+<div class="bench-head"><a href="overview.html" target="_top">← Overview</a><a href="jumps.html">Shortcuts</a><a href="./">Leave warehouse ↗</a></div>
+<h1 id="benchName">Practice loadout</h1>
+<p>Temporary hero · Nothing here changes your save</p>
+<form id="benchForm">
+<div class="bench-grid">
+<label>Bow<select id="labBow"><option value="balanced">Balanced</option><option value="quick">Quickdraw</option><option value="heavy">Longbow</option><option value="piercing">Piercing</option></select></label>
+<label>Movement<select id="labSpeed"><option value="0">Base speed</option><option value="1">Speed +1</option><option value="2">Speed +2</option><option value="3">Speed +3</option></select></label>
+</div>
+<div class="bench-grid" id="labStats"></div>
+<div id="disciplines"></div>
+<div class="bench-checks">
+
+<label><input type="checkbox" id="labHeal" checked> Auto-heal</label>
+<label><input type="checkbox" id="labRefill"> Fast recharge</label>
+
+</div>
+<p>West · Jump course &nbsp; / &nbsp; East · Slalom<br>V · Sweep &nbsp; R · Chime &nbsp; J · Fire &nbsp; Space · Jump</p>
+<div class="bench-buttons"><button type="submit" id="labRun">Apply</button><button type="button" id="labResume" hidden>Resume</button></div>
+</form></div></section>
+<button class="hidden" id="benchOpen">B · All monsters</button>
+<section id="roster" class="hidden" aria-label="Warehouse monster gallery">
+<header><h1>The warehouse</h1><span>37 families &nbsp; · &nbsp; 185 forms</span><a href="overview.html" target="_top">← Overview</a><a href="jumps.html">Shortcuts</a><a href="dashboard.html">Dashboard ↗</a><a href="arena.html">Arena ↗</a><a href="./">Bellwick ↗</a></header>
+<div id="aisles"></div>
+<footer><span id="specimenName">Choose a monster to walk up to it</span><button id="walkHall">Walk the floor &nbsp; ↵</button></footer>
+</section>
+<section id="menu" class="menu titleScene" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+<div class="fireflies" aria-hidden="true"></div><div class="panel">
+<div class="sigil" aria-hidden="true">
+<svg viewBox="0 0 84 84" fill="none" stroke="currentColor" stroke-width="1.5">
+<circle cx="42" cy="42" r="34" stroke-opacity=".45"/><path d="M42 0l4 9-4 9-4-9zM42 66l4 9-4 9-4-9zM0 42l9-4 9 4-9 4zM66 42l9-4 9 4-9 4z" fill="currentColor" stroke="none"/>
+<path d="M23 54c11-8 1-26 19-28 18 2 8 20 19 28Z M25 50h34M37 57q5 10 10 0M39 26v-3a3 3 0 0 1 6 0v3M33 43q1-11 7-12M20 39q0-8 5-13M64 39q0-8-5-13" stroke-width="2"/>
+</svg></div>
+<h1 id="menuTitle"><span>The</span> Hollow <strong>Bell</strong></h1><p id="menuCopy">Bring Rowan home and rebuild Bellwick into a refuge.</p><p id="testMode" class="hidden">Playtest · Temporary hero · <a href="design/#test">View results</a></p>
+<div class="actions"><button id="play">Enter village</button></div>
+<a class="warehouse-link" href="overview.html" target="_top">← Overview</a> <a class="warehouse-link" id="warehouseLink" href="?warehouse">Developer warehouse ↗</a> <a href="arena.html" class="warehouse-link">Monster arena ↗</a>
+<details id="controls"><summary>Controls &amp; sound</summary>
+<div class="settings">
+<div class="bindings">
+<div><kbd>WASD</kbd> Move</div><div><kbd>Q E</kbd> Turn</div><div><kbd>I K</kbd> Look up / down</div><div><kbd>J</kbd> Fire</div><div><kbd>Mouse</kbd> Look</div><div><kbd>Click</kbd> Shoot</div>
+<div><kbd>F</kbd> Interact</div><div><kbd>M</kbd> Map</div><div><kbd>Space</kbd> Jump</div><div><kbd>B</kbd> Services</div><div><kbd>T</kbd> Spray</div><div><kbd>Esc</kbd> Pause</div>
+</div>
+<p>Hold V to sweep. R rings a magic chime. Lit buttons mean an enemy is in range. P opens skills. Hold Shift for precise keyboard aim. Right-drag to look if mouse capture is blocked.</p><p class="touch-help">Use the pad to move. Drag the scene to look.</p>
+<label class="sound-setting"><input id="painting" type="checkbox" checked> Painterly lighting</label>
+<label class="sound-setting"><input id="lightGraphics" type="checkbox"> Performance mode · lower resolution, flat surfaces, no sun shadows · reload to update antialiasing</label>
+<label class="sound-setting"><input id="showStats" type="checkbox"> Show frame rate</label>
+<label class="sound-setting"><input id="sound" type="checkbox" checked> Sound</label>
+<label>Music <input type="range" id="music" value="55"></label>
+<label>Ambience <input type="range" id="ambient" value="70"></label>
+<label>Effects <input type="range" id="effects" value="85"></label>
+<a href="calls.html#credits" target="_blank" rel="noopener">Frog credits ↗</a> <button id="testEnemySound">Preview mix</button> <span id="audioStatus" role="status"></span>
+<p id="saveStatus">Normal play saves XP, coins, upgrades and projects automatically.</p>
+<button id="resetProgress">Reset saved progress</button></div></details>
 <a href="../index.html" class="back">Back to games</a></div>
 </section>
 <div id="touchControls" class="touch-controls hidden"><button id="jump" class="jump" aria-label="Jump">Jump</button><div id="joystick" class="joystick" role="group" aria-label="Movement pad"><div id="stick" class="stick"></div></div><div class="touch-actions"><button id="fire" aria-label="Hold to shoot arrows">Fire</button></div></div>
-<section id="shop" class="menu hidden" role="dialog" aria-modal="true" aria-labelledby="shopTitle"><div class="panel"><h1 id="shopTitle">Shop</h1><p><span id="shopCoins">0</span> coins · upgrades survive defeat</p><p id="serviceInfo"></p><div id="checkpointChoices" class="shop-items hidden"></div><div class="shop-items"><button id="bow-balanced"></button><button id="bow-quick"></button><button id="bow-heavy"></button><button id="bow-piercing"></button><button id="buyMultishot"></button><button id="buyBow"></button><button id="buySpeed"></button><button id="buyVitality"></button><button id="buyHeal"></button></div><button id="closeShop">Return</button></div></section>
+<section id="shop" class="menu hidden" role="dialog" aria-modal="true" aria-labelledby="shopTitle"><div class="panel"><div id="shopEmblem" class="eyebrow" aria-hidden="true"></div><h1 id="shopTitle">Shop</h1><p class="purse"><span id="shopCoins">0</span> coins · upgrades survive defeat</p><p id="serviceInfo"></p><div id="checkpointChoices" class="shop-items hidden"></div><div class="shop-items" id="wares"><button id="bow-balanced"></button><button id="bow-quick"></button><button id="bow-heavy"></button><button id="bow-piercing"></button><button id="buyMultishot"></button><button id="buyBow"></button><button id="buySpeed"></button><button id="buyVitality"></button><button id="buyHeal"></button></div><button id="closeShop">Return</button></div></section>
 <div id="error" class="error hidden" role="alert"><h1>Unable to start</h1><p id="errorText"></p><button onclick="location.reload()">Reload</button><a href="../index.html">Back to games</a></div>
 </main>
 <noscript><div class="error">Enable JavaScript to play. <a href="../index.html">Back to games</a></div></noscript>

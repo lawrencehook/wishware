@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bellwick Cup · The Hollow Bell</title>
+<link rel="stylesheet" href="arena.css">
+<script defer src="../../libs/three-0.128.0/three.min.js"></script>
+<script defer src="maze.js"></script><script defer src="patterns.js"></script>
+<script defer src="enemy-model.js"></script><script defer src="design/sculpts-a.js"></script>
+<script defer src="design/sculpts-b.js"></script><script defer src="design/sculpts-c.js"></script>
+<script defer src="design/sculpts-live.js"></script><script defer src="frog-skin.js"></script><script defer src="design/studio.js"></script>
+<script defer src="field-models.js"></script><script defer src="ranger-builds.js"></script><script defer src="combat-rules.js"></script><script defer src="arena-sim.js"></script>
+<script defer src="arena-league.js"></script><script defer src="frog-recordings.js"></script><script defer src="frog-audio.js"></script><script defer src="arena-stage.js"></script>
+<script defer src="arena-limits.js"></script><script defer src="arena-rankings.js"></script><script defer src="arena-mobs.js"></script><script defer src="arena-compare.js"></script><script defer src="arena.js"></script></head>
+<body>
+<header>
+<svg width="31" height="34" viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 4H25Q25 21 16 23Q7 21 7 4ZM7 7H2Q2 17 10 17M25 7H30Q30 17 22 17M16 23V29M9 32H23L16 28Z"/><path fill="currentColor" d="M16 9L18 13L16 16L14 13Z"/></svg>
+<h1>Bellwick Cup</h1><a href="./?warehouse">Warehouse ↗</a>
+<nav><a href="overview.html" target="_top">← Overview</a><a href="matchups.html">Matchups</a><a href="dashboard.html">Dashboard</a><a href="studio.html">Studio ↗</a><a href="primaries.html" target="_blank" rel="noopener">Primaries ↗</a><button id="return" hidden>Return to event</button><button id="bracket">Bracket</button><button id="ratings">Rankings</button><button id="limits">Ranger limits</button><button id="rangerElo">Ranger Elo</button><button id="mobs">Mob trials</button><button id="compare">Compare formats</button><button class="gold" id="setup">New event</button></nav>
+</header>
+<main>
+<canvas id="stage" aria-label="Monster combat arena"></canvas>
+<section id="hud"></section>
+<div id="decision" hidden role="status"></div>
+<div id="caption"></div>
+</main>
+<footer>
+<button id="pause" title="Space to pause or resume">Pause</button>
+<button id="replay" title="Restart this fight">↺ Replay</button>
+<button id="skip">Skip fight ⏭</button>
+<select id="speed" aria-label="Playback speed"><option value=".25">¼× speed</option><option value=".5">½× speed</option><option value="1" selected>1× speed</option><option value="2">2× speed</option><option value="4">4× speed</option><option value="12">12× speed</option></select>
+<select id="camera" aria-label="Camera" title="Drag and scroll in free view"><option value="auto">Director</option><option value="orbit">Free view</option><option value="overhead">Overhead</option></select>
+<a href="calls.html#credits" target="_blank" rel="noopener">Frog credits ↗</a><button id="fenSound" aria-pressed="false">Frog calls off</button><button id="stats">Fight stats</button>
+<label><input type="checkbox" id="loop" checked> Autoplay</label>
+</footer>
+<dialog id="panel"><div class="bar"><h2 id="heading"></h2><button id="close" aria-label="Close">✕</button></div><article id="content"></article></dialog>
+</body></html>
+
