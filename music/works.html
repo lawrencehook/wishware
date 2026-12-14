@@ -120,6 +120,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   </select>
   <select id="era-select" class="ctrl-select" aria-label="Filter by era">
     <option value="">All eras</option>
+    <option value="Renaissance">Renaissance</option>
     <option value="Baroque">Baroque</option>
     <option value="Classical">Classical</option>
     <option value="Romantic">Romantic</option>
@@ -170,9 +171,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     if (typeof MUSIC_ATLAS === 'undefined') return;
 
     const { composers, pieces } = MUSIC_ATLAS;
-    const ERAS = ['Baroque', 'Classical', 'Romantic', 'Late Romantic & Modern', 'Jazz, Ragtime & Blues', 'Folk & Traditional'];
+    const ERAS = ['Renaissance', 'Baroque', 'Classical', 'Romantic', 'Late Romantic & Modern', 'Jazz, Ragtime & Blues', 'Folk & Traditional'];
     const ERA_COLORS = {
         light: {
+            'Renaissance': '#874896',
             'Baroque': '#a87212',
             'Classical': '#1a7a6c',
             'Romantic': '#a83854',
@@ -181,6 +183,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
             'Folk & Traditional': '#4c7a34',
         },
         dark: {
+            'Renaissance': '#c998e0',
             'Baroque': '#e6bd64',
             'Classical': '#5cc4b3',
             'Romantic': '#e87a96',

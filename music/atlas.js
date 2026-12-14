@@ -5,9 +5,10 @@
     const { composers, pieces } = MUSIC_ATLAS;
     const TOTAL = pieces.length;
 
-    const ERAS = ['Baroque', 'Classical', 'Romantic', 'Late Romantic & Modern', 'Jazz, Ragtime & Blues', 'Folk & Traditional'];
+    const ERAS = ['Renaissance', 'Baroque', 'Classical', 'Romantic', 'Late Romantic & Modern', 'Jazz, Ragtime & Blues', 'Folk & Traditional'];
     const ERA_COLORS = {
         light: {
+            'Renaissance': '#874896',
             'Baroque': '#a87212',
             'Classical': '#1a7a6c',
             'Romantic': '#a83854',
@@ -16,6 +17,7 @@
             'Folk & Traditional': '#4c7a34',
         },
         dark: {
+            'Renaissance': '#c998e0',
             'Baroque': '#e6bd64',
             'Classical': '#5cc4b3',
             'Romantic': '#e87a96',
