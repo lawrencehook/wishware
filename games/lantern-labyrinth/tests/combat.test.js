@@ -179,21 +179,32 @@ test('each tier notices only nearby players, then drops pursuit beyond a one-til
     }
 });
 
-test('remote hits prompt investigation of the firing point without targeting the archer', () => {
-    const run = arena(), guardian = run.spawn('guardian', [2, 2]);
-    for (let i = 0; i < 2; i++) {
-        run.cooldown = 0;
-        run.shoot({ x: 19.2, y: 1, z: 6.4 }, { x: -1, y: 0, z: 0 });
-        run.updateArrows(0.5);
+test('a hit beyond normal sight and investigation range provokes pursuit, even through a ward', () => {
+    for (const ward of [false,true]) {
+        const run = arena(), guardian = run.spawn('guardian', [1, 2]);
+        guardian.ward = ward;
+        const origin = {x:22.4, y:1, z:6.4};
+        run.shoot(origin,{x:-1,y:0,z:0});
+        for(let i=0;i<13;i++) run.updateArrows(.05);
+        assert.equal(guardian.health === guardian.maxHealth,ward);
+        assert.ok(guardian.alert>0);
+        assert.deepEqual(guardian.lastSeen,[7,2]);
+        const player={x:22.4,z:12.8};
+        for(let i=0;i<60;i++)run.update(.05,player);
+        assert.equal(guardian.alert,2.5);
+        assert.deepEqual(guardian.lastSeen,[7,4]);
+        assert.ok(guardian.x>3.2 && guardian.z>6.4);
+        guardian.speed=0;
+        run.maze.grid.forEach(row=>row[4]=1);
+        player.z=6.4;
+        run.update(.05,player);
+        assert.deepEqual(guardian.lastSeen,[7,4]);
+        for(let i=0;i<51;i++)run.update(.05,player);
+        run.maze.grid[2][4]=run.maze.grid[3][4]=0;
+        run.update(.05,player);
+        assert.equal(guardian.alert,0);
+        assert.equal(guardian.lastSeen,null);
     }
-    const player = { x: 22.4, z: 12.8 };
-    for (let i = 0; i < 15; i++) run.update(0.05, player);
-    assert.equal(guardian.alert, 0);
-    assert.ok(!guardian.echoClock);
-    assert.deepEqual(guardian.search.goal, [6, 2]);
-    assert.ok(guardian.x > 6.4);
-    assert.equal(guardian.z, 6.4);
-    assert.equal(guardian.lastSeen, null);
 });
 
 test('a partner outside its own radius ignores the call even on open ground', () => {

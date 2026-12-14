@@ -263,8 +263,8 @@
         }
         beginDash(e,t,effect);
         if(effect.heal)e.health=Math.min(e.maxHealth,e.health+Math.ceil(e.maxHealth*.09));
-        if(effect.shield)e.ward=true;
-        if(effect.buff)for(const ally of run.enemies){
+        if(effect.shield && !run.maze?.roomGrid)e.ward=true;
+        if(effect.buff && !run.maze?.roomGrid)for(const ally of run.enemies){
             if(ally!==e && ally.health>0 && ally.tier!=='guardian' && Math.hypot(ally.x-e.x,ally.z-e.z)<5 && run.clearLine(e,ally)){
                 ally.ward=true;
                 break;

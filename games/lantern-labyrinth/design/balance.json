@@ -12,9 +12,9 @@
       "depth": 1,
       "routeSteps": 72,
       "doors": 0,
-      "enemies": 18.5,
+      "enemies": 18.6,
       "casters": 1,
-      "pairs": 3,
+      "pairs": 7,
       "sealedChestBonus": 16,
       "guardianHP": 200,
       "guardianDamage": 22,
@@ -24,8 +24,8 @@
       "upgradedShots": 8,
       "bowRank": 0,
       "archeryLevel": 1,
-      "xp": 1134.1,
-      "coins": 182.6,
+      "xp": 1137.9,
+      "coins": 183,
       "mixedShots": 8,
       "mixedHitsToDefeatPlayer": 5,
       "mixedDamageRank": 0,
@@ -35,9 +35,9 @@
       "depth": 2,
       "routeSteps": 57,
       "doors": 0,
-      "enemies": 18.2,
+      "enemies": 18.3,
       "casters": 1,
-      "pairs": 3,
+      "pairs": 7,
       "sealedChestBonus": 22,
       "guardianHP": 332,
       "guardianDamage": 28,
@@ -47,20 +47,20 @@
       "upgradedShots": 4,
       "bowRank": 4,
       "archeryLevel": 8.1,
-      "xp": 1522,
-      "coins": 287.7,
-      "mixedShots": 8.1,
-      "mixedHitsToDefeatPlayer": 4.3,
+      "xp": 1531.5,
+      "coins": 289.2,
+      "mixedShots": 8,
+      "mixedHitsToDefeatPlayer": 4.1,
       "mixedDamageRank": 1,
-      "mixedVitalityRank": 0.3
+      "mixedVitalityRank": 0.1
     },
     {
       "depth": 3,
       "routeSteps": 72,
       "doors": 0,
-      "enemies": 19,
+      "enemies": 19.1,
       "casters": 1,
-      "pairs": 3,
+      "pairs": 7,
       "sealedChestBonus": 28,
       "guardianHP": 488,
       "guardianDamage": 34,
@@ -68,20 +68,20 @@
       "guardianHitsToDefeatPlayer": 4,
       "guardianShots": 8,
       "upgradedShots": 4,
-      "bowRank": 6.9,
+      "bowRank": 6.8,
       "archeryLevel": 13.1,
-      "xp": 1982.1,
-      "coins": 421.5,
+      "xp": 2003,
+      "coins": 426.4,
       "mixedShots": 9.9,
       "mixedHitsToDefeatPlayer": 4,
       "mixedDamageRank": 1,
-      "mixedVitalityRank": 0.3
+      "mixedVitalityRank": 0.1
     },
     {
       "depth": 4,
       "routeSteps": 34,
       "doors": 0,
-      "enemies": 18.8,
+      "enemies": 18.6,
       "casters": 1,
       "pairs": 3,
       "sealedChestBonus": 34,
@@ -89,22 +89,22 @@
       "guardianDamage": 41,
       "maxHealth": 110,
       "guardianHitsToDefeatPlayer": 3,
-      "guardianShots": 9.9,
+      "guardianShots": 9.8,
       "upgradedShots": 4,
-      "bowRank": 9.6,
+      "bowRank": 9.7,
       "archeryLevel": 17.1,
-      "xp": 2354.8,
-      "coins": 552.7,
-      "mixedShots": 11.2,
-      "mixedHitsToDefeatPlayer": 3.3,
+      "xp": 2333.6,
+      "coins": 548.4,
+      "mixedShots": 11.1,
+      "mixedHitsToDefeatPlayer": 3.1,
       "mixedDamageRank": 1,
-      "mixedVitalityRank": 0.3
+      "mixedVitalityRank": 0.1
     },
     {
       "depth": 5,
       "routeSteps": 76,
       "doors": 0,
-      "enemies": 19,
+      "enemies": 19.1,
       "casters": 2,
       "pairs": 3,
       "sealedChestBonus": 40,
@@ -116,12 +116,12 @@
       "upgradedShots": 6,
       "bowRank": 12.4,
       "archeryLevel": 20.2,
-      "xp": 2852.3,
-      "coins": 890.9,
-      "mixedShots": 12.7,
+      "xp": 2870.7,
+      "coins": 895.2,
+      "mixedShots": 12.4,
       "mixedHitsToDefeatPlayer": 4,
       "mixedDamageRank": 4,
-      "mixedVitalityRank": 3.3
+      "mixedVitalityRank": 3.4
     },
     {
       "depth": 6,
@@ -144,7 +144,7 @@
       "mixedShots": 10,
       "mixedHitsToDefeatPlayer": 4,
       "mixedDamageRank": 4,
-      "mixedVitalityRank": 3.3
+      "mixedVitalityRank": 3.4
     },
     {
       "depth": 7,
@@ -159,15 +159,15 @@
       "maxHealth": 110,
       "guardianHitsToDefeatPlayer": 2,
       "guardianShots": 14,
-      "upgradedShots": 4.9,
-      "bowRank": 19.1,
+      "upgradedShots": 4.8,
+      "bowRank": 19.2,
       "archeryLevel": 25.3,
       "xp": 3783.1,
       "coins": 1108.6,
-      "mixedShots": 12,
-      "mixedHitsToDefeatPlayer": 3.3,
+      "mixedShots": 11.9,
+      "mixedHitsToDefeatPlayer": 3.4,
       "mixedDamageRank": 4,
-      "mixedVitalityRank": 3.3
+      "mixedVitalityRank": 3.4
     },
     {
       "depth": 8,
@@ -190,7 +190,7 @@
       "mixedShots": 13,
       "mixedHitsToDefeatPlayer": 3,
       "mixedDamageRank": 4,
-      "mixedVitalityRank": 3.3
+      "mixedVitalityRank": 3.4
     },
     {
       "depth": 9,
@@ -213,7 +213,7 @@
       "mixedShots": 15,
       "mixedHitsToDefeatPlayer": 3,
       "mixedDamageRank": 4,
-      "mixedVitalityRank": 3.3
+      "mixedVitalityRank": 3.4
     },
     {
       "depth": 10,
@@ -229,14 +229,14 @@
       "guardianHitsToDefeatPlayer": 2,
       "guardianShots": 27.9,
       "upgradedShots": 7.1,
-      "bowRank": 29,
+      "bowRank": 29.1,
       "archeryLevel": 31.1,
       "xp": 5304.2,
       "coins": 2714,
-      "mixedShots": 16.6,
+      "mixedShots": 16.4,
       "mixedHitsToDefeatPlayer": 4,
-      "mixedDamageRank": 9.4,
-      "mixedVitalityRank": 8.8
+      "mixedDamageRank": 9.6,
+      "mixedVitalityRank": 8.9
     },
     {
       "depth": 11,
@@ -256,10 +256,10 @@
       "archeryLevel": 32.9,
       "xp": 5717.4,
       "coins": 2599.5,
-      "mixedShots": 12.6,
+      "mixedShots": 12.4,
       "mixedHitsToDefeatPlayer": 4,
-      "mixedDamageRank": 9.4,
-      "mixedVitalityRank": 8.8
+      "mixedDamageRank": 9.6,
+      "mixedVitalityRank": 8.9
     },
     {
       "depth": 12,
@@ -279,10 +279,10 @@
       "archeryLevel": 34,
       "xp": 6370.4,
       "coins": 3001.3,
-      "mixedShots": 13.6,
+      "mixedShots": 13.4,
       "mixedHitsToDefeatPlayer": 4,
-      "mixedDamageRank": 9.4,
-      "mixedVitalityRank": 8.8
+      "mixedDamageRank": 9.6,
+      "mixedVitalityRank": 8.9
     },
     {
       "depth": 13,
@@ -296,16 +296,16 @@
       "guardianDamage": 88,
       "maxHealth": 110,
       "guardianHitsToDefeatPlayer": 2,
-      "guardianShots": 23.5,
+      "guardianShots": 23.4,
       "upgradedShots": 5,
       "bowRank": 43.1,
-      "archeryLevel": 35.5,
+      "archeryLevel": 35.6,
       "xp": 6897.5,
       "coins": 3389,
-      "mixedShots": 14.6,
+      "mixedShots": 14.4,
       "mixedHitsToDefeatPlayer": 4,
-      "mixedDamageRank": 9.4,
-      "mixedVitalityRank": 8.8
+      "mixedDamageRank": 9.6,
+      "mixedVitalityRank": 8.9
     },
     {
       "depth": 14,
@@ -319,16 +319,16 @@
       "guardianDamage": 93,
       "maxHealth": 110,
       "guardianHitsToDefeatPlayer": 2,
-      "guardianShots": 25.1,
+      "guardianShots": 25,
       "upgradedShots": 5,
       "bowRank": 47.6,
       "archeryLevel": 37,
       "xp": 7611.5,
       "coins": 3911.8,
-      "mixedShots": 15.6,
-      "mixedHitsToDefeatPlayer": 3.8,
-      "mixedDamageRank": 9.4,
-      "mixedVitalityRank": 8.8
+      "mixedShots": 15.5,
+      "mixedHitsToDefeatPlayer": 3.9,
+      "mixedDamageRank": 9.6,
+      "mixedVitalityRank": 8.9
     },
     {
       "depth": 15,
@@ -350,21 +350,21 @@
       "coins": 5075.3,
       "mixedShots": 18,
       "mixedHitsToDefeatPlayer": 5,
-      "mixedDamageRank": 17.5,
+      "mixedDamageRank": 17.6,
       "mixedVitalityRank": 16.9
     }
   ],
   "crowds": [
     {
       "depth": 1,
-      "attackers": 1.9,
+      "attackers": 2.2,
       "multipleHitsPct": 0,
       "defeatsPct": 0,
       "defeatsAfter2sPct": 0
     },
     {
       "depth": 5,
-      "attackers": 2,
+      "attackers": 2.7,
       "multipleHitsPct": 0,
       "defeatsPct": 0,
       "defeatsAfter2sPct": 2
@@ -374,14 +374,14 @@
       "attackers": 2.1,
       "multipleHitsPct": 0,
       "defeatsPct": 0,
-      "defeatsAfter2sPct": 20
+      "defeatsAfter2sPct": 17
     },
     {
       "depth": 15,
       "attackers": 2.3,
       "multipleHitsPct": 0,
       "defeatsPct": 0,
-      "defeatsAfter2sPct": 42
+      "defeatsAfter2sPct": 43
     }
   ],
   "assumptions": [

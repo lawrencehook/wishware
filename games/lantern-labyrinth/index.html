@@ -11,7 +11,7 @@
 </head>
 <body>
 <output hidden id="frameStats" style="position:fixed;bottom:6px;right:10px;pointer-events:none;z-index:5;padding:3px 7px;background:#081624db;color:#c5f4e5;font:12px monospace"></output>
-<canvas id="world" tabindex="0" aria-label="Bellwick and the dungeon. WASD to move. F to interact. M for the map and journal. Look with mouse or Q, E, I and K. Hold Shift for fine keyboard aim. Fire with J or left click. Space to jump. T to spray a nearby wall. B for nearby services. Escape to pause."></canvas>
+<canvas id="world" tabindex="0" aria-label="Bellwick and the dungeon. WASD to move. F to interact. M for the map and journal. Look with mouse or Q, E, I and K. Hold Shift for fine keyboard aim. Fire with J or left click. Melee sweep with V or right click. Space to jump. T to spray a nearby wall. B for nearby services. Escape to pause."></canvas>
 <aside id="pilotPanel" hidden>
 <div><b id="pilotName"></b> <span id="pilotAction"></span></div>
 <progress id="pilotPath" max="1" aria-label="Route progress"></progress>
@@ -70,7 +70,7 @@
 <label><input type="checkbox" id="labRefill"> Fast recharge</label>
 
 </div>
-<p>West · Jump course &nbsp; / &nbsp; East · Slalom<br>V · Sweep &nbsp; R · Chime &nbsp; J · Fire &nbsp; Space · Jump</p>
+<p>West · Jump course &nbsp; / &nbsp; East · Slalom<br>Right-click / V · Sweep &nbsp; R · Chime &nbsp; J · Fire &nbsp; Space · Jump</p>
 <div class="bench-buttons"><button type="submit" id="labRun">Apply</button><button type="button" id="labResume" hidden>Resume</button></div>
 </form></div></section>
 <button class="hidden" id="benchOpen">B · All monsters</button>
@@ -95,7 +95,7 @@
 <div><kbd>WASD</kbd> Move</div><div><kbd>Q E</kbd> Turn</div><div><kbd>I K</kbd> Look up / down</div><div><kbd>J</kbd> Fire</div><div><kbd>Mouse</kbd> Look</div><div><kbd>Click</kbd> Shoot</div>
 <div><kbd>F</kbd> Interact</div><div><kbd>M</kbd> Map</div><div><kbd>Space</kbd> Jump</div><div><kbd>B</kbd> Services</div><div><kbd>T</kbd> Spray</div><div><kbd>Esc</kbd> Pause</div>
 </div>
-<p>Hold V to sweep. R rings a magic chime. Lit buttons mean an enemy is in range. P opens skills. Hold Shift for precise keyboard aim. Right-drag to look if mouse capture is blocked.</p><p class="touch-help">Use the pad to move. Drag the scene to look.</p>
+<p>Right-click to melee or hold V to sweep. R rings a magic chime. Lit buttons mean an enemy is in range. P opens skills. Hold Shift for precise keyboard aim. Right-drag to look if mouse capture is blocked.</p><p class="touch-help">Use the pad to move. Drag the scene to look.</p>
 <label class="sound-setting"><input id="painting" type="checkbox" checked> Painterly lighting</label>
 <label class="sound-setting"><input id="lightGraphics" type="checkbox"> Performance mode · lower resolution, flat surfaces, no sun shadows · reload to update antialiasing</label>
 <label class="sound-setting"><input id="showStats" type="checkbox"> Show frame rate</label>

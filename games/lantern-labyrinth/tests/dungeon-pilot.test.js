@@ -4,7 +4,7 @@ const Floor=require('../campaign-floor');
 const Pilot=require('../dungeon-pilot');
 const {Run}=require('../combat');
 
-test('opening pilot reaches the unsealed first exit and leaves real damage events for the spectator',()=>{
+test('opening guardian defeats arrow spam while the active pilot clears with matching damage events',()=>{
     for(const policy of ['spam','ranger']){
         const map=Floor.create(Pilot.seed(1,0),1),run=new Run(map,1);
         const agent=Pilot.create(run,policy),p={x:map.start[0]*3.2,z:map.start[1]*3.2,y:0};
@@ -14,8 +14,10 @@ test('opening pilot reaches the unsealed first exit and leaves real damage event
             assert.ok(Number.isFinite(step.yaw+step.pitch)&&step.draw>=0&&step.draw<=1);
             for(const e of run.drainEvents())if(e.type==='damage')damage+=e.amount;
         }
-        assert.equal(agent.stats.clear,1);
-        assert.equal(run.sealed,false);
+        assert.equal(agent.stats.clear,Number(policy==='ranger'));
+        assert.equal(run.sealed,policy==='spam');
+        assert.equal(agent.stats.timeout,false);
+        assert.equal(run.health===0,policy==='spam');
         assert.equal(agent.stats.damage,damage);
         assert.equal(agent.stats.beforeKill,0);
         assert.ok(agent.stats.kills>0&&agent.stats.shots>0);

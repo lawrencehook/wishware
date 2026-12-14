@@ -9,11 +9,12 @@
     const Combat=node?require('./combat'):root.DungeonCombat;
     const Pilot=node?require('./dungeon-pilot'):root.DungeonPilot;
 
-    function runPair(depth,i){
+    function runPair(depth,i,noBoss=false){
         const seed=Pilot.seed(depth,i);
         function simulate(mode){
             const map=Floor.create(seed,depth);
             const run=new Combat.Run(map,depth);
+            if(noBoss)run.omitGuardian();
             const player={x:map.start[0]*3.2,z:map.start[1]*3.2,y:0};
             const agent=Pilot.create(run,mode);
             for(let tick=0;tick<121*30;tick++){
@@ -26,7 +27,7 @@
         return {depth,i,seed,spam:simulate('spam'),ranger:simulate('ranger')};
     }
     if(node){module.exports={runPair};return}
-    root.onmessage=({data:{depth,start}})=>{
-        for(let i=start;i<100;i++)root.postMessage(runPair(depth,i));
+    root.onmessage=({data:{depth,start,noBoss}})=>{
+        for(let i=start;i<100;i++)root.postMessage(runPair(depth,i,noBoss));
     };
 })(globalThis);

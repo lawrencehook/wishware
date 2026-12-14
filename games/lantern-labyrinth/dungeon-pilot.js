@@ -44,6 +44,12 @@
                     if(!threat&&run.clearLine(p,e))threat=e;
                 }
             }
+            // A released attack remains visible even if the thrower dies.
+            const fire=run.fire;
+            if(fire && run.inFire(p)){
+                warnings.add(fire.id);
+                threat={x:fire.fromX,z:fire.fromZ,ground:true};
+            }
             const waypoint=route[Math.min(step,route.length-1)];
             let dx=target?target.x-p.x:waypoint[0]*CELL-p.x;
             let dz=target?target.z-p.z:waypoint[1]*CELL-p.z;
@@ -53,7 +59,7 @@
                     const m=motion.get(target.id),lead=Math.min(d/32,.45);
                     dx+=m.vx*lead;dz+=m.vz*lead;
                     const facing=Math.atan2(-dx,-dz);
-                    if(near>=2||threat&&threat.tier!=='guardian'&&Math.hypot(threat.x-p.x,threat.z-p.z)<4)
+                    if(near>=2||threat&&!threat.ground&&threat.tier!=='guardian'&&Math.hypot(threat.x-p.x,threat.z-p.z)<4)
                         art='pulse';
                     else if(d<2.6&&(run.cooldown>0||target.ward))art='sweep';
                     if(art){

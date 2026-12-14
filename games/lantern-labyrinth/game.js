@@ -20,7 +20,7 @@
     let savedSignature = "", failedSignature = null, saveRetryAt = 0, lastRender = -Infinity, exploredCell = "", minimapClock = 0, nextRevealAt = 0;
     const floors = new Map();
     let maze, phase = 'ready', yaw = 0, pitch = 0, walked = 0, frameId = 0, lastTime = 0, disposed = false;
-    let stick = { x: 0, y: 0 }, joystickPointer = null, orbitPointer = null, orbitX = 0, orbitY = 0;
+    let stick = { x: 0, y: 0 }, joystickPointer = null, orbitPointer = null, sweepTap = null, orbitX = 0, orbitY = 0;
     let wasLocked = false, lockReleasedAt = -Infinity, lockLookReadyAt = 0, lockPointerAnchor = null;
     let weaponRig, artEffects;
     let shotClock = -1, bowString, nockedArrow, mantleMesh;
@@ -333,7 +333,9 @@
                 if (openingFloor) {
                     $('play').textContent = 'Enter floor ' + depth;
                     $('menuCopy').textContent = MazeWorld.theme(depth).name + ' · ' + maze.layout + ' · ' + Campaign.journal(depth);
-                    $('testMode').innerHTML = 'Temporary hero · <a href="opening.html">← Opening storyboard</a>';
+                    $('testMode').innerHTML = params.get('boss')==='off'
+                        ? 'No guardian · <a href="dungeon-trials.html?boss=off">← Dungeon trials</a>'
+                        : 'Temporary hero · <a href="opening.html">← Opening storyboard</a>';
                 }
             }
             resize(); bindControls();
@@ -689,6 +691,7 @@
         maze = depth === 0 ? MazeWorld.town() : saved ? saved.maze : CampaignFloor.create(seed, depth);
         size = maze.size; townWorld = depth === 0 ? TownWorld.build(maze) : null;
         combat = depth > 0 && saved ? saved.combat : new DungeonCombat.Run(maze, depth);
+        if (openingFloor && depth && params.get('boss')==='off') combat.omitGuardian();
         if (hero) Object.assign(combat, hero);
         else if (!playtest) { try { Object.assign(combat, DungeonProgress.read(localStorage)); } catch (_) {} }
         exploredCell = ''; nextRevealAt = 0;
@@ -714,6 +717,7 @@
         applyLighting();
         scene.background.setHex(depth === 0 ? 0xc6c3b9 : theme.sky);
         scene.fog.color.copy(scene.background); scene.fog.near = depth === 0 ? 30 : 6; scene.fog.far = depth === 0 ? 175 : 31;
+        fireMarker=null;
         camera.far = depth === 0 ? 400 : 80; camera.updateProjectionMatrix(); enemyObjects = new Map(); arrowObjects = new Map(); hitTime = 0; hurtTime = 0;
         strideBlend = 0; landing = 0; shotClock = -1; if (bow) poseBow(0, false);
         walked = 0; lastStep = 0; groundHeight = 0; jumpHeight = 0; verticalSpeed = 0; ledgeTime = queuedJump = 0;
@@ -2568,7 +2572,53 @@
         world.add(group);
         return group;
     }
+    let fireMarker;
+    function showFire() {
+        const f=combat.fire;
+        if(!f){
+            if(fireMarker)fireMarker.visible=false;
+            return;
+        }
+        if(!fireMarker){
+            fireMarker=new THREE.Group();
+            world.add(fireMarker);
+            // Reuse a disk and a strip. Local +Z follows the line of attack.
+            for(const geometry of [new THREE.CircleGeometry(1,40),new THREE.PlaneGeometry(2,2)]){
+                geometry.rotateX(-Math.PI/2);
+                for(const color of [0xffefb8,0xef5428,0xffefb8]){
+                    const part=mesh(geometry,new THREE.MeshBasicMaterial({
+                        transparent:true,color,depthWrite:false,side:THREE.DoubleSide
+                    }),fireMarker,0,.04,0);
+                    part.castShadow=part.receiveShadow=false;
+                }
+            }
+        }
+        fireMarker.visible=true;
+        fireMarker.position.set(f.x,0,f.z);
+        fireMarker.rotation.y=Math.atan2(f.dx,f.dz);
+        fireMarker.scale.set(f.radius,1,f.length||f.radius);
+        const progress=1-Math.max(0,f.next-combat.time)/(f.initial?DungeonCombat.MARK_DELAY:.85);
+        const color=f.kind==='Volley'?0xf49827:f.kind==='Fissure'?0xff4634:0xe647c6;
+        fireMarker.children.forEach((part,index)=>{
+            part.visible=!!f.length===(index>=3);
+            if(!part.visible)return;
+            switch(index%3){
+                case 0: part.material.opacity=.22;break;
+                case 1:
+                    part.scale.set(.94,1,.98);
+                    part.material.color.setHex(color);
+                    part.material.opacity=.33+.4*progress;
+                    break;
+                case 2:
+                    part.visible=!reducedMotion;
+                    part.scale.set(progress,1,f.length?.02:progress);
+                    part.position.z=f.length?progress*2-1:0;
+                    part.material.opacity=.35;
+            }
+        });
+    }
     function syncCombat() {
+        showFire();
         for (const { chest, lid, wood } of chestObjects) {
             lid.rotation.x = chest.state === 'open' ? -1.4 : 0;
             wood.emissive.setHex(chest.state === 'guarded' ? 0x441d37 : 0x000000);
@@ -2918,9 +2968,11 @@
             if (!combat.bowLevel && combat.coins >= combat.cost('bow')) return 'Upgrade damage at the Workshop';
             return deepest >= 5 ? 'Choose a checkpoint at the Waygate' : 'Enter the teal Waygate';
         }
+        if(combat.inFire(position))return combat.fire.kind+' · '+(combat.fire.length?'Dodge sideways!':'Leave the circle!')+' ×'+combat.fire.pulses;
         const echo = combat.enemies.find(e => e.echoClock > 0);
         if (echo) return Math.hypot(position.x-echo.echoX,position.z-echo.echoZ) <= DungeonCombat.BELL_RADIUS
-            ? 'Bell echo · Move out of the red circle!' : 'Clear of the echo · Stay outside';
+            ? (echo.aftershock?'Second peal · Leave the circle!':'Bell echo · Move out of the red circle!')
+            : 'Clear of the echo · Stay outside';
         if (combat.enemies.some(e => e.markClock > 0)) return 'Cinder mark · Move or hit the moth';
         if (combat.enemies.some(e => e.bellClock > 0)) return 'Dodge the bell strike · Leave the red circle';
         if (combat.enemies.some(e => e.chargePhase === 'windup')) return 'Dodge sideways · Incoming charge';
@@ -2942,9 +2994,9 @@
         const room = depth && MazeWorld.roomAt(maze, position.x / CELL, position.z / CELL);
         writeLabel('location', warehouse ? (combat.passive?'Warehouse · Passive':'Warehouse · Live') : depth ? (depth % 5 ? 'Floor ' : 'Checkpoint ') + depth + (room ? ' · ' + room.name : '') : 'Bellwick');
         writeLabel('goal', warehouse ? combat.duel?.name || 'Monster gallery' : Campaign.status(deepest).goal);
-        const warning=combat.enemies.find(e=>e.tell && combat.clearLine(position,e) &&
-            Math.hypot(position.x-e.x,position.z-e.z)<15)?.tell;
-        writeLabel('step', warning ? warning.label+(warning.low?'':' · Evade') :
+        const warning=!combat.inFire(position)&&combat.enemies.find(e=>e.tell && combat.clearLine(position,e) &&
+            Math.hypot(position.x-e.x,position.z-e.z)<(e.tell.counter?20:15))?.tell;
+        writeLabel('step', warning ? warning.label+(warning.counter?' · Sidestep or headshot':warning.low?'':' · Evade') :
             warehouse?'B · All monsters   G · Duel   H · Reset':objective()); showArts();
         setHidden($('favorAlert'), !depth || combat.time >= favorUntil);
         const marker = $('damageDirection');
@@ -3044,7 +3096,7 @@
         if (!reducedMotion) artEffects.cast(kind,position,radius);
         score?.cue(kind); recordMoment(kind); syncCombat(); updateHud();
     }
-    const artLabels = [['sweep','V · Sweep'],['pulse','R · Chime']];
+    const artLabels = [['sweep',touchDevice?'V · Sweep':'RMB / V · Sweep'],['pulse','R · Chime']];
     function showArts() {
         const count = warehouse?0:Arts.points(combat);
         writeLabel('openArts', (warehouse?'Loadout · P':'Skills · P') + (count ? ' +' + count : ''));
@@ -3062,7 +3114,7 @@
     }
     const inscriptions = {
         arrival: 'On the stair rail, a hand has carved two little bells. Rowan always left a trail.',
-        hall: '“No one leaves without a partner.” The watch still keeps that promise. A gold ward absorbs the first body shot.',
+        hall: '“No one leaves without a partner.” The watch still keeps that promise. The second guard moves when the first one calls.',
         barracks: 'The shift ledger lies open. Two names share every line. The hunters here still answer each other’s calls.',
         chapel: 'Soot fills the bell ropes. Cinder Moths gather where the last wick burned. Move off their violet marks.',
         mine: 'Two sets of tracks split at the pit head, then meet behind you. Watch both flanks.',
@@ -3581,7 +3633,7 @@
         ledgeTime = queuedJump = 0;
         keys.clear(); shootHeld = false; stick = { x: 0, y: 0 };
         if (joystickPointer !== null && $('joystick').hasPointerCapture?.(joystickPointer)) $('joystick').releasePointerCapture(joystickPointer);
-        joystickPointer = null; orbitPointer = null; $('stick').style.transform = '';
+        joystickPointer = null; orbitPointer = null; sweepTap = null; $('stick').style.transform = '';
     }
     function setPlaying(lock=true) {
         if(pilot)lock=false;
@@ -3933,7 +3985,7 @@
             if(mode)next.set('pilot',mode);else next.delete('pilot');
             return './?'+next+'#playtest';
         };
-        $('pilotName').textContent=(pilotMode==='spam'?'Arrow spam':'Active Ranger')+' · Seed '+String(pilotTrial).padStart(2,'0');
+        $('pilotName').textContent=(pilotMode==='spam'?'Arrow spam':'Active Ranger')+' · Seed '+String(pilotTrial).padStart(2,'0')+(params.get('boss')==='off'?' · No guardian':'');
         $('pilotReplay').href=href(pilotMode);
         $('pilotReplay').onclick=e=>{e.preventDefault();window.location.reload()};
         $('pilotSwap').href=href(other);
@@ -3941,7 +3993,7 @@
         $('pilotPlay').href=href(null);
         $('pilotPanel').hidden=false;
         document.body.classList.add('spectating');
-        $('testMode').innerHTML='Spectating · <a href="dungeon-trials.html">Dungeon trials</a>';
+        $('testMode').innerHTML='Spectating · <a href="dungeon-trials.html'+(params.get('boss')==='off'?'?boss=off':'')+'">Dungeon trials</a>';
         start();
     }
     function stepTrial(dt){
@@ -4166,6 +4218,15 @@
         $('world').addEventListener('pointerdown', e => {
             if(pilot)return;
             if (phase !== 'playing') return;
+            if (e.button === 2 && e.pointerType !== 'touch' && depth) {
+                // In drag-look mode, distinguish a click from a right-drag on release.
+                if (!dragLook || document.pointerLockElement === $('world')) {
+                    e.preventDefault();
+                    useArt('sweep');
+                    return;
+                }
+                if (orbitPointer === null) sweepTap = {x:e.clientX,y:e.clientY};
+            }
             if (document.pointerLockElement === $('world')) { if (e.button === 0) { shootHeld = true; shoot(); } return; }
             if (e.pointerType !== 'touch' && !touchDevice) {
                 if (!dragLook) return captureMouse();
@@ -4179,10 +4240,23 @@
         });
         $('world').addEventListener('pointermove', e => {
             if (document.pointerLockElement !== $('world') && orbitPointer === e.pointerId) {
+                if (sweepTap && Math.hypot(e.clientX-sweepTap.x,e.clientY-sweepTap.y)>4) sweepTap=null;
                 look((e.clientX - orbitX) * 2.5, (e.clientY - orbitY) * 2.5); orbitX = e.clientX; orbitY = e.clientY;
             }
         });
-        const endOrbit = e => { if (orbitPointer === e.pointerId) orbitPointer = null; };
+        const endOrbit = e => {
+            if (orbitPointer !== e.pointerId) return;
+            const tap = sweepTap && e.type==='pointerup' && e.button===2 &&
+                Math.hypot(e.clientX-sweepTap.x,e.clientY-sweepTap.y)<=4;
+            orbitPointer=null;
+            sweepTap=null;
+            if (tap && !pilot) useArt('sweep');
+        };
+        // Pressing a second mouse button generates no new pointerdown.
+        $('world').addEventListener('mousedown', e => {
+            if (!pilot && e.button===2 && (e.buttons & 1)) useArt('sweep');
+        });
+        document.addEventListener('mouseup', e => { if (e.button===0) shootHeld=false; });
         ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(event => $('world').addEventListener(event, endOrbit));
         function stickMove(e) {
             const rect = $('joystick').getBoundingClientRect(), radius = rect.width * 0.31;
