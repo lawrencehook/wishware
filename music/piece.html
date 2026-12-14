@@ -42,6 +42,12 @@ h1{font:normal clamp(25px,3.1vw,35px)/1.1 Georgia,serif;margin:0;letter-spacing:
 .bar{font:12px/1 ui-monospace,monospace;color:var(--muted);white-space:nowrap}
 .live-bpm{font:11.5px/1 ui-monospace,monospace;color:var(--muted);padding:4px 8px;border-radius:999px;border:1px solid var(--rule);min-width:60px;text-align:center;white-space:nowrap}
 .cmd-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.audio-mode{display:inline-flex;align-items:stretch;background:transparent;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.audio-mode[hidden]{display:none}
+.audio-mode button{background:transparent;border:0;border-radius:0;padding:5px 10px;font-size:12.5px;color:var(--muted);cursor:pointer;white-space:nowrap;transition:background .14s,color .14s}
+.audio-mode button+button{border-left:1px solid var(--rule)}
+.audio-mode button:hover:not([aria-pressed=true]){color:var(--ink);background:var(--gold-soft)}
+.audio-mode button[aria-pressed=true]{background:var(--gold-soft);color:var(--gold);font-weight:600}
 .tempo-ctrl{display:inline-flex;align-items:stretch;background:transparent;border:1px solid var(--rule);border-radius:6px;overflow:hidden;transition:border-color .14s}
 .tempo-ctrl.is-modified{border-color:var(--gold)}
 .tempo-ctrl button{background:transparent;border:0;border-radius:0;padding:5px 0;color:inherit;cursor:pointer;line-height:inherit;font-size:13px}
@@ -207,6 +213,10 @@ h1{font:normal clamp(25px,3.1vw,35px)/1.1 Georgia,serif;margin:0;letter-spacing:
     <span class="bar" id="bar"></span>
     <span class="live-bpm" id="live-bpm" hidden title="Live tempo at the current measure"></span>
     <div class="cmd-actions" id="cmd-actions">
+      <div class="audio-mode" id="audio-mode" role="group" aria-label="Audio source" hidden>
+        <button type="button" data-mode="recording" aria-pressed="false">Recording</button>
+        <button type="button" data-mode="synth" aria-pressed="true">Synth</button>
+      </div>
       <div class="tempo-ctrl" id="tempo-ctrl" role="group" aria-label="Playback tempo in BPM">
         <button id="bpm-down" type="button" title="Decrease tempo by 1 BPM (Shift-click: −5)" aria-label="Decrease tempo by 1 BPM">−</button>
         <label class="bpm-readout" title="Click to type an exact BPM"><span class="bpm-approx" id="bpm-approx" hidden>~</span><input id="bpm-input" type="text" inputmode="numeric" value="60" aria-label="Tempo in BPM"><span class="bpm-unit">BPM</span></label>
@@ -293,7 +303,7 @@ h1{font:normal clamp(25px,3.1vw,35px)/1.1 Georgia,serif;margin:0;letter-spacing:
 
 <footer class="meta-foot">
   <nav class="neighbours" aria-label="Neighbouring works"></nav>
-  <div class="credit"><a id="edition"></a><a id="samples" href="bach-data/piano-credits.txt">Salamander grand piano</a></div>
+  <div class="credit"><a id="edition"></a><a id="samples" href="bach-data/piano-credits.txt">Salamander grand piano</a><a id="synced-credit" hidden target="_blank" rel="noopener noreferrer"></a></div>
 </footer>
 
 <section class="similar" id="similar" aria-labelledby="similar-heading" hidden>
@@ -334,7 +344,10 @@ function missing() {
     const works = composer.sections.flatMap(section => section.works ?? section.pairs.flatMap(pair => pair.links));
     const work = works.find(item => item.href === link);
     if (!movement || !work) return missing();
-    await load('pieces/' + folder + '/measures.js').catch(() => {});
+    await Promise.all([
+        load('pieces/' + folder + '/measures.js').catch(() => {}),
+        work.sync ? load('pieces/' + folder + '/sync.js').catch(() => {}) : Promise.resolve(),
+    ]);
     if (work.sheet !== 0) await load('notation/' + folder + '/' + movementIndex + '.js').catch(() => {});
     // The works on either side, in the order of the composer's page.
     const at = works.indexOf(work);
@@ -614,10 +627,17 @@ const initBpmParam = Number(params.get('bpm'));
 if (params.has('bpm') && Number.isFinite(initBpmParam) && initBpmParam > 0) {
     tempoApi?.setInitialBpm(initBpmParam);
 }
+const syncedCredit = document.querySelector('#synced-credit');
+if (syncedCredit && movement.syncedAudio?.url) {
+    syncedCredit.textContent = `Synced audio: ${movement.syncedAudio.performer} (${movement.syncedAudio.license})`;
+    syncedCredit.href = movement.syncedAudio.sourceUrl || movement.syncedAudio.url;
+    syncedCredit.hidden = false;
+}
 let video;
 const player = startPlayer({
     title: work.heading, voices, groups, names, colors: voiceColors, lightColors: lightVoiceColors,
     instruments, tempoMap, totalBeats, bars, keyMap,
+    syncedAudio: movement.syncedAudio || null,
     label: index => heard[index][1] === 0 ? 'Pickup' : 'm. ' + heard[index][1], lastLabel: lastNumber,
     sheet: sheetView, span,
     // Fast pieces show more beats at once, so their dots shrink to stay apart.

@@ -152,7 +152,8 @@ for (const [id, entry] of Object.entries(catalogEntries)) {
     const work = (folder, index, heading, sub, onsets) => {
         const notes = movement(folder, index);
         const sheet = fs.existsSync(path.join(HERE, 'notation', folder, index + '.js')) ? 1 : 0;
-        return { notes, time: clock(notes), href: link(folder, index), heading, sub, sheet, ...brief(folder, index), ...credits(entry.sources[folder], index), portrait: piecePortrait(notes, onsets) };
+        const sync = fs.existsSync(path.join(PIECES, folder, 'sync.js')) ? 1 : 0;
+        return { notes, time: clock(notes), href: link(folder, index), heading, sub, sheet, ...(sync && { sync }), ...brief(folder, index), ...credits(entry.sources[folder], index), portrait: piecePortrait(notes, onsets) };
     };
     composers[id] = () => ({
         name: entry.name,
