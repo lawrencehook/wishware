@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Concept sheets · The Hollow Bell</title>
+<link rel="stylesheet" href="concepts.css?v=4">
+<script defer src="monsters.js?v=2"></script><script defer src="lineages.js"></script><script defer src="evolution-art.js"></script><script defer src="layouts.js"></script><script defer src="architecture.js"></script><script defer src="materials.js"></script><script defer src="effects.js"></script>
+<script defer src="../../../libs/three-0.128.0/three.min.js"></script>
+<script defer src="../enemy-model.js?v=1"></script>
+<script defer src="roster.js"></script>
+<script defer src="sculpts-a.js"></script><script defer src="sculpts-b.js"></script><script defer src="sculpts-c.js"></script>
+<script defer src="sculpts-live.js"></script><script defer src="portrait.js"></script><script defer src="../frog-skin.js"></script><script defer src="studio.js?v=2"></script><script defer src="concepts.js?v=6"></script>
+</head><body>
+<header><a href="../overview.html" target="_top">← Overview</a><a href="./">✧ &nbsp; The Hollow Bell &nbsp; / &nbsp; Design board</a><a href="../">Play game ↗</a></header>
+<main>
+<div class="row"><h1>Concept sheets</h1><div class="actions"><span id="status" role="status"></span><button id="save">Export review ↓</button></div></div>
+<nav aria-label="Concept sheets"></nav>
+<div class="row tools"><p id="guide"></p><div class="actions"><select id="kind" aria-label="Creature type" hidden><option value="">All types</option></select><select id="movement" aria-label="Movement" hidden><option value="">All movements</option></select><select id="source" aria-label="Roster" hidden><option value="">All families</option><option value="live">Original five</option><option value="study">New families</option></select><button id="artMode" hidden>Original art</button><button id="motion"></button><select id="filter" aria-label="Filter by decision"><option value="">All decisions</option><option value="new">Unreviewed</option><option value="yes">Approved</option><option value="no">Passed</option></select></div></div>
+<section id="grid" aria-label="Concepts"></section>
+<p id="empty" hidden>No studies match these filters. <button id="resetFilters">Clear filters</button></p>
+</main>
+<dialog aria-labelledby="name"><div class="row"><small id="code"></small><a href="../?warehouse" id="demo" hidden>Demo in warehouse ↗</a><button id="match" hidden></button><button id="close" aria-label="Close">✕</button></div>
+<canvas width="900" height="600"></canvas>
+<div id="turntable" hidden><label>Rotate <input id="angle" type="range" min="-180" max="180" value="-24"></label><button id="spin">Auto turn</button><button id="still">Pause</button></div><h2 id="name"></h2><p id="description"></p>
+<label for="note">Review notes</label><textarea id="note" placeholder="What would you keep or change?" rows="2"></textarea>
+<div class="row"><button id="prev" aria-label="Previous">←</button><div class="actions"><button id="yes">✓ Approve</button><button id="no">✕ Pass</button></div><button id="next" aria-label="Next">→</button></div>
+</dialog></body></html>

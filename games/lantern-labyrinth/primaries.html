@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Primary monsters · Bellwick Cup</title>
+<link rel="stylesheet" href="arena.css"><link rel="stylesheet" href="primaries.css">
+<script defer src="maze.js"></script><script defer src="patterns.js"></script><script defer src="primaries.js"></script>
+</head><body>
+<header><a href="overview.html" target="_top">← Overview</a><a href="dashboard.html">Dashboard</a><a href="arena.html">← Bellwick Cup</a><strong id="count" aria-live="polite"></strong>
+<span id="save"></span><nav><button id="filter">Show picks</button><button id="copy">Copy list</button>
+<select id="rank" aria-label="Cup rank"><option value="1">Rank I</option><option value="2">Rank II</option><option value="3" selected>Rank III</option><option value="4">Rank IV</option><option value="5">Rank V</option></select>
+<button class="gold" id="cup" disabled>Watch cup ↗</button></nav></header>
+<main>
+<small>The Hollow Bell &nbsp; / &nbsp; Roster study 01</small>
+<h1>Choose ten primary families</h1>
+<p>Pick a family to include all five stages. Click again to remove it. <b>Trial</b> opens a five-way fight between its evolutions.</p>
+<p id="method">Three animal studies, then the 17 highest family win rates from the first league. Each rate covers 920 fights across ranks I–V, including duels within the family. Seed 19.</p>
+<div id="sheet"></div>
+<textarea hidden id="export" aria-label="Selected monster names" readonly></textarea>
+</main></body></html>

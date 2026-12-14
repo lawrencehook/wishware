@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Hollow Bell · Design board</title>
+<link rel="stylesheet" href="board.css">
+<script defer src="../campaign.js"></script><script defer src="story-art.js"></script><script defer src="board.js"></script>
+</head><body>
+<header><a href="../overview.html" target="_top">← Overview</a><span>✧ &nbsp; WISHWARE &nbsp; / &nbsp; GAME DESIGN</span><a href="../">Play The Hollow Bell ↗</a></header>
+<main>
+<h1>The Hollow Bell</h1>
+<p class="subtitle">Go underground to bring people home. Turn a flooded village into a refuge.</p>
+<nav><a href="concepts.html">Concept sheets ↗</a><a href="concepts.html#evolution">Evolution matrix ↗</a><a href="#journey">Storyboard</a><a href="#village">Village</a><a href="#balance">Balance</a><a href="#test">Playtest</a><a href="#issues">Issue log</a></nav>
+<section id="journey">
+<div class="spread">
+<div id="scene" aria-hidden="true"></div>
+<article aria-live="polite"><div class="label" id="time"></div><h2 id="beat"></h2>
+<p id="action"></p><em id="feeling"></em>
+<p class="question" id="check"></p>
+<div class="controls"><button id="previous" aria-label="Previous scene">←</button><span id="counter"></span><button id="next" aria-label="Next scene">→</button></div>
+</article></div>
+<div class="legend"><h3>Intended tension</h3><span>Design targets · select a moment</span></div>
+<div id="timeline"></div>
+<div class="notes"><div><b>Seconds</b>Read a threat → aim → see the hit</div><div><b>Minutes</b>Explore → earn → descend or return</div><div><b>Expeditions</b>Rescue → rebuild → meet new arrivals</div></div>
+</section>
+<section id="village" hidden>
+<div class="label">Campaign preview · choose a floor</div>
+<h2>What changes at home?</h2><div id="stages"></div>
+<div class="split"><article><div id="stageArt"></div><h3 id="task"></h3><p id="entry"></p></article><article><h3>Villagers at this point</h3><div id="cast"></div></article></div>
+</section>
+<section id="balance" hidden>
+<div class="label">Simulation · 100 seeded expeditions across 15 floors</div>
+<h2>What does an upgrade buy?</h2>
+<p>Body hits to defeat the guardian with a balanced bow. The first two builds clear every starting enemy. The mixed build clears the nearest third of regular enemies and alternates damage and Vitality at milestones.</p>
+<div id="model">Loading the floor sample…</div>
+<h3>How much time is there to react?</h3>
+<p>Share of stationary players defeated after taking a hit on a crowded tile. The new 450 ms recovery window gives players time to step away. Later floors still punish standing still.</p>
+<div id="crowd"><div class="stress"><span>Floor</span><span>Old · 0.45 s</span><span>New · 0.45 s</span><span>New · 2 s</span></div></div>
+<p>Each floor uses 100 layouts and no Vitality purchases. Earlier samples are available only for floors 10 and 15.</p>
+<details><summary>Model assumptions</summary><ul id="assumptions"></ul></details>
+</section>
+<section id="test" hidden>
+<div class="label">Local playtest · latest attempt</div><h2>Can players find their next step?</h2>
+<p>Start with a temporary hero. The clock counts active play and pauses during conversations, shopping and menus. Starting a new attempt replaces the times below. Your regular game stays intact.</p>
+<a class="cta" href="../#playtest" target="_blank" rel="noopener">Start a fresh playtest ↗</a>
+<div class="notes" id="intervals"></div><div id="timings" aria-live="polite"></div>
+<p>Only milestone times are stored in this browser. A dash means the event has yet to occur. The targets are hypotheses for the opening.</p>
+<h3>After the run</h3><ol><li>What did Bellwick need? How did you know where to go?</li><li>What convinced you to head home or push deeper?</li><li>Whom did your expedition help? What changed when you returned?</li></ol>
+</section>
+<section id="issues" hidden>
+<div class="label">Iteration log · opening expedition</div>
+<h2>Where players lose the thread</h2>
+<p>Each observation has a design hypothesis and a repeatable check. Simulations and automated runs can test rules. Human playtests tell us whether the changes feel better.</p>
+<div class="issues">
+<article><b>01 · Clarity / fixed</b><h3>Facing a wall</h3><p>Only 63 of 100 first rooms gave a clear sightline. A purpose-built landing frames the Wanderer against a door. All 100 now have a clear starting sightline.</p><em>Can a first-time player identify the threat and the way forward?</em></article>
+<article><b>02 · Feedback / changed</b><h3>Damage from the side</h3><p>A run lost 21 health in Pillar Hall with little indication of direction. A short red arc now points toward the source and turns with the view.</p><em>Can the player turn toward an attacker with the sound off?</em></article>
+<article><b>03 · Flow / simulated</b><h3>No time to react</h3><p>Multiple hits could arrive together. A brief recovery window separates hits. The Balance tab shows results for both immediate and delayed danger.</p><em>Can the player reposition without making a crowded room trivial?</em></article>
+<article><b>04 · Belonging / changed</b><h3>A reason to come home</h3><p>Kit offers a small request that pays for an early upgrade alongside the first two kills. The journal keeps it separate from Rowan’s rescue.</p><em>Do players choose to return, and can they name who helped them?</em></article>
+<article><b>05 · Agency / changed</b><h3>Retracing a route</h3><p>The old trail only pointed deeper. The journal now offers a homeward route through discovered cells, even when a hidden shortcut exists.</p><em>Can the player choose to retreat without revealing new terrain?</em></article>
+<article><b>06 · Exploration / changed</b><h3>Do the rooms feel different?</h3><p>Stained glass and furnaces distinguish the chapel and foundry. A spring in the Old Cistern offers a choice between healing now or saving it for the return trip.</p><em>Can players describe two rooms after leaving them and find their way back?</em></article>
+<article><b>07 · Control / fixed</b><h3>Lost keystrokes</h3><p>A quick tap of J between frames could go unnoticed. The shot now starts on keydown. Holding Shift slows the keyboard turn rate to 30% for fine adjustments.</p><em>Can a keyboard player hit a moving enemy with a single tap?</em></article>
+<article><b>08 · Feedback / fixed</b><h3>Silent attacks on resume</h3><p>Opening the map during a windup cut off the enemy warning. Resuming now repeats the cue once if the threat is still active.</p><em>After closing the journal, can players recognize the danger before the strike?</em></article>
+<article><b>09 · Tactics / changed</b><h3>A reason to switch attacks</h3><p>A keeper’s gold ward absorbs a body shot. A headshot, Sweep or Chime bypasses it. Cinder Moths force players to move or interrupt them.</p><em>When do players switch disciplines, and what prompts the change?</em></article>
+<article><b>10 · Recognition / changed</b><h3>Where am I?</h3><p>The first five floors open onto different chambers. The district changes the light, stone and score. Room notes in the journal explain the encounters.</p><em>Can players identify a floor or landmark without the HUD?</em></article>
+<article><b>11 · Route choice / changed</b><h3>Running past the guardian</h3><p>A runner skipped two healthy guardians. Now the stairs open after a guardian falls or two chests are claimed. Seek treasure in the map guides an exploratory run.</p><em>Do players try a side room when the guardian blocks them?</em></article>
+<article><b>12 · Counterplay / changed</b><h3>Standing still with a bow</h3><p>A stationary archer reached the fifth floor unhurt. A distant guardian now answers repeated hits with a delayed echo on the ground.</p><em>Can players read the warning and reach safety on their first try?</em></article>
+</div></section>
+<footer><a href="GDD.md">Game design document ↗</a><a href="balance.md">Balance study ↗</a><a href="balance.json">Simulation data ↗</a></footer>
+</main></body></html>

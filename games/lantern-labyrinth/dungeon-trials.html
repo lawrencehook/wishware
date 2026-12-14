@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dungeon trials · The Hollow Bell</title>
+<link rel="stylesheet" href="dungeon-trials.css">
+<script defer src="maze.js"></script><script defer src="dungeon-trials.js"></script>
+</head><body>
+<header><div class="row"><a href="overview.html" target="_top">← Overview</a><h1>Dungeon trials</h1>
+<nav><a href="opening.html">Opening</a><a href="ranger-studio.html">Ranger Studio</a><a href="matchups.html">Matchups</a><a href="jumps.html">Jump to…</a></nav></div></header>
+<main>
+<div class="row title"><h2>Can arrows alone clear the floor?</h2>
+<small>100 paired trials per floor · 120 seconds per attempt</small>
+<div class="tools"><button id="runAll">Run all floors</button><button id="pause">Pause</button></div></div>
+<div class="row legend"><span><b class="spam">Arrow spam</b> · Bow only</span><span><b class="ranger">Active Ranger</b> · Movement and combat arts</span>
+<small>Each pair shares a seed and starting stats. Values are shown in this order.</small></div>
+<section class="scroll">
+<table><thead><tr><th>Floor</th><th>Paired seeds</th><th>Cleared</th><th title="Active Ranger clear rate minus arrow spam clear rate in percentage points">Gain</th><th>Deaths</th><th>Timed out</th><th title="Reached an unsealed exit with no damage taken">Flawless</th><th title="Average damage before the first kill">Early hurt</th><th>Damage taken</th><th>Kills</th><th>Shots</th><th>Time</th></tr></thead><tbody id="rows"></tbody></table>
+</section>
+<footer>Both pilots follow the shortest route, skip loot and can aim in any direction with line of sight. Reaching the unsealed exit alive counts as a clear. Averages include failed attempts.</footer>
+<div class="row title"><h2 id="name"></h2><span id="status" role="status"></span><div class="key"><b class="clear">✓</b> Clear <b class="dead">×</b> Defeat <b class="timeout">◷</b> Timeout</div></div>
+<section id="trials" aria-label="Replay pairs"></section>
+<section id="inspect" aria-live="polite">Waiting for the first pair…</section>
+<footer>Each numbered pair links to both replays. Open a result to watch it in a separate tab. Seed 00 matches the opening storyboard. Trials run in this tab only and leave your campaign save alone.</footer>
+</main></body></html>

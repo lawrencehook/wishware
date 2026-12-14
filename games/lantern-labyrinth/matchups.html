@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ranger matchups · The Hollow Bell</title>
+<link rel="stylesheet" href="matchups.css">
+<script defer src="maze.js"></script>
+<script defer src="patterns.js"></script>
+<script defer src="ranger-builds.js"></script>
+<script defer src="matchups.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+    <a href="overview.html" target="_top">← Overview</a>
+    <h1>Ranger matchups</h1>
+    <nav><a href="ranger-studio.html">Ranger Studio</a><a href="primaries.html">Primaries</a><a href="studio.html">Studio</a><a href="arena.html">Arena ↗</a></nav>
+</div></header>
+<main class="wrap">
+    <div class="heading">
+        <h2>Ranger win rate <small id="summary"></small></h2>
+        <div id="gates"></div>
+        <div class="key" aria-label="Ranger win percentage scale">
+            Monster <span class="c0">0</span><span class="c1">25</span><span class="c2">50</span><span class="c3">75</span><span class="c4">100</span> Ranger
+        </div>
+    </div>
+    <div class="panel">
+        <div class="scroll" id="scroll">
+            <table id="heatmap" aria-label="Ranger win percentage against each monster evolution" aria-describedby="instructions">
+                <thead id="families"></thead>
+                <tbody id="results"></tbody>
+            </table>
+        </div>
+        <progress id="progress" aria-label="Fight simulations"></progress>
+        <div class="bar"><span id="status" role="status">Preparing duels…</span><span id="instructions">Hover or use arrow keys for details. Click a score or press Enter to watch.</span></div>
+    </div>
+    <section id="detail" aria-label="Selected matchup"></section>
+    <div class="heading">
+        <h2>Skills &amp; equipment</h2>
+        <small>Changes apply to these simulations only. Every build uses the same seeds.</small>
+    </div>
+    <div class="panel scroll">
+        <table id="builds" aria-label="Equipment and skill tradeoffs">
+            <thead><tr><th>Build</th><th>Equipment</th><th>Skill</th><th>Tradeoff</th><th>Win rate</th><th>Biggest gain</th><th>Biggest loss</th></tr></thead>
+            <tbody id="kits"></tbody>
+        </table>
+    </div>
+    <footer>Win rate covers all 50 forms. Gains and losses compare the same opponent against the original Ranger in percentage points.</footer>
+</main>
+<dialog id="viewer" aria-labelledby="caption">
+    <div class="bar"><button id="close">← Matchups</button><strong id="caption"></strong><a id="external" target="_blank" rel="noopener">Open separately ↗</a></div>
+    <div id="frame"></div>
+</dialog>
+</body>
+</html>

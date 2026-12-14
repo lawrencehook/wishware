@@ -1,6 +1,13 @@
 (function (root) {
     'use strict';
     const KEY = 'dungeon-progress-v1';
+    // Keep three checkpoint intervals of mutable floor state. Fresh visits to
+    // evicted floors roll a new expedition, while the hero keeps every unlock.
+    function cacheFloor(floors, depth, state) {
+        floors.delete(depth);
+        floors.set(depth, state);
+        if (floors.size > 15) floors.delete(floors.keys().next().value);
+    }
     function read(storage) {
         try {
             const data = JSON.parse(storage.getItem(KEY));
@@ -10,25 +17,32 @@
             const unlocks = ['balanced', ...new Set(Array.isArray(data.bowUnlocks) ? data.bowUnlocks.filter(style => styles.includes(style)) : [])];
             const bow = data.bowStyle ? { bowUnlocks: [...new Set(unlocks)], bowStyle: unlocks.includes(data.bowStyle) ? data.bowStyle : 'balanced' } : {};
             const extra = {};
+            if (data.talents !== undefined) extra.talents = number(data.talents, 63);
+            if (data.requests !== undefined) extra.requests = number(data.requests, Number.MAX_SAFE_INTEGER);
+            if (data.archeryXP !== undefined) extra.archeryXP = number(data.archeryXP, Number.MAX_SAFE_INTEGER);
             if (data.multishotLevel !== undefined) extra.multishotLevel = number(data.multishotLevel, 2);
             if (data.vitalityLevel !== undefined) extra.vitalityLevel = number(data.vitalityLevel, Number.MAX_SAFE_INTEGER / 100);
-            if (data.highestDepth !== undefined) extra.highestDepth = Math.max(1, number(data.highestDepth, 10000));
-            return { ...extra, ...bow, bowLevel: number(data.bowLevel, Number.MAX_SAFE_INTEGER / 100), speedLevel: number(data.speedLevel, 3), coins: number(data.coins, 100000000) };
+            if (data.highestDepth !== undefined) extra.highestDepth = Math.max(1, number(data.highestDepth, 1000000));
+            return { ...extra, ...bow, bowLevel: number(data.bowLevel, Number.MAX_SAFE_INTEGER / 100), speedLevel: number(data.speedLevel, 3), coins: number(data.coins, Number.MAX_SAFE_INTEGER) };
         } catch (_) { return { bowLevel: 0, speedLevel: 0, coins: 0 }; }
     }
     function write(storage, hero) {
-        try { storage.setItem(KEY, JSON.stringify({ version: 1, multishotLevel: hero.multishotLevel, vitalityLevel: hero.vitalityLevel, highestDepth: hero.highestDepth, bowStyle: hero.bowStyle, bowUnlocks: hero.bowUnlocks, bowLevel: hero.bowLevel, speedLevel: hero.speedLevel, coins: hero.coins })); return true; }
+        try { storage.setItem(KEY, JSON.stringify({ version: 1, talents: hero.talents, requests: hero.requests, archeryXP: hero.archeryXP, multishotLevel: hero.multishotLevel, vitalityLevel: hero.vitalityLevel, highestDepth: hero.highestDepth, bowStyle: hero.bowStyle, bowUnlocks: hero.bowUnlocks, bowLevel: hero.bowLevel, speedLevel: hero.speedLevel, coins: hero.coins })); return true; }
         catch (_) { return false; }
     }
     function visible(map, from, to) {
         const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) / 0.16));
         const tx = Math.round(to.x / 3.2), tz = Math.round(to.z / 3.2);
+        let lastX, lastZ, height;
         for (let i = 1; i < steps; i++) {
             const t = i / steps, x = Math.round((from.x + (to.x - from.x) * t) / 3.2), z = Math.round((from.z + (to.z - from.z) * t) / 3.2);
             const y = from.y + (to.y - from.y) * t;
             if (x === tx && z === tz) continue;
-            const height = map.grid.blocked?.has(`${x},${z}`) ? 3.25 : map.grid[z]?.[x] !== 0 ?
-                (map.seed === 'town' ? (map.buildings?.find(b => b.cells.some(c => c[0] === x && c[1] === z))?.height ?? 1.1) : 6) : 0;
+            if (x !== lastX || z !== lastZ) {
+                lastX = x; lastZ = z;
+                height = map.grid.blocked?.has(`${x},${z}`) ? 3.25 : map.grid[z]?.[x] !== 0 ?
+                    (map.seed === 'town' ? (map.buildings?.find(b => b.cells.some(c => c[0] === x && c[1] === z))?.height ?? 1.1) : 6) : 0;
+            }
             if (height > y) return false;
         }
         return true;
@@ -36,6 +50,7 @@
     function reveal(map, position, clearLine, view = {}) {
         if (!map.visited) map.visited = new Set();
         if (map.seed === 'town') {
+            if (map.visited.size === map.size * map.size) return;
             for (let z = 0; z < map.size; z++) for (let x = 0; x < map.size; x++) map.visited.add(`${x},${z}`);
             return;
         }
@@ -60,7 +75,7 @@
         }
         map.visited.add(`${cx},${cz}`);
     }
-    const api = { KEY, read, write, reveal, visible };
+    const api = { KEY, read, write, reveal, visible, cacheFloor };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     else root.DungeonProgress = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -1,0 +1,50 @@
+body{height:100dvh;grid-template-rows:auto minmax(0,1fr);background:#0a151e}
+header{background:#101d27;gap:18px}
+header h1{font-size:24px}
+#bench{display:grid;grid-template-columns:minmax(0,1fr) clamp(345px,30vw,440px);min-height:0}
+main{display:grid;grid-template-rows:minmax(0,1fr) auto}
+#viewport{position:relative;min-height:0;background:radial-gradient(#255354,#0c242e);overflow:hidden}
+#viewport canvas{position:absolute;inset:0;cursor:grab}
+[hidden]{display:none!important}
+#views,#badge,#tip{position:absolute;z-index:1}
+#views{right:15px;top:14px}#views button{background:#0c2227b8;border:1px solid #a7e5d54d}
+#badge,#tip{pointer-events:none;border-radius:5px;background:#051621a8;color:#e8f5e9;line-height:1.45;font-size:12px;padding:7px 11px}
+#badge{top:15px;left:16px;max-width:60%}
+#tip{bottom:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;text-align:center}
+aside{overflow:auto;padding:22px;background:linear-gradient(#172c36,#0c1824);border-left:1px solid #2c414a}
+small{color:var(--mint)}p{line-height:1.55;color:#b9cdd2;font-size:13px}
+h2{font-size:clamp(30px,3vw,43px);margin:7px 0 3px}
+h3{font-size:19px;color:#f1daac}
+button,select{padding:8px 10px;background:#1b313e;border-color:#40525a}
+button[aria-pressed=true],#views button[aria-pressed=true]{color:#9effe9;border-color:#72d9be;background:#19443e}
+#tabs{display:flex;margin:18px 0;border-bottom:1px solid #36535d}
+#tabs button{flex:1;white-space:nowrap;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:#acbfc9;padding:11px 2px}
+#tabs button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+#actions,#gaits:not([hidden]),#sounds,#moves{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0 18px}
+#gaits button,#actions button,#moves button{text-align:left;padding:9px}
+#gaits button{background-color:#172a35}
+#gaits button[aria-pressed=true]{background-color:#19443e}
+#scrub{width:100%;accent-color:#81ddbf;margin:6px 0}
+.spread{justify-content:space-between}
+#evolutions{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;background:#0d1922;padding:10px}
+#evolutions button{display:grid;justify-items:center;align-content:center;gap:4px;--size:clamp(50px,10vh,92px);background:radial-gradient(#26424b,#132431);border:1px solid #354550;color:#dae7e6;position:relative;padding:6px 3px;font-size:12px}
+#evolutions button[aria-pressed=true]{border-color:#f2cc86;color:#ffdc91;background:radial-gradient(#38504a,#142e34)}
+#evolutions small{position:absolute;top:6px;left:8px;font-family:Georgia;color:inherit}
+#sounds button{font-size:12px}
+#study p,#statsText{margin:5px 0 16px}
+#study a{color:var(--mint);padding:0}
+#combat select{max-width:100%}
+#combat label{flex-wrap:wrap;margin:10px 0}
+#live{line-height:1.5}
+#moves button small{display:block;letter-spacing:0;text-transform:none;font-weight:400;font-size:12px;margin-top:4px}
+#results{font-size:12px}
+@media(max-width:850px){
+body{display:block;height:auto}#bench{display:block}#viewport{height:50dvh;min-height:300px}aside{padding:18px}#evolutions{padding:5px;gap:3px}#evolutions button{font-size:10px;--size:min(12vw,62px)}header{gap:6px}header select{max-width:47vw}header h1{font-size:18px}#views button{padding:6px;font-size:11px}#badge{max-width:48%;font-size:10px}#evolutions small{font-size:9px;top:1px;left:3px}
+}
+#viewport.fighting canvas:not(#battle){display:none}
+
+@media(max-height:620px) and (min-width:851px){#evolutions{padding:5px}#evolutions button{--size:44px}aside{padding:12px}#title h2{font-size:28px}}
+
+@media(max-width:550px),(min-width:851px) and (max-width:970px){#badge{display:none}}
+
+#abilities{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}#abilities button{font-size:12px;padding:7px 9px}#abilityHeading{margin:12px 0 6px;font-size:17px}
