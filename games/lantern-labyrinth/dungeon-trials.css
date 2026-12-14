@@ -49,3 +49,13 @@ footer{padding:5px 1px}
 @media(max-width:640px){#trials{grid-template-columns:repeat(5,1fr)}.tools,.key,nav{margin-left:0}.row{gap:7px}header .row{padding:8px 0}#inspect{gap:6px}}
 
 .delta{display:block;color:var(--muted);font-size:11px;line-height:1.35}
+#pace:not([hidden]){display:grid;grid-template-columns:170px 1fr;align-items:center;gap:16px;padding:5px 12px;margin-top:8px;background:#10232e;border:1px solid var(--line);border-radius:6px}
+#routeMap svg{display:block;width:100%}
+.rhythm{min-width:0}
+#cohort{color:var(--mint)}
+#peak{color:var(--gold)}
+#means{margin:3px 0 9px}
+#timeline{position:relative;background:var(--mint);height:13px;border-radius:3px;overflow:hidden;margin:5px 0}
+#timeline i{position:absolute;top:0;bottom:0;background:#477dab}
+#timeline .long{background:var(--gold)}
+@media(max-width:720px){#pace:not([hidden]){grid-template-columns:1fr;padding:10px;gap:4px}#routeMap{max-width:180px;margin:auto;width:100%}}

@@ -17,6 +17,12 @@
             const unlocks = ['balanced', ...new Set(Array.isArray(data.bowUnlocks) ? data.bowUnlocks.filter(style => styles.includes(style)) : [])];
             const bow = data.bowStyle ? { bowUnlocks: [...new Set(unlocks)], bowStyle: unlocks.includes(data.bowStyle) ? data.bowStyle : 'balanced' } : {};
             const extra = {};
+            if (data.relics !== undefined) {
+                const mask = data.relics;
+                extra.relics = Number.isInteger(mask) && mask >= 0 && mask < 8 ? mask : 0;
+                const bit = typeof data.relic === 'string' && { ember:1, thorn:2, lens:4 }[data.relic];
+                extra.relic = (extra.relics & bit) ? data.relic : 'none';
+            }
             if (data.talents !== undefined) extra.talents = number(data.talents, 63);
             if (data.requests !== undefined) extra.requests = number(data.requests, Number.MAX_SAFE_INTEGER);
             if (data.archeryXP !== undefined) extra.archeryXP = number(data.archeryXP, Number.MAX_SAFE_INTEGER);
@@ -27,7 +33,7 @@
         } catch (_) { return { bowLevel: 0, speedLevel: 0, coins: 0 }; }
     }
     function write(storage, hero) {
-        try { storage.setItem(KEY, JSON.stringify({ version: 1, talents: hero.talents, requests: hero.requests, archeryXP: hero.archeryXP, multishotLevel: hero.multishotLevel, vitalityLevel: hero.vitalityLevel, highestDepth: hero.highestDepth, bowStyle: hero.bowStyle, bowUnlocks: hero.bowUnlocks, bowLevel: hero.bowLevel, speedLevel: hero.speedLevel, coins: hero.coins })); return true; }
+        try { storage.setItem(KEY, JSON.stringify({ version: 1, relics: hero.relics, relic: hero.relic, talents: hero.talents, requests: hero.requests, archeryXP: hero.archeryXP, multishotLevel: hero.multishotLevel, vitalityLevel: hero.vitalityLevel, highestDepth: hero.highestDepth, bowStyle: hero.bowStyle, bowUnlocks: hero.bowUnlocks, bowLevel: hero.bowLevel, speedLevel: hero.speedLevel, coins: hero.coins })); return true; }
         catch (_) { return false; }
     }
     function visible(map, from, to) {

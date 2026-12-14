@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campaign trials · The Hollow Bell</title>
+<link rel="stylesheet" href="campaign-trials.css">
+<script defer src="design/layouts.js"></script>
+<script defer src="plan-geometry.js"></script>
+<script defer src="maze.js"></script>
+<script defer src="campaign-floor.js"></script>
+<script defer src="patterns.js"></script>
+<script defer src="combat-rules.js"></script>
+<script defer src="arts.js"></script>
+<script defer src="campaign.js"></script>
+<script defer src="progress.js"></script>
+<script defer src="requests.js"></script>
+<script defer src="encounters.js"></script><script defer src="ecology.js"></script><script defer src="combat.js"></script>
+<script defer src="dungeon-pilot.js"></script>
+<script defer src="campaign-pilot.js"></script>
+<script defer src="campaign-watch.js"></script><script defer src="campaign-trials.js"></script></head>
+<body>
+<header><a href="overview.html" target="_top">← Overview</a><h1>Campaign trials</h1>
+<nav><a href="decisions.html">Decision tests</a><a href="dungeon-trials.html">Dungeon trials</a><a href="ranger-studio.html">Ranger Studio</a><a href="progression.html">Progression</a><a href="./">Play ↗</a></nav></header>
+<main>
+<div class="controls">
+<label>Goal <select id="goal"><option value="15">Refuge · 15</option><option value="10">Market · 10</option><option value="5">Rowan · 5</option><option value="2">Lanterns · 2</option></select></label>
+<label>Pilot <select id="build"><option value="population">Population · 100</option><option value="balanced">Balanced</option><option value="archery">Archery</option><option value="melee">Melee</option><option value="magic">Magic</option></select></label>
+<label>Rule <select id="rule"></select></label>
+<label id="profiles">Player <select id="player"><option value="">Rotate per map</option></select></label>
+<label>Seed <select id="seed"></select></label>
+<button id="restart">↻ Restart</button><button id="pause">Pause</button>
+<label>Speed <select id="speed"><option value="1" >1×</option><option value="2" >2×</option><option value="4" >4×</option><option value="8" selected>8×</option><option value="16" >16×</option><option value="32" >32×</option></select></label>
+<span id="time"></span>
+</div>
+<div id="milestones"></div>
+<section class="watch">
+<article class="scene">
+<div class="row"><h2 id="location"></h2><strong id="state"></strong></div>
+<canvas width="960" height="540" aria-label="Live overhead view of the expedition"></canvas>
+<div class="row legend"><span>▲ Ranger</span><span>● Enemy</span><span>◆ Loot</span><span>◎ Exit</span><span>▰ Danger</span><span id="action"></span></div>
+</article>
+<aside>
+<article><div class="row"><h2>Ranger</h2><b id="health"></b></div><div class="track"><i id="hp"></i></div>
+<div id="persona"></div><div id="stats"></div><div id="kit"></div></article>
+<article class="journal"><div class="row"><h2>Expedition log</h2><b id="attempt"></b></div><div id="events"></div></article>
+</aside>
+</section>
+<section class="study"><div class="row"><h2>Campaign outcomes</h2><span id="sample">100 maps per batch</span><button id="batch">Run 100</button></div>
+<div id="report">Run a batch to compare outcomes. Select any completed seed to watch its journey.</div>
+<div id="outcomes"></div>
+</section>
+<footer>Population pairs 100 synthetic players with 100 maps, 25 per discipline. Pick a named build to replay the fixed Ranger. Each seed starts fresh. Expeditions use dungeon combat at 30 ticks per second. Village stops are summarized. The goal counts on arrival at its floor. Campaign trials leave your save untouched.</footer>
+</main></body></html>

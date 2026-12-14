@@ -498,6 +498,7 @@ function descendAtExit(game) {
     combat.chests.slice(0,2).forEach(c=>c.state='open');
     api.position.x = maze.exit[0] * 3.2;
     api.position.z = maze.exit[1] * 3.2;
+    if(combat.gate&&!combat.gate.open)press(game,combat.gate.kind==='sweep'?'KeyV':'KeyR');
     press(game, 'KeyF');
     assert.equal(api.state.depth, depth + 1);
 }
@@ -798,4 +799,23 @@ test('walking off a warehouse platform gives one brief jump opportunity',t=>{
     assert.ok(api.state.jumpHeight>0);
     assert.ok(api.jump());
     assert.equal(api.jump(),false);
+});
+
+test('corridor enamel follows the rendered cavern even across bends',()=>{
+    for(let depth=1;depth<=5;depth++){
+        const game=openGame({town:true,query:'?opening='+depth+'#playtest'});
+        try{
+            const {world,walls}=game.api.state;
+            const attr=world.getObjectByName('Miners’ enamel inlays').geometry.attributes.position;
+            const edges=walls.flatMap(w=>(w.userData.arcs||[]).map(({path,i})=>path[i]));
+            assert.ok(attr.count>0&&edges.length>0);
+            for(let i=0;i<attr.count;i++){
+                const x=attr.getX(i),z=attr.getZ(i);
+                assert.ok(edges.some(p=>{
+                    const t=Math.max(0,Math.min(p.length,(x-p.x)*p.dx+(z-p.z)*p.dz));
+                    return (x-p.x-t*p.dx)**2+(z-p.z-t*p.dz)**2<=.025**2;
+                }),'Detached enamel on floor '+depth);
+            }
+        } finally {game.dom.window.close()}
+    }
 });

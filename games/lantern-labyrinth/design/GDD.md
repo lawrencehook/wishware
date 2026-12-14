@@ -86,9 +86,13 @@ Start with five fresh-save players. Let them play without instructions. Record g
 
 Villagers work until the player comes within 3.1 world units outside. They return to work beyond 3.4 units to avoid rapid reversals. Talk with F inside 2.1 units, or 1.8 near shop entrances.
 
+[Encounter pacing](../dungeon-trials.html#pace) measures movement between contacts. A quiet interval starts when the pilot advances along its route without a visible target in range, an attack warning or an evasive action. The timeline highlights walks of five seconds or more. Compare the mean longest interval, total quiet seconds and count of clears with a gap of eight seconds or longer. Include only clears in those averages so early deaths cannot make the floor look faster. Hover or focus a seed to inspect even a failed run. A human may notice enemies at a different distance or take a side path.
+
+Before the Twin Moons bridge patrols, 96 of 98 active Ranger clears on seeds 00–99 had an eight-second gap. The mean longest gap was 10.11 seconds and mean quiet travel was 37.8 seconds. The opening floor uses two roaming slots for short patrols across the bridges and keeps the chamber squads intact.
+
 [Dungeon Trials](../dungeon-trials.html) runs 100 paired seeds on each opening floor. The [boss-free comparison](../dungeon-trials.html?boss=off) removes only the guardian after encounter placement. Both pilots still travel to the same exit. Use `node design/trial-report.js --check --no-boss` for the corresponding regression check. Removing `--no-boss` restores the guardian. Neither pilot carries purchases or levels from earlier floors.
 
-Patrols can spot a projectile crossing their sightline. They need a separate clear view of the player before engaging. A posted squad can commit one volley, fissure or ember field at a time. The marked area is fixed at release, survives the attacker's death and warns for 1.15 seconds before its first impact. Move sideways and wait for the final pulse before returning. All arrows that land still deal damage.
+On the opening floors an alert fighter watching the bow rise can commit to a sidestep after 190–310 ms. It picks a side before release and cannot correct for the flight of the arrow. Patrols can spot a projectile crossing their sightline. They need a separate clear view of the player before engaging. A posted squad can commit one volley, fissure or ember field at a time. The marked area is fixed at release, survives the attacker's death and warns for 1.15 seconds before its first impact. Move sideways and wait for the final pulse before returning. All arrows that land still deal damage.
 
 Sight requires a clear line. Wanderers notice at 6.5 units, sentinels at 8, hunters at 9.6, moths at 10.4 and guardians at 11.2. Enemies that spot the player normally pursue for one extra tile (3.2 units). A direct hit, including a shot blocked by a ward, provokes the target at any distance. The target keeps pursuing while it can see the player. Breaking sight leaves a last known position for 2.5 seconds, then normal detection resumes. Test stealth by moving away under cover and watching where it searches.
 
@@ -198,4 +202,74 @@ For current frog behavior benchmarks run `node design/frog-benchmark.js`. Studio
 Keep skills independent of family identity. Express vulnerabilities through combat events such as a marked lane, a dash landing, or an active ward. Equipment can respond to those events across the whole roster. Give each kit a cost and a way for the opponent to respond. Avoid checks for which specific opponent is present.
 
 Review forms where the baseline wins at most 10 times and a kit wins at least 60 as potential soft gates. Check whether another build reverses the advantage elsewhere. Inspect fights across adjacent evolutions before treating a change in win rate as an unlock requirement. When both sides change, measure the original matchup and each side's change separately before testing the combination.
+
+
+## Full campaign experiments
+
+[Campaign trials](../campaign-trials.html) follows a fresh Ranger from Bellwick to the selected milestone. The default goal is arrival on floor 15. A campaign can include up to twelve departures. Defeat costs a quarter of current coins, resets visited floors and sends the Ranger back to the village. A voluntary return preserves those floors. The Overview links to recorded recoveries when a build has one. Each timestamp replays the same seed from that point.
+
+The four fixed controls use the same active combat policy, including the bow at range. They differ in spending, skill priorities, relic preferences and which treasure detours they favor. The pilot can skip optional treasure and does not seek healing springs. Village stops take one simulated second each. Treat the clock as simulation time. Measure human exploration and shopping time separately.
+
+[Decision tests](../decisions.html) replay 100 synthetic players across the same 100 starting maps per rule. Each discipline has 25 players. Personality controls preferred range, aim scatter, head aim, lead, reaction delay, side preference, caster priority, loot detours and shopping. Individual draws and loot choices use separate seeded streams. Lock a player in Campaign trials to test their behavior across 100 maps. These profiles explore sensitivity to decisions and have no measured human distribution. Regenerate with `node design/decision-report.js`.
+
+Longbow body hits can interrupt elite attack sequences and bell strikes. From floor 5, charging sentinels can carry through ordinary body hits. Headshots, Longbow, Sweep and Chime still stop the rush. Buying more vitality gets progressively more expensive after the second rank. On later floors posted guards cover one another with ground attacks. Scouts need to observe a stationary target first.
+
+The Overview reads checked-in snapshots. Run `node design/campaign-report.js` to regenerate the four 100-seed campaign cohorts and `node design/dungeon-report.js` for the five paired floor studies. Use the same game revision for both. An isolated floor clear requires reaching its open exit with a fresh character. A campaign goal measures arrival with retained progression and retries. Compare total deaths, purchase volume and elapsed time as well as completion rates.
+
+
+### How to introduce a monster
+
+Before adding another family to a floor, describe the choice it changes. Identify the threat, the visible and audible warning, the time to respond, the consequence of ignoring it, and how a second enemy or a particular room changes the answer. If two creatures ask for the same response in the same space, keep one and improve its encounter. Compare each stage in [Monster Studio](../studio.html). Test at ordinary camera distance with audio muted, then listen without watching.
+
+Floor 1 introduces the Wanderer, Sentinel and exit guardian. The first Wanderer teaches aiming. Later lookouts have a gold call that gives the player 0.95 seconds to break sight or take them down before a Sentinel investigates. The red charge commits to a lane. At the exit, the bell forces the Ranger to leave the marked area. Chests and reinforcements stay within that cast.
+
+The first den on floor 8 teaches pack awareness. A pup that sees the Ranger or takes damage calls nearby packmates to investigate. The older pack on floor 14 can draw the gatekeeper toward the noise. Place at least two pups within sight of each other and leave room for the Ranger to retreat or sweep. Verify 100 seeds on each floor.
+
+### Guardian counters and evidence
+
+| Floors | Warning | Counter | Alternative |
+| --- | --- | --- | --- |
+| 7 and 11 | Soulfire attaches on contact | Chime returns the remaining pulses | Leave the warning before contact |
+| 9 and 13 | Briars slow grounded movement | Sweep cuts the roots | Jump the pulses or escape early |
+| 10 | Kiln follows its owner | Ember mantle halves heat damage | Retreat or break sight |
+| 12 and 14 | Fault pulses at the marked location | A Longbow hit breaks the channel | Use cover or defeat the guardian |
+
+Keep the map, player and retry schedule paired across rules. Compare all choices, the old equipment policy, locked equipment, no magic and both restrictions. The old policy still uses the current combat rules. Track arrival, deaths and deathless clears. A single campaign can include many attempts. A difference in final outcomes does not identify which floor caused the difference.
+
+Regenerate the full cohort with `node design/decision-report.js` after gameplay changes. Run `node design/decision-moments.js` for the action clips. It replays the same 100 unrestricted players and counts each player once per floor, even after retries. It counts a Fault interrupt only when the guardian survives the hit. Use these clips to check that a warning, action and result are readable together. Compare the [decision tests](../decisions.html) with a human playthrough before treating any choice as compulsory.
+
+### Reading evolution at distance
+
+Use the [48 pixel contact sheet](../primary-roster.html?size=48) to review each row as a family and each column as a stage. Read the row again as [26 pixel silhouettes](../primary-roster.html?size=26&silhouette). Give adjacent stages distinct posture, proportions and negative space. Keep a recognizable feature across the row. Extra copies of the same part seldom change the outline enough.
+
+| Stage | Pigment | Hex |
+| --- | --- | --- |
+| I | Mint | #61e8b5 |
+| II | Amber | #ff893a |
+| III | Orchid | #e677fa |
+| IV | Ice | #5bd4ff |
+| V | Gold | #ffda45 |
+
+The primary creatures carry this pigment along their crests, ear tips, shell ridges or upper wing edges. Their eyes and main body colors keep the character of each species. Bake the colors in the rest pose so they stay on the body through attacks and turns. Use `node design/warehouse-atlas.js` after sculpt or color changes. Inspect the rendered sprite sheet and the moving field model before approving a change.
+
+### First expedition
+
+On the first three floors, pause outside a patrol's attention range. Watch for deliveries of wax, territorial inspection and moths circulating around their caches. A direct hit still starts pursuit.
+
+| Floor | Encounter | Exit |
+| --- | --- | --- |
+| 1 | The lookout calls a concealed Sentinel. Clear the lengthwise fissure by stepping to the side of the bridge. | Defeat the guardian or open two chests. |
+| 2 | A moth's flare draws a reserve from a side tunnel. | Also cut the thorn knot with Sweep using V or right click. |
+| 3 | A fleeing pup alerts the den. Strike before it gets there. | Also ring the silent bell with Chime using R. |
+
+Both arts are available from the start. The gate remains open after a voluntary round trip to Bellwick. Hard restrictions end a simulation at the closed gate. The stairs-only comparisons permit the matching cast at the stairs and forbid voluntary use elsewhere. This separates mandatory use from the combat advantage. A stair cast can still affect a nearby opponent.
+
+Multishot unlocks X to switch between a full-strength single arrow and the purchased spread, keeping the current recovery timer. The simulation baseline continues using its purchased spread. Compare the two modes manually in [the den](../?opening=3&kit=1&multi=1#playtest).
+
+
+### Creature surface review
+
+Inspect each primary at three scales. Use the 26 pixel silhouette sheet for pose, the 48 pixel sheet for the stage pigment, then Close-up in Monster Studio for material detail. Check the moving model under the dungeon lighting as well. The CPU roster renders the painted vertex colors. Fine normal and roughness maps appear in the 3D views.
+
+For surfaces outside Reed Choir, use `h.surface(mesh, kind)` with UV coordinates. The surface types are fur, scale, hide, feather, shell, metal, membrane and wood. Keep the markings in local mesh space so they follow movement. Rebuild the shared map with `node design/creature-textures.js` and portraits with `node design/warehouse-atlas.js`. Slope, pigment and roughness share a single 1024 × 512 texture with mipmaps. The field renderer packs relative UVs into normalized 16-bit pairs. Keep one draw per body, at most 10,000 triangles, 512 KiB of geometry and 40 joints per rig.
 

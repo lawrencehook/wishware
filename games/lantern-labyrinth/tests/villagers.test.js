@@ -29,3 +29,19 @@ test('residents work at spawn, turn smoothly, and return to their tasks after le
     approach(2, false);
     assert.equal(kit.near, false);
 });
+
+test('Rowan signals a homecoming and the village turns to listen after her rescue',()=>{
+    const spawn={x:22.4,z:32};
+    for(const depth of [4,5,15]){
+        const village=Villagers.create(THREE,new THREE.Group(),depth);
+        let bells=0;
+        for(let i=0;i<205;i++)bells+=Number(village.update(.05,spawn,false));
+        assert.equal(bells,Number(depth>=5));
+        if(depth>=5){
+            const kit=village.people[0];
+            assert.ok(Math.abs(kit.group.rotation.y-kit.yaw)>.2);
+            for(let i=0;i<100;i++)village.update(.05,spawn,false);
+            assert.ok(Math.abs(kit.group.rotation.y-kit.yaw)<.01);
+        }
+    }
+});

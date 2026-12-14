@@ -1,4 +1,4 @@
-// Rank I is the actual dungeon rig, including its original topology and colors.
+// Rank I uses the dungeon rigs. The sentinel shares its articulated shell across ranks.
 (() => {
 const models = window.monsterSculpts ||= {};
 const sides=[-1,1], gold=0xf7b453, ink=0x16142e;
@@ -48,23 +48,179 @@ function next(h,r,index) {
             }
         }
     } else if(index===2){
-        ball(0,0,0,.92,.71,1.03,ink);
-        for(let i=0;i<r+1;i++){
-            const z=.7-i*1.51/r;
-            ball(0,.29,z,.94-.23*Math.abs(z),.59,.39,shell);
-            tube([[-.7,.23,z+.15],[0,.88,z+.16],[.7,.23,z+.15]],.03,brass);
+        // The face occupies the upper headshot band. Tuck the plated body
+        // under the brow in the field to respect the sentinel's narrow hitbox.
+        // Rank colours span the face, legs and carapace. The front view
+        // reads as a small mask, round shield, wedge, ram and vaulted crown.
+        const [shell,shade,highlight,height,width,dome,jaw,reach]=[
+            [0x5969b8,0x141935,0x9cd2ff,.92,.78,.41,.76,.95],
+            [0x27927c,0x092e44,0x94ffb6,.79,1.07,.88,.85,1.25],
+            [0xf0d098,0x603842,0xfff4d0,1.03,1.18,.57,1.04,1.08],
+            [0xc9402b,0x3c101b,0xffab49,.75,.96,.46,1.51,1.31],
+            [0x702ca0,0x210e49,0xf29fff,1.29,1.2,1.01,1.09,1.07]
+        ][r-1];
+        if(h.field)h.root.scale.set(.56,1,.54);
+        const shellRig=group();
+        shellRig.name='Scarab chassis';
+        const load=(a,p)=>a==='cast'?p*p*(3-2*p):a==='release'||a==='dive'?(1-p)**3:0;
+        const brow=group(0,height,.57,shellRig);
+        brow.scale.set(r===3?1.34:r===1?.89:1,r===2?.82:r===5?1.13:1,1);
+        brow.name='Gate brow';
+        // Pale chitin along each growth ridge, then a darker line where
+        // the plates overlap. Paired marks frame the scarab's eyes.
+        const chitin=(x,y,z)=>{
+            const vein=Math.sin(21*x+3*Math.cos(6*z)+2*y)*Math.cos(9*y+3*z);
+            return .25*y+.13*vein-.16*Math.abs(x);
+        };
+        const band=(v,w)=>Math.exp(-((v/w)**2));
+        h.surface(h.coat(ball(0,-.095,0,.528,.433,.52,metal(shell),brow),shade,highlight,
+            (x,y,z)=>{
+                const arch=y+.39*Math.abs(x);
+                return chitin(x,y,z)+Math.max(0,z)*(.65*band(arch-.76,.1)-.73*band(arch-.48,.18)
+                    +.61*band(x,.13)-.25*band(Math.abs(x)-.23,.07));
+            }),'shell');
+        const flame=glow(r===1?0xff7857:0x78ebfc);
+        const vent=ball(0,-.24,.453,.099,.248,.094,flame,brow);
+        vent.name='Gate throat';
+        h.surface(cone(0,r===1?.51:.185,.29,r===1?.223:.142,.015,r===1?.94:.441,r===1?0xffe0a2:brass,brow),'shell').rotation.x=.44;
+        // The antenna moves first. The mask follows and the brow locks
+        // forward just before the scarab commits to a straight charge.
+        const sweep=t=>Math.tanh(2.9*Math.sin((1.6-.097*r)*t+.17*r));
+        h.surface(h.coat(ball(0,0,0,width*.94,.69,1.03,shade,shellRig),ink,shell,
+            (x,y,z)=>.12*y+.17*Math.sin(15*z+3*x*x)+.22*Math.abs(x),true),'shell');
+        const plates=[],legs=[];
+        for(let i=0;i<4;i++){
+            const z=.7-i*1.51/3;
+            const hinge=group(0,.29,z,shellRig);
+            hinge.name='Scarab plate';
+            hinge.scale.set(width,dome/.59,1);
+            plates.push(hinge);
+            h.surface(h.coat(ball(0,0,0,.94-.23*Math.abs(z),.59,.39,metal(shell),hinge),shade,highlight,
+                (x,y,v)=>{
+                    const arc=v+.45*Math.abs(x);
+                    const flecks=band(Math.abs(x)-.65,.09)*band(v-.18,.19);
+                    return chitin(x,y,v)+.62*band(arc-.5,.09)-.58*band(arc-.32,.12)+.72*flecks
+                        +.39*band(x,.1)-.31*band(Math.abs(x)-.21,.09);
+                }),'shell');
+            h.surface(tube([[-.7,-.06,.15],[0,.59,.16],[.7,-.06,.15]],.03,brass,hinge),'metal');
+            ball(0,.32,.24,.139,.212,.036,lit,hinge);
         }
         for(const s of sides){
             for(let i=-1;i<=1;i++){
-                const leg=group(.52*s,0,i*.57);
-                tube([[0,0,0],[s*.67,.19,.19*i],[s*.94,-.72,i*.34]],.085,metal(shell),leg);
-                ball(.68*s,.18,.19*i,.14,.14,.14,brass,leg);
-                animate(t=>leg.rotation.x=.12*Math.sin(3*t+i*2+s));
+                // Two rigid links per leg. The brass pivot hides the seam.
+                const leg=group(),shin=group();
+                leg.name='Scarab leg';shin.name='Scarab tibia';
+                const upper=Math.hypot(.67*reach,.19,.19*i);
+                const lower=Math.hypot(.27*reach,.91,.15*i);
+                legs.push({leg,shin,s,i,upper,lower,x:s*(.52*width+.94*reach),z:i*.91});
+                h.surface(cone(0,upper/2,0,.105,.079,upper,metal(shell),leg),'shell');
+                h.surface(ball(0,upper,0,.14,.14,.14,brass,leg),'metal');
+                h.surface(cone(0,-lower/2,0,.063,.098,lower,metal(shell),shin),'shell');
+                cone(0,-lower+.03,0,.062,.117,.16,ink,shin);
             }
-            tube([[s*.4,-.25,.7],[s*.76,-.29,1.36],[s*.32,.22,1.55]],.112,brass);
-            eye(.29*s,.15,1,.12);
-            if(r>=4) cone(.45*s,.9,.03,.17,.01,.78,brass).rotation.z=-.33*s;
+            const tusk=group(s*.4,-.25,.7,shellRig);
+            tusk.name='Locking pincer';
+            tusk.scale.set(jaw,jaw,r===4?1.23:1);
+            h.surface(tube([[0,0,0],[s*.36,-.04,.66],[-s*.08,.47,.85]],.112,brass,tusk),'metal');
+            h.surface(h.coat(ball(s*.34,.01,.56,.155,.146,.154,metal(shell),tusk),shade,highlight,
+                (x,y,z)=>chitin(x,y,z)+.56*band(y-.24,.09),true),'shell');
+            ball(s*.414,.066,.651,.066,.052,.06,lit,tusk);
+            const visor=eye(.251*s,.004,.439,.12,brow);
+            visor.name='Gate visor';
+            const ridge=h.surface(ball(.28*s,.14,.421,.235,.054,.067,brass,brow),'metal');
+            ridge.name='Gate brow shield';
+            const cheek=h.surface(ball(.34*s,-.123,.336,.176,.149,.112,metal(0x372a62),brow),'shell');
+            cheek.name='Gate cheek';
+            const feeler=group(s*.44,.45,.84,shellRig);
+            tube([[0,0,0],[s*.18,.34,.18],[s*.38,.49,.14]],.032,brass,feeler);
+            ball(s*.38,.49,.14,.073,.085,.068,lit,feeler);
+            animate((t,a,p,m)=>{
+                const cast=load(a,p), rush=a==='dive'?Math.sin(Math.PI*p):0;
+                const strike=a==='release'?Math.sin(Math.PI*p)*(1-p):0;
+                const shield=m?.word==='guard',stamp=m?.word==='stamp';
+                const brace=cast+rush;
+                const recoil=a==='hit'?Math.sin(Math.PI*p):0;
+                const focus=a==='idle'?sweep(t):a==='locomotion'?(m?.turn||0):0;
+                const attention=Math.max(0,s*focus);
+                tusk.rotation.y=s*(.12+.068*Math.sin(2*t)-(shield?.59:.39)*cast+.32*rush+.43*strike+.23*recoil);
+                tusk.rotation.x=.08*Math.cos(t*2)-(stamp?.91:shield?.78:.49)*cast+.08*rush+.21*strike-.34*recoil;
+                feeler.rotation.x=.21*Math.sin(t*3+s)-1.21*brace+.24*attention-.59*recoil;
+                feeler.rotation.z=-.24*focus+.052*s*Math.cos(t*3.4);
+                ridge.position.y=.14+.033*attention-.033*brace+.066*recoil;
+                ridge.position.z=.421+.058*brace;
+                ridge.rotation.z=s*(.24+.31*brace-.21*attention-.38*recoil);
+                cheek.position.y=-.123+.04*brace-.037*recoil;
+                cheek.rotation.z=s*(.16*Math.sin(t*2.1)-.38*brace+.41*recoil);
+                visor.rotation.y=s*(.17-.14*brace)+.11*focus;
+                visor.position.z=.439+.025*attention-.02*brace;
+            });
+            if(r===3)h.surface(cone(1.03*s,.63,.07,.38,.038,1.42,metal(shell),shellRig),'shell').rotation.z=-.96*s;
+            if(r===4)h.surface(cone(.29*s,.36,.75,.18,.012,.86,0xffe5a6,tusk),'shell').rotation.z=-.38*s;
+            if(r===5){
+                h.surface(cone(.72*s,1.12,.03,.24,.14,1.31,metal(shell),shellRig),'shell').rotation.z=-.19*s;
+                h.surface(cone(.85*s,1.83,.03,.2,.014,.48,brass,shellRig),'metal').rotation.z=-.19*s;
+            }
         }
+        const up=new h.THREE.Vector3(0,1,0),down=new h.THREE.Vector3(0,-1,0);
+        const bone=new h.THREE.Vector3();
+        const stride=(height+(r===5?1.64:1.22))*(h.field?.64:.47);
+        animate((t,a,p,m={})=>{
+            const cast=load(a,p),hit=a==='hit'?Math.sin(Math.PI*p):0;
+            const rush=a==='dive'?Math.sin(Math.PI*p):0,gait=a==='locomotion';
+            const dodge=a==='evade'?Math.sin(Math.PI*p):0;
+            const strike=a==='release'?Math.sin(Math.PI*p)*(1-p):0;
+            const forward=gait?(m.forward||0):rush;
+            const side=gait?(m.side||0):dodge,turn=gait?(m.turn||0):0;
+            const weight=Math.min(1,Math.abs(forward)+Math.abs(side)+Math.abs(turn));
+            const phase=(rush||dodge?3:1)*p;
+            const sway=weight*Math.sin(Math.PI*2*phase);
+            const stamp=m.word==='stamp'||m.word==='rubble';
+            const call=m.word==='choir';
+            shellRig.position.set(.068*sway+.079*side,
+                .054*sway*sway+(stamp||call?.15:-.126)*cast-.1*strike-.064*rush,-.125*cast+.16*strike);
+            shellRig.rotation.set(.084*forward+(stamp||call?-.18:.12)*cast+.14*strike,
+                .11*turn+.047*sway*forward,.057*sway-.09*side+(m.word==='bank'?.16*cast:0));
+            brow.rotation.x=.052*Math.cos(t*2.5)+cast*.37+hit*.45-rush*.25;
+            brow.rotation.y=(a==='idle'?.16*sweep(t-.22):gait?.19*(m.turn||0):0)+.21*hit;
+            brow.rotation.z=.15*hit+(gait?.08*(m.side||0):0);
+            vent.scale.x=.099*(1+.12*Math.sin(t*2.6)+.71*cast+.32*rush-.5*hit);
+            vent.scale.y=.248*(1+.13*cast-.27*hit);
+            for(let j=0;j<plates.length;j++){
+                const plate=plates[j];
+                const lift=Math.max(0,cast*1.3-j*.07);
+                plate.position.y=.29+.022*Math.sin(t*2.6-j*.44)+lift*.12;
+                plate.rotation.x=-.56*lift+.25*rush;
+                plate.rotation.z=hit*.33*Math.cos(j*.64)+.075*sway*(1-j*.51);
+                plate.rotation.x+=call?.29*cast*Math.sin(16*t-j):0;
+            }
+            for(const {leg,shin,s,i,upper,lower,x,z} of legs){
+                // Alternating tripods, 42% swing and 58% stance. A planted
+                // foot sweeps opposite travel and counter-rotates on pivots.
+                const cycle=(phase+(s*(i===0?-1:1)>0?.5:0))%1;
+                const swing=Math.min(1,cycle/.42);
+                const step=cycle<.42?.58*swing*swing*(3-2*swing)-.29:.71-cycle;
+                const lift=Math.sin(Math.PI*swing);
+                const yaw=step*turn*Math.PI*.5;
+                const tx=x*Math.cos(yaw)+z*Math.sin(yaw)+stride*step*side+s*cast*.1;
+                const tz=z*Math.cos(yaw)-x*Math.sin(yaw)+stride*step*forward;
+                const ty=-.72+weight*(.29-.018*r)*lift*lift+(stamp&&i===1?.43*cast:0);
+                // Solve the knee in the vertical plane through hip and claw.
+                const hip=leg.position.set(.52*s*width,0,i*.57);
+                hip.applyQuaternion(shellRig.quaternion).add(shellRig.position);
+                const dx=tx-hip.x,dy=ty-hip.y,dz=tz-hip.z;
+                const flat=Math.max(.001,Math.hypot(dx,dz));
+                const distance=Math.hypot(flat,dy);
+                const along=(upper*upper+distance*distance-lower*lower)/(2*distance);
+                const bend=Math.sqrt(Math.max(0,upper*upper-along*along));
+                const out=(along*flat-bend*dy)/(distance*flat);
+                bone.set(out*dx,(along*dy+bend*flat)/distance,out*dz).normalize();
+                leg.quaternion.setFromUnitVectors(up,bone);
+                const knee=shin.position.copy(hip).addScaledVector(bone,upper);
+                bone.set(tx-knee.x,ty-knee.y,tz-knee.z);
+                shin.scale.y=bone.length()/lower;
+                shin.quaternion.setFromUnitVectors(down,bone.normalize());
+            }
+        });
     } else {
         const bell=index===4;
         cone(0,-.36,0,.79,.36,1.42,metal(shell));
@@ -190,5 +346,5 @@ function next(h,r,index) {
         animate(t=>halo.rotation.z=t*.18);
     }
 }
-for(let i=0;i<5;i++)models[33+i]=(h,r)=>r===1?native(h,i):next(h,r,i);
+for(let i=0;i<5;i++)models[33+i]=(h,r)=>r===1&&i!==2?native(h,i):next(h,r,i);
 })();

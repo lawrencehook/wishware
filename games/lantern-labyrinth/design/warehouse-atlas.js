@@ -10,7 +10,8 @@ for(let i=0;i<185;i++){
     const model=1+Math.floor(i/5),rank=1+i%5;
     const rig=window.studio.sculpt(model,rank);
     rig.pose(.8);
-    rig.pivot.rotation.y=-.22;
+    // The eel faces along its spine. A three-quarter view exposes the tail.
+    rig.pivot.rotation.y=model===9?-.98:-.22;
     const box=new T.Box3().setFromObject(rig.pivot),size=box.getSize(new T.Vector3());
     const scale=3.68/Math.max(size.x,size.y+.13*size.z);
     rig.pivot.scale.multiplyScalar(scale);

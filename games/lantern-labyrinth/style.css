@@ -186,19 +186,25 @@ kbd { display:inline-block; min-width:48px; text-align:center; color:var(--gold)
 .eyebrow::before,.eyebrow::after { content:'✦'; padding:0 8px; color:#e1b574 }
 #shop .panel { width:min(100%,460px); text-align:center }
 #shop[data-service=bowyer] .panel { width:min(100%,680px) }
+#relicRack { margin:0 0 14px; text-align:left; border:1px solid #80c8b540; border-radius:8px; background:#132831 }
+#relicRack summary { color:var(--gold); padding:10px 12px; cursor:pointer }
+#relicRack p { font-size:13px; margin:0 12px 10px }
+#relicChoices { margin:6px; grid-template-columns:1fr }
+#relicChoices button { text-align:left }
+#relicStatus { color:var(--teal); font-size:14px; margin:10px auto }
 #shopTitle { margin-bottom:8px }
 #shop .purse { margin-bottom:12px; font-size:14px }
 #shopCoins { font-weight:700 }
 #serviceInfo { font:17px/1.45 Georgia,serif; color:#d6e5e4; max-width:30em; margin:0 auto 20px }
 #shop[data-service=bowyer] #wares { grid-template-columns:1fr 1fr }
-#wares button { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:12px; border-color:#58727880; background:#0c1829; text-wrap:balance }
-#wares button.equipped { border-color:#80e6c7; background:#1b3c40; opacity:1 }
-#wares button:hover:not(:disabled) { background:#284053; border-color:var(--gold) }
-#wares button:disabled:not(.equipped) { opacity:.74 }
-#wares span { font:17px Georgia,serif }
-#wares small { display:block; margin-top:5px; font:13px/1.4 'Segoe UI',sans-serif; color:#c1d2d6 }
-#wares b { color:var(--gold); white-space:nowrap; font-weight:600; font-size:13px }
-#wares .equipped b { color:var(--teal) }
+:is(#wares,#relicChoices) button { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:12px; border-color:#58727880; background:#0c1829; text-wrap:balance }
+:is(#wares,#relicChoices) button.equipped { border-color:#80e6c7; background:#1b3c40; opacity:1 }
+:is(#wares,#relicChoices) button:hover:not(:disabled) { background:#284053; border-color:var(--gold) }
+:is(#wares,#relicChoices) button:disabled:not(.equipped) { opacity:.74 }
+:is(#wares,#relicChoices) span { font:17px Georgia,serif }
+:is(#wares,#relicChoices) small { display:block; margin-top:5px; font:13px/1.4 'Segoe UI',sans-serif; color:#c1d2d6 }
+:is(#wares,#relicChoices) b { color:var(--gold); white-space:nowrap; font-weight:600; font-size:13px }
+:is(#wares,#relicChoices) .equipped b { color:var(--teal) }
 #dialogue .panel { border-top:2px solid #ebc887 }
 #nameplates span { box-shadow:0 2px 5px #0005; border-radius:2px; background:#111d30cb; letter-spacing:.03em }
 #nameplates span::before { content:'✦'; color:var(--teal); font-size:10px; margin-right:6px; vertical-align:2px }

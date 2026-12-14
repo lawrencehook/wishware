@@ -62,7 +62,7 @@ td b{font:17px Georgia;color:#f6e6c8}
 td small{display:block;font-size:11px;margin-top:2px}
 td:nth-child(n+2):nth-child(-n+6){width:6%;padding:0}
 td:nth-child(n+2):nth-child(-n+6) a{display:grid;place-items:center}
-.portrait{display:block;width:clamp(40px,5vh,59px);aspect-ratio:1;background:url(assets/warehouse.png) no-repeat;background-size:1600% 1200%;border-radius:8px}
+.portrait{display:block;width:clamp(40px,5vh,59px);aspect-ratio:1;background:url(assets/warehouse.png?v=48) no-repeat;background-size:1600% 1200%;border-radius:8px}
 a:hover .portrait{background-color:#2d4a50;transform:scale(1.11)}
 td:nth-child(7){font-size:12px;color:var(--muted)}
 em{font-style:normal;color:var(--c0);background:#403528;border-radius:5px;padding:4px 7px}
@@ -141,3 +141,65 @@ nav{gap:clamp(7px,1.1vw,20px);flex-wrap:wrap}
 @media(max-width:1180px){nav{font-size:11px;gap:7px}.totals{grid-template-columns:repeat(3,1fr)}.totals a{flex-direction:row;gap:3px}.totals b{font-size:17px;min-width:0}}
 @media(max-width:1050px){header .wrap{flex-wrap:wrap}nav{order:3;width:100%;justify-content:space-between}nav a{padding:5px 0}}
 @media(max-width:600px){.totals{grid-template-columns:repeat(2,1fr)}.title .links{flex-wrap:wrap}}
+
+/* Keep the home board compact while preserving the full-size roster page. */
+.overview .wrap{width:min(97%,1620px)}
+.overview header .wrap{min-height:43px}
+.overview nav a{padding:10px 0}
+.overview .title{margin:7px 0}
+.overview h1{font-size:22px}
+.overview .art{height:50px}
+.overview .info{padding:6px 12px 8px;gap:3px}
+.overview .world,.benchmarks,.queues{gap:9px}
+.overview h3,.overview .workTitle{font-size:18px}
+.overview .title .links{flex-wrap:wrap;gap:7px 14px}
+.overview .title .watchLink{font-weight:650;background:#234a48;padding:5px 11px;border-radius:4px;color:#abffe4}
+.benchmarks,.queues{display:grid;grid-template-columns:1fr 1fr;margin-top:9px;font-size:12px;font-variant-numeric:tabular-nums}
+.queues{grid-template-columns:repeat(3,minmax(0,1fr))}
+.benchmarks{grid-template-columns:repeat(2,minmax(0,1fr))}
+.strip,.foot{display:flex;align-items:center;justify-content:space-between;gap:7px 12px;flex-wrap:wrap;padding:7px 12px}
+.strip{background:#172c38}
+.overview h2{font-size:18px}
+.strip small,.foot{font-size:11px;color:#a9bfcc}
+.foot a,.line a{color:var(--mint)}
+.results{overflow:auto}
+.line{display:grid;grid-template-columns:1.55fr .8fr 1.05fr .65fr .82fr .76fr .8fr .7fr;min-width:510px;padding:0 10px;align-items:center;min-height:33px;text-align:right;border-bottom:1px solid #1c3342}
+#floors .line{grid-template-columns:1.85fr 1fr 1fr .7fr .85fr 1.18fr;min-height:26px}
+.line span:first-child{text-align:left}
+.line.headings,#floors .headings{min-height:23px;color:#abc1cf;font-size:11px}
+.line:hover:not(.headings),.task:hover{background:#183340}
+.line b{color:#f8d493}
+.gauge{display:block;position:relative;padding:2px 5px;margin-left:6px;background:linear-gradient(90deg,#20494b var(--rate),#152e3b var(--rate));border-radius:3px}
+.task{display:block;padding:6px 11px;border-top:1px solid #203543}
+.task b{color:var(--gold);font-weight:600}
+#active b{color:#9fcafb}#next b{color:#c1abe4}
+.task span{display:block;font-size:11.5px;color:#c4d4db;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+@media(min-width:1400px){.task span{font-size:12px}.benchmarks,.queues{font-size:13px}.overview .art{height:66px}}
+@media(max-width:1090px){.benchmarks,.queues{grid-template-columns:1fr}.task span{white-space:normal}.overview .title .links{gap:7px 10px}}
+@media(max-width:650px){.overview nav a{padding:3px 0}.overview .world{grid-template-columns:1fr 1fr}.overview .art{height:52px}.overview .info{padding:6px}.overview .wrap{width:96%}.overview h3{font-size:15px}}
+
+/* Judge rank silhouettes without the surrounding trial numbers. */
+#distance{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);margin:5px 0}
+#distance button{padding:4px 10px;border-radius:4px;border:1px solid var(--edge)}
+#distance button[aria-pressed=true]{background:#18413f;color:var(--mint);border-color:#376d66}
+.matrix:is([data-size="26"],[data-size="48"]) :is(td:nth-child(n+7),thead tr:first-child th:nth-child(n+3),thead tr:last-child th:nth-child(n+6)){display:none}
+.matrix:is([data-size="26"],[data-size="48"]) table{min-width:0;table-layout:fixed;width:100%}
+.matrix[data-size="48"]{max-width:720px}
+.matrix[data-size="26"]{max-width:510px}
+.matrix:is([data-size="26"],[data-size="48"]) th[rowspan]{width:28%}
+.matrix:is([data-size="26"],[data-size="48"]) td:first-child{white-space:normal}
+.matrix[data-size="48"] .portrait{width:48px}
+.matrix[data-size="48"] td{height:52px}
+.matrix[data-size="26"] .portrait{width:26px}
+.matrix[data-size="26"] td{height:34px}
+.matrix[data-size="26"] td:first-child small{display:none}
+.matrix.outlines .portrait{filter:brightness(0) invert(1);background-color:transparent}
+.matrix:is([data-size="26"],[data-size="48"]) td:first-child{overflow-wrap:anywhere;padding:4px 6px}
+@media(max-width:650px){.matrix:is([data-size="26"],[data-size="48"]) td b{font-size:12px}.matrix[data-size="48"] table{min-width:340px}}
+
+.matrix th.finish{color:var(--dye)}
+.matrix th.finish::before{content:'';display:inline-block;width:6px;height:6px;margin:0 5px 1px 0;transform:rotate(45deg);background:currentColor}
+.matrix:is([data-size="26"],[data-size="48"]) th.finish::after{content:attr(title);font:10px system-ui;margin-left:4px}
+.matrix.outlines th.finish{color:inherit}
+.matrix.outlines th.finish::before,.matrix.outlines th.finish::after{display:none}
+@media(max-width:560px){.matrix th.finish::after{display:none}}

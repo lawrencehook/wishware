@@ -26,8 +26,10 @@
     let shotClock = -1, bowString, nockedArrow, mantleMesh;
     let strideBlend = 0, landing = 0;
     let combat, bow, shootHeld = false, hitTime = 0, hurtTime = 0;
+    let stairSeal=null;
     let doorObjects = [], chestObjects = [], townDoors = [], gatewayMaterial = null;
     let enemyObjects = new Map(), arrowObjects = new Map();
+    let updateSigns=null;
     const touchDevice = window.matchMedia?.('(pointer: coarse)').matches || false;
     let wallTextures, floorTexture, roofTexture, paintTexture, paintMaterial, paintGeometry;
     let marks = new Map(), paintFeedback = 0;
@@ -442,6 +444,7 @@
         }
     }
     function clearWorld() {
+        updateSigns=null;
         if (!world) return;
         groves.length = 0;
         spareArrows.length = 0;
@@ -511,6 +514,7 @@
             const [oldId,rig]=reusable.get(e.model+':'+e.rank)||[];
             if(!rig)continue;
             enemyObjects.delete(oldId);enemyObjects.set(e.id,rig);
+            rig.userData.strikeTarget=e;
             rig.userData.stride=rig.userData.nextPose=0;
             rig.userData.motion=null;
         }
@@ -615,24 +619,58 @@
         }).filter(w => w.userData.arcs.length);
     }
 
-    // Align mounted lamps, banners and corbels with the actual curved face.
-    function mountWall(object, x, z, nx, nz) {
-        let best = Infinity, angle = Math.atan2(nx,nz), ax = x, az = z;
-        for (const loop of maze.grid.contours || []) {
-            for (let i=0; i<loop.length; i++) {
-                const [u,v] = loop[i], next = loop[(i+1)%loop.length];
-                const dx = next[0]-u, dz = next[1]-v, len2 = dx*dx+dz*dz;
-                if (-nx*dz+nz*dx < .4*Math.sqrt(len2)) continue;
-                const t = Math.max(0,Math.min(1,((x-u)*dx+(z-v)*dz)/len2));
-                const px = u+t*dx, pz = v+t*dz;
-                const d = (px-x)**2+(pz-z)**2;
-                if (d>=best) continue;
-                best = d; ax = px; az = pz;
-                angle = Math.atan2(-dz,dx);
+    // Resolve once at floor build time. Sample the very same segments as the
+    // wall mesh, including bends and the closing seam of a pillar or cavern.
+    function wallSurface(x,z,nx,nz) {
+        const norm=Math.hypot(nx,nz);
+        nx/=norm;nz/=norm;
+        x*=CELL;z*=CELL;
+        let arc,at,best=Infinity;
+        if(maze.grid.contours){
+            for(const wall of walls)for(const a of wall.userData.arcs||[]){
+                const p=a.path[a.i];
+                if(-nx*p.dz+nz*p.dx<.4)continue;
+                const t=Math.max(0,Math.min(p.length,(x-p.x)*p.dx+(z-p.z)*p.dz));
+                const d=(p.x+p.dx*t-x)**2+(p.z+p.dz*t-z)**2;
+                if(d>=best)continue;
+                best=d;arc=a;at=t;
+            }
+            if(!arc||best>CELL*CELL)return null;
+        }
+        function sample(u=0,lift=0){
+            if(!arc)return {x:x+u*nz+lift*nx,z:z-u*nx+lift*nz,nx,nz};
+            const {path}=arc;
+            let i=arc.i,t=at+u;
+            while(t<0){i=(i+path.length-1)%path.length;t+=path[i].length}
+            while(t>path[i].length){t-=path[i].length;i=(i+1)%path.length}
+            const p=path[i],q=path[(i+1)%path.length],f=t/p.length;
+            return {x:p.x+t*p.dx+lift*(p.nx+(q.nx-p.nx)*f),
+                z:p.z+t*p.dz+lift*(p.nz+(q.nz-p.nz)*f),nx:-p.dz,nz:p.dx};
+        }
+        // Divide decals into strips at the exact vertices crossed by the motif.
+        const cuts=[];
+        if(arc){
+            const {path,i}=arc;
+            let j=i;
+            for(let u=-at;u>-.7;u-=path[j].length){
+                cuts.unshift(u);
+                j=(j+path.length-1)%path.length;
+            }
+            j=i;
+            for(let u=path[j].length-at;u<.7;u+=path[j].length){
+                cuts.push(u);
+                j=(j+1)%path.length;
             }
         }
-        object.position.set(ax*CELL,0,az*CELL);
-        object.rotation.y = angle;
+        return {sample,cuts};
+    }
+    function mountWall(object,x,z,nx,nz){
+        const surface=wallSurface(x,z,nx,nz);
+        if(!surface)return false;
+        const p=surface.sample();
+        object.position.set(p.x,0,p.z);
+        object.rotation.y=Math.atan2(p.nx,p.nz);
+        return true;
     }
 
     function blockWalls(size, theme, rng) {
@@ -682,9 +720,9 @@
 
     function createMaze(size, seed) {
         enemyAudio?.silence();
-        clearWorld(); gatewayMaterial = null; marks = new Map(); paintFeedback = 0; resetPaintButton();
+        clearWorld(); stairSeal=null; gatewayMaterial = null; marks = new Map(); paintFeedback = 0; resetPaintButton();
         artEffects?.clear();
-        const hero = combat ? { talents: combat.talents, requests: combat.requests, archeryXP: combat.archeryXP, coins: combat.coins, multishotLevel: combat.multishotLevel, vitalityLevel: combat.vitalityLevel, highestDepth: combat.highestDepth, bowStyle: combat.bowStyle, bowUnlocks: [...combat.bowUnlocks], bowLevel: combat.bowLevel, speedLevel: combat.speedLevel, health: combat.health } : null;
+        const hero = combat ? { relic: combat.relic, relics: combat.relics, talents: combat.talents, requests: combat.requests, archeryXP: combat.archeryXP, coins: combat.coins, singleShot:combat.singleShot, multishotLevel: combat.multishotLevel, vitalityLevel: combat.vitalityLevel, highestDepth: combat.highestDepth, bowStyle: combat.bowStyle, bowUnlocks: [...combat.bowUnlocks], bowLevel: combat.bowLevel, speedLevel: combat.speedLevel, health: combat.health } : null;
         if (openingFloor && depth > 0 && depth <= 5) seed = DungeonPilot.seed(depth,pilotTrial);
         const saved = floors.get(depth);
         if (homeTrail || chestTrail) trailOn = homeTrail = chestTrail = false;
@@ -717,7 +755,7 @@
         applyLighting();
         scene.background.setHex(depth === 0 ? 0xc6c3b9 : theme.sky);
         scene.fog.color.copy(scene.background); scene.fog.near = depth === 0 ? 30 : 6; scene.fog.far = depth === 0 ? 175 : 31;
-        fireMarker=null;
+        fireMarker=null; impactPool=null;
         camera.far = depth === 0 ? 400 : 80; camera.updateProjectionMatrix(); enemyObjects = new Map(); arrowObjects = new Map(); hitTime = 0; hurtTime = 0;
         strideBlend = 0; landing = 0; shotClock = -1; if (bow) poseBow(0, false);
         walked = 0; lastStep = 0; groundHeight = 0; jumpHeight = 0; verticalSpeed = 0; ledgeTime = queuedJump = 0;
@@ -795,7 +833,8 @@
                 if (!face) continue;
                 const [dx, dz] = face;
                 const pier = new THREE.Group();
-                mountWall(pier,x-dx/2,z-dz/2,dx,dz); world.add(pier);
+                if(!mountWall(pier,x-dx/2,z-dz/2,dx,dz))continue;
+                world.add(pier);
                 mesh(new THREE.BoxGeometry(0.56, WALL_HEIGHT, 0.16), trim, pier, 0, WALL_HEIGHT / 2, 0.06);
                 for (const y of [0.3, WALL_HEIGHT - 0.3]) mesh(new THREE.BoxGeometry(0.96, 0.6, 0.24), trim, pier, 0, y);
                 mesh(new THREE.BoxGeometry(0.26, 0.62, 0.13), amber, pier, 0, 2.64, 0.17);
@@ -894,6 +933,7 @@
         for (const x of [-1.25, 1.25]) mesh(new THREE.BoxGeometry(0.22, 3.1, 0.4), frame, exit, x, 1.55, 0);
         mesh(new THREE.BoxGeometry(2.72, 0.2, 0.4), frame, exit, 0, 3.2, 0);
         hangBell(exit, brass, 4.72);
+        if(combat.gate&&!combat.gate.open)buildSeal(exit,brass);
         for (const x of [-1.25, 1.25]) {
             mesh(new THREE.BoxGeometry(0.15, 1.55, 0.26), brass, exit, x, 3.95, 0);
             mesh(new THREE.BoxGeometry(0.075, 2.65, 0.44), teal, exit, x, 1.6, 0);
@@ -1078,6 +1118,7 @@
         if (depth) minersMarks();
         batchArchitecture();
         if (depth) registerDungeonDetails();
+        if (depth) updateSigns=DungeonSigns.build(THREE,world,combat,MazeWorld,CELL,WALL_HEIGHT);
         buildVillage();
         scatterMotes();
         chestObjects = [];
@@ -1089,7 +1130,19 @@
             mesh(new THREE.BoxGeometry(1.2, 0.15, 0.8), wood, lid, 0, 0, 0.375);
             for (const x of [-0.4, 0.4]) mesh(new THREE.BoxGeometry(0.08, 0.65, 0.78), metal, group, x, 0.32, 0);
             mesh(new THREE.BoxGeometry(0.15, 0.22, 0.1), metal, group, 0, 0.54, 0.4);
-            chestObjects.push({ chest, lid, wood });
+            // A small unclaimed relic floats above the lid. No dynamic lights.
+            let gem;
+            const item = DungeonCombat.RELICS[chest.relic];
+            if (item && chest.state !== 'open' && !(item.bit & combat.relics)) {
+                const tint = {ember:0xff9960, thorn:0xa3e66d, lens:0x92d8ff}[chest.relic];
+                gem = mesh(new THREE.OctahedronGeometry(.14),
+                    new THREE.MeshStandardMaterial({color:tint, emissive:tint, emissiveIntensity:.65, flatShading:true}),
+                    group,0,1,0);
+                gem.scale.set(.85,1.35,.85);
+                gem.castShadow=gem.receiveShadow=false;
+                gem.name=item.name;
+            }
+            chestObjects.push({ chest, lid, wood, gem });
         }
         const [sx, sz] = maze.start;
         // Face the first passage, even when the entrance chamber opens south or east.
@@ -1097,8 +1150,9 @@
         yaw = Math.atan2(sx - tx, sz - tz); pitch = depth ? -0.025 : 0;
         avatar.position.set(position.x, 0, position.z); avatar.rotation.y = yaw;
         const entry = depth === deepest && depth <= 15 && !saved ? Campaign.journal(depth) : '';
-        const arrival = depth > 1 && !saved ? theme.name + ' · ' + maze.rooms[1].name + ' ahead' : '';
-        writeLabel('revelation', unlocked ? unlocked.name + ' ✓ ' + unlocked.benefit + ' · ' + entry : arrival || entry);
+        const challenge = DungeonCombat.trials[depth];
+        const arrival = combat.gate&&!combat.gate.open ? combat.gate.hint : challenge ? challenge.kind+' · '+challenge.hint : depth > 1 && !saved ? theme.name + ' · ' + maze.rooms[1].name + ' ahead' : '';
+        writeLabel('revelation', unlocked ? unlocked.name + ' ✓ ' + unlocked.benefit + ' · ' + (combat.gate?arrival:entry) : arrival || entry);
         $('revelation').classList.toggle('hidden', !depth);
         updateCamera(0); syncCombat(); updateHud();
         if (safeGraphics || $('lightGraphics').checked) setSurfaceDetail(false);
@@ -1194,14 +1248,14 @@
                     const entry = room.kind === 'arrival';
                     if (!entry && random() > (wet ? 0.68 : 0.41)) continue;
                     const edge = 0.94 * (random()<0.5 ? -1 : 1);
-                    const anchorX = x*CELL + dx*1.49 + dz*edge;
-                    const anchorZ = z*CELL + dz*1.49 - dx*edge;
-                    const angle = Math.atan2(-dz,-dx);
+                    const surface=wallSurface(x+dx/2,z+dz/2,-dx,-dz);
+                    if(!surface)continue;
                     const size = (entry ? 1.18 : 0.74) * (0.46 + random()*0.69);
                     for (let j=0; j<15; j++) {
                         const u = random()*2-1;
                         const h = size * (1-Math.abs(u)*0.72) * (0.28+random());
-                        frond(anchorX+dz*u*0.67,0,anchorZ-dx*u*0.67,angle+u*1.5,
+                        const root=surface.sample(-edge-u*.67,.11);
+                        frond(root.x,0,root.z,Math.atan2(root.nz,root.nx)+u*1.5,
                             (mineral?0.26:0.49)*random()+0.12,h,0.05+random()*0.115,mineral,j%5===0);
                     }
                     // Trails of foliage hang unevenly below the vault.
@@ -1210,7 +1264,8 @@
                         const u = random()*1.6-0.8, n = Math.floor(random()*(wet?12:7))+4;
                         for (let l=0; l<n; l++) {
                             const b = u+0.13*Math.sin(l*0.74+j);
-                            frond(anchorX+dz*b,5.97-l*0.16,anchorZ-dx*b,angle+1.11*(l%2?1:-1),
+                            const root=surface.sample(-edge-b,.025);
+                            frond(root.x,5.97-l*0.16,root.z,Math.atan2(root.nz,root.nx)+1.11*(l%2?1:-1),
                                 0.22+random()*0.23,-0.29-random()*0.19,0.084+random()*0.07,false,l===n-1);
                         }
                     }
@@ -1338,7 +1393,7 @@
                 const sx = Math.sign(x - cx), sz = Math.sign(z - cz);
                 if (!sx || !sz || !maze.grid[z][x + sx] || !maze.grid[z + sz][x]) continue;
                 const corbel = new THREE.Group();
-                mountWall(corbel,x+sx/2,z+sz/2,-sx,-sz);
+                if(!mountWall(corbel,x+sx/2,z+sz/2,-sx,-sz))continue;
                 world.add(corbel);
                 beam(corbel, mine ? timber : stone, 0, 2.3, 0.13, 0.78, 4.6, 0.39);
                 beam(corbel, trim, 0, 4.35, 0.39, 1.65, 0.68, 0.62);
@@ -1396,11 +1451,13 @@
                         // side of the landing. Only these two sconces cast light.
                         const [dx, dz] = maze.approach;
                         const x = cx + 2 * (dx + side * dz), z = cz + 2 * (dz - side * dx);
-                        if (maze.grid[z]?.[x] === 0 && maze.grid[z + dz]?.[x + dx]) {
+                        const lamp = new THREE.Group();
+                        if (maze.grid[z]?.[x] === 0 && maze.grid[z + dz]?.[x + dx] &&
+                            mountWall(lamp,x+dx/2,z+dz/2,-dx,-dz)) {
                             decorated.add(z * maze.size + x);
-                            const lamp = new THREE.Group();
-                            lamp.position.set(side * CELL * 2, 2.36, CELL * 2.5);
-                            rail.add(lamp);
+                            lamp.position.y=2.36;
+                            lamp.rotation.y+=Math.PI; // The lamp projects along local −Z.
+                            world.add(lamp);
                             beam(lamp, trim, 0, 0, -0.05, 0.82, 2.06, 0.15);
                             beam(lamp, amber, 0, 0, -0.16, 0.48, 0.95, 0.16);
                             for (const s of [-1, 1]) {
@@ -1553,7 +1610,7 @@
             const [x, z] = wall;
             decorated.add(z * maze.size + x);
             const frame = new THREE.Group();
-            mountWall(frame,x-dx/2,z-dz/2,dx,dz);
+            if(!mountWall(frame,x-dx/2,z-dz/2,dx,dz))continue;
             world.add(frame);
             fixtures.push(frame);
         }
@@ -2084,13 +2141,23 @@
         }
         for(let i=0;sites.length && i<16;i++) {
             const [x,z,dx,dz]=sites.splice(Math.floor(random()*sites.length),1)[0];
-            const originX=(x+dx*.5)*CELL, originZ=(z+dz*.5)*CELL;
+            const surface=wallSurface(x+dx*.5,z+dz*.5,-dx,-dz);
+            if(!surface)continue;
             const height=1.48+random()*.42;
             function diamond(u,v,w,h,tint,layer=1) {
-                const color=colors[tint], offset=.012+layer*.007;
-                for(const [s,t] of [[0,h],[w,0],[0,-h],[0,h],[0,-h],[-w,0]]) {
-                    xyz.push(originX-dx*offset+dz*(u+s),height+v+t,originZ-dz*offset-dx*(u+s));
+                const color=colors[tint],offset=.009+layer*.005;
+                const xs=[u-w,u,u+w,...surface.cuts.filter(s=>s>u-w&&s<u+w)].sort((a,b)=>a-b);
+                const vertex=(p,y)=>{
+                    xyz.push(p.x,height+v+y,p.z);
                     rgb.push(color.r,color.g,color.b);
+                };
+                for(let j=1;j<xs.length;j++){
+                    const a=xs[j-1],b=xs[j];
+                    if(b-a<1e-8)continue;
+                    const l=surface.sample(a,offset),r=surface.sample(b,offset);
+                    const ha=h*(1-Math.abs(a-u)/w),hb=h*(1-Math.abs(b-u)/w);
+                    if(a>u-w){vertex(l,ha);vertex(l,-ha);vertex(r,hb)}
+                    if(b<u+w){vertex(l,-ha);vertex(r,-hb);vertex(r,hb)}
                 }
             }
             const motif=(i+depth)%4;
@@ -2172,6 +2239,37 @@
         }
         const grass = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
         patches.finish('Bellwick · wildflower beds', grass, true);
+    }
+    function buildSeal(exit,brass){
+        const group=stairSeal=new THREE.Group();
+        exit.add(group);
+        const roots=combat.gate.kind==='sweep';
+        const light=new THREE.MeshBasicMaterial({color:roots?0xffb455:0xbbadff,toneMapped:false});
+        if(roots){
+            const bark=new THREE.MeshStandardMaterial({color:0x9d4725,roughness:.92,emissive:0x32130a});
+            for(const side of [-1,1]){
+                const path=new THREE.CatmullRomCurve3(Array.from({length:11},(_,i)=>
+                    new THREE.Vector3(side*(1.1-i*.22+.31*Math.sin(i*1.5)),.22+i*.27,.39+side*.12*Math.cos(i))));
+                mesh(new THREE.TubeGeometry(path,30,.115,6,false),bark,group);
+                for(const t of [.21,.46,.77]){
+                    const p=path.getPoint(t);
+                    mesh(new THREE.ConeGeometry(.105,.46,5),light,group,p.x+side*.09,p.y+.1,p.z+.06).rotation.z=-side*1.07;
+                }
+            }
+            mesh(new THREE.TorusGeometry(.33,.06,6,28),light,group,0,1.55,.55);
+        }else{
+            hangBell(group,brass,2.35);
+            for(const r of [.77,1.01])mesh(new THREE.TorusGeometry(r,.034,6,36),light,group,0,1.66,.23);
+            mesh(new THREE.SphereGeometry(.15,10,8),light,group,0,1.03,.13);
+        }
+        // Keep the animated seal separate from static corridor batches.
+        group.traverse(o=>{if(o.isMesh){o.userData.noBatch=true;o.castShadow=false}});
+    }
+    function gatePrompt(){
+        const gate=combat.gate;
+        const wait=Math.max(combat.actionWait||0,combat[gate.kind+'Wait']||0);
+        if(wait>0)return gate.name+' · '+(gate.kind==='pulse'?'Chime':'Sweep')+' ready in '+wait.toFixed(1)+'s';
+        return gate.kind==='sweep'?'Face the knot · Right click or V to cut':'Silent bell · Press R to ring Chime';
     }
     function hangBell(parent, material, y) {
         const profile = [[0, 0], [0.2, 0], [0.21, -0.16], [0.43, -0.3], [0.48, -0.46],
@@ -2470,15 +2568,44 @@
     // Each rigid part is a single vertex-colored mesh. Shapes use normalized
     // body height, with the face centered at 0.85 to match the head hit volume.
     function enemyMesh(enemy) {
-        const detailed = enemy.model && (enemy.model<=32 || enemy.rank>1);
+        const detailed = enemy.model && (enemy.model<=32 || enemy.model===35 || enemy.rank>1);
         const group = detailed ? FieldModels.create(enemy,!reducedMotion && renderer.capabilities?.floatVertexTextures!==false)
             : window.makeDungeonEnemy(THREE, mesh, enemy, DungeonCombat);
+        group.userData.strikeTarget=enemy;
         world.add(group);
         return group;
     }
     function animateEnemy(object, enemy) {
         const rig = object.userData;
         if (enemy.tell || rig.area) FieldModels.warn(object,enemy,reducedMotion);
+        // A lookout raises a gold signal. A scarab sights down a straight
+        // lane. Both reuse their geometry until the corresponding foe dies.
+        if(enemy.signal&&!rig.beacon){
+            rig.beacon=mesh(new THREE.RingGeometry(.77,1,24),new THREE.MeshBasicMaterial({
+                color:0xffd05f,transparent:true,side:THREE.DoubleSide,depthWrite:false
+            }),object,0,enemy.height+.32,0);
+            rig.beacon.castShadow=rig.beacon.receiveShadow=false;
+        }
+        if(rig.beacon){
+            rig.beacon.visible=!!enemy.signal;
+            if(enemy.signal){
+                const t=1-Math.max(0,enemy.signal-combat.time)/.95;
+                rig.beacon.rotation.y=yaw-enemy.heading;
+                rig.beacon.scale.setScalar(reducedMotion?.25:.12+.28*t);
+                rig.beacon.material.opacity=.5+.5*t;
+            }
+        }
+        if(enemy.chargePhase==='windup'&&!rig.rushLane){
+            rig.rushLane=mesh(new THREE.PlaneGeometry(2*(enemy.radius+.5),7.65),
+                new THREE.MeshBasicMaterial({color:0xff633b,transparent:true,depthWrite:false}),
+                object,0,.047,-7.65/2);
+            rig.rushLane.rotation.x=-Math.PI/2;
+            rig.rushLane.castShadow=rig.rushLane.receiveShadow=false;
+        }
+        if(rig.rushLane){
+            rig.rushLane.visible=enemy.chargePhase==='windup';
+            rig.rushLane.material.opacity=.58-.4*enemy.chargeClock/.75;
+        }
         if (enemy.ward && !rig.ward) {
             rig.ward=mesh(new THREE.OctahedronGeometry(.22),new THREE.MeshBasicMaterial({color:0xffce62}),rig.body,0,.48,-.33);
             rig.ward.scale.set(.86,1,.28);
@@ -2521,6 +2648,7 @@
         }
         if (rig.step && combat.time>=rig.nextPose) {
             if(enemy.model===6&&!reducedMotion)FieldModels.poseFrog(rig,enemy,clock);
+            else if(!reducedMotion&&FieldModels.expressive.has(enemy.model))FieldModels.poseCreature(rig,enemy,clock+enemy.id*.71,position);
             else rig.step(clock);
             rig.nextPose=combat.time+(Math.hypot(position.x-enemy.x,position.z-enemy.z)<14?1/30:1/12);
         }
@@ -2597,8 +2725,8 @@
         fireMarker.position.set(f.x,0,f.z);
         fireMarker.rotation.y=Math.atan2(f.dx,f.dz);
         fireMarker.scale.set(f.radius,1,f.length||f.radius);
-        const progress=1-Math.max(0,f.next-combat.time)/(f.initial?DungeonCombat.MARK_DELAY:.85);
-        const color=f.kind==='Volley'?0xf49827:f.kind==='Fissure'?0xff4634:0xe647c6;
+        const progress=1-Math.max(0,f.next-combat.time)/(f.initial?(f.delay||DungeonCombat.MARK_DELAY):.85);
+        const color=f.kind==='Kiln'?0xff511f:f.kind==='Briars'?0xabdd38:f.kind==='Fault'?0xff7830:f.kind==='Undertow'?0x4cc6ff:f.kind==='Volley'?0xf49827:f.kind==='Fissure'?0xff4634:0xe647c6;
         fireMarker.children.forEach((part,index)=>{
             part.visible=!!f.length===(index>=3);
             if(!part.visible)return;
@@ -2617,9 +2745,78 @@
             }
         });
     }
+    // One transient draw per hit, shared across volleys. A fresh camera or
+    // floor never retains the previous room's sparks.
+    let impactPool, impactCursor=0;
+    function hitSparks(enemy,critical){
+        if(reducedMotion || !enemy)return;
+        const slot=impactCursor++%4;
+        impactPool??=[];
+        let burst=impactPool[slot];
+        if(!burst){
+            const shape=new THREE.BufferGeometry();
+            shape.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(12*6),3));
+            burst=new THREE.LineSegments(shape,new THREE.LineBasicMaterial({
+                transparent:true,depthWrite:false,blending:THREE.AdditiveBlending
+            }));
+            burst.name='Strike sparks';burst.frustumCulled=false;
+            impactPool[slot]=burst;world.add(burst);
+        }
+        const d=Math.hypot(position.x-enemy.x,position.z-enemy.z)||1;
+        burst.position.set(enemy.x+enemy.radius*(position.x-enemy.x)/d,
+            enemy.height*(critical?.85:.52)+(enemy.attackLift||0),
+            enemy.z+enemy.radius*(position.z-enemy.z)/d);
+        burst.material.color.setHex(critical?0xffbd57:0xaaffed);
+        burst.userData.born=combat.time;
+        burst.userData.size=critical?.66:.44;
+        burst.visible=true;
+    }
+    function updateSparks(){
+        if(!impactPool)return;
+        for(const burst of impactPool){
+            if(!burst.visible)continue;
+            const t=(combat.time-burst.userData.born)/.23;
+            if(t>=1||reducedMotion){burst.visible=false;continue}
+            const points=burst.geometry.attributes.position;
+            for(let i=0;i<12;i++){
+                const a=i*2.399+burst.userData.born;
+                const r=burst.userData.size*(.68+.28*Math.sin(i*3.49));
+                for(let j=0;j<2;j++){
+                    const f=r*(.08+t*(1.55-.7*t)+j*.37*(1-t));
+                    points.setXYZ(2*i+j,Math.sin(a)*f,(.36+Math.cos(i*7.7))*f-t*t*.19,Math.cos(a)*f);
+                }
+            }
+            burst.material.opacity=1-t*t;
+            points.needsUpdate=true;
+        }
+    }
+    // Mark existing scene objects in place. The stamps avoid rebuilding arrays,
+    // sets and map entry pairs for every frame of a long expedition.
+    let combatFrame=0;
+    const enemyFrustum=new THREE.Frustum(),enemyProjection=new THREE.Matrix4();
+    const enemyBounds=new THREE.Sphere();
+    function removeDepartedEnemy(object,id){
+        if(object.userData.seenFrame===combatFrame)return;
+        disposeObject(object);
+        enemyObjects.delete(id);
+    }
+    function recycleSpentArrow(object,id){
+        if(object.userData.seenFrame===combatFrame)return;
+        object.visible=false;
+        spareArrows.push(object);
+        arrowObjects.delete(id);
+    }
     function syncCombat() {
+        updateSigns?.();
         showFire();
-        for (const { chest, lid, wood } of chestObjects) {
+        for (const { chest, lid, wood, gem } of chestObjects) {
+            if (gem) {
+                gem.visible = chest.state !== 'open' && !(combat.relics & DungeonCombat.RELICS[chest.relic].bit);
+                if (gem.visible && !reducedMotion) {
+                    gem.rotation.y=combat.time;
+                    gem.position.y=1+.06*Math.sin(combat.time*2+chest.id);
+                }
+            }
             lid.rotation.x = chest.state === 'open' ? -1.4 : 0;
             wood.emissive.setHex(chest.state === 'guarded' ? 0x441d37 : 0x000000);
         }
@@ -2629,33 +2826,70 @@
             if (door.open && index !== -1) walls.splice(index, 1);
             else if (!door.open && index === -1) walls.push(leaf);
         }
-        const alive = new Set(combat.enemies.map(e => e.id));
+        if(!reducedMotion)for(const event of combat.events){
+            if(event.type==='hit')hitSparks(enemyObjects.get(event.id)?.userData.strikeTarget ||
+                combat.enemies.find(e=>e.id===event.id),event.headshot);
+        }
+        updateSparks();
+        combatFrame++;
+        const dungeon=depth>0&&!warehouse;
+        if(dungeon&&combat.enemies.length){
+            // Refresh after look input, before the renderer visits the scene.
+            camera.updateWorldMatrix(true,false);
+            enemyProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+            enemyFrustum.setFromProjectionMatrix(enemyProjection);
+        }
         let budget=2;
-        for (const [id, object] of enemyObjects) if (!alive.has(id)) { disposeObject(object); enemyObjects.delete(id); }
         for (const enemy of combat.enemies) {
+            const d2=(enemy.x-position.x)**2+(enemy.z-position.z)**2;
+            let object=enemyObjects.get(enemy.id);
+            if(object)object.userData.seenFrame=combatFrame;
             if(warehouse && enemy!==combat.duel){
-                const d2=(enemy.x-position.x)**2+(enemy.z-position.z)**2;
-                const cached=enemyObjects.get(enemy.id);
-                if(d2>144 && cached){disposeObject(cached);enemyObjects.delete(enemy.id)}
-                if(d2>(cached?.visible?72:56) || (!cached && budget--<=0)){
-                    if(cached)cached.visible=false;
+                if(d2>144 && object){disposeObject(object);enemyObjects.delete(enemy.id)}
+                if(d2>(object?.visible?72:56) || (!object && budget--<=0)){
+                    if(object)object.visible=false;
                     continue;
                 }
             }
-            // Don't build or pose a study beyond the opaque part of the dungeon fog.
-            if (!warehouse && enemy.model && (enemy.model<=32 || enemy.rank>1) &&
-                (enemy.x-position.x)**2+(enemy.z-position.z)**2 > 34*34) {
-                const distant=enemyObjects.get(enemy.id);
-                if(distant)distant.visible=false;
-                continue;
+            // Warnings can extend into view from an unseen caster. Keep those
+            // live, along with every nearby enemy and the warehouse gallery.
+            const warning=enemy.tell||enemy.markClock>0||enemy.echoClock>0||enemy.bellClock>0||
+                enemy.signal||enemy.chargePhase==='windup';
+            if(dungeon&&d2>100&&!warning){
+                const padding=Math.max(4,enemy.height*2.5);
+                if(d2>(31+padding)**2){
+                    if(object)object.visible=false;
+                    continue;
+                }
+                enemyBounds.center.set(enemy.x,enemy.height*.5+(enemy.attackLift||0),enemy.z);
+                enemyBounds.radius=padding;
+                if(!enemyFrustum.intersectsSphere(enemyBounds)){
+                    if(object)object.visible=false;
+                    continue;
+                }
             }
-            if (!enemyObjects.has(enemy.id)) enemyObjects.set(enemy.id, enemyMesh(enemy));
-            enemyObjects.get(enemy.id).visible=true;
-            animateEnemy(enemyObjects.get(enemy.id), enemy);
+            if(!object){
+                object=enemyMesh(enemy);
+                object.userData.seenFrame=combatFrame;
+                enemyObjects.set(enemy.id,object);
+            }else if(!object.visible){
+                // Off-camera travel is not a one-frame stride or a sharp turn.
+                object.position.set(enemy.x,0,enemy.z);
+                object.userData.motion=null;
+                object.userData.nextPose=0;
+                object.visible=true;
+            }
+            animateEnemy(object, enemy);
         }
+        enemyObjects.forEach(removeDepartedEnemy);
         if(warehouse)training.gallery(combat.enemies,enemyObjects,yaw);
-        const flying = new Set(combat.arrows.map(a => a.id));
-        for (const [id, object] of arrowObjects) if (!flying.has(id)) { object.visible = false; spareArrows.push(object); arrowObjects.delete(id); }
+        if(arrowObjects.size){
+            for(const arrow of combat.arrows){
+                const object=arrowObjects.get(arrow.id);
+                if(object)object.userData.seenFrame=combatFrame;
+            }
+            arrowObjects.forEach(recycleSpentArrow);
+        }
         for (const arrow of combat.arrows) {
             if (!arrowObjects.has(arrow.id)) arrowObjects.set(arrow.id, arrowMesh());
             const object = arrowObjects.get(arrow.id); object.position.set(arrow.x, arrow.y, arrow.z);
@@ -2672,6 +2906,20 @@
                 if (task.ready) recordMoment('favor');
             }
             if (event.type === 'levelUp') score?.cue('level');
+            if(event.type==='unseal'){
+                if(stairSeal)stairSeal.visible=false;
+                score?.cue(event.kind==='sweep'?'snapRoots':'homeBell');
+                writeLabel('favorAlert',(event.kind==='sweep'?'Thorn knot severed':'The bell answers')+(combat.sealed?' · Guardian seal remains':' · Stairs open'));
+                favorUntil=combat.time+2.8;
+            }
+            if(event.type==='pack'||event.type==='rally'){
+                writeLabel('favorAlert',event.type==='pack'?'The pack heard you · Sweep or spread your shots':'A Sentinel heard the lookout');
+                favorUntil=combat.time+2;
+            }
+            if(event.type==='dispel'||event.type==='interrupt'){
+                writeLabel('favorAlert',event.kind+(event.type==='dispel'?' dispelled':' interrupted'));
+                favorUntil=combat.time+1.5;
+            }
             if (event.type === 'ward') {
                 score?.cue('ward');
                 writeLabel('favorAlert','Ward broken · Strike again');
@@ -2679,7 +2927,14 @@
             }
             if (event.type === 'hit') { damage += event.amount; critical ||= event.headshot; }
             if (event.type === 'kill') { kills++; coins += event.coins; }
-            if (event.type === 'treasure') { coins += event.coins; recordMoment('treasure'); }
+            if (event.type === 'treasure') {
+                coins += event.coins; recordMoment('treasure');
+                if (event.relic) {
+                    const name = DungeonCombat.RELICS[event.relic].name;
+                    writeLabel('favorAlert', name + (combat.relic === event.relic ? ' equipped · P for effects' : ' found · Equip at the Workshop'));
+                    favorUntil = combat.time + 5;
+                }
+            }
             if (event.type === 'damage') {
                 combat.riposte = 2; hurtTime = 0.4; score?.cue('down');
                 if (Number.isFinite(event.x) && Number.isFinite(event.z)) {
@@ -2688,6 +2943,15 @@
                 recordMoment('hurt');
             }
             if (event.type === 'shot' && audio && audio.state === 'running' && $('sound').checked) bowReleaseSound();
+        }
+        const site=combat.encounterSite;
+        if(site&&!site.reported&&(site.triggered||site.ended)&&site.kind!=='junction'){
+            site.reported=true;
+            if(site.triggered||site.kind==='spiral'){
+                writeLabel('favorAlert',site.kind==='alcove'?'Firelight drew a sentry from the side tunnel':
+                    site.triggered?'The den heard the call':'The pup’s call was cut short');
+                favorUntil=combat.time+2;
+            }
         }
         if (damage || coins) showCombatResult(damage, critical, coins, kills);
     }
@@ -2722,7 +2986,7 @@
         const t = Math.max(0, Math.min(1, value));
         return t * t * (3 - 2 * t);
     }
-    function poseBow(draw, active) {
+    function poseBow(draw, active, releasing=false) {
         // Shoulder targets are copied onto the rig before the other arm reuses them.
         bowScratch ??= {
             target: new THREE.Vector3(), hand: new THREE.Vector3(), elbow: new THREE.Vector3(),
@@ -2733,6 +2997,14 @@
         const pull = draw * 0.24;
         bow.position.set(-0.32 + 0.1 * stance, 1.03 + 0.25 * stance, -0.55 - 0.08 * stance);
         bow.rotation.z = 0.18 - 0.13 * stance;
+        // Brief vibration after the nock lets go. Neutral at release so
+        // ballistics and the actual frame of impact never depend on it.
+        if(active && !releasing && shotClock>.18 && !reducedMotion){
+            const age=shotClock-.18, kick=Math.sin(age*63)*Math.exp(-age*18);
+            bow.rotation.z+=.047*kick;
+            bow.position.y+=.018*kick;
+            bow.position.z+=.025*kick;
+        }
         const string = bowString.geometry.attributes.position;
         if (string.getZ(1) !== Math.fround(0.12 + pull)) {
             string.setXYZ(1, 0, 0, 0.12 + pull);
@@ -2755,6 +3027,11 @@
         rightArm.rotation.x *= 1 - stance; rightArm.rotation.z *= 1 - stance;
         rightArm.updateMatrix();
         const inverseRight = bowScratch.inverse.copy(rightArm.matrix).invert();
+        if(artEffects.grip && !active){
+            // Convert the blade grip from camera space to shoulder space.
+            hand.copy(artEffects.grip).sub(weaponRig.position).sub(rightArm.position);
+            elbow.set(.36+.23*hand.x,1.13+.15*hand.y,-.19).sub(rightArm.position);
+        }
         poseArm(rightArm, elbow.add(rightArm.position).applyMatrix4(inverseRight), hand.add(rightArm.position).applyMatrix4(inverseRight));
         const grip = bowScratch.hand.set(0, 0, -0.13).applyMatrix4(bow.matrix).sub(leftArm.position);
         const leftElbow = bowScratch.elbow.copy(leftArm.userData.restElbow).lerp(bowScratch.target.set(-0.1, 1.39, -0.28).sub(leftArm.position), stance);
@@ -2775,7 +3052,7 @@
         if (phase !== 'playing') return;
         if (shotClock < 0) { poseBow(0, false); return; }
         const before = shotClock; shotClock += dt;
-        if (before < 0.18 && shotClock >= 0.18) { poseBow(1, true); releaseShot(); }
+        if (before < 0.18 && shotClock >= 0.18) { poseBow(1, true, true); releaseShot(); }
         if (shotClock >= (Arts.rank(combat,0) ? 0.41 : 0.48)) {
             shotClock = -1; poseBow(0, false); rightArm.rotation.x = 0; return;
         }
@@ -2816,7 +3093,7 @@
     function persistProgress() {
         if (!combat) return;
         if (playtest || warehouse) return;
-        const signature = `${combat.talents},${combat.requests},${combat.archeryXP},${combat.multishotLevel},${combat.highestDepth},${combat.vitalityLevel},${combat.bowLevel},${combat.speedLevel},${combat.coins},${combat.bowStyle},${combat.bowUnlocks.join()}`;
+        const signature = `${combat.relics},${combat.relic},${combat.talents},${combat.requests},${combat.archeryXP},${combat.multishotLevel},${combat.highestDepth},${combat.vitalityLevel},${combat.bowLevel},${combat.speedLevel},${combat.coins},${combat.bowStyle},${combat.bowUnlocks.join()}`;
         if (signature === savedSignature || (signature === failedSignature && performance.now() < saveRetryAt)) return;
         let saved = false;
         try { saved = DungeonProgress.write(localStorage, combat); } catch (_) {}
@@ -2968,6 +3245,19 @@
             if (!combat.bowLevel && combat.coins >= combat.cost('bow')) return 'Upgrade damage at the Workshop';
             return deepest >= 5 ? 'Choose a checkpoint at the Waygate' : 'Enter the teal Waygate';
         }
+        if(combat.fire?.hint&&combat.inFire(position)){
+            const f=combat.fire;
+            const wait=Math.max(combat.actionWait||0,(f.kind==='Briars'?combat.sweepWait:combat.pulseWait)||0);
+            let tip=f.hint;
+            if(f.kind==='Briars')tip=wait?'Jump the thorns · Sweep in '+wait.toFixed(1)+'s':'V / right click · Cut the briars';
+            if(f.kind==='Soulfire')tip=wait?(f.attached?'Soulfire attached':'Run clear')+' · Chime in '+wait.toFixed(1)+'s':
+                f.attached?'Soulfire caught · R to extinguish':'R · Return Soulfire with Chime';
+            return tip+' · '+Math.max(0,f.next-combat.time).toFixed(1)+'s';
+        }
+        if(!combat.pulseWait&&!combat.actionWait&&Arts.canDispel(combat,position))
+            return (combat.fire&&combat.inFire(position)?combat.fire.kind:'Spell')+' · R · Chime to dispel and reflect';
+        if(combat.fire?.kind==='Undertow'&&combat.inFire(position))
+            return 'Undertow · Longbow hit on the caster or leave the blue ring!';
         if(combat.inFire(position))return combat.fire.kind+' · '+(combat.fire.length?'Dodge sideways!':'Leave the circle!')+' ×'+combat.fire.pulses;
         const echo = combat.enemies.find(e => e.echoClock > 0);
         if (echo) return Math.hypot(position.x-echo.echoX,position.z-echo.echoZ) <= DungeonCombat.BELL_RADIUS
@@ -2976,11 +3266,15 @@
         if (combat.enemies.some(e => e.markClock > 0)) return 'Cinder mark · Move or hit the moth';
         if (combat.enemies.some(e => e.bellClock > 0)) return 'Dodge the bell strike · Leave the red circle';
         if (combat.enemies.some(e => e.chargePhase === 'windup')) return 'Dodge sideways · Incoming charge';
+        if(combat.encounterSite?.warning&&!combat.encounterSite.ended)return 'The pup is running for help · Hit it before it reaches the den';
+        if (combat.intro&&combat.enemies.some(e=>e.health>0&&e.signal))return 'Gold signal · Stop the Wanderer before it calls a Sentinel';
         if (combat.enemies.some(e => e.ward && e.alert > 0 && combat.clearLine(position,e))) return 'Gold ward · Use a headshot, Sweep or Chime';
         if (homeTrail) return 'Follow the teal trail back to town';
         if (combat.time < favorUntil && Requests.status(combat)?.ready) return 'M · Trail home to collect your reward';
         if (depth === 1 && !combat.archeryXP) return 'Defeat a wanderer';
         if (depth === 1 && combat.archeryLevel === 1) return 'Reach Mastery level 2';
+        if (depth===1&&combat.intro&&combat.time<16)return 'Gold ring · Silence the lookout. Red lane · Dodge the Sentinel.';
+        if(combat.gate&&!combat.gate.open&&!combat.sealed)return combat.gate.hint;
         if (combat.sealed) return 'Defeat the guardian or open 2 chests · ' + combat.seals + '/2';
         return 'Find the far stairs to floor ' + (depth + 1);
     }
@@ -2996,7 +3290,7 @@
         writeLabel('goal', warehouse ? combat.duel?.name || 'Monster gallery' : Campaign.status(deepest).goal);
         const warning=!combat.inFire(position)&&combat.enemies.find(e=>e.tell && combat.clearLine(position,e) &&
             Math.hypot(position.x-e.x,position.z-e.z)<(e.tell.counter?20:15))?.tell;
-        writeLabel('step', warning ? warning.label+(warning.counter?' · Sidestep or headshot':warning.low?'':' · Evade') :
+        writeLabel('step', warning ? warning.label+(warning.counter?' · Sidestep or headshot':warning.inner&&!warning.label.includes('Hold center')?' · Hold center':'') :
             warehouse?'B · All monsters   G · Duel   H · Reset':objective()); showArts();
         setHidden($('favorAlert'), !depth || combat.time >= favorUntil);
         const marker = $('damageDirection');
@@ -3013,6 +3307,7 @@
         writeLabel('actionHint', touchDevice ? 'Drag to look' : keyboardAim
             ? 'Q/E turn · I/K tilt · Shift fine aim' + (depth ? ' · J fire' : '')
             : depth ? 'Hold left click or J to shoot' : 'WASD to move');
+        if(depth&&combat.multishotLevel&&!pilotMode&&!touchDevice)writeLabel('actionHint',(combat.singleShot?'Single arrow':'Fan ×'+(1+2*combat.multishotLevel))+' · X to switch');
         $('openShop').classList.toggle('hidden', !service);
         writeLabel('openShop', service?.name || 'Service');
         writeLabel('travel', prompt);
@@ -3063,6 +3358,10 @@
         ($('paths').querySelector('button:not(:disabled)') || $('closeArts')).focus({preventScroll:true});
     }
     function renderArts() {
+        const relic = DungeonCombat.RELICS[combat.relic];
+        writeLabel('relicStatus', relic ? relic.name + ' · ' + relic.text : combat.relics ?
+            'Relic slot empty · Equip one at the Workshop.' : 'Treasure chests hold relics. The first one equips automatically.');
+        setHidden($('relicStatus'), warehouse);
         const available = Arts.points(combat);
         writeLabel('points', available + ' available · ' + Arts.spent(combat) + ' learned · ' +
             (Arts.earned(combat) < 6 ? 'Next point at Mastery ' + (Arts.earned(combat)*2) : 'All six points earned'));
@@ -3093,7 +3392,10 @@
         const radius = Arts.perform(combat,kind,position,yaw);
         if (!radius) return;
         shotClock = -1; poseBow(0,false);
-        if (!reducedMotion) artEffects.cast(kind,position,radius);
+        if (!reducedMotion) {
+            artEffects.cast(kind,position,radius);
+            if (kind==='sweep') poseBow(0,false);
+        }
         score?.cue(kind); recordMoment(kind); syncCombat(); updateHud();
     }
     const artLabels = [['sweep',touchDevice?'V · Sweep':'RMB / V · Sweep'],['pulse','R · Chime']];
@@ -3106,7 +3408,8 @@
         for (const [id,label] of artLabels) {
             const wait = combat[id+'Wait'];
             const ready = !(wait > 0 || combat.actionWait > 0);
-            const inRange = ready && combat.enemies.some(e => Arts.reaches(combat,id,position,yaw,e));
+            const counter=id==='pulse'?Arts.canDispel(combat,position):combat.fire?.kind==='Briars'&&combat.inFire(position);
+            const inRange = ready && (counter||combat.enemies.some(e => Arts.reaches(combat,id,position,yaw,e)));
             $(id).classList.toggle('inRange',inRange);
             writeLabel(id, label + (wait > 0 ? ' ' + (Math.ceil(wait*10)/10).toFixed(1) : id==='sweep' && combat.riposte>0 && Arts.rank(combat,1)>=2 ? ' ×2' : ''));
             if ($(id).disabled === ready) $(id).disabled = !ready;
@@ -3131,7 +3434,7 @@
         $('mapPanel').classList.remove('hidden'); $('mapTitle').textContent = warehouse ? 'Warehouse' : depth === 0 ? 'Bellwick' : `Floor ${depth} · ${MazeWorld.theme(depth).name}${maze.layout?" · "+maze.layout:""}`;
         showProjects(); score?.cue('journal');
         updateTrailControls();
-        writeLabel('journal', Campaign.journal(deepest) + (depth && combat.sealed ? ' Open two chests or defeat the guardian to unseal the far stairs.' : ''));
+        writeLabel('journal', Campaign.journal(deepest) + (combat.gate&&!combat.gate.open?' '+combat.gate.hint+'.':'') + (depth && combat.sealed ? ' Open two chests or defeat the guardian to unseal the far stairs.' : ''));
         const room = depth && MazeWorld.roomAt(maze,position.x/CELL,position.z/CELL);
         $('roomNote').hidden = !room;
         const clue = room?.kind === 'arrival' && [
@@ -3393,6 +3696,7 @@
     function resetProgress() {
         if(warehouse)return;
         if (!window.confirm('Reset saved Mastery XP, coins, checkpoints and upgrades, and start a new dungeon?')) return;
+        combat.relics = 0; combat.relic = 'none';
         combat.bowStyle = 'balanced'; combat.bowUnlocks = ['balanced']; combat.multishotLevel = 0; combat.vitalityLevel = 0; combat.highestDepth = 1;
         combat.talents = 0; combat.requests = 0; combat.archeryXP = 0; combat.coins = 0; combat.bowLevel = 0; combat.speedLevel = 0; combat.health = 100;
         floors.clear(); depth = 0; deepest = 1; savedSignature = ''; failedSignature = null; createMaze(SIZE, randomSeed()); persistProgress();
@@ -3416,7 +3720,7 @@
         for (const id of ['buySpeed', 'buyVitality']) $(id).classList.toggle('hidden', !['outfitter', 'bowyer'].includes(shopService));
         $('buyHeal').classList.toggle('hidden', shopService !== 'inn');
         $('checkpointChoices').classList.toggle('hidden', shopService !== 'waygate');
-        $('serviceInfo').textContent = { bowyer: 'Bows, vitality, and movement training. Switch owned bows for free.', outfitter: 'Train vitality for more health, or improve movement.', inn: 'Rest here to restore your health for free.', waygate: `Rebuild Bellwick · ${Campaign.status(deepest).goal}. Defeat the guardian or claim two chests to open the far stairs. Press M for treasure trails. Arrival stairs lead home. Every fifth floor unlocks a checkpoint.` }[shopService];
+        $('serviceInfo').textContent = { bowyer: 'Switch owned bows for free. Damage shows one arrow with your relic. Multishot unlocks X to alternate a fan and a single shot.', outfitter: 'Train vitality for more health, or improve movement.', inn: 'Rest here to restore your health for free.', waygate: `Rebuild Bellwick · ${Campaign.status(deepest).goal}. Defeat the guardian or claim two chests to open the far stairs. Press M for treasure trails. Arrival stairs lead home. Every fifth floor unlocks a checkpoint.` }[shopService];
         $('checkpointChoices').replaceChildren();
         const last = Math.floor(deepest / 5);
         if (shopService === 'waygate') for (let level = 0; level <= last; level++) {
@@ -3443,12 +3747,37 @@
             cost.textContent = price;
             button.replaceChildren(label, cost);
         }
-        for (const [style, description] of Object.entries({ balanced: 'Balanced · standard damage and recovery', quick: 'Quickdraw · 20% less damage, faster recovery', heavy: 'Longbow · 60% more damage, slower recovery', piercing: 'Piercing · 10% less damage, hits up to 3 enemies' })) {
+        for (const [style, description] of Object.entries({ balanced: 'Balanced · standard damage and recovery', quick: 'Quickdraw · 20% less damage, faster recovery', heavy: 'Longbow · 60% more damage, slow · break charges, Undertow and Fault on hit', piercing: 'Piercing · 10% less damage, hits up to 3 enemies' })) {
             const button = $('bow-' + style), owned = combat.bowUnlocks.includes(style), equipped = combat.bowStyle === style;
-            const [name, detail] = description.split(' · ');
-            offer(button, name, detail, equipped ? 'Equipped' : owned ? 'Equip' : DungeonCombat.BOWS[style].price + ' coins');
+            const [name,...detail] = description.split(' · ');
+            const spec=DungeonCombat.BOWS[style];
+            const impact=combat.damageAtRank(combat.bowLevel,style);
+            offer(button, name,impact+' damage · '+spec.cooldown+'s · '+detail.join(' · '), equipped ? 'Equipped' : owned ? 'Equip' : DungeonCombat.BOWS[style].price + ' coins');
             button.classList.toggle('equipped', equipped);
             button.disabled = equipped || combat.coins < combat.cost(style);
+        }
+        const rack = $('relicRack');
+        rack.classList.toggle('hidden', shopService !== 'bowyer');
+        if (shopService === 'bowyer') {
+            const list = $('relicChoices'), relics = DungeonCombat.RELICS;
+            const count = Object.values(relics).filter(r => combat.relics & r.bit).length;
+            writeLabel('relicLabel', 'Relics · ' + count + '/3 · ' + (relics[combat.relic]?.name || 'Empty slot'));
+            list.replaceChildren();
+            const options = {...relics, none:{name:'Leave slot empty', text:'Remove all relic effects.'}};
+            for (const [key,entry] of Object.entries(options)) {
+                const button = document.createElement('button');
+                const active = key === combat.relic, unlocked = key === 'none' || !!(entry.bit & combat.relics);
+                button.id = 'relic-' + key;
+                button.disabled = !unlocked || active;
+                button.classList.toggle('equipped', active);
+                offer(button,entry.name,entry.text,active ? 'Equipped' : unlocked ? 'Equip' : 'In chests');
+                button.onclick = () => {
+                    if (phase !== 'shop' || shopService !== 'bowyer' || !combat.equipRelic(key)) return;
+                    score?.cue('purchase'); persistProgress(); renderShop();
+                    $('relicLabel').focus({preventScroll:true});
+                };
+                list.append(button);
+            }
         }
         $('shopCoins').textContent = String(combat.coins);
         for (const [id, kind, label] of [['buyBow', 'bow', `Damage rank ${combat.bowLevel + 1} · ${combat.damage} → ${combat.damageAtRank(combat.bowLevel + 1)}`], ['buyMultishot', 'multishot', combat.multishotLevel === 0 ? 'Multishot · 3 arrows · 65% damage each' : 'Multishot · 5 arrows · 50% damage each'], ['buySpeed', 'speed', `Movement +0.4 (${combat.speed.toFixed(1)} now)`], ['buyVitality', 'vitality', `Vitality +20 health (${combat.maxHealth} now)`], ['buyHeal', 'heal', 'Rest and restore health']]) {
@@ -3708,10 +4037,13 @@
         const chest = nearbyChest();
         if (chest) {
             if (chest.state === 'guarded' && chest.guards.some(id => combat.enemies.some(e => e.id === id && e.health > 0))) return 'Defeat the chest guards';
-            return chest.state === 'closed' && chest.guarded ? 'F · Open sealed chest · ambush' : `F · Claim treasure · ${chest.reward} coins`;
+            const item = DungeonCombat.RELICS[chest.relic];
+            const drop = item && !(item.bit & combat.relics) ? ' · ' + item.name + (combat.relics ? '' : ' (auto-equip)') : '';
+            return (chest.state === 'closed' && chest.guarded ? 'F · Open sealed chest · ambush' : 'F · Claim treasure · ' + chest.reward + ' coins') + drop;
         }
         const door = nearbyDoor(); if (door) return door.open ? 'F · Close door' : 'F · Open door';
 
+        if (near(maze.exit)&&combat.gate&&!combat.gate.open)return gatePrompt();
         if (near(maze.exit) && combat.sealed) return 'Sealed · Guardian or 2 chests (' + combat.seals + '/2)';
         if (near(maze.exit)) return depth === 0 ? 'F · Enter dungeon 1' : `F · Descend to ${depth + 1}`;
         if (depth > 0 && near(maze.start)) return 'F · Return to town';
@@ -3744,7 +4076,7 @@
             exploredCell = ''; nextRevealAt = 0; syncCombat(); updateHud(); return;
         }
         if (Math.hypot(position.x - maze.exit[0] * CELL, position.z - maze.exit[1] * CELL) < 3) {
-            if (combat.sealed) return;
+            if (combat.exitLocked) return;
             depth = depth === 0 ? 1 : depth + 1; deepest = Math.max(deepest, depth);
         } else depth = 0;
         clearInput(); createMaze(SIZE, randomSeed());
@@ -3779,7 +4111,7 @@
         let forward = Number(keys.has('KeyW') || keys.has('ArrowUp')) - Number(keys.has('KeyS') || keys.has('ArrowDown')) - stick.y;
         const magnitude = Math.hypot(strafe, forward);
         if (magnitude > 1) { strafe /= magnitude; forward /= magnitude; }
-        const speed = combat ? combat.speed : MOVE_SPEED;
+        const speed = combat ? combat.travelSpeed(position) : MOVE_SPEED;
         let dx = (Math.cos(yaw) * strafe - Math.sin(yaw) * forward) * speed * dt;
         let dz = (-Math.sin(yaw) * strafe - Math.cos(yaw) * forward) * speed * dt;
         if(combat?.tonguePull&&!townWorld&&!combat.passive){
@@ -4007,7 +4339,9 @@
             yaw+=Math.atan2(Math.sin(delta),Math.cos(delta))*(step.target ? .55 : .21);
             pitch+=(step.pitch-pitch)*.4;
             if(step.art&&!reducedMotion)artEffects.cast(step.art,position,step.radius);
-            poseBow(step.draw||0,!!step.draw);
+            artEffects.step(1/30);
+            if(step.draw)shotClock=step.draw*.18;
+            poseBow(step.draw||0,!!step.draw&&!artEffects.grip);
             writeLabel('pilotAction',stats.done?(stats.clear?'Floor cleared':stats.timeout?'Timed out':'Defeated'):
                 step.action+(step.target?' · '+step.target.name:''));
         }
@@ -4031,7 +4365,7 @@
             updateCamera(0);
             if (village) {
                 const outdoors = inVillageSquare();
-                village.update(dt, position, reducedMotion, outdoors);
+                if (village.update(dt, position, reducedMotion, outdoors)) score?.cue('homeBell');
                 wildlife?.update(dt, position, reducedMotion, outdoors);
                 positionLabels();
             }
@@ -4041,8 +4375,9 @@
                 else if (shootHeld || keys.has('KeyJ')) shoot();
                 Arts.tick(combat,dt); artEffects.step(dt);
                 position.y=groundHeight+jumpHeight;
+                combat.drawYaw=shotClock>=0&&shotClock<.18?yaw:null;
                 combat.update(dt, position); training?.tick(combat); animateBow(dt);
-                }else artEffects.step(dt);
+                }
                 syncCombat(); revealMap(); updateHud();
                 score?.update(combat, position, yaw);
                 minimapClock -= dt;
@@ -4181,6 +4516,15 @@
                 e.preventDefault();
                 if (e.code === 'KeyV' && depth) keys.add('KeyV');
                 if (e.code === 'KeyP') openArts(); else useArt(e.code === 'KeyR' ? 'pulse' : 'sweep');
+                return;
+            }
+            if(phase==='playing'&&e.code==='KeyX'&&depth&&!pilotMode&&combat.multishotLevel&&!e.repeat){
+                e.preventDefault();
+                combat.singleShot=!combat.singleShot;
+                score?.cue('talk');
+                writeLabel('favorAlert',combat.singleShot?'Single arrow · Full impact':'Fan · '+(1+2*combat.multishotLevel)+' arrows');
+                favorUntil=combat.time+2;
+                updateHud();
                 return;
             }
             if (phase === 'playing' && e.code === 'KeyM' && !e.repeat) { e.preventDefault(); openMap(); return; }

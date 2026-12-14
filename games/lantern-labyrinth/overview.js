@@ -51,3 +51,37 @@ window.addEventListener('storage',e=>{
     if(e.key===DungeonProgress.KEY)campaign();
 });
 })();
+
+(()=>{
+    const $=id=>document.getElementById(id);
+    const pad=n=>String(n).padStart(2,'0');
+    const duration=n=>Math.floor(Math.round(n)/60)+'m '+pad(Math.round(n)%60)+'s';
+    const names={balanced:'Balanced',archery:'Archery',melee:'Melee',magic:'Magic'};
+    const builds=Object.entries(window.campaignResults||{});
+    const link=(build,seed)=>'campaign-trials.html?build='+build+'&seed='+seed;
+    function row(cells,header=false){
+        return '<div class="line'+(header?' headings':'')+'">'+cells.map(v=>'<span>'+v+'</span>').join('')+'</div>';
+    }
+    $('runs').innerHTML=row(['Build','Goal','Mean time','Trips','Deaths¹','Chests','Spent','Level'],true)+
+        builds.map(([k,r])=>row(['<a href="'+link(k,r.seed)+'">▶ '+names[k]+'</a>',
+            '<b>'+r.wins+'%</b>',duration(r.time),r.attempts.toFixed(1),
+            r.recovered==null?r.deaths:'<a title="Watch a recovery" href="'+link(k,r.recovered)+'&speed=2&at='+Math.floor(r.firstDefeat-12)+'">'+r.deaths+' ↗</a>',
+            r.chests.toFixed(1),Math.round(r.spent).toLocaleString('en-US'),r.level.toFixed(1)])).join('');
+    $('benchmark').innerHTML='<span>¹ Total deaths in 100 runs. Other counts are means.</span><a href="campaign-trials.html?build=population">Watch the population ↗</a>';
+    const rate=(r,d,patrol)=>{
+        const seed=r.loss??r.win??0;
+        const url='./?opening='+d+'&pilot=ranger&trial='+seed+(patrol?'&boss=off':'')+'#playtest';
+        return '<a class="gauge" style="--rate:'+r.clear+'%" href="'+url+'" title="Watch Ranger '+(r.loss!=null?'defeat':'clear')+' · Seed '+pad(seed)+'">'+r.clear+'%</a>';
+    };
+    $('floors').innerHTML=row(['Floor','Ranger','Patrols','Spam','Damage','Watch'],true)+
+        (window.dungeonResults||[]).map(({depth:d,full:f,patrol:p})=>row([
+            '<a href="./?opening='+d+'#playtest">'+pad(d)+' · '+MazeWorld.theme(d).name+'</a>',
+            rate(f,d,false),rate(p,d,true),'<a href="./?opening='+d+'&pilot=spam&trial=0&boss=off#playtest">'+p.spam+'%</a>',
+            f.damage.toFixed(1),['win','loss'].map(k=>f[k]!=null?'<a href="./?opening='+d+'&pilot=ranger&trial='+f[k]+'#playtest">'+(k==='win'?'Win':'Loss')+'</a>':'—').join(' / ')])).join('');
+    for(const key of ['review','active','next']){
+        const all=labRoadmap.filter(r=>r[1]===key);
+        $(key).innerHTML='<div class="strip"><h2><a href="roadmap.html?state='+key+'">'+labStates[key]+' · '+all.length+' ↗</a></h2></div>'+
+            all.slice(0,6).map(([priority,,name,evidence,next,url])=>
+                '<a class="task" href="'+url+'" title="'+evidence+' '+next+'"><b>'+name+'</b><span>'+(key==='active'?evidence:next)+'</span></a>').join('');
+    }
+})();

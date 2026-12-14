@@ -19,6 +19,16 @@ test('trial worker imports its own game dependencies and matches both headless p
     const [pair]=messages;
     assert.equal(pair.seed,'archer-99');
     for(const policy of [pair.spam,pair.ranger]){
+        const {gaps,longest,quiet,first}=policy.pacing;
+        assert.ok(first>=0&&first<policy.seconds);
+        assert.equal(longest,Math.max(0,...gaps.map(g=>g.seconds)));
+        assert.ok(Math.abs(quiet-gaps.reduce((n,g)=>n+g.seconds,0))<1e-6);
+        assert.ok(quiet<=policy.seconds);
+        for(const [i,g] of gaps.entries()){
+            assert.ok(g.seconds>0&&g.at+g.seconds<=policy.seconds+1e-6);
+            if(i)assert.ok(g.at>=gaps[i-1].at+gaps[i-1].seconds-1e-6);
+            assert.ok(g.points.length>=2);
+        }
         assert.ok(policy.done);
         assert.ok(policy.seconds>0&&policy.seconds<121);
         assert.ok(policy.clear||policy.timeout||policy.health<=0);
@@ -49,6 +59,8 @@ test('the trials board starts floor one only, resumes on the next pair and retai
         assert.deepEqual(tasks[1].opts,{depth:1,start:1});
         for(let i=1;i<100;i++)tasks[1].emit(i);
         assert.equal(tasks.length,2);
+        doc.querySelector('#trials div:nth-child(13) a').focus();
+        assert.match(doc.getElementById('inspect').textContent,/Seed 12/);
         assert.equal(doc.querySelectorAll('#trials a').length,200);
         assert.match(doc.getElementById('rows').textContent,/\+100 pp/);
         assert.equal(doc.querySelector('#trials div:last-child a:last-child').getAttribute('href'),'./?opening=1&pilot=ranger&trial=99#playtest');
@@ -72,6 +84,10 @@ test('boss-free board replays the same mode and omits incomparable checkpoint de
             }
         };
         for(const s of w.document.scripts)w.eval(read(s.getAttribute('src')));
+        assert.equal(w.document.querySelector('#pace').hidden,false);
+        assert.match(w.document.querySelector('#peak').textContent,/Longest walk/);
+        assert.ok(w.document.querySelector('#routeMap polyline'));
+        assert.ok(w.document.querySelector('#timeline .long'));
         assert.match(w.document.querySelector('#trials a').href,/boss=off#playtest/);
         assert.doesNotMatch(w.document.querySelector('thead').textContent,/Δ/);
     }finally{w.close()}

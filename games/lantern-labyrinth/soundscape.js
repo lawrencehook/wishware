@@ -92,6 +92,7 @@
                 // Pausing cuts a warning short, but its attack clock is frozen.
                 // Reannounce any live windup once when the player returns.
                 this.warning = new WeakSet();
+                this.groundWarning = null;
                 this.transpose = depth ? [0,-2,3,5,-5][(depth-1)%5] : 0;
                 this.speed = depth ? [0.57,0.62,0.49,0.59,0.65][(depth-1)%5] : 0.39;
                 if (depth !== this.depth) this.beat = 0;
@@ -157,6 +158,19 @@
             });
             switch (kind) {
                 case 'gate': chord([67,79,67,79],0.19,0.055); break;
+                case 'snapRoots':
+                    play(null,1700,.074,.09,0,-.34);
+                    play(null,790,.091,.15,.061,.29);
+                    play(211,69,.056,.31,.08,pan,this.effects,.005,'triangle');
+                    chord([62,69],.12,.024);
+                    break;
+                case 'homeBell':
+                    for (const delay of [.24,.96]) {
+                        play(659,658,.027,1.8,delay,pan);
+                        play(1324,1321,.009,.8,delay,pan);
+                        play(1792,1785,.004,.36,delay,pan);
+                    }
+                    break;
                 case 'talk': chord([62,69],0.07,0.029); break;
                 case 'journal': play(null,1800,0.044,0.22); play(null,950,0.047,0.21,0.06); break;
                 case 'level': chord([62,66,69,74,81],0.11,0.058); break;
@@ -176,6 +190,36 @@
                 case 'pulse':
                     play(225,56,0.14,0.6); chord([62,69,76,83],0.058,0.047);
                     play(null,2600,0.035,1,0.06,0,this.effects,0.16); break;
+                // A small vocabulary tied to the counter, across every floor.
+                // Dry snaps signal Sweep, rising glass calls for Chime, and
+                // two pitched stone fractures identify a Longbow interrupt.
+                case 'Briars':
+                    for(const delay of [0,.061,.177]){
+                        play(null,2600-delay*7200,.14,.09,delay,pan,this.alerts);
+                        play(430,118,.042,.095,delay,pan,this.alerts,.003,'triangle');
+                    }
+                    break;
+                case 'Soulfire': case 'Pyre':
+                    play(null,1780,.085,.62,0,pan,this.alerts,.077);
+                    play(402,900,.048,.53,0,pan,this.alerts,.11);
+                    play(607,1350,.038,.58,.06,pan,this.alerts,.13);
+                    break;
+                case 'Fault': case 'Undertow':
+                    for(const delay of [0,.19]){
+                        const f=delay?158:211;
+                        play(f,f*.49,.079,.41,delay,pan,this.alerts,.008,'triangle');
+                        play(null,delay?610:940,.2,.33,delay,pan,this.alerts);
+                    }
+                    break;
+                case 'Embers':
+                    for(const delay of [0,.12,.17,.41])play(null,1900+delay*3800,.14,.075,delay,pan,this.alerts,.003);
+                    play(null,700,.13,.49,0,pan,this.alerts,.09);
+                    break;
+                case 'Kiln':
+                    play(null,390,.27,.92,0,pan,this.alerts,.22);
+                    play(null,2850,.084,.66,.06,pan,this.alerts,.11);
+                    play(85,65,.076,.66,.04,pan,this.alerts,.08);
+                    break;
                 case 'cinder':
                     play(380,1120,0.063,0.85,0,pan,this.alerts,0.16,'triangle');
                     play(null,2150,0.11,0.72,0.12,pan,this.alerts,0.19); break;
@@ -197,8 +241,18 @@
                 if (water !== this.lastWater) this.water.setTargetAtTime(water, now, 0.25);
                 if (rumble !== this.lastRumble) this.rumble.setTargetAtTime(rumble, now, 0.5);
                 this.lastWind = wind; this.lastWater = water; this.lastRumble = rumble;
+                const field = run.fire;
+                if (field && field !== this.groundWarning && (field.hint || field.kind==='Undertow' || field.kind==='Pyre' || field.kind==='Embers')) {
+                    const dx=field.fromX-player.x,dz=field.fromZ-player.z;
+                    const distance=Math.hypot(dx,dz);
+                    if(distance<27){
+                        const before=this.active.size;
+                        this.cue(field.kind,(dx*Math.cos(yaw)-dz*Math.sin(yaw))/Math.max(1,distance));
+                        if(this.active.size>before)this.groundWarning=field;
+                    }
+                }
                 for (const enemy of run.enemies) {
-                    if (!(enemy.echoClock > 0 || enemy.markClock > 0 || enemy.bellClock > 0 || enemy.chargePhase === 'windup')) { this.warning.delete(enemy); continue; }
+                    if (!(enemy.echoClock > 0 || enemy.markClock > 0 || enemy.bellClock > 0 || (enemy.chargePhase === 'windup' && enemy.model !== 35))) { this.warning.delete(enemy); continue; }
                     if (this.warning.has(enemy)) continue;
                     const dx = enemy.x-player.x, dz = enemy.z-player.z;
                     const before = this.active.size;

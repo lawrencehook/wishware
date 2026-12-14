@@ -105,12 +105,26 @@ function create(canvas){
     const dust=new T.Points(points,new T.PointsMaterial({map:new T.CanvasTexture(motes),size:9,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
     scene.add(dust);
     let rig,w,h,dpr,zoom=1,yaw=-.29,pitch=.21,drag;
-    function reset(){zoom=1;yaw=-.29;pitch=.21}
-    function closeUp(){zoom=1.85}
+    let facial=false,eyes,faceSpan=1,attention=0;
+    const center=new T.Vector3(),spot=new T.Vector3(),watch={focus:0,lookX:0,lookY:0,blink:0,forward:0,side:0,turn:0};
+    function reset(){facial=false;attention=0;zoom=1;yaw=-.29;pitch=.21}
+    function face(){
+        if(!eyes?.length)return;
+        facial=true;zoom=1;yaw=0;pitch=.05;
+    }
+    function closeUp(){facial=false;zoom=1.85}
     canvas.onpointerdown=e=>{drag=e;canvas.setPointerCapture(e.pointerId)};
     canvas.onlostpointercapture=()=>drag=null;
     canvas.onpointermove=e=>{
-        if(!drag)return;
+        if(!drag){
+            if(facial&&rig.faces.length){
+                const bounds=canvas.getBoundingClientRect();
+                watch.lookX=2*(e.clientX-bounds.left)/bounds.width-1;
+                watch.lookY=1-2*(e.clientY-bounds.top)/bounds.height;
+                attention=1.4;
+            }
+            return;
+        }
         yaw+=(e.clientX-drag.clientX)*.011;pitch=Math.max(.04,Math.min(1.15,pitch+(e.clientY-drag.clientY)*.008));drag=e;
     };
     canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(2.4,Math.max(.5,zoom*Math.exp(-e.deltaY*.001)))},{passive:false});
@@ -132,10 +146,18 @@ function create(canvas){
             belly.scale.set(rank===1?.83:1.28,rank===1?.68:.9,1);
         }
         shadow.position.x=shadow.position.z=0;
+        eyes=frog?frog.eyes:rig.faces;
+        if(eyes?.length){
+            const first=eyes[0].globe,last=eyes[eyes.length-1].globe;
+            const radius=first.getWorldScale(spot).x*(frog?.19:1);
+            const gap=first.getWorldPosition(spot).distanceTo(last.getWorldPosition(center));
+            faceSpan=Math.max(.26,5.5*radius,.65*gap+3*radius);
+        }
         reset();
+        return !!eyes?.length;
     }
     const up=new T.Vector3(0,1,0);
-    function draw(t,action,phase,spin,dt,gait){
+    function draw(t,action,phase,spin,dt,gait,word){
         if(w!==canvas.clientWidth||h!==canvas.clientHeight||dpr!==devicePixelRatio){
             w=Math.max(1,canvas.clientWidth);h=Math.max(1,canvas.clientHeight);
             dpr=devicePixelRatio;
@@ -149,11 +171,29 @@ function create(canvas){
         if(spin&&!drag)yaw+=dt*.56;
         const frog=rig.pivot.userData.frog;
         const idle=frog&&(action==='idle'||action==='breathe');
-        const range=Math.max(idle?2.32:2.66,action==='hop'?3.38:0,action==='tongue'?5.45*Math.max(Math.abs(Math.sin(yaw))*h/w,Math.sin(pitch)):0,2.88*h/w)/zoom;
+        const range=facial?faceSpan*Math.max(1,h/w)/zoom:Math.max(idle?2.32:2.66,action==='hop'?3.38:0,action==='tongue'?5.45*Math.max(Math.abs(Math.sin(yaw))*h/w,Math.sin(pitch)):0,2.88*h/w)/zoom;
         camera.left=-range*w/h;camera.right=-camera.left;camera.top=range;camera.bottom=-range;
         camera.position.set(0,12*Math.sin(pitch),12*Math.cos(pitch));camera.lookAt(0,0,0);camera.updateProjectionMatrix();
         const turn=gait?.turn?gait.turn*phase*2*Math.PI:0;
-        if(gait&&frog){
+        if(action==='strike'&&!frog){
+            watch.word=word;
+            watch.blink=watch.lookX=watch.lookY=0;
+            watch.focus=1;
+            if(t<.32||t>=1.4)rig.pose(t,'idle',phase);
+            else if(t<1.04)rig.pose(t,'cast',(t-.32)/.72,watch);
+            else rig.pose(t,'release',(t-1.04)/.36,watch);
+        }else if(action==='expressions'&&!frog){
+            watch.word=word;
+            // Drive the same poses as combat, with reproducible timing for scrubbing.
+            const ease=T.MathUtils.smoothstep;
+            watch.focus=ease(t,0,.35)-ease(t,4.6,5.8);
+            watch.lookX=(.86-1.62*ease(t,1.04,1.24))*(1-ease(t,2,2.32));
+            watch.lookY=.38*(1-ease(t,.9,1.3));
+            watch.blink=ease(t,.98,1.07)-ease(t,1.14,1.29)+ease(t,4.7,4.87)-ease(t,4.98,5.31);
+            if(t>=2.36&&t<3.96)rig.pose(t,'cast',Math.sin((t-2.36)*Math.PI/1.6),watch);
+            else if(t>=4&&t<4.56)rig.pose(t,'hit',(t-4)/.56,watch);
+            else rig.pose(t,'idle',phase,watch);
+        }else if(gait&&frog){
             // A full pivot takes four footwork cycles. Use absolute angles so
             // stepping, looping and reverse scrubbing always show the same pose.
             rig.pose(t,'locomotion',gait.turn?(phase*4)%1:phase,gait);
@@ -161,17 +201,24 @@ function create(canvas){
                 frog.body.rotateOnWorldAxis(up,turn);
                 frog.body.position.applyAxisAngle(up,turn);
             }
+        }else if(gait)rig.pose(t,'locomotion',gait.turn?(phase*4)%1:phase,gait);
+        else if(facial&&attention>0&&!frog&&action==='idle'){
+            attention=Math.max(0,attention-dt);
+            watch.blink=0;
+            watch.focus=T.MathUtils.smoothstep(attention,0,.46);
+            rig.pose(t,action,phase,watch);
         }else rig.pose(t,action,phase);
         rig.pivot.rotation.y=yaw;
         if(!frog){
             const recoil=action==='hit'?Math.sin(phase*Math.PI):0;
             const fall=action==='knockout'?1-Math.pow(1-Math.min(1,phase*1.55),3):0;
-            const step=gait&&!turn?Math.sin(phase*2*Math.PI):0;
+            const overlay=eyes?.length?null:gait;
+            const step=overlay&&!turn?Math.sin(phase*2*Math.PI):0;
             const dash=action==='evade'?Math.max(0,Math.min(1,(phase-.28)*1.35/.28)):0;
             const lift=.24*Math.sin(dash*Math.PI);
             const slide=action==='evade'?1.88*(dash-.5):0;
-            rig.pivot.rotation.set(-.31*recoil+.09*(gait?.forward||0),yaw+turn,
-                .11*recoil+1.42*fall-.065*step-.12*(gait?.side||0)-lift,'YXZ');
+            rig.pivot.rotation.set(-.31*recoil+.09*(overlay?.forward||0),yaw+turn,
+                .11*recoil+1.42*fall-.065*step-.12*(overlay?.side||0)-lift,'YXZ');
             rig.pivot.position.set(slide*Math.cos(yaw),-.36*fall+.13*recoil+.09*step*step+lift,-.29*recoil-slide*Math.sin(yaw));
             shadow.position.x=slide*Math.cos(yaw);shadow.position.z=-slide*Math.sin(yaw);
         }
@@ -193,10 +240,15 @@ function create(canvas){
         });
         for(let i=1;i<data.length;i+=3)data[i]=((i*1.37+t*(.14+.045*Math.cos(i)))%6)-2.5;
         points.attributes.position.needsUpdate=true;
+        if(facial){
+            center.set(0,0,0);
+            for(const eye of eyes)center.add(eye.globe.getWorldPosition(spot));
+            camera.position.add(center.multiplyScalar(1/eyes.length));
+        }
         renderer.render(scene,camera);
         return renderer.info.render;
     }
-    return {select,draw,reset,closeUp};
+    return {select,draw,reset,closeUp,face};
 }
 window.Pond={create};
 })();

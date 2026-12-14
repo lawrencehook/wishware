@@ -1,6 +1,16 @@
 // Editorial milestones for the opening expedition. Detailed art and playtest
 // requests belong in review-board.js. Overview and the tracker share these rows.
 window.labRoadmap=[
+    [0,'review','Dungeon counters','Chime, Sweep and Longbow each answer a different guardian attack.','Watch a counter and compare the same player with a restriction. Can you read the threat in time?','decisions.html'],
+    [0,'review','Lookout and Sentinel','Two regular foes share the first floor. A lookout can call a charging Sentinel.','Break sight during the gold signal, then sidestep a rush.','./?opening=1#playtest'],
+    [0,'review','Creature textures','Eight surface finishes are shared across the other nine primary families.','Use Close-up on the owl, stag and bat. Check fur direction and the way light moves across feathers and skin.','studio.html?model=18&rank=2'],
+    [0,'review','Primary monsters','All nine families alongside the frog have new silhouettes and palettes.','Try 26 px with silhouettes on. Which ranks still look alike?','primary-roster.html?size=48'],
+    [0,'review','Stair seals','A thorn knot blocks floor 2 and a silent bell blocks floor 3.','Try Sweep and Chime at the stairs. Are the objects and controls clear?','./?opening=2#playtest'],
+    [0,'review','Den alarm','A pup runs for help unless intercepted.','Compare a single shot and a fan with X. Can you keep the den quiet?','./?opening=3&kit=1&multi=1#playtest'],
+    [0,'review','Campaign replay','Watch an AI Ranger explore, spend, equip relics and recover after defeat.','Watch the first return to Bellwick. Does the shopping decision make sense?','campaign-trials.html?seed=14'],
+    [0,'review','Combat feel','The sweep has a hand-linked blade and trail. Arrows produce recoil and impacts.','Try right-click at close range, then switch back to the bow.','./?opening=1#playtest'],
+    [0,'review','Hearth Bat','All five forms have moving wings, ears and attack poses.','Check silhouette, banking and attack readability.','studio.html?model=31&rank=3'],
+    [0,'review','Relic tradeoffs','Three chest relics unlock one equipment slot at the Workshop.','Compare lower incoming damage against the lost kill income.','campaign-trials.html?build=balanced'],
     // Priority, state, milestone, evidence, next decision or work, destination.
     [0,'review','Ranger Studio','Five specialist kits, two accessories and three attribute profiles. Live combat and 100 trials per matchup.','Compare Longbow and Duelist against Reed Choir III. Which tradeoff feels worth making?','ranger-studio.html'],
     [0,'review','Equipment & unlocks','Three playable skill paths and a proposed reward for each floor.','Choose which counter to introduce first and when to offer the alternative.','progression.html'],
@@ -13,9 +23,9 @@ window.labRoadmap=[
     [0,'review','Playtest shortcuts','Start a floor or duel with a chosen build and stats.','Try the same foe with two builds.','jumps.html'],
     [0,'next','First 30 minutes','The opening plan has time targets. Actual first-time player pacing remains unmeasured.','Play from the village through a return trip. Record first choice, first setback and first upgrade.','./'],
     [1,'active','Monster identity','Ten primary families have arena tactics. Reed Choir has the deepest animation and sound work.','Review frog motion and sound before extending the pass to the other nine.','dashboard.html?status=review'],
-    [1,'active','Village restoration','Four projects reward reaching deeper floors. Villagers and services are present.','Connect the forge to meaningful equipment choices.','design/index.html#village'],
+    [1,'active','Village restoration','Rowan rings her handbell on returning home. Residents pause their work and turn toward the sound.','Check the village response after floor 5.','design/index.html#village'],
     [1,'next','Encounter placement','Mob trials compare the 120 primary trios at each selected rank.','Try two complementary roles in a real room and check escape routes.','arena.html?mobs'],
-    [1,'next','Loot & economy','Reward ideas are mapped to the opening floors.','Price the first upgrade against actual coins earned and test a failed expedition.','progression.html#loot'],
+    [1,'active','Loot & economy','Campaign trials record treasure, spending and recoveries.','Check whether early purchases make later upgrades too easy.','campaign-trials.html'],
     [1,'next','Firefox performance','Earlier stutter improved with the helper stopped.','Profile a busy return to Bellwick and overlapping monster calls.','./?warehouse'],
     [0,'done','Fixed Ranger control','The original Ranger remains available with 100 HP, speed 5 and all four arts.','Use the same seeds for future comparisons.','ranger-studio.html?build=baseline'],
     [0,'done','Matchup matrix','Six builds × 50 forms × 100 trials with seeded replays.','Inspect potential unlocks and unresolved matchups.','matchups.html'],
@@ -25,6 +35,5 @@ window.labRoadmap=[
     [1,'done','Frog recordings','A, B and D2 were selected for the frog voice.','Audition the selected calls in context.','studio.html?audio'],
     [2,'later','Boss encounters','No dedicated boss pass scheduled.','Revisit after the early counterplay and equipment loop works.'],
     [2,'later','Multiplayer','Exploration only.','Reassess networking once solo combat and progression stabilize.'],
-    [2,'later','Campaign simulations','Current agents fight individual encounters.','Simulate shopping and expedition decisions once rewards are playable.']
 ];
 window.labStates={review:'Needs review',active:'In progress',next:'Up next',done:'Done',later:'Deferred'};

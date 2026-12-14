@@ -4,7 +4,7 @@ const THREE=require('../../../libs/three-0.128.0/three.min.js');
 const vm=require('node:vm'), fs=require('node:fs'), path=require('node:path');
 const window={THREE};
 const context=vm.createContext({window,THREE});
-for(const script of ['enemy-model','design/sculpts-a','design/sculpts-b','design/sculpts-c','design/sculpts-live','design/portrait','frog-skin','design/studio','field-models']){
+for(const script of ['enemy-model','design/sculpts-a','design/sculpts-b','design/sculpts-c','design/sculpts-live','design/portrait','frog-skin','creature-surface','design/studio','field-models']){
     vm.runInContext(fs.readFileSync(path.join(__dirname,'..',script+'.js'),'utf8'),context,{filename:script});
 }
 test('all five forms of each family fit the inspection camera and animate with finite transforms',()=>{
@@ -66,6 +66,16 @@ test('one studio context serves thumbnails, animation and inspection',()=>{
     assert.equal(renders,20);
 });
 
+// Count the actual merged buffers. This catches detail leaking into the
+// dungeon models without depending on the test machine's frame rate.
+function checkFieldBudget(mesh,tag){
+    const {geometry,skeleton}=mesh;
+    const bytes=[geometry.index,...Object.values(geometry.attributes)]
+        .reduce((n,attribute)=>n+attribute.array.byteLength,0);
+    assert.ok(geometry.index.count/3<=10000,tag+' exceeds 10k triangles');
+    assert.ok(bytes<=512*1024,tag+' exceeds 512 KiB of geometry');
+    assert.ok(skeleton.bones.length<=40,tag+' exceeds 40 joints');
+}
 test('frog surface detail shares one atlas across the five portraits and single-draw field rigs',()=>{
     let atlas;
     for(let rank=1;rank<=5;rank++){
@@ -88,6 +98,7 @@ test('frog surface detail shares one atlas across the five portraits and single-
         rig.traverse(o=>{if(o.isMesh)meshes.push(o)});
         assert.equal(meshes.length,1);
         const {geometry,material}=meshes[0];
+        checkFieldBudget(meshes[0],'6 / '+rank);
         assert.equal(material.normalMap,atlas);
         assert.ok(geometry.index.count/3<9000);
         const {uv,position,color}=geometry.attributes;
@@ -158,4 +169,198 @@ test('all frog gaits wrap cleanly and restore the idle rig after a pivot',()=>{
         assert.deepEqual(pose('idle'),idle);
         rig.dispose();
     }
+});
+
+test('Hearth Bat studies fold their wings to dive and retain the single field draw',()=>{
+    for(let rank=1;rank<=5;rank++){
+        const rig=window.studio.sculpt(31,rank);
+        const wing=rig.pivot.getObjectByName('Hearth wing');
+        const ear=rig.pivot.getObjectByName('Listening ear');
+        assert.ok(rig.pivot.getObjectByName('Ember membrane').geometry.attributes.color);
+        rig.pose(.1);
+        const span=Math.abs(wing.scale.x), tilt=ear.rotation.z;
+        rig.pose(.1,'dive',.5);
+        assert.ok(Math.abs(wing.scale.x)<span);
+        assert.notEqual(ear.rotation.z,tilt);
+        rig.dispose();
+        const field=window.FieldModels.create({model:31,rank,x:0,z:0,height:1.5},true);
+        window.FieldModels.poseBat(field.userData,{tell:{duration:.7,remaining:.2}},.4);
+        let meshes=0;
+        field.traverse(o=>{if(o.isMesh){
+            meshes++;
+            assert.ok(o.geometry.attributes.color.array.every(Number.isFinite));
+            assert.ok(o.skeleton.bones.every(b=>b.matrixWorld.elements.every(Number.isFinite)));
+        }});
+        assert.equal(meshes,1);
+    }
+});
+
+test('primary cast and directional poses survive the single-draw bake at every rank',()=>{
+    const {FieldModels}=window;
+    for(const model of [4,9,12,17,18,20,23,31,35]){
+        assert.ok(FieldModels.expressive.has(model));
+        for(let rank=1;rank<=5;rank++){
+            const e={model,rank,x:0,z:0,height:1.6,heading:0};
+            const field=FieldModels.create(e,true);
+            const mesh=field.userData.body.children[0],tag=model+' / '+rank;
+            assert.ok(mesh.isSkinnedMesh,tag);
+            checkFieldBudget(mesh,tag);
+            assert.equal(field.userData.body.children.length,1);
+            const snapshot=()=>mesh.skeleton.bones.flatMap(b=>b.matrixWorld.elements);
+            field.userData.step(.3);
+            const rest=snapshot();
+            const m={forward:.84,turn:.46,side:-.6,word:'bank'};
+            const strides=new Set();
+            for(const [forward,side,turn] of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){
+                field.userData.step(.3,'locomotion',.19,{forward,side,turn});
+                const pose=snapshot();
+                assert.ok(pose.every(Number.isFinite),tag);
+                strides.add(pose.map(v=>v.toFixed(5)).join(','));
+            }
+            assert.equal(strides.size,6,tag);
+            for(const action of ['locomotion','cast','release','dive','hit']){
+                field.userData.step(.3,action,.71,m);
+                const now=snapshot();
+                assert.ok(now.every(Number.isFinite),tag+' '+action);
+                assert.notDeepEqual(now,rest,tag+' '+action);
+            }
+            field.userData.step(.3);
+            assert.deepEqual(snapshot(),rest,tag+' restores idle');
+            mesh.geometry.dispose();mesh.material.dispose();mesh.skeleton.dispose();
+        }
+    }
+});
+
+test('eel, stag and scarab studies have painted surfaces and readable attack tells at every rank',()=>{
+    for(const [model,joint] of [[9,'Pearl jaw'],[12,'Thornhart brow'],[35,'Locking pincer']]){
+        for(let rank=1;rank<=5;rank++){
+            const rig=window.studio.sculpt(model,rank);
+            let painted=0;
+            rig.pivot.traverse(o=>{
+                if(!o.material?.vertexColors)return;
+                const {color,position}=o.geometry.attributes;
+                assert.equal(position.count,color.count);
+                assert.ok(color.array.every(Number.isFinite));
+                painted++;
+            });
+            assert.ok(painted>0);
+            const tell=rig.pivot.getObjectByName(joint);
+            rig.pose(.4);
+            const rest=tell.quaternion.clone();
+            rig.pose(.4,'cast',.9);
+            assert.ok(rest.angleTo(tell.quaternion)>.25,joint+' rank '+rank);
+            rig.pose(.4);
+            assert.ok(rest.angleTo(tell.quaternion)<1e-6);
+            rig.dispose();
+        }
+    }
+});
+test('native charge progresses through the same sentinel brace and rush poses',()=>{
+    const calls=[],rig={step:(time,action,p,m)=>calls.push([action,p,m.word])};
+    const e={x:0,z:0,heading:0,height:2,chargePhase:'windup',chargeClock:.375};
+    window.FieldModels.poseCreature(rig,e,1);
+    e.chargePhase='rush';e.chargeClock=.425;
+    window.FieldModels.poseCreature(rig,e,1.2);
+    assert.deepEqual(calls,[['cast',.5,'charge'],['dive',.5,'charge']]);
+});
+
+test('all primary stages carry their shared pigment in the study and field without tinting eyes',()=>{
+    const {sculpt,stages}=window.studio;
+    assert.equal(new Set(stages).size,5);
+    for(const field of [false,true])for(const id of [6,18,31,23,9,12,35,4,20,17])for(let rank=1;rank<=5;rank++){
+        const rig=sculpt(id,rank,field);
+        let dyed=0;
+        rig.pivot.traverse(o=>{
+            if(!o.userData.stageDye)return;
+            assert.equal(o.userData.stageDye,stages[rank-1]);
+            assert.ok(o.geometry.attributes.color&&o.material.vertexColors);
+            for(let parent=o;parent;parent=parent.parent)assert.ok(!parent.userData.preserveEye);
+            dyed++;
+        });
+        assert.ok(dyed>0,'Missing accent for model '+id+' rank '+rank);
+        rig.dispose();
+    }
+});
+
+test('surface detail reaches all nine primary families in Studio and the single-draw field bake',()=>{
+    let atlas;
+    const finishes=new Set();
+    for(const model of [4,9,12,17,18,20,23,31,35])for(let rank=1;rank<=5;rank++){
+        const tag=model+' / '+rank;
+        const study=window.studio.sculpt(model,rank);
+        let covered=0;
+        study.pivot.traverse(o=>{
+            if(!o.userData.surface)return;
+            finishes.add(o.userData.surface);
+            assert.ok(window.CreatureSurface.kinds.includes(o.userData.surface),tag);
+            assert.equal(o.geometry.attributes.uv?.count,o.geometry.attributes.position.count,tag);
+            assert.ok(o.geometry.attributes.uv.array.every(Number.isFinite),tag);
+            atlas??=o.material.normalMap;
+            assert.ok(atlas?.generateMipmaps);
+            assert.equal(o.material.normalMap,atlas,tag);
+            covered++;
+        });
+        assert.ok(covered>0,tag);
+        study.dispose();
+        const rig=window.FieldModels.create({model,rank,x:0,z:0,height:1.5},true);
+        const meshes=[];
+        rig.traverse(o=>{if(o.isMesh)meshes.push(o)});
+        assert.equal(meshes.length,1,tag);
+        const mesh=meshes[0],uv=mesh.geometry.attributes.uv;
+        assert.equal(mesh.material.normalMap,atlas,tag);
+        assert.ok(uv.normalized&&uv.array.some(n=>n>0)&&uv.array.some(n=>n===0),tag);
+        assert.equal(uv.count,mesh.geometry.attributes.position.count);
+        checkFieldBudget(mesh,tag);
+        const gaze=mesh.skeleton.bones.find(b=>b.name==='Gaze');
+        const lid=mesh.skeleton.bones.find(b=>b.name==='Upper lid');
+        assert.ok(gaze&&lid,tag);
+        const enemy={model,rank,x:0,z:0,height:1.5,heading:0,alert:1,seesPlayer:true};
+        const look=x=>{
+            window.FieldModels.poseCreature(rig.userData,enemy,.52,{x,z:-3});
+            return gaze.rotation.y;
+        };
+        assert.ok(look(-2)>look(2),tag);
+        enemy.seesPlayer=false;
+        assert.equal(look(-2),look(2),tag);
+        rig.userData.step(.52,'knockout',1);
+        assert.ok(Math.abs(lid.rotation.x)<.1,tag);
+        mesh.skeleton.dispose();mesh.material.dispose();mesh.geometry.dispose();
+    }
+    for(const kind of ['fur','scale','hide','feather','metal','shell','membrane'])assert.ok(finishes.has(kind),kind);
+});
+
+test('all 45 new faces track a target, blink, brace and recover on the same animation clock',()=>{
+    for(const model of [4,9,12,17,18,20,23,31,35])for(let rank=1;rank<=5;rank++){
+        const tag=model+' / '+rank;
+        const rig=window.studio.sculpt(model,rank);
+        assert.ok(rig.faces.length,tag);
+        const target={focus:1,lookX:-1,forward:0,turn:0,side:0};
+        rig.pose(.4,'idle',0,target);
+        const start=rig.faces.map(e=>[e.globe.rotation.y,e.pupil.scale.x,e.top.rotation.x]);
+        target.lookX=1;
+        rig.pose(.4,'cast',.7,target);
+        rig.faces.forEach((e,i)=>{
+            assert.ok(e.globe.rotation.y>start[i][0],tag);
+            assert.ok(e.pupil.scale.x<start[i][1],tag);
+        });
+        for(const [action,phase] of [['hit',.5],['knockout',1],['idle',0]]){
+            rig.pose(.4,action,phase,{...target,blink:action==='idle'?1:0});
+            for(const e of rig.faces)assert.ok(Math.abs(e.top.rotation.x)<.1,tag);
+        }
+        target.lookX=-1;
+        rig.pose(.4,'idle',0,target);
+        assert.deepEqual(rig.faces.map(e=>[e.globe.rotation.y,e.pupil.scale.x,e.top.rotation.x]),start,tag);
+        rig.dispose();
+    }
+});
+
+test('only a completed windup triggers recovery and the attack word carries through',()=>{
+    const actions=[],rig={step:(t,a,p,m)=>actions.push([a,m.word])};
+    const e={x:0,z:0,height:1.6,heading:0,tell:{word:'bank',remaining:.1,duration:.7}};
+    const pose=t=>window.FieldModels.poseCreature(rig,e,t);
+    pose(0);e.tell=null;pose(.1);
+    e.tell={word:'slam',remaining:.1,duration:.7};pose(.2);
+    e.tell.remaining=0;e.tell=null;pose(.3);pose(.6);pose(.7);
+    assert.deepEqual(actions.map(a=>a[0]),['cast','idle','cast','release','release','idle']);
+    assert.equal(actions[4][1],'slam');
 });

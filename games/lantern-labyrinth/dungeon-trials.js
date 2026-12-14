@@ -50,7 +50,37 @@
             }
         }
     }
+    const longGap=g=>g.seconds>=5-1e-7;
+    let outline='';
+    function summarizePace(){
+        const clears=groups[active-1].filter(r=>r.ranger.clear&&r.ranger.pacing);
+        const n=clears.length;
+        $('cohort').textContent='Active Ranger · '+n+' clears';
+        const mean=key=>fixed(clears.reduce((sum,r)=>sum+r.ranger.pacing[key],0)/n);
+        const long=clears.filter(r=>r.ranger.pacing.longest>=8-1e-7).length;
+        $('means').textContent=n?'Mean longest gap '+mean('longest')+'s · Total quiet time '+mean('quiet')+'s per clear · '+long+'/'+n+' with an 8s gap':'Waiting for a clear…';
+    }
+    function inspectPace(r){
+        const {seconds,pacing}=r.ranger;
+        if(!pacing)return;
+        $('pace').hidden=false;
+        const {quiet,gaps}=pacing;
+        const worst=gaps.reduce((a,g)=>!a||g.seconds>a.seconds?g:a,null);
+        $('sample').textContent='Seed '+String(r.i).padStart(2,'0')+' · '+fixed(quiet)+'s quiet in '+fixed(seconds)+'s';
+        $('peak').textContent=worst?'Longest walk '+fixed(worst.seconds)+'s at '+fixed(worst.at)+'s':'No quiet travel';
+        $('timeline').setAttribute('aria-label',$('sample').textContent+' · '+$('peak').textContent);
+        $('timeline').innerHTML=gaps.map(g=>'<i class="'+(longGap(g)?'long':'')+'" title="'+fixed(g.at)+'s to '+fixed(g.at+g.seconds)+'s · '+fixed(g.seconds)+'s quiet" style="left:'+100*g.at/seconds+'%;width:'+100*g.seconds/seconds+'%"></i>').join('');
+        if(!outline){
+            const m=CampaignFloor.create(r.seed,r.depth);
+            const path=m.grid.contours.map(loop=>'M'+loop.join('L')+'Z').join('');
+            outline='<path fill="#284451" stroke="#53707e" stroke-width=".22" fill-rule="evenodd" d="'+path+'"/>'+
+                [m.start,m.exit].map(([x,z],j)=>'<circle cx="'+x+'" cy="'+z+'" r="1" fill="'+(j?'white':'#8ee3c9')+'"/>').join('');
+        }
+        const strokes=gaps.map(g=>'<polyline points="'+g.points.map(([x,z])=>x/3.2+','+z/3.2).join(' ')+'" stroke="'+(longGap(g)?'#f6d499':'#82b9df')+'"><title>'+fixed(g.seconds)+'s at '+fixed(g.at)+'s</title></polyline>').join('');
+        $('routeMap').innerHTML='<svg role="img" aria-label="Quiet stretches on the route from green entrance to white exit" viewBox="1 10 62 44">'+outline+'<g fill="none" stroke-linecap="round" stroke-width=".76">'+strokes+'</g></svg>';
+    }
     function inspect(r){
+        inspectPace(r);
         selection=r.i;
         $('inspect').innerHTML='<b>Seed '+String(r.i).padStart(2,'0')+'</b>'+modes.map(m=>
             '<a class="'+m+'" target="_blank" rel="noopener" href="'+href(r,m)+'">▶ '+story(r,m)+' ↗</a>').join('');
@@ -61,7 +91,8 @@
             const kind=outcome(r[m]);
             return '<a aria-label="Trial '+r.i+' · '+story(r,m)+'" class="'+kind+'" target="_blank" rel="noopener" href="'+href(r,m)+'">'+symbols[kind]+'</a>';
         }).join('');
-        card.onmouseenter=card.onfocusin=()=>inspect(r);
+        card.onmouseenter=()=>inspect(r);
+        for(const link of card.querySelectorAll('a'))link.onfocus=()=>inspect(r);
         if(r.i===selection)inspect(r);
     }
     function status(text){
@@ -73,7 +104,9 @@
     function stop(){worker?.terminate();worker=null}
     function show(depth){
         stop();
-        active=depth;selection=0;
+        active=depth;selection=0;outline='';
+        $('pace').hidden=true;
+        summarizePace();
         const data=groups[depth-1];
         for(const b of $('rows').querySelectorAll('button'))b.setAttribute('aria-pressed',String(+b.dataset.depth===depth));
         $('name').textContent='0'+depth+' · '+MazeWorld.theme(depth).name;
@@ -90,6 +123,7 @@
                 data.push(r);
                 result(r);
                 update(depth);
+                summarizePace();
                 status(data.length+' / 100 pairs · Running');
                 if(data.length===100){
                     stop();

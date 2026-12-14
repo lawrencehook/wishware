@@ -15,11 +15,16 @@
 <main class="wrap">
 <section aria-label="Monster comparison">
 <div class="title"><h2>Primary monsters <small id="count"></small></h2><div class="links"><a href="design/concepts.html#evolution">All families ↗</a><a href="arena.html?primaryBattle">Watch 5v5 ↗</a></div></div>
+<div class="links" id="distance" role="group" aria-label="Check evolution readability">
+<span>View</span><button data-size="auto" aria-pressed="true">Roster</button>
+<button data-size="48" aria-pressed="false">48 px</button><button data-size="26" aria-pressed="false">26 px</button>
+<button id="silhouette" aria-pressed="false">Silhouettes</button>
+</div>
 <div class="links"><b id="ranger">Ranger trials</b><span id="duels">Computing results…</span></div>
 <div id="goals" aria-live="polite">Comparing primaries with the remaining 27 families…</div>
 <div class="matrix"><table><thead>
 <tr><th rowspan="2">Family</th><th colspan="5">Evolution</th><th colspan="2">Development</th><th colspan="5">Rank III · League</th><th colspan="5">vs Ranger · 100 trials</th></tr>
-<tr><th>I</th><th>II</th><th>III</th><th>IV</th><th>V</th><th>Full pass</th><th title="Distinct moves across all five evolutions">Moves</th><th><button data-sort="elo">Elo</button></th><th><button data-sort="wins">Wins</button></th><th>Rank</th><th title="Elo margin over the best non-primary">Δ Elo</th><th>Hit %</th><th title="All wins, including decisions"><button data-sort="heroWins">Won</button></th><th><button data-sort="damageToHero">DMG</button></th><th title="Mean damage advantage over the strongest non-primary">Δ DMG</th><th><button data-sort="lasted">Life</button></th><th title="Fastest knockout time, otherwise highest damage in a win or best effort">Best</th></tr>
+<tr><th class="finish" style="--dye:#61e8b5" title="Mint">I</th><th class="finish" style="--dye:#ff893a" title="Amber">II</th><th class="finish" style="--dye:#e677fa" title="Orchid">III</th><th class="finish" style="--dye:#5bd4ff" title="Ice">IV</th><th class="finish" style="--dye:#ffda45" title="Gold">V</th><th>Full pass</th><th title="Distinct moves across all five evolutions">Moves</th><th><button data-sort="elo">Elo</button></th><th><button data-sort="wins">Wins</button></th><th>Rank</th><th title="Elo margin over the best non-primary">Δ Elo</th><th>Hit %</th><th title="All wins, including decisions"><button data-sort="heroWins">Won</button></th><th><button data-sort="damageToHero">DMG</button></th><th title="Mean damage advantage over the strongest non-primary">Δ DMG</th><th><button data-sort="lasted">Life</button></th><th title="Fastest knockout time, otherwise highest damage in a win or best effort">Best</th></tr>
 </thead><tbody id="families"></tbody></table></div>
 <footer><span id="source" role="status">Running seeded duels…</span><button id="original">Restore pick order</button></footer>
 </section>
