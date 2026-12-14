@@ -81,6 +81,7 @@ function pieceStats(notes) {
 function composerEra(birth, entry) {
     if (entry?.era) return entry.era;
     if (birth == null || Number.isNaN(birth)) return 'Folk & Traditional';
+    if (birth < 1600) return 'Renaissance';
     if (birth < 1710) return 'Baroque';
     if (birth < 1795) return 'Classical';
     if (birth < 1855) return 'Romantic';

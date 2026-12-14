@@ -1462,4 +1462,44 @@ module.exports = {
         'Joplin’s final masterpiece published in his lifetime (1914), Magnetic Rag expands ragtime into a sweeping, bittersweet miniature tone poem that swings between B-flat major and brooding G minor.',
         'Magnetic Rag',
     ],
+    'gesualdo-moro-lasso': [
+        'Gesualdo’s most celebrated madrigal (Book VI, 1611) opens on a startling C-sharp-major to A-minor chromatic descent (“I die, alas, in my suffering”), then erupts into darting polyphony on “and she who could give me life, alas, kills me.” Watch the Circle of Fifths wheel jump across distant keys.',
+        'Moro, lasso, al mio duolo',
+    ],
+    'gesualdo-belta-poi-che-tassenti': [
+        'From the 1611 Sixth Book of Madrigals, Beltà, poi che t’assenti (“Beauty, since you depart”) opens with a wrenching chromatic clash and sinuous semitone sighs portraying separation and torment.',
+        'Carlo Gesualdo',
+    ],
+    'gesualdo-dolcissima-mia-vita': [
+        'One of Gesualdo’s most poignant five-voice madrigals (Book V, 1611), opening with a luminous invocation (“Sweetest life of mine”) before melting into expressive suspensions and sudden chromatic turns.',
+        'Carlo Gesualdo',
+    ],
+    'gesualdo-io-parto': [
+        '“‘I leave,’ and I said no more” (Book VI, 1611) dramatizes a choked farewell with fractured rests, tender homophonic sighs, and unexpected cross-relations between the five voices.',
+        'Carlo Gesualdo',
+    ],
+    'gesualdo-resta-di-darmi-noia': [
+        '“Cease troubling me, cruel and false thought” (Book VI, 1611) launches straight into an eerie, drifting sequence of remote major and minor triads that unmoors Renaissance modality.',
+        'Carlo Gesualdo',
+    ],
+    'gesualdo-merce-grido-piangendo': [
+        '“Mercy I cry, weeping” (Book V, 1611) contrasts desperate, surging imitative cries against hushed, chromatic lamentations in five tightly interwoven voices.',
+        'Carlo Gesualdo',
+    ],
+    'gesualdo-o-vos-omnes': [
+        'Published in Gesualdo’s 1603 Sacrae Cantiones, this five-voice Holy Week motet sets the Lamentations text (“O all ye that pass by the way, attend and see if there be any sorrow like unto my sorrow”) with searing harmonic intensity.',
+        'O vos omnes',
+    ],
+    'gesualdo-tenebrae-factae-sunt': [
+        'The fifth responsory for Good Friday from Gesualdo’s 1611 Tenebrae Responsoria, depicting darkness falling over the earth at the Crucifixion with stark six-voice silences, piercing dissonances, and hollow bare fifths.',
+        'Tenebrae Responsoria (Gesualdo)',
+    ],
+    'gesualdo-ave-dulcissima-maria': [
+        'A luminous five-voice Marian motet from the 1603 Sacrae Cantiones, blending devotional Renaissance polyphony with Gesualdo’s unmistakable expressive suspensions and chromatic warmth.',
+        'Carlo Gesualdo',
+    ],
+    'gesualdo-in-te-domine-speravi': [
+        'One of Gesualdo’s rarest four-voice sacred settings (“In Thee, O Lord, have I put my trust”), stripping back his usual five- and six-voice density to limpid, transparent SATB counterpoint.',
+        'Carlo Gesualdo',
+    ],
 };

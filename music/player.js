@@ -48,22 +48,126 @@ function scoreBeat(seconds) {
     return segment.beat + (seconds - segment.seconds) / segment.secondsPerBeat;
 }
 
-let audio, master, clock, outputs;
+const SUSTAINED = new Set(['violin', 'viola', 'cello', 'soloViolin', 'contrabass', 'flute', 'organ']);
+const BOWED = new Set(['violin', 'viola', 'cello', 'soloViolin', 'contrabass']);
+// Ensemble string FLACs have a 350-450ms -24dB fade-in before reaching steady tone at loopStart.
+const SLOW_ONSET_STRINGS = new Set(['violin', 'viola', 'cello']);
+function measureSustainRMS(buffer, loopStart, loopEnd) {
+    const ch = buffer.getChannelData(0);
+    const sr = buffer.sampleRate;
+    const i0 = Math.max(0, Math.min(ch.length - 1, Math.round((loopStart || 0) * sr)));
+    const i1 = Math.max(i0 + 1, Math.min(ch.length, Math.round((loopEnd > loopStart ? loopEnd : buffer.duration) * sr)));
+    let sum = 0;
+    const stride = 4;
+    let count = 0;
+    for (let i = i0; i < i1; i += stride) { sum += ch[i] * ch[i]; count++; }
+    return count ? Math.sqrt(sum / count) : 0.075;
+}
+let audio, master, clock, bowedBus, roomSend, dryVoiceOut, bowedVoiceOut;
+function buildChamberImpulse(context, duration = 1.65, decay = 2.45) {
+    const sr = context.sampleRate;
+    const length = Math.round(sr * duration);
+    const impulse = context.createBuffer(2, length, sr);
+    let seed = 1337;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed / 1073741823.5) - 1; };
+    const earlyMs = [[14, 26, 41], [19, 33, 49]];
+    for (let ch = 0; ch < 2; ch++) {
+        const data = impulse.getChannelData(ch);
+        let lp = 0;
+        for (let i = 0; i < length; i++) {
+            const t = i / length;
+            // Gentle pre-delay fade-in over first 18ms, then warm low-passed decay.
+            const env = Math.min(1, i / (sr * 0.018)) * Math.pow(1 - t, decay);
+            lp = lp * 0.66 + rand() * 0.34;
+            data[i] = lp * env;
+        }
+        // Subtle stereo-decorrelated early hall reflections to bridge brief rests naturally.
+        for (let k = 0; k < earlyMs[ch].length; k++) {
+            const idx = Math.round(sr * earlyMs[ch][k] / 1000);
+            const amp = 0.32 * Math.pow(0.72, k) * (k % 2 ? -1 : 1);
+            if (idx < length) data[idx] += amp;
+        }
+    }
+    return impulse;
+}
+function computeVoicePans() {
+    const n = voices.length;
+    const pans = new Array(n).fill(0);
+    if (piece.seating) {
+        // Group sibling voices that share the same instrument so Violin I & II sit apart on stage.
+        const byInst = new Map();
+        for (let v = 0; v < n; v++) {
+            const inst = instruments[v];
+            if (!byInst.has(inst)) byInst.set(inst, []);
+            byInst.get(inst).push(v);
+        }
+        for (const [inst, list] of byInst) {
+            const base = piece.seating[inst] ?? 0;
+            if (list.length === 1) {
+                pans[list[0]] = base;
+            } else {
+                const spread = Math.min(0.24, 0.36 / list.length);
+                list.forEach((v, idx) => {
+                    const off = (idx - (list.length - 1) / 2) * spread;
+                    pans[v] = Math.max(-0.72, Math.min(0.72, base + off));
+                });
+            }
+        }
+    } else if (n >= 2 && instruments.some(inst => BOWED.has(inst))) {
+        // Default gentle chamber stereo spread for multi-voice bowed ensembles without explicit seating.
+        for (let v = 0; v < n; v++) {
+            pans[v] = -0.40 + (0.80 * v) / (n - 1);
+        }
+    }
+    return pans;
+}
 function connectOutputs(context) {
-    // Soft limiting prevents dense multi-voice chords from clipping.
+    // True safety limiter (default Web Audio -24dB / 12:1 crushes and pumps sustained string chords).
     const limiter = context.createDynamicsCompressor();
+    limiter.threshold.value = -8;
+    limiter.knee.value = 10;
+    limiter.ratio.value = 4;
+    limiter.attack.value = 0.015;
+    limiter.release.value = 0.22;
     limiter.connect(context.destination);
     master = context.createGain();
     master.gain.value = piece.gain;
     master.connect(limiter);
-    if (!piece.seating) return;
-    // Keep the players distinct on headphones.
-    outputs = {};
-    for (const [instrument, pan] of Object.entries(piece.seating)) {
-        const seat = context.createStereoPanner();
-        seat.pan.value = pan;
-        seat.connect(master);
-        outputs[instrument] = seat;
+    // Warm chamber room tail for sustained ensemble samples (piano/harpsichord stay dry).
+    const convolver = context.createConvolver();
+    convolver.buffer = buildChamberImpulse(context);
+    roomSend = context.createGain();
+    roomSend.gain.value = 0.25;
+    roomSend.connect(convolver);
+    convolver.connect(master);
+    // Dedicated warm EQ bus for bowed strings: gentle body warmth + silky roll-off on >3.1kHz bow fizz.
+    bowedBus = context.createGain();
+    const bodyWarmth = context.createBiquadFilter();
+    bodyWarmth.type = 'peaking';
+    bodyWarmth.frequency.value = 230;
+    bodyWarmth.Q.value = 0.85;
+    bodyWarmth.gain.value = 1.4;
+    const bowSilk = context.createBiquadFilter();
+    bowSilk.type = 'highshelf';
+    bowSilk.frequency.value = 3100;
+    bowSilk.gain.value = -3.4;
+    bowedBus.connect(bodyWarmth);
+    bodyWarmth.connect(bowSilk);
+    bowSilk.connect(master);
+    bowSilk.connect(roomSend);
+    // Per-voice stereo panners (separate dry & bowed chains to support live instrument swapping).
+    const pans = computeVoicePans();
+    dryVoiceOut = [];
+    bowedVoiceOut = [];
+    for (let v = 0; v < voices.length; v++) {
+        const dryPan = context.createStereoPanner();
+        dryPan.pan.value = pans[v];
+        dryPan.connect(master);
+        dryVoiceOut.push(dryPan);
+        const bowPan = context.createStereoPanner();
+        bowPan.pan.value = pans[v];
+        bowPan.connect(bowedBus);
+        bowedVoiceOut.push(bowPan);
     }
 }
 // Resolve the sample once per instrument and pitch, before the playback clock starts.
@@ -162,66 +266,142 @@ async function prepareInstrument() {
                     decodedSamples.set(key, p);
                     pendingDecode.push(p);
                 }
-                notes.set(keyFull, {key, root, loopStart: sample.loopStart, loopEnd: sample.loopEnd});
+                notes.set(keyFull, {key, instrument, root, loopStart: sample.loopStart, loopEnd: sample.loopEnd});
             }
         }
         await Promise.all(pendingDecode);
         for (const [keyFull, note] of notes) {
-            samples.set(keyFull, {...note, buffer: await decodedSamples.get(note.key)});
+            const buffer = await decodedSamples.get(note.key);
+            let normGain = 1;
+            if (BOWED.has(note.instrument) && note.loopEnd > note.loopStart) {
+                const rms = measureSustainRMS(buffer, note.loopStart, note.loopEnd);
+                if (rms > 0.005) normGain = Math.max(0.55, Math.min(1.65, 0.075 / rms));
+            }
+            samples.set(keyFull, {...note, buffer, normGain});
         }
         for (const voice of missingVoices) preparedPairs.add(voice + ':' + instruments[voice]);
     })().finally(() => { prepPromise = null; });
     return prepPromise;
 }
 
-// Join adjacent pitches of a bowed phrase.
-function bowOverlap(left, right, voice) {
-    if (!left || !right || !piece.legato?.(voice, right)) return 0;
-    if (left.pitches.length !== 1 || right.pitches.length !== 1 ||
-        left.pitches[0] === right.pitches[0]) return 0;
-    // The MIDI engraving leaves gaps of up to one tick around ornaments.
-    if (Math.abs(right.t - left.t - left.length) > .003) return 0;
+// Join adjacent notes of a bowed phrase (legato pitch change OR gentle bow-change on repeated pitch).
+// Automatically active on touching bowed notes (including double-stops) even when a score omits `legato: true`.
+function bowTransition(left, right, voice) {
+    if (!left || !right) return null;
+    const isBowed = BOWED.has(instruments[voice]);
+    const allowLegato = piece.legato ? !!piece.legato(voice, right) : isBowed;
+    if (!allowLegato) return null;
     const beatsPerSecond = piece.bpm / 60 * playbackSpeed;
-    return Math.min(.07, left.length / beatsPerSecond / 3, right.length / beatsPerSecond / 3);
+    // Tempo-aware ~24ms tolerance so millisecond timestamps join cleanly at both Adagio and Presto.
+    const tolBeats = Math.max(.018, .024 * beatsPerSecond);
+    if (Math.abs(right.t - left.t - left.length) > tolBeats) return null;
+    const samePitch = left.pitches.some(p => right.pitches.includes(p));
+    const maxSec = samePitch ? .040 : .060;
+    const dur = Math.min(maxSec, left.length / beatsPerSecond / 3, right.length / beatsPerSecond / 3);
+    return { dur, samePitch };
 }
 
-function sound(pitch, when, duration, age, instrument, level, fadeIn, fadeOut) {
+function sound(pitch, when, duration, age, instrument, level, fadeIn, fadeOut, voice = 0, noteIndex = 0, nextGapSec = Infinity) {
     const sample = samples.get(instrument + pitch);
     if (!sample) return;
     const source = audio.createBufferSource();
     source.buffer = sample.buffer;
-    const transpose = 2 ** ((pitch - sample.root) / 12);
+    const isBowed = BOWED.has(instrument);
+    const isSustained = SUSTAINED.has(instrument);
+    const effLevel = level * (sample.normGain ?? 1);
+    // Tiny natural ensemble detune (±2.5¢) prevents metallic phase-cancellation on same-instrument unisons.
+    const cents = isBowed ? (((voice % 5) - 2) * 1.35) : 0;
+    const semitoneShift = pitch - sample.root;
+    const transpose = 2 ** ((semitoneShift + cents / 100) / 12);
     source.playbackRate.value = transpose;
-    // A connected bow is already sounding. Enter at the recorded sustain.
-    let skip = age * transpose + (fadeIn ? sample.loopStart : 0);
-    if (sample.loopEnd > sample.loopStart) {
+    // Enter ensemble strings at steady sustain (skipping the 400ms -24dB pre-bow silence) and shape with envelope.
+    const loopLen = sample.loopEnd > sample.loopStart ? sample.loopEnd - sample.loopStart : 0;
+    const skipPreSilence = SLOW_ONSET_STRINGS.has(instrument) && loopLen > 0;
+    const useSustainStart = !!(fadeIn || skipPreSilence);
+    // Alternate phase across voice AND noteIndex so overlapping same-pitch re-bows never phase-cancel.
+    const voicePhase = (isBowed && useSustainStart && loopLen > 0.4)
+        ? (((voice * 0.19) + ((noteIndex & 1) * 0.37)) % (loopLen * 0.65))
+        : 0;
+    let skip = age * transpose + (useSustainStart ? sample.loopStart + voicePhase : 0);
+    if (loopLen > 0) {
         source.loop = true;
         source.loopStart = sample.loopStart;
         source.loopEnd = sample.loopEnd;
         if (skip >= source.loopEnd) {
-            skip = source.loopStart + (skip - source.loopStart) % (source.loopEnd - source.loopStart);
+            skip = source.loopStart + (skip - source.loopStart) % loopLen;
         }
     } else if (skip >= source.buffer.duration) return;
     const envelope = audio.createGain();
     const end = when + duration;
-    const releaseSeconds = fadeOut || (instrument === 'harpsichord' ? .075 : instrument === 'piano' ? .22 : .14);
-    const attack = Math.min(duration, fadeIn && age < .001 ? fadeIn : .004);
+    let defaultRelease = instrument === 'harpsichord' ? .075 : instrument === 'piano' ? .22 : isBowed ? .18 : .15;
+    // Prevent detached bowed notes from bleeding 180ms over the start of the next note on the same string.
+    if (isBowed && !fadeOut && Number.isFinite(nextGapSec) && nextGapSec >= -0.01 && nextGapSec < 0.15) {
+        defaultRelease = Math.max(.036, Math.min(defaultRelease, nextGapSec + .034));
+    }
+    const fadeOutDur = fadeOut ? fadeOut.dur : 0;
+    const fadeInDur = fadeIn ? fadeIn.dur : 0;
+    const releaseSeconds = fadeOutDur || defaultRelease;
+    const defaultAttack = isBowed ? .026 : instrument === 'flute' ? .022 : instrument === 'organ' ? .016 : .004;
+    const attack = Math.min(duration * 0.45, fadeInDur && age < .001 ? fadeInDur : defaultAttack);
+    // Repeated pitch gets a gentle -3dB bow-change inflection (mid=0.52) instead of a -16dB drop-out.
+    const inMid = fadeIn?.samePitch ? 0.52 : Math.SQRT1_2;
+    const outMid = fadeOut?.samePitch ? 0.52 : Math.SQRT1_2;
     envelope.gain.setValueAtTime(0, when);
-    if (fadeIn) envelope.gain.linearRampToValueAtTime(level * Math.SQRT1_2, when + attack / 2);
-    envelope.gain.linearRampToValueAtTime(level, when + attack);
-    envelope.gain.setValueAtTime(level, end);
-    if (fadeOut) {
-        envelope.gain.linearRampToValueAtTime(level * Math.SQRT1_2, end + releaseSeconds / 2);
+    if (fadeInDur && age < .001) {
+        envelope.gain.linearRampToValueAtTime(effLevel * inMid, when + attack / 2);
+        envelope.gain.linearRampToValueAtTime(effLevel, when + attack);
+    } else if (isBowed && age < .001) {
+        // Convex bow-catch curve: responsive onset without click or sluggish fade-in.
+        envelope.gain.linearRampToValueAtTime(effLevel * 0.72, when + attack * 0.45);
+        envelope.gain.linearRampToValueAtTime(effLevel, when + attack);
+    } else {
+        envelope.gain.linearRampToValueAtTime(effLevel, when + attack);
+    }
+    // Organic bow sustain contour (gentle bloom + phrase-end taper) instead of an organ-like flat plateau.
+    let endLevel = effLevel;
+    if (isBowed && duration >= 0.32 && age < .001) {
+        const bloomAt = when + Math.max(attack + 0.04, Math.min(attack + 0.45, duration * 0.36));
+        endLevel = effLevel * (fadeOutDur ? 0.95 : 0.84);
+        if (bloomAt < end - 0.03) {
+            envelope.gain.linearRampToValueAtTime(effLevel * 1.045, bloomAt);
+            envelope.gain.linearRampToValueAtTime(endLevel, end);
+        } else {
+            envelope.gain.linearRampToValueAtTime(endLevel, end);
+        }
+    } else {
+        envelope.gain.setValueAtTime(effLevel, end);
+    }
+    if (fadeOutDur) {
+        envelope.gain.linearRampToValueAtTime(endLevel * outMid, end + releaseSeconds / 2);
         envelope.gain.linearRampToValueAtTime(0, end + releaseSeconds);
     } else {
         envelope.gain.exponentialRampToValueAtTime(.0001, end + releaseSeconds);
     }
-    source.connect(envelope).connect(outputs?.[instrument] || master);
+    // Tame bright harmonic fizz when extreme high notes (+5..+16st) pitch-stretch a string sample.
+    let stretchFilter = null;
+    if (isBowed && semitoneShift >= 5) {
+        stretchFilter = audio.createBiquadFilter();
+        stretchFilter.type = 'lowpass';
+        stretchFilter.frequency.value = Math.max(2400, 4400 / Math.pow(transpose, 0.55));
+        stretchFilter.Q.value = 0.7;
+        source.connect(stretchFilter);
+        stretchFilter.connect(envelope);
+    } else {
+        source.connect(envelope);
+    }
+    if (isBowed && bowedVoiceOut?.[voice]) {
+        envelope.connect(bowedVoiceOut[voice]);
+    } else {
+        const dest = dryVoiceOut?.[voice] || master;
+        envelope.connect(dest);
+        if (isSustained && roomSend) envelope.connect(roomSend);
+    }
     const note = {source, envelope};
     playing.add(note);
     source.onended = () => {
         playing.delete(note);
         source.disconnect();
+        stretchFilter?.disconnect();
         envelope.disconnect();
     };
     source.start(when, skip);
@@ -669,10 +849,12 @@ function pump() {
             const noteEndBeat = loopActive ? Math.min(n.t + n.length, loopCap) : n.t + n.length;
             const duration = start + (scoreSeconds(noteEndBeat) - startSeconds) / playbackSpeed - when;
             if (duration <= 0 || !enabled[groups[voice]]) continue;
-            const fadeIn = bowOverlap(notes[index - 1], n, voice);
-            const fadeOut = bowOverlap(n, notes[index + 1], voice);
+            const fadeIn = bowTransition(notes[index - 1], n, voice);
+            const fadeOut = bowTransition(n, notes[index + 1], voice);
+            const nextN = notes[index + 1];
+            const nextGapSec = nextN ? (scoreSeconds(nextN.t) - scoreSeconds(n.t + n.length)) / playbackSpeed : Infinity;
             for (let k = 0; k < n.pitches.length; k++) {
-                sound(n.pitches[k], when, duration, when - onset, instruments[voice], n.levels?.[k] ?? n.level ?? 1, fadeIn, fadeOut);
+                sound(n.pitches[k], when, duration, when - onset, instruments[voice], n.levels?.[k] ?? n.level ?? 1, fadeIn, fadeOut, voice, index, nextGapSec);
             }
         }
     });

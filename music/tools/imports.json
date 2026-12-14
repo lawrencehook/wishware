@@ -6419,5 +6419,395 @@
    "name": "An American in Paris",
    "midi": "https://bitmidi.com/uploads/6319.mid"
   }
+ ],
+ "gesualdo-moro-lasso": [
+  {
+   "name": "Moro, lasso, al mio duolo",
+   "midi": "https://raw.githubusercontent.com/fpachet/gesualdo/main/data/cpdl/5-voices/sources/121_moro_lasso_al_mio_duolo__02_moro_lasso_gesualdo.mxl",
+   "tempo": {
+    "0": 76
+   },
+   "voices": {
+    "names": [
+     "Soprano I",
+     "Soprano II",
+     "Alto",
+     "Tenor",
+     "Bass"
+    ],
+    "groups": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "instruments": [
+     "violin",
+     "violin",
+     "viola",
+     "viola",
+     "cello"
+    ]
+   },
+   "gain": 0.44,
+   "legato": true,
+   "seating": {
+    "violin": -0.35,
+    "viola": 0.1,
+    "cello": 0.35
+   }
+  }
+ ],
+ "gesualdo-belta-poi-che-tassenti": [
+  {
+   "name": "Beltà, poi che t’assenti",
+   "midi": "https://raw.githubusercontent.com/fpachet/gesualdo/main/data/cpdl/5-voices/sources/074_belta_poi_che_t_assenti__04_belta_poi_che_t_assenti_gesualdo.mxl",
+   "tempo": {
+    "0": 80
+   },
+   "voices": {
+    "names": [
+     "Soprano",
+     "Alto I",
+     "Alto II",
+     "Tenor",
+     "Bass"
+    ],
+    "groups": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "instruments": [
+     "violin",
+     "violin",
+     "viola",
+     "viola",
+     "cello"
+    ]
+   },
+   "gain": 0.44,
+   "legato": true,
+   "seating": {
+    "violin": -0.35,
+    "viola": 0.1,
+    "cello": 0.35
+   }
+  }
+ ],
+ "gesualdo-dolcissima-mia-vita": [
+  {
+   "name": "Dolcissima mia vita",
+   "midi": "https://raw.githubusercontent.com/fpachet/gesualdo/main/data/cpdl/5-voices/sources/092_dolcissima_mia_vita__06_gesu_4dol.mxl",
+   "tempo": {
+    "0": 84
+   },
+   "voices": {
+    "names": [
+     "Soprano I",
+     "Soprano II",
+     "Alto",
+     "Tenor",
+     "Bass"
+    ],
+    "groups": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "instruments": [
+     "violin",
+     "violin",
+     "viola",
+     "viola",
+     "cello"
+    ]
+   },
+   "gain": 0.44,
+   "legato": true,
+   "seating": {
+    "violin": -0.35,
+    "viola": 0.1,
+    "cello": 0.35
+   }
+  }
+ ],
+ "gesualdo-io-parto": [
+  {
+   "name": "Io parto, e non più dissi",
+   "midi": "https://raw.githubusercontent.com/fpachet/gesualdo/main/data/cpdl/5-voices/sources/103_io_parto_e_non_piu_dissi__02_io_parto_gesualdo.mxl",
+   "tempo": {
+    "0": 92
+   },
+   "voices": {
+    "names": [
+     "Soprano",
+     "Alto I",
+     "Alto II",
+     "Tenor",
+     "Bass"
+    ],
+    "groups": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "instruments": [
+     "violin",
+     "violin",
+     "viola",
+     "viola",
+     "cello"
+    ]
+   },
+   "gain": 0.44,
+   "legato": true,
+   "seating": {
+    "violin": -0.35,
+    "viola": 0.1,
+    "cello": 0.35
+   }
+  }
+ ],
+ "gesualdo-resta-di-darmi-noia": [
+  {
+   "name": "Resta di darmi noia",
+   "midi": "https://raw.githubusercontent.com/fpachet/gesualdo/main/data/cpdl/5-voices/sources/146_resta_di_darmi_noia__02_resta_di_darmi_noia_gesualdo.mxl",
+   "tempo": {
+    "0": 82
+   },
+   "voices": {
+    "names": [
+     "Soprano",
+     "Alto I",
+     "Alto II",
+     "Tenor",
+     "Bass"
+    ],
+    "groups": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "instruments": [
+     "violin",
+     "violin",
+     "viola",
+     "viola",
+     "cello"
+    ]
+   },
+   "gain": 0.44,
+   "legato": true,
+   "seating": {
+    "violin": -0.35,
+    "viola": 0.1,
+    "cello": 0.35
+   }
+  }
+ ],
+ "gesualdo-merce-grido-piangendo": [
+  {
+   "name": "Mercè grido piangendo",
+   "midi": "https://raw.githubusercontent.com/fpachet/gesualdo/main/data/cpdl/5-voices/sources/118_merce_grido_piangendo__02_gesu_11me.mxl",
+   "tempo": {
+    "0": 116
+   },
+   "voices": {
+    "names": [
+     "Soprano",
+     "Alto I",
+     "Alto II",
+     "Tenor",
+     "Bass"
+    ],
+    "groups": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "instruments": [
+     "violin",
+     "violin",
+     "viola",
+     "viola",
+     "cello"
+    ]
+   },
+   "gain": 0.44,
+   "legato": true,
+   "seating": {
+    "violin": -0.35,
+    "viola": 0.1,
+    "cello": 0.35
+   }
+  }
+ ],
+ "gesualdo-o-vos-omnes": [
+  {
+   "name": "O vos omnes (1603)",
+   "midi": "https://raw.githubusercontent.com/fpachet/gesualdo/main/data/cpdl/5-voices/sources/013_o_vos_omnes_1603__06_ws_gesu_vos.mxl",
+   "tempo": {
+    "0": 56
+   },
+   "voices": {
+    "names": [
+     "Soprano",
+     "Alto",
+     "Tenor I",
+     "Tenor II",
+     "Bass"
+    ],
+    "groups": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "instruments": [
+     "violin",
+     "viola",
+     "viola",
+     "cello",
+     "cello"
+    ]
+   },
+   "gain": 0.44,
+   "legato": true,
+   "seating": {
+    "violin": -0.35,
+    "viola": 0.1,
+    "cello": 0.35
+   }
+  }
+ ],
+ "gesualdo-tenebrae-factae-sunt": [
+  {
+   "name": "Tenebrae factae sunt",
+   "midi": "https://raw.githubusercontent.com/fpachet/gesualdo/main/data/cpdl/6-voices/sources/050_tenebr_fact_sunt__01_gesualdo_tenebrae_factae_sunt.mxl",
+   "tempo": {
+    "0": 126
+   },
+   "voices": {
+    "names": [
+     "Cantus",
+     "Sextus",
+     "Altus",
+     "Quintus",
+     "Tenor",
+     "Bassus"
+    ],
+    "groups": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "instruments": [
+     "violin",
+     "violin",
+     "viola",
+     "viola",
+     "cello",
+     "cello"
+    ]
+   },
+   "gain": 0.4,
+   "legato": true,
+   "seating": {
+    "violin": -0.35,
+    "viola": 0.08,
+    "cello": 0.35
+   }
+  }
+ ],
+ "gesualdo-ave-dulcissima-maria": [
+  {
+   "name": "Ave, dulcissima Maria",
+   "midi": "https://raw.githubusercontent.com/fpachet/gesualdo/main/data/cpdl/5-voices/sources/003_ave_dulcissima_maria__04_gesualdo_ave_dulcissima_maria.mxl",
+   "tempo": {
+    "0": 82
+   },
+   "voices": {
+    "names": [
+     "Soprano",
+     "Alto",
+     "Tenor I",
+     "Tenor II",
+     "Bass"
+    ],
+    "groups": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "instruments": [
+     "violin",
+     "viola",
+     "viola",
+     "viola",
+     "cello"
+    ]
+   },
+   "gain": 0.44,
+   "legato": true,
+   "seating": {
+    "violin": -0.35,
+    "viola": 0.1,
+    "cello": 0.35
+   }
+  }
+ ],
+ "gesualdo-in-te-domine-speravi": [
+  {
+   "name": "In te, Domine, speravi",
+   "midi": "https://raw.githubusercontent.com/fpachet/gesualdo/main/data/cpdl/4-voices/sources/001_in_te_domine_speravi__02_gesu_int.mxl",
+   "tempo": {
+    "0": 74
+   },
+   "voices": {
+    "names": [
+     "Soprano",
+     "Alto",
+     "Tenor",
+     "Bass"
+    ],
+    "groups": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "instruments": [
+     "violin",
+     "viola",
+     "viola",
+     "cello"
+    ]
+   },
+   "gain": 0.48,
+   "legato": true,
+   "seating": {
+    "violin": -0.35,
+    "viola": 0.1,
+    "cello": 0.35
+   }
+  }
  ]
 }
