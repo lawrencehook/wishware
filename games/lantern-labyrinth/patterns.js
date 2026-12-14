@@ -183,7 +183,7 @@
         return Math.max(1,Math.min(5,1+Math.floor((depth-debut)/(model>32?4:5))));
     }
     function interrupt(e){
-        e.tell=null;e.beat=0;e.attackLift=0;e.dash=null;
+        e.tell=null;e.follow=null;e.beat=0;e.attackLift=0;e.dash=null;
     }
     function inside(t,p) {
         if(t.low && p.y>=.4)return false;
@@ -249,6 +249,52 @@
             if(travel>.05)e.dash={dx:dx/d,dz:dz/d,remaining:travel,speed:travel/.28,lift:effect.lift||0};
         }
     }
+    // Only dungeon encounters at or beyond each debut change the score.
+    // Capture targets at the tell, never at impact or during a dash.
+    function signature(e,p){
+        const t=e.tell;
+        if(e.model===20 && t.word==='march'){
+            t.rally=e.lastSeen;
+            t.label='March · Interrupt the rally';
+        }else if(e.model===18 && (t.word==='gaze'||(e.rank===5&&!e.beat))){
+            t.x=p.x;t.z=p.z;
+            if(e.sequence%2===0){
+                t.inner=1.45;t.radius=3.8;
+                t.label='Hollow gaze · Hold center';
+            }else t.label='Piercing gaze · Leave center';
+        }else if(e.model===12 && t.word==='rush'){
+            t.ram=true;
+            t.label='Antler rush · Bait into rock';
+        }else if(e.model===23 && (t.word==='dive'||t.word==='bank') && !e.beat){
+            t.follow='return';
+            t.label='Kite shear · Doubles back';
+        }else if(e.model===17 && (t.word==='step'||t.word==='leap')){
+            t.follow='ripple';
+            t.label='Fen dance · Watch takeoff';
+        }else if(e.model===31 && !e.beat){
+            t.embers=true;
+            t.label='Hearth spark · Leave the embers';
+        }
+    }
+    function afterDash(e){
+        const {word,x,z}=e.follow;
+        e.follow=null;
+        const effect=beats[word],lane=word==='return';
+        e.heading=Math.atan2(e.x-x,e.z-z);
+        e.tell={word,x,z,fromX:e.x,fromZ:e.z,lane,low:!!effect.low,inner:effect.inner||0,
+            radius:effect.radius,duration:.9,remaining:.9,reprise:true,
+            label:lane?'Return · Stay off the lane':'Wake · Jump the ripple'};
+    }
+    function rally(run,e,goal){
+        let called=0;
+        for(const ally of run.enemies){
+            if(ally===e||ally.health<=0||ally.alert||ally.search||ally.tier==='guardian'||
+                Math.hypot(ally.x-e.x,ally.z-e.z)>13||!run.clearLine(e,ally))continue;
+            run.investigate(ally,goal);
+            run.events.push({type:'rally',id:e.id,ally:ally.id});
+            if(++called===2)break;
+        }
+    }
     function resolve(run,e,f,p) {
         const t=e.tell, effect=beats[t.word];
         if(inside(t,p)){
@@ -261,7 +307,21 @@
                 if(travel>0)run.tonguePull={x:dx*travel/d,z:dz*travel/d,end:run.time+.25};
             }
         }
-        beginDash(e,t,effect);
+        beginDash(e,t,t.reprise && t.lane?beats.dive:effect);
+        if(t.ram && e.dash)e.dash.ram=true;
+        if(t.rally)rally(run,e,t.rally);
+        if(t.embers && !run.fire){
+            run.fire={x:t.x,z:t.z,fromX:e.x,fromZ:e.z,kind:'Embers',dx:0,dz:1,id:e.id,
+                radius:2.2,length:0,damage:e.damage,delay:1.3,next:run.time+1.3,pulses:2,initial:true};
+        }
+        if(t.follow && e.dash){
+            // Rank four already scores a return immediately after its dive.
+            if(f.scores[e.rank-1][e.beat+1]===t.follow)e.beat++;
+            e.follow={word:t.follow,x:e.x,z:e.z};
+            e.attack=.4;
+            e.tell=null;
+            return;
+        }
         if(effect.heal)e.health=Math.min(e.maxHealth,e.health+Math.ceil(e.maxHealth*.09));
         if(effect.shield && !run.maze?.roomGrid)e.ward=true;
         if(effect.buff && !run.maze?.roomGrid)for(const ally of run.enemies){
@@ -284,7 +344,15 @@
         while(step>0){
             const amount=Math.min(.1,step);
             const x=e.x+d.dx*amount,z=e.z+d.dz*amount;
-            if(!run.canStand(x,z,e.radius)){d.remaining=0;break}
+            if(!run.canStand(x,z,e.radius)){
+                if(d.ram){
+                    interrupt(e);
+                    e.stagger=1.35;
+                    e.attack=1.35;
+                    return;
+                }
+                d.remaining=0;break;
+            }
             e.x=x;e.z=z;
             step-=amount;d.remaining-=amount;
         }
@@ -318,7 +386,16 @@
             case 'circle': side=.92;forward-=d<3?.51:0;break;
             case 'drift': side=.45*Math.sin(t*1.75);forward=d>2?.73:0;break;
             case 'waltz': side=Math.sin(t*2.7);forward+=.38*Math.cos(t*2.7);break;
-            case 'scurry': forward*=Math.sin(t*6.8)>.15?1.87:.22;side=.48;break;
+            case 'scurry':
+                // Split while closing, then cut inward. The trailing pup takes
+                // the open side instead of running single file into a shot.
+                if(e.pack){
+                    side=d>5?.64:.16;
+                    forward=d>2?Math.sqrt(1-side*side):0;
+                }else{
+                    forward*=Math.sin(t*6.8)>.15?1.87:.22;side=.48;
+                }
+                break;
             case 'guard': forward=d>2?.8:0;break;
             case 'swing': side=1.2*Math.sin(t*2.4);break;
             case 'weave': side=1.35*Math.sin(t*4);break;
@@ -334,16 +411,21 @@
         const rate=e.speed*dt/d,dx=(p.x-e.x)*rate,dz=(p.z-e.z)*rate;
         const x=e.x+dx*forward-dz*side*e.bearing,z=e.z+dz*forward+dx*side*e.bearing;
         if(run.canStand(x,z,e.radius)){e.x=x;e.z=z}
+        else if(e.pack&&forward&&run.canStand(e.x+dx,e.z+dz,e.radius)){e.x+=dx;e.z+=dz}
         else if(side)e.bearing*=-1;
     }
     function act(run,e,dt,p,visible,d) {
         if(e.dash){dash(run,e,dt);return true}
         const f=families[e.model-1];
         if(!visible){
-            if(e.tell||e.beat)interrupt(e);
+            if(e.tell||e.beat||e.follow)interrupt(e);
             return f.style==='root';
         }
         e.path.length=0;
+        if(e.follow){
+            afterDash(e);
+            return true;
+        }
         if(e.tell){
             e.tell.remaining=Math.max(0,e.tell.remaining-dt);
             if(!e.tell.remaining)resolve(run,e,f,p);
@@ -352,10 +434,16 @@
             const opener=beats[f.scores[e.rank-1][0]];
             const reach=f.style==='root' || opener.advance===undefined ? f.range : Math.min(f.range,opener.advance+opener.radius-.1);
             if(e.attack<=0 && (d<=reach || e.beat)){
-                if(!e.beat && !run.maze.warehouse && run.enemies.some(a=>a!==e && (a.tell||a.markClock>0||a.echoClock>0))){
+                // Pups join a staggered pack attack, but wait out unrelated casts.
+                const pack=e.pack && e.model===4 && (run.depth===8||run.depth===14);
+                if(!e.beat && !run.maze.warehouse && run.enemies.some(a=>a!==e &&
+                    !(pack && a.pack && a.model===4) && (a.tell||a.markClock>0||a.echoClock>0))){
                     e.attack=.2;
                 }else{
-                    start(e,f,p,d);
+                    const late=run.depth>=f.floor && run.depth>15 && run.maze.roomGrid && !run.maze.warehouse;
+                    const ram=late && e.model===12 && !e.beat && !(e.sequence%2);
+                    start(e,f,p,d,ram?'rush':undefined);
+                    if(late)signature(e,p);
                     return true;
                 }
             }

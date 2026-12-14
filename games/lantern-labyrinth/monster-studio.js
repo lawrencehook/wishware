@@ -11,7 +11,7 @@ const clips={
     'strafe-right':['Strafe right',.93,{forward:0,side:1,turn:0}],
     'turn-left':['Turn left',4.4,{forward:0,side:0,turn:-1}],
     'turn-right':['Turn right',4.4,{forward:0,side:0,turn:1}],
-    evade:['Dodge',1.35],idle:['At rest',4],breathe:['Breathing',2.4],hop:['Spring',1.35],croak:['Throat call',1.75],
+    evade:['Dodge',1.35],idle:['At rest',4],expressions:['Expressions',6],strike:['Attack',1.72],breathe:['Breathing',2.4],hop:['Spring',1.35],croak:['Throat call',1.75],
     tongue:['Tongue lash',1.18],hit:['Recoil',.74],knockout:['Knockout',2.1]
 };
 const stories=[
@@ -27,33 +27,68 @@ const query=new URLSearchParams(location.search);
 let model=ids.includes(+query.get('model'))?+query.get('model'):6;
 let rank=[1,2,3,4,5].includes(+query.get('rank'))?+query.get('rank'):3;
 let tab='motion',action='idle',time=0,elapsed=0,paused=false,spin=false,last=0,previous=-1;
-let muted=true,audio,pond,stage,stats,match,ai='cooperative',debt=0,logIndex=0,enemy=152,team=false,worker;
+let muted=true,audio,context,foley,request=0,pond,stage,stats,match,ai='cooperative',debt=0,logIndex=0,enemy=152,team=false,worker;
 const family=()=>families[model-1],id=()=>(model-1)*5+rank-1;
 try{pond=Pond.create($('portrait'))}catch(error){console.error(error);$('tip').textContent='WebGL unavailable. Using the portrait sheet.'}
 function sound(cue){
-    if(!muted&&model===6)audio?.play(cue,rank,.74);
+    if(muted)return;
+    if(model===6)return audio?.play(cue,rank,.74);
+    const event=clips[cue]?.[2]?'move':cue==='hit'?'hurt':['evade','knockout','hop'].includes(cue)?'rush':'warn';
+    foley?.preview(model,rank,event,cue==='splash');
+}
+function stopSound(){
+    request++;
+    audio?.stop();
+    foley?.silence();
 }
 function soundInfo(){
     $('sound').textContent=muted?'Sound off':'Sound on';
     $('sound').setAttribute('aria-pressed',!muted);
-    $('soundInfo').textContent=audio?.status==='unavailable'?'Recording unavailable. Choose another cue to retry.':muted?'Choose a cue to enable sound.':'Field recordings on · Cue pitch varies by life stage.';
+    $('soundInfo').textContent=muted?'Choose a cue to enable sound.':
+        (model===6?'Field recordings':foley?.recordings&&foley.takes.has(model)?'NPS recordings + Foley':'Synthesized Foley')+' · Pitch varies by life stage.';
 }
-async function unlock(){
-    if(!window.FrogAudio){$('soundInfo').textContent='The sound library is unavailable.';return}
-    audio??=FrogAudio.create();
-    muted=false;soundInfo();
-    await audio.unlock();soundInfo();
+function palette(){
+    $('sound').hidden=$('acoustics').hidden=model!==6&&!window.EnemyAudio?.hasVoice(model);
+    $('voiceSheet').hidden=!window.MonsterRecordings?.clips.some(c=>c.model===model);
+    $('frogCalls').hidden=$('frogCredit').hidden=model!==6;
+    const cues=model===6?['croak','short A','phrase B','choir','hop','splash','tongue','hit','knockout','ambient']:
+        ['Windup','Movement','Rush','Hit'];
+    $('sounds').innerHTML=cues.map(k=>'<button data-cue="'+k+'">▶ '+k+'</button>').join('')+'<button id="quiet">Stop</button>';
+    soundInfo();
 }
-$('sound').onclick=async()=>{
-    if(muted){await unlock();sound('croak')}
-    else{muted=true;audio?.stop();soundInfo()}
+async function audition(cue){
+    stopSound();
+    const token=request;
+    try{
+        context??=new (window.AudioContext||window.webkitAudioContext)();
+        if(context.state==='suspended')await context.resume();
+        if(token!==request)return;
+        if(context.state!=='running')throw Error();
+        if(model===6){
+            audio??=FrogAudio.create(context);
+            if(!await audio.unlock())throw Error();
+        }else{
+            foley??=new EnemyAudio(context,context.destination,true);
+            if(foley.takes.has(model))await foley.loadRecordings();
+        }
+        if(token!==request)return;
+        muted=false;soundInfo();
+        sound(({Windup:'croak',Movement:'forward',Rush:'evade',Hit:'hit'})[cue]||cue);
+    }catch{
+        if(token!==request)return;
+        muted=true;soundInfo();
+        $('soundInfo').textContent='Audio unavailable. Choose a cue to retry.';
+    }
+}
+function mute(){muted=true;stopSound();soundInfo()}
+$('sound').onclick=()=>muted?audition('croak'):mute();
+$('sounds').onclick=e=>{
+    if(e.target.id==='quiet')return mute();
+    if(e.target.dataset.cue)return audition(e.target.dataset.cue);
 };
-$('sounds').innerHTML=['croak','short A','phrase B','choir','hop','splash','tongue','hit','knockout','ambient'].map(k=>'<button data-cue="'+k+'">▶ '+k+'</button>').join('')+'<button id="quiet">Stop</button>';
-$('sounds').onclick=async e=>{
-    if(e.target.id==='quiet')return audio?.stop();
-    if(e.target.dataset.cue){await unlock();audio?.stop();sound(e.target.dataset.cue)}
-};
-function pause(flag){paused=flag;$('pause').textContent=paused?'Play':'Pause'}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSound()});
+window.addEventListener('pagehide',stopSound);
+function pause(flag){if(flag)stopSound();paused=flag;$('pause').textContent=paused?'Play':'Pause'}
 let demo=null,abilityList=[],tour=false;
 function tourMode(on){
     tour=on;
@@ -82,7 +117,7 @@ function viewBattle(flag){
     if(flag)stage??=ArenaStage.create($('battle'));
 }
 function chooseAbility(index){
-    audio?.stop();
+    stopSound();
     demo=ArenaSim.demonstration(id(),index);
     demo.index=index;
     elapsed=0;previous=-1;pause(false);
@@ -100,22 +135,25 @@ function showAbility(dt){
     while(demo.tick<tick)ArenaSim.step(demo);
     const move=abilityList[demo.index],f=demo.fighters[0];
     if(previous<0&&!paused)sound(move.word==='choir'?'choir':move.word==='tongue'?'tongue':move.low?'splash':'croak');
+    if(model!==6&&!paused&&previous<demo.castSeconds&&elapsed>=demo.castSeconds&&DungeonPatterns.beats[move.word]?.move)sound('evade');
     $('tip').textContent=f.tell?move.shape+' · '+(move.low?'Low · ':'')+f.tell.remaining.toFixed(2)+'s to impact':
         demo.events.filter(e=>e.kind!=='cast').map(e=>e.text).join(' · ')||'Recovery';
     stage.draw(demo,dt);
 }
 function clipName(k){
+    if(model===18&&clips[k][2]&&!clips[k][2].turn)return clips[k][0].replace('Walk','Shuffle').replace('Strafe','Sidestep');
     if(model!==6&&family().movement==='Aerial')return clips[k][0].replace('Walk','Fly');
     return model===6&&rank===1?clips[k][0].replace('Walk','Swim'):clips[k][0];
 }
 function clip(k){
-    if(demo)audio?.stop();
+    stopSound();
     demo=null;
     viewBattle(false);
-    $('tip').textContent=pond?'Drag to turn · Scroll to zoom':'WebGL unavailable · static portrait';
+    if(k==='expressions'&&!tour&&!$('face').hidden)setFace(true);
     $('badge').textContent=model===6?'Bellwick • Reedwater Fen':family().name+' • Model study';
     for(const b of $('abilities').children)b.setAttribute('aria-pressed',false);
     action=k;elapsed=0;previous=-1;pause(false);
+    $('tip').textContent=inspectionTip();
     for(const b of $('motion').querySelectorAll('[data-clip]'))b.setAttribute('aria-pressed',b.dataset.clip===action);
     $('clip').textContent=clipName(k);
     const pivot=!!clips[k][2]?.turn;
@@ -125,14 +163,25 @@ function clip(k){
 $('pause').onclick=()=>{if(paused&&elapsed>=clipDuration())elapsed=0;pause(!paused)};
 $('step').onclick=()=>{pause(true);elapsed=(elapsed+1/30)%clipDuration();previous=elapsed;time=elapsed};
 $('scrub').oninput=()=>{pause(true);elapsed=+$('scrub').value*clipDuration()/1000;previous=elapsed;time=elapsed};
-$('detail').onclick=()=>pond?.closeUp();
-$('reset').onclick=()=>pond?.reset();
+let faceMode=query.has('face');
+function inspectionTip(){
+    return !pond?'WebGL unavailable · static portrait':action==='strike'?'Windup · Strike · Recover':model===18&&clips[action][2]?'Perch study · Rooted in combat':action==='expressions'?'Glance · Blink · Focus · Flinch · Recover':faceMode&&model!==6&&action==='idle'?'Move the pointer to draw their gaze · Drag to turn':'Drag to turn · Scroll to zoom';
+}
+function setFace(on){
+    $('face').setAttribute('aria-pressed',String(faceMode=on));
+    if(on)pond?.face();
+    else pond?.reset?.();
+    $('tip').textContent=inspectionTip();
+}
+$('face').onclick=()=>setFace(!faceMode);
+$('detail').onclick=()=>{setFace(false);pond?.closeUp()};
+$('reset').onclick=()=>setFace(false);
 $('spin').onclick=()=>{$('spin').setAttribute('aria-pressed',spin=!spin)};
 function pick(){
-    audio?.stop();worker?.terminate();
+    stopSound();worker?.terminate();
     $('family').value=model;
     const f=family();
-    $('title').innerHTML='<small>Stage '+stages[rank-1]+' &nbsp; / &nbsp; '+f.type+'</small><h2>'+f.names[rank-1]+'</h2><p>'+(model===6?stories[rank-1]:DungeonPatterns.describe(model,rank))+'</p>';
+    $('title').innerHTML='<small><span style="color:'+(window.studio?.stages?.[rank-1]||'inherit')+'">◆ Stage '+stages[rank-1]+'</span> &nbsp; / &nbsp; '+f.type+'</small><h2>'+f.names[rank-1]+'</h2><p>'+(model===6?stories[rank-1]:DungeonPatterns.describe(model,rank))+'</p>';
     $('evolutions').innerHTML=f.names.map((name,i)=>{
         const n=(model-1)*5+i;
         return '<button aria-pressed="'+(rank===i+1)+'"><small>'+stages[i]+'</small><i class="portrait" style="background-position:'+(n%16)*100/15+'% '+Math.floor(n/16)*100/11+'%"></i>'+name+'</button>';
@@ -143,29 +192,34 @@ function pick(){
     $('abilityHeading').textContent=family().technique+' · Abilities';
     $('abilities').innerHTML=abilityList.map(m=>'<button data-ability="'+m.index+'">'+(m.index+1)+' · '+m.name+'</button>').join('');
     $('abilities').onclick=e=>{if(e.target.dataset.ability!==undefined){tourMode(false);chooseAbility(+e.target.dataset.ability)}};
-    const canMove=model===6||f.style!=='root';
-    const available=k=>model===6?k!=='evade':['idle','hit','knockout','turn-left','turn-right'].includes(k)||canMove&&(k==='evade'||clips[k][2]);
+    const canMove=model===6||model===18||f.style!=='root';
+    const available=k=>k==='expressions'||k==='strike'?[4,9,12,17,18,20,23,31,35].includes(model):model===6?k!=='evade':['idle','hit','knockout','turn-left','turn-right'].includes(k)||canMove&&(k==='evade'||clips[k][2]);
     $('gaits').hidden=false;
     for(const group of ['gaits','actions']){
         $(group).innerHTML=Object.keys(clips).filter(k=>available(k)&&!!clips[k][2]===(group==='gaits'))
             .map(k=>'<button data-clip="'+k+'">'+clipName(k)+'</button>').join('');
         $(group).onclick=e=>{if(e.target.dataset.clip){tourMode(false);clip(e.target.dataset.clip)}};
     }
-    $('sound').hidden=$('acoustics').hidden=model!==6;
+    palette();
     $('badge').textContent=model===6?'Bellwick • Reedwater Fen':f.name+' • Model study';
-    pond?.select(model,rank);
-    if(query.has("detail"))pond?.closeUp();
+    $('face').hidden=!pond?.select(model,rank);
+    if(faceMode&&!$('face').hidden)setFace(true);
+    else {
+        faceMode=false;$('face').setAttribute('aria-pressed','false');
+        if(query.has('detail'))pond?.closeUp();
+    }
     if(!pond){
         const canvas=$('portrait'),c=canvas.getContext('2d'),sheet=new Image(),n=id();
         canvas.width=canvas.height=400;canvas.style.objectFit='contain';
         sheet.onload=()=>c.drawImage(sheet,n%16*128,Math.floor(n/16)*128,128,128,0,0,400,400);sheet.src='assets/warehouse.png';
     }
-    clip(model===6?action:'idle');
+    clip(available(action)?action:'idle');
     switchTab(tab);
     if(prior&&tab==='motion')chooseAbility(Math.max(0,abilityList.findIndex(m=>m.word===prior.word)));
 }
-$('family').onchange=()=>{model=+$('family').value;rank=3;pick()};
+$('family').onchange=()=>{muted=true;model=+$('family').value;rank=3;pick()};
 function switchTab(next){
+    if(next!==tab)stopSound();
     tab=next;
     if(tab!=='motion')tourMode(false);
     for(const b of $('tabs').children){
@@ -178,17 +232,74 @@ function switchTab(next){
     if(fighting)setupBattle();
     else if(demo)return;
     else{
-        $('tip').textContent=pond?'Drag to turn · Scroll to zoom':'WebGL unavailable · static portrait';
+        $('tip').textContent=inspectionTip();
         $('badge').textContent=model===6?'Bellwick • Reedwater Fen':family().name+' • Model study';
         if(tab==='study')notes();
     }
 }
 for(const b of $('tabs').children)b.onclick=()=>switchTab(b.dataset.tab);
+// Dungeon-only signatures can change the response to an otherwise familiar
+// arena move. Keep these separate from the studio's individual cast previews.
+const fieldNotes={
+    4:['Wick leap',[
+        'The pup marks its landing. Step clear and strike as it touches down.',
+        'On floor 8, sight or a hit can alert nearby packmates. Sweep the group as they converge, then dodge the hop.',
+        'On floor 14, sight or a hit can alert the pack and draw a nearby gatekeeper to the den. Lure the pack away and dodge both hops.',
+        'The ember marks your starting position between hops. Keep moving until the second landing.',
+        'After the first hop, a ring closes around your starting position. Hold its hollow center, then dodge the last hop.'
+    ]],
+    6:['Reed song',[
+        'A single note marks the ground underfoot. Step clear before the bubble bursts.',
+        'The ripple spreads from the first mark. Jump it after dodging the note.',
+        'The tongue pulls you into two side strikes. Sidestep the tongue and watch both lanes.',
+        'Jump the low thorn, then sidestep the tongue before it pulls you in.',
+        'Two low rings share a safe center. Jump the waves and leave the final blast.'
+    ]],
+    9:['River cut',[
+        'The eel weaves into reach and sweeps across your path. Jump the low tail.',
+        'Dodge the landing, then jump as the eel swings its tail.',
+        'The eel cuts to one side. Sidestep the landing and jump the low sweep.',
+        'The echo strikes your position from before the leap. Keep moving and jump the tail.',
+        'Hold the hollow center of the loop, dodge the landing, then jump the tail.'
+    ]],
+    12:['Antler rush','Put a wall behind you and step aside as the stag charges. A collision leaves it staggered for 1.35 seconds.'],
+    17:['Wake at takeoff','A second attack ripples out from the point of takeoff. Jump it or stay inside the hollow center.'],
+    18:['Alternating gaze','The gaze changes each attack sequence. Hold the hollow center or leave the solid mark.'],
+    20:['Rally','March can bring two idle allies to your last known position. Break sight before the march lands or lure the marcher away first.'],
+    23:['Return flight','An opening dive or bank doubles back down the same lane. Step aside and wait for the return before crossing.'],
+    31:['Delayed embers','The opening cast can leave embers at the target. Move clear before they flare 1.3 seconds later and wait for both pulses.'],
+    33:['Lookout',[
+        'On floor 1 a rising whistle can draw a Sentinel to your position. Break sight before the call finishes.',
+        'Leave the marked spot before the wick ignites.',
+        'Jump the stamp and stay clear of your original position until the shade fades.',
+        'The shade returns to your position at the start of the chant. Keep moving after the wick.',
+        'Leave the shade and wick marks, then move out of the flare after the chant.'
+    ]],
+    35:['Gate rush',[
+        'The clicks accelerate as the Sentinel locks its heading. Sidestep and strike during recovery.',
+        'Keep clear of the guard circle, then sidestep the charge.',
+        'The first bank changes the angle of the charge. Dodge both lanes.',
+        'Sidestep the rush, leave the rubble mark and jump the stamp.',
+        'Stay outside the guard circle. Dodge the charge and move clear of the rubble.'
+    ]],
+    37:['Bell peal',[
+        'Back out of the marked circle or break sight before the bell rings.',
+        'Leave the toll circle and avoid returning to your starting spot until the echo fades.',
+        'Keep away from the bell during the toll and jump the low wave.',
+        'Jump the low wave, step off the crossing lane and back away from the toll.',
+        'Leave the toll, jump the wave and outer ring, then dodge the echo at your starting spot.'
+    ]]
+};
 function notes(){
+    const note=fieldNotes[model];
+    const response=Array.isArray(note?.[1])?note[1][rank-1]:note?.[1];
+    // Floor one has a fixed trio. Floor two's only lineage slot goes to the moth.
+    const debut=model===4?3:family().floor;
     const selected=ArenaSim.create([id(),enemy],19).fighters[0];
-    $('study').innerHTML='<h3>'+selected.archetype+' · '+family().technique+'</h3><p>'+selected.maxHp+' HP · '+family().movement+' · Family debut on floor '+family().floor+'</p>'+
+    $('study').innerHTML='<h3>'+selected.archetype+' · '+family().technique+'</h3><p>'+selected.maxHp+' arena HP · '+family().movement+' · Family debut on floor '+debut+'</p>'+
+        (note?'<h3>Dungeon · '+note[0]+'</h3><p>'+response+'</p>':'')+
         (model===6?'<h3>The singing bank</h3><p>At dusk the frogs take turns calling from floating leaves. Small ripples warn the colony of intruders. Adults keep close to the lily bed and shelter nearby allies.</p>'+
-        '<h3>How to respond</h3>'+ArenaSim.frogMoves(rank).map(m=>'<p><b>'+m.name+'</b> · '+m.counter+'</p>').join(''):'')+
+        '<h3>Arena counters</h3>'+ArenaSim.frogMoves(rank).map(m=>'<p><b>'+m.name+'</b> · '+m.counter+'</p>').join(''):'')+
         '<h3>Render cost</h3><p id="cost"></p><a href="arena.html?trial='+model+'" target="_blank">Watch the five stages compete ↗</a>';
 }
 function loop(now){
@@ -207,13 +318,14 @@ function loop(now){
             }
             const phase=elapsed/duration;
             if(!demo&&!paused){
-                const trigger=duration*({croak:.2,tongue:.24,hop:.17,hit:.03,knockout:.05}[action]??2);
+                const trigger=duration*({strike:.21,croak:.2,tongue:.24,hop:.17,hit:.03,knockout:.05,evade:.04}[action]??(model!==6&&clips[action][2] ? .08 : 2));
                 if(previous<trigger&&elapsed>=trigger)sound(action);
+                if(action==='strike'&&previous<1.04&&elapsed>=1.04)sound('evade');
                 if(action==='hop'&&previous<duration*.77&&phase>=.77)sound('splash');
             }
             if(!paused)time+=dt*Number($('speed').value);
             if(demo)showAbility(dt);
-            else stats=pond?.draw(time,action,phase,spin,dt,clips[action][2]);
+            else stats=pond?.draw(action==='expressions'||action==='strike'?elapsed:time,action,phase,spin,dt,clips[action][2],abilityList[0]?.word);
             previous=elapsed;
             $('scrub').value=phase*1000;
             $('time').textContent=elapsed.toFixed(2)+' / '+duration.toFixed(2)+' s';
@@ -225,6 +337,7 @@ function loop(now){
 
 let battlePause=false,cycle=0;
 function restart(){
+    stopSound();
     const line=team?[id(),52,87,enemy,152,57]:[id(),enemy];
     match=ArenaSim.create(line,19,true,team?3:0);
     if(model===6)ArenaSim.setFrogAI(match,0,ai);
@@ -243,7 +356,7 @@ function setupBattle(){
     $('enemy').onchange=()=>{enemy=+$('enemy').value;restart()};
     $('team').onchange=()=>{team=$('team').checked;restart()};
     $('again').onclick=restart;
-    function freeze(flag){battlePause=flag;$('freeze').textContent=flag?'Resume':'Pause'}
+    function freeze(flag){if(flag)stopSound();battlePause=flag;$('freeze').textContent=flag?'Resume':'Pause'}
     $('freeze').onclick=()=>freeze(!battlePause);
     $('nextFrame').onclick=()=>{freeze(true);ArenaSim.step(match)};
     if(model===6){
@@ -282,7 +395,8 @@ function battleFrame(dt){
     const f=match.fighters[0];
     while(logIndex<match.events.length){
         const e=match.events[logIndex++];
-        if(e.kind==='cast'&&e.source===0)sound(e.word==='choir'?'choir':e.word==='tongue'?'tongue':['ripple','outer','left','right'].includes(e.word)?'splash':'croak');
+        if(battlePause)continue;
+        if(e.kind==='cast'&&e.source===0)sound(e.word==='choir'?'choir':e.word==='tongue'?'tongue':(model===6?['ripple','outer','left','right'].includes(e.word):DungeonPatterns.beats[e.word]?.low)?'splash':'croak');
         else if(e.target===0&&e.kind==='hit')sound('hit');
         else if(e.target===0&&e.kind==='ko')sound('knockout');
         else if(e.source===0&&e.kind==='dodge')sound('hop');

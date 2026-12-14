@@ -177,6 +177,28 @@
         }
         return true;
     }
+    // Pull a route taut through open space. A 0.04-cell clearance margin
+    // covers half the sample interval around the 0.10-cell player radius.
+    function smoothRoute(grid,path,seen) {
+        if(path.length<3)return path;
+        const points=[path[0]];
+        function clear([x,z],[u,v]){
+            const n=Math.ceil(Math.hypot(u-x,v-z)/.08);
+            for(let i=0;i<=n;i++){
+                const a=x+(u-x)*i/(n||1),b=z+(v-z)*i/(n||1);
+                if(seen&&!seen.has(Math.round(a)+','+Math.round(b)))return false;
+                if(!canStand(grid,a,b,1,.14))return false;
+            }
+            return true;
+        }
+        for(let i=0;i<path.length-1;){
+            let j=i+1;
+            while(j+1<path.length&&clear(path[i],path[j+1]))j++;
+            points.push(path[j]);
+            i=j;
+        }
+        return points;
+    }
     function cameraPosition(grid, start, desired, spacing = 3.2, radius = 0.24) {
         const dx = desired.x - start.x, dz = desired.z - start.z;
         const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.04));
@@ -569,7 +591,7 @@
         return { size, seed: 'town', grid, outline, buildings, start: [7, 10], exit: [7, 2], outward: [0, -1] };
     }
 
-    const api = { names, openingSeed, planCount:plans.length, themeCount:themes.length, random, generate, dungeon, town, paths, route, canStand, contourHit, cameraPosition, roomAt, theme };
+    const api = { names, openingSeed, planCount:plans.length, themeCount:themes.length, random, generate, dungeon, town, paths, route, smoothRoute, canStand, contourHit, cameraPosition, roomAt, theme };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     else root.MazeWorld = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

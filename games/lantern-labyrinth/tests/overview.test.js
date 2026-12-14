@@ -39,6 +39,13 @@ test('Primary roster follows saved picks and seeded league without recording fee
     assert.match(doc.querySelector('#source').textContent,/703 duels/);
     assert.equal(doc.querySelectorAll('#families tr').length,10);
     assert.equal(doc.querySelectorAll('.portrait').length,50);
+    for(const size of ['48','26','auto']){
+        doc.querySelector('[data-size="'+size+'"]').click();
+        assert.equal(doc.querySelector('.matrix').dataset.size,size);
+    }
+    doc.getElementById('silhouette').click();
+    assert.ok(doc.querySelector('.matrix.outlines'));
+    doc.getElementById('silhouette').click();
     assert.equal(doc.querySelector('input,select,textarea,iframe'),null);
     for(const [i,el] of [...doc.querySelectorAll('.portrait')].entries()){
         const params=new URL(el.parentNode.href).searchParams;

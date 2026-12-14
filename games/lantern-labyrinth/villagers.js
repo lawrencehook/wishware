@@ -200,9 +200,19 @@
     function create(THREE, world, highestDepth = 1) {
         const art = sculptor(THREE);
         const cast = residents.filter(p => !p.at || highestDepth >= p.at).map(p => model(THREE, world, art, p));
-        let time = 0;
+        const rowan=cast.find(p=>p.id==='rowan');
+        // Two bells mean a safe return. Others pause their work to answer
+        // after the sound travels across the square. Dialogue takes priority.
+        let time=0, nextCall=8, call=-Infinity;
+        const envelope=(t,d)=>t>0 && t<d ? Math.sin(Math.PI*t/d)**2 : 0;
         function update(dt, position, reducedMotion, outside = true) {
+            let ring=false;
             if (!reducedMotion) time += dt;
+            if (rowan && outside && time>=nextCall && Math.hypot(rowan.x-position.x,rowan.z-position.z)>3.4) {
+                call=time;
+                nextCall=time+(highestDepth>=15?47:63);
+                ring=true;
+            }
             cast.forEach((p, i) => {
                 const dx = position.x - p.x, dz = position.z - p.z, distance = Math.hypot(dx, dz);
                 // A little hysteresis prevents repeated turns at the edge of earshot.
@@ -210,21 +220,27 @@
                 const ease = reducedMotion ? 1 : 1 - Math.exp(-dt * 5);
                 p.focus += (Number(p.near) - p.focus) * ease;
                 const t = reducedMotion ? 0 : time + i * 2;
-                const yaw = p.near && distance > 0.2 ? Math.atan2(dx, dz) : p.yaw;
+                const answering=rowan && p!==rowan && !reducedMotion ?
+                    envelope(time-call-.23-i*.13,3.4)*(1-p.focus):0;
+                const turn=answering?Math.atan2(rowan.x-p.x,rowan.z-p.z)-p.yaw:0;
+                const yaw=p.near && distance>.2?Math.atan2(dx,dz):
+                    p.yaw+answering*Math.atan2(Math.sin(turn),Math.cos(turn));
                 const delta = yaw - p.group.rotation.y;
                 p.group.rotation.y += Math.atan2(Math.sin(delta), Math.cos(delta)) * ease;
                 p.torso.position.y = 0.813 + 0.009 * Math.sin(t * 2.4);
                 p.torso.rotation.z = Math.sin(t * 1.3) * 0.019;
                 const busy = 1 - p.focus;
                 const reading = p.id === 'guide', polishing = p.id === 'smith', inspecting = p.id === 'rowan';
-                const stroke = busy * Math.sin(t * (polishing ? 4.2 : reading ? 1.5 : 2.1));
-                p.head.rotation.x = Math.sin(t * 1.9) * 0.036 + (p.item ? busy * 0.57 : 0);
-                p.head.rotation.y = (reading ? 0.24 : 0.11) * stroke;
+                const lift=inspecting&&!reducedMotion?busy*(envelope(time-call,.66)+envelope(time-call-.72,.66)):0;
+                const pause=busy*envelope(t%(17+i)-9,3+i*.25);
+                const stroke=busy*(1-pause)*(1-answering)*Math.sin(t*(polishing?4.2:reading?1.5:2.1));
+                p.head.rotation.x = Math.sin(t * 1.9) * 0.036 + (p.item ? busy * 0.57*(1-answering)*(1-pause) : 0);
+                p.head.rotation.y = (reading ? 0.24 : 0.11) * stroke + pause*(i%2?.55:-.55);
                 p.head.rotation.z = inspecting ? stroke * 0.16 : 0;
                 if (p.item) {
                     p.item.rotation.x = reading ? -0.32 : inspecting ? -0.2 * stroke : 0;
-                    p.item.rotation.z = inspecting ? -0.32 * stroke : 0;
-                    p.item.position.y = 0.175 + (inspecting ? 0.065 * busy : 0);
+                    p.item.rotation.z = inspecting ? -0.32 * stroke + lift*.72 : 0;
+                    p.item.position.y = 0.175 + (inspecting ? 0.065 * busy : 0) + lift*.28 + (polishing?.13:0)*pause;
                 }
                 for (const { shoulder, elbow, side } of p.arms) {
                     if (!p.item) {
@@ -235,12 +251,13 @@
                         continue;
                     }
                     const active = side === 1 && (polishing || reading);
-                    shoulder.rotation.x = -0.48 - (inspecting ? busy * 0.17 : 0);
+                    shoulder.rotation.x = -0.48 - (inspecting ? busy * 0.17 : 0) - lift*.58 - (polishing?.25:0)*pause;
                     elbow.rotation.x = -1.27 - (active ? busy * (polishing ? 0.37 : 0.19) : 0);
                     const grip = polishing || inspecting ? 0.43 : 0.22;
                     elbow.rotation.z = -side * grip - (active ? busy * 0.34 + stroke * 0.29 : 0);
                 }
             });
+            return ring;
         }
         return { people: cast.filter(p => p.id), update };
     }

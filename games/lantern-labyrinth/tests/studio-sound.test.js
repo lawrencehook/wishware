@@ -1,0 +1,70 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {JSDOM}=require('jsdom');
+const fs=require('node:fs');
+const read=file=>fs.readFileSync(require.resolve('../'+file),'utf8');
+
+test('studio starts silent, auditions movement and attacks and cancels pending recordings on a family change',async t=>{
+    const {window:w}=new JSDOM(read('studio.html'),{runScripts:'outside-only',pretendToBeVisual:true,url:'https://test.invalid/studio.html?model=35'});
+    t.after(()=>w.close());
+    const get=id=>w.document.getElementById(id),heard=[];
+    let count=0,frame,finish;
+    w.AudioContext=class{constructor(){this.state='running';count++}};
+    w.Pond={create(){return {select(){},draw(){}}}};
+    w.ArenaStage={create(){return {draw(){}}}};
+    w.requestAnimationFrame=fn=>{frame=fn};
+    w.FrogAudio={create:()=>({unlock:()=>new Promise(resolve=>{finish=resolve}),play:()=>heard.push('frog'),stop(){}})};
+    w.DungeonPatterns=require('../patterns.js');
+    w.ArenaSim=require('../arena-sim.js');
+    w.eval(read('enemy-audio.js'));
+    w.EnemyAudio.prototype.preview=(model,rank,event)=>heard.push(event);
+    w.EnemyAudio.prototype.silence=()=>heard.push('stop');
+    w.eval(read('monster-studio.js'));
+    const family=n=>{get('family').value=n;get('family').onchange()};
+    const clip=k=>w.document.querySelector('[data-clip="'+k+'"]').click();
+    clip('forward');frame(100);
+    assert.equal(count,0);
+    assert.equal(get('frogCredit').hidden,true);
+    assert.equal(get('sound').hidden,false);
+    await get('sound').onclick();
+    assert.deepEqual(heard,['warn']);
+    clip('forward');frame(200);
+    assert.equal(heard.at(-1),'move');
+    get('abilities').firstElementChild.click();frame(300);
+    assert.equal(heard.at(-1),'warn');
+    get('quiet').click();
+    assert.equal(heard.at(-1),'stop');
+    assert.equal(get('sound').getAttribute('aria-pressed'),'false');
+    family(6);
+    assert.equal(get('frogCredit').hidden,false);
+    const pending=get('sound').onclick();
+    family(31);finish(true);await pending;
+    assert.ok(!heard.includes('frog'));
+    assert.equal(get('sound').getAttribute('aria-pressed'),'false');
+    w.document.querySelector('[data-tab="study"]').click();
+    const notes=new Set();
+    const note=()=>Array.from(get('study').querySelectorAll('h3')).find(h=>h.textContent.startsWith('Dungeon · '))?.nextElementSibling.textContent;
+    const rank=n=>get('evolutions').children[n-1].click();
+    for(const model of w.DungeonPatterns.primaryModels()){
+        family(model);
+        assert.equal(get('acoustics').hidden,false);
+        for(let i=1;i<=5;i++){
+            rank(i);
+            assert.ok(note()&&!note().includes('undefined'),'dungeon note for '+model+' / '+i);
+        }
+        notes.add(note());
+    }
+    assert.equal(notes.size,10);
+    family(6);rank(1);assert.doesNotMatch(note(),/tongue/i);
+    family(9);rank(1);assert.match(note(),/jump the low tail/i);
+    family(35);rank(3);assert.match(note(),/bank/);
+    family(4);rank(1);assert.match(get('study').textContent,/debut on floor 3/);
+    assert.doesNotMatch(note(),/pack/);
+    rank(w.DungeonPatterns.rankAt(4,8));assert.match(note(),/floor 8.*pack/);
+    assert.doesNotMatch(note(),/gatekeeper/);
+    rank(w.DungeonPatterns.rankAt(4,14));assert.match(note(),/floor 14.*gatekeeper.*den/);
+    rank(4);assert.doesNotMatch(note(),/pack/);
+    family(1);
+    assert.equal(get('acoustics').hidden,true);
+    assert.equal(count,1);
+});

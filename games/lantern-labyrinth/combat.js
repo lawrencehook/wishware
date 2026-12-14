@@ -1,8 +1,8 @@
 /* Small, deterministic combat simulation; rendering and input live in game.js. */
 (function (root, factory) {
-    if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./maze.js'),require('./patterns.js'));
-    else root.DungeonCombat = factory(root.MazeWorld,root.DungeonPatterns);
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (Maze, Patterns) {
+    if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./maze.js'),require('./patterns.js'),require('./encounters.js'),require('./ecology.js'));
+    else root.DungeonCombat = factory(root.MazeWorld,root.DungeonPatterns,root.DungeonEncounters,root.DungeonEcology);
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (Maze, Patterns, Encounters, Ecology) {
     'use strict';
     const CELL = 3.2, SPAWN_INTERVAL = 8, AMBIENT_LIMIT = 18;
     const TIERS = {
@@ -17,6 +17,24 @@
         heavy: { name: 'Longbow', multiplier: 1.6, cooldown: 0.95, price: 40, pierce: 1 },
         piercing: { name: 'Piercing', multiplier: 0.9, cooldown: 0.7, price: 60, pierce: 3 }
     };
+    // Save bits are stable even if the Workshop changes its display order.
+    const RELICS = {
+        ember: { bit: 1, name: 'Ember mantle', text: 'Halve fire, Kiln, volley and fissure damage. Kills pay 25% fewer coins.' },
+        thorn: { bit: 2, name: 'Briar clasp', text: 'Heal 12 once per Sweep that lands. Arrows deal 20% less damage.' },
+        lens: { bit: 4, name: 'Keeper’s lens', text: 'Headshots stagger for an extra 0.4 s. Chime deals 20% less damage.' }
+    };
+    // Guardians make one committed opening move on these floors. Kiln follows
+    // the guardian. Soulfire attaches only after a pulse catches the player.
+    const trials={
+        7:{kind:'Soulfire',hint:'Ring Chime inside violet fire or run clear',radius:8,delay:1.55,pulses:5},
+        9:{kind:'Briars',hint:'Sweep the roots at your feet or outrun the thorns',radius:7,delay:1.45,pulses:5},
+        10:{kind:'Kiln',hint:'Ember mantle halves the heat. Break sight or retreat from the guardian',radius:12,delay:1.6,pulses:6},
+        11:{kind:'Soulfire',hint:'Ring Chime inside violet fire or run clear',radius:8.5,delay:1.7,pulses:7},
+        12:{kind:'Fault',hint:'Hit the guardian with Longbow or break sight',radius:9,delay:1.6,pulses:6},
+        13:{kind:'Briars',hint:'Sweep the roots at your feet or outrun the thorns',radius:8,delay:1.55,pulses:6},
+        14:{kind:'Fault',hint:'Hit the guardian with Longbow or break sight',radius:10,delay:1.5,pulses:6}
+    };
+    const relicOrder = ['ember', 'thorn', 'lens'];
     const KILL_XP = { wanderer: 35, hunter: 65, sentinel: 95, guardian: 180 };
     const DAMAGE_PER_LEVEL = 3;
     const BELL_RADIUS = 2.35, BELL_DELAY = 0.9, ECHO_DELAY = 1.35;
@@ -105,10 +123,19 @@
     class Run {
         constructor(maze, depth = 1) {
             this.depth = depth;
+            this.roosts=[];
             this.pastOpening = !!maze.concept && depth >= 2 && depth <= 5 && !maze.warehouse;
             this.archeryXP = 0;
             this.entryRoute = depth > 0 && maze.rooms ? Maze.route(maze.grid, maze.start, maze.exit) : [];
+            if(maze.concept&&!maze.warehouse&&(depth===2||depth===3)){
+                const roots=depth===2;
+                this.gate={x:maze.exit[0]*CELL,z:maze.exit[1]*CELL,open:false,
+                    kind:roots?'sweep':'pulse',name:roots?'Thorn knot':'Silent bell',
+                    hint:roots?'Face the roots at the far stairs · Right click or V to Sweep':'Stand by the far bell · R to ring Chime'};
+            }
+            this.intro=depth===1&&maze.concept&&maze.layoutId==='layout-24'&&!maze.warehouse;
             this.maze = maze; this.rng = Maze.random(maze.seed + '-combat');
+            this.relics = 0; this.relic = 'none';
             this.bowStyle = 'balanced'; this.bowUnlocks = ['balanced']; this.chests = [];
             this.health = 100; this.coins = 0; this.bowLevel = 0; this.speedLevel = 0; this.vitalityLevel = 0; this.multishotLevel = 0; this.highestDepth = Math.max(1, depth);
             this.health = this.maxHealth;
@@ -132,31 +159,84 @@
             if (maze.roomGrid) this.placeEncounters();
             // Additional roaming enemies fill the remaining slots. On classic
             // maps without named rooms this is the entire placement algorithm.
+            // Twin Moons has two long bridges. Give the first two rovers a
+            // short patrol on them, keeping the room guards and spawn budget.
+            const bridges=depth===1&&maze.concept&&maze.layoutId==='layout-24'?[[20,23],[40,43]]:[];
             for (let i = this.enemies.length; i < this.enemyLimit && choices.length; i++) {
                 const pool = i < 3 ? choices.filter(c => distances.get(c.join(',')) <= 12) : choices;
                 if (!pool.length) continue;
-                const point = pool[Math.floor(this.rng() * pool.length)];
+                const roll=this.rng(),bridge=bridges.shift();
+                const point=bridge?[bridge[roll<.5?0:1],32]:pool[Math.floor(roll*pool.length)];
                 if (this.enemies.some(e => Math.hypot(e.x - point[0] * CELL, e.z - point[1] * CELL) < 5)) continue;
-                this.spawn(i < 3 && this.depth === 1 ? 'wanderer' : this.ambientTier(), point);
+                const rover=this.spawn(i < 3 && this.depth === 1 ? 'wanderer' : this.ambientTier(), point);
+                if(bridge)rover.crossing=[bridge[0]+bridge[1]-point[0],32];
             }
-            for (const tier of ['wanderer', 'hunter', 'sentinel']) if (!this.enemies.some(e => e.tier === tier)) {
+            for (const tier of this.intro?[]:['wanderer', 'hunter', 'sentinel']) if (!this.enemies.some(e => e.tier === tier)) {
                 const point = choices.find(c => !this.enemies.some(e => Math.hypot(e.x - c[0] * CELL, e.z - c[1] * CELL) < 5));
                 if (point) this.spawn(tier, point);
             }
             this.spawn('guardian', maze.exit);
-            if (maze.roomGrid) this.seedLineages();
+            if (maze.roomGrid&&!this.intro) this.seedLineages();
             const guardian = this.enemies.find(e => e.tier === 'guardian');
             const road = Maze.route(maze.grid, maze.exit, maze.start);
+            if((depth===8||depth===14)&&maze.roomGrid&&!maze.concept)this.placePack(road);
             guardian.patrol = road[Math.min(maze.roomGrid ? 3 : 12, road.length - 1)];
             for (const room of (maze.rooms || []).filter((r, i) => i > 0 && i % 2 === 0 && (r.cx !== maze.exit[0] || r.cz !== maze.exit[1])).slice(0, 3)) {
                 const guarded = this.chests.length === 1;
-                this.chests.push({ id: ++this.serial, x: room.cx * CELL, z: room.cz * CELL, room, state: 'closed', guarded, guards: [], reward: (20 + depth * 12) * (guarded ? 1.5 : 1) });
+                const relic = relicOrder[(depth - 1 + this.chests.length) % relicOrder.length];
+                this.chests.push({ relic, id: ++this.serial, x: room.cx * CELL, z: room.cz * CELL, room, state: 'closed', guarded, guards: [], reward: (20 + depth * 12) * (guarded ? 1.5 : 1) });
+            }
+            if(maze.concept&&depth<=3){
+                Encounters.place(this);
+                Ecology.place(this);
             }
         }
         // Apply only to isolated test runs after placement, preserving the
         // roster, encounter seeds and spawn budget of the paired campaign.
         omitGuardian() {
             this.enemies=this.enemies.filter(e=>e.tier!=='guardian');
+        }
+        // Rushwicks nest in the penultimate passage. Use existing wanderers'
+        // slots before adding pups. No off-camera reinforcement rolls or
+        // surprise spawns behind the Ranger once the encounter begins.
+        placePack(road){
+            let sites=[];
+            for(let i=4;i<road.length;i++){
+                const anchor=road[i];
+                const den={x:anchor[0]*CELL,z:anchor[1]*CELL};
+                sites=Maze.paths(this.maze.grid,anchor,40).queue.filter(([x,z])=>
+                    !this.maze.grid.blocked.has(x+','+z)&&!this.protectedCell([x,z])&&
+                    Math.hypot(x-anchor[0],z-anchor[1])<=3&&this.clearLine(den,{x:x*CELL,z:z*CELL})&&
+                    !this.enemies.some(e=>Math.hypot(e.x-x*CELL,e.z-z*CELL)<2));
+                if(sites.length>=2)break;
+            }
+            if(sites.length<2)return;
+            const rovers=this.enemies.filter(e=>e.tier==='wanderer'&&!e.posted&&!e.pattern);
+            for(const site of sites.slice(0,this.depth===8?3:5)){
+                const e=rovers.pop()||this.spawn('wanderer',site);
+                e.x=site[0]*CELL;e.z=site[1]*CELL;e.patrol=site;
+                e.pack=true;e.posted=true;
+                Patterns.configure(e,4,Patterns.rankAt(4,this.depth));
+            }
+        }
+        rallyPack(enemy,goal){
+            if(!enemy.pack||enemy.rallied)return;
+            enemy.rallied=true;
+            let count=0;
+            for(const pup of this.enemies){
+                if(pup===enemy||!pup.pack||pup.health<=0||pup.alert||pup.rallied||
+                    Math.hypot(pup.x-enemy.x,pup.z-enemy.z)>13||!this.clearLine(pup,enemy))continue;
+                this.investigate(pup,goal);
+                pup.attack=.3+.2*count++;
+                pup.bearing=count%2?1:-1;
+            }
+            if(count){
+                // The older pack's alarm also draws the gatekeeper toward
+                // the noise. It only knows the den, never the firing position.
+                const keeper=this.depth===14&&this.enemies.find(e=>e.tier==='guardian'&&e.health>0&&!e.alert);
+                if(keeper&&Math.hypot(keeper.x-enemy.x,keeper.z-enemy.z)<22)this.investigate(keeper,cell(enemy));
+                this.events.push({type:'pack',id:enemy.id,count});
+            }
         }
         seedLineages(){
             const bag=Patterns.bag(this.depth,this.maze.seed);
@@ -243,6 +323,10 @@
                 mine: ['hunter', this.ambientTier()],
                 cistern: ['wanderer', this.depth >= 10 ? 'cinder' : this.ambientTier()]
             };
+            // One lesson per junction. The guide at the foot of the stair
+            // is alone. Later a lookout calls a charging scarab to its side.
+            if(this.intro)for(const kind of ['mine','barracks','chapel','foundry','gallery'])
+                plans[kind]=['sentinel','wanderer'];
             const watch = this.maze.concept && this.depth <= 3;
             const posts = this.maze.concept ? this.forwardPosts() : {};
             const reserved = Object.values(posts).flat();
@@ -250,7 +334,7 @@
                 const roles = plans[room.kind];
                 if (!roles) continue;
                 const free = room.cells.filter(([x, z]) => (x !== room.cx || z !== room.cz)
-                    && !this.maze.grid.blocked.has(x + ',' + z)
+                        && !this.maze.grid.blocked.has(x + ',' + z)
                     && reserved.every(([u,v]) => (x-u)**2+(z-v)**2 >= 2)
                     && this.enemies.every(e => Math.hypot(x * CELL - e.x, z * CELL - e.z) >= 5));
                 let first;
@@ -297,6 +381,7 @@
         }
         ambientTier() {
             const roll = this.rng(), level = Math.max(0, this.depth - 1);
+            if(this.intro)return roll<.55?'wanderer':'sentinel';
             const wanderer = Math.max(0.1, 0.55 - level * 0.045);
             const sentinel = Math.min(0.6, 0.15 + level * 0.035);
             return roll < wanderer ? 'wanderer' : roll < 1 - sentinel ? 'hunter' : 'sentinel';
@@ -323,14 +408,14 @@
         get levelXP() { return this._levelXP; }
         get nextLevelXP() { return this._nextLevelXP; }
         get archeryBonus() { return (this.archeryLevel - 1) * DAMAGE_PER_LEVEL; }
-        damageAtRank(rank) { return Math.round((25 + rank * 12 + this.archeryBonus + (this.highestDepth >= 5 ? 3 : 0)) * BOWS[this.bowStyle].multiplier); }
+        damageAtRank(rank,style=this.bowStyle) { return Math.round((25 + rank * 12 + this.archeryBonus + (this.highestDepth >= 5 ? 3 : 0)) * BOWS[style].multiplier * (this.relic === 'thorn' ? .8 : 1)); }
         get damage() { return this.damageAtRank(this.bowLevel); }
         get speed() { return 4.4 + this.speedLevel * 0.4; }
         cost(kind) {
             if (BOWS[kind]) return this.bowUnlocks.includes(kind) ? 0 : BOWS[kind].price;
             if (kind === 'bow') return 16 * (this.bowLevel + 1);
             if (kind === 'multishot') return this.multishotLevel < 2 ? [64, 160][this.multishotLevel] : null;
-            if (kind === 'vitality') return 24 * (this.vitalityLevel + 1);
+            if (kind === 'vitality') return 24 * (this.vitalityLevel + 1) * Math.min(4, Math.max(1, this.vitalityLevel));
             if (kind === 'speed') return this.speedLevel < 3 ? 12 * (this.speedLevel + 1) : null;
             if (kind === 'heal') return this.health < this.maxHealth && this.health > 0 ? 0 : null;
             return null;
@@ -363,6 +448,7 @@
                 caster: true, name: 'Cinder Moth', coins: Math.round(stats.coins * 1.5),
                 markClock: 0, markCooldown: 0.65, markX: 0, markZ: 0
             });
+            if(this.intro&&tier==='sentinel')enemy.chargeCooldown=0;
             Patterns.configure(enemy,Patterns.native[caster?'cinder':tier],1);
             this.enemies.push(enemy); return enemy;
         }
@@ -388,11 +474,12 @@
             if (this.cooldown > 0 || this.health <= 0) return false;
             this.cooldown = BOWS[this.bowStyle].cooldown;
             const volley = this.serial + 1;
-            const count = 1 + this.multishotLevel * 2, factor = [1, 0.65, 0.5][this.multishotLevel];
+            const spread=this.singleShot?0:this.multishotLevel;
+            const count = 1 + spread * 2, factor = [1, 0.65, 0.5][spread];
             for (let i = 0; i < count; i++) {
                 const angle = (i - (count - 1) / 2) * Math.PI / 30, c = Math.cos(angle), s = Math.sin(angle);
                 const arrow = { id: ++this.serial, x: origin.x, y: origin.y, z: origin.z, source: cell(origin),
-                    originX:origin.x, originZ:origin.z, volley,
+                    style:this.bowStyle, originX:origin.x, originZ:origin.z, volley,
                     vx: (direction.x * c + direction.z * s) * 32, vy: direction.y * 32,
                     vz: (-direction.x * s + direction.z * c) * 32, life: 2.5,
                     damage: Math.max(1, Math.round(this.damage * factor)), pierce: BOWS[this.bowStyle].pierce, hitIds: new Set() };
@@ -405,45 +492,60 @@
         // where the attack came from until ordinary pursuit memory expires.
         provoke(enemy, source) {
             if (this.passive || (this.duel && this.duel !== enemy)) return;
+            if(enemy.habitat)Ecology.interrupt(enemy.habitat);
             enemy.provoked = true;
             enemy.alert = SEARCH_SECONDS;
             enemy.lastSeen = source || enemy.lastSeen;
+            if(enemy.pack&&source)this.rallyPack(enemy,source);
             enemy.search = null;
             enemy.path.length = 0;
             enemy.think = 0;
         }
-        hurtEnemy(enemy, damage, headshot = false, source) {
+        hurtEnemy(enemy, damage, headshot = false, source, style) {
             if (enemy.health <= 0) return;
             if (damage > 0 && damage < enemy.health) this.provoke(enemy, source && cell(source));
             if (!enemy.pattern && enemy.tier === 'guardian' && !enemy.echoClock && !enemy.bellClock) {
                 enemy.resonance = Math.min(2,(enemy.resonance || 0)+1);
             }
-            if (enemy.tell?.counter && headshot) enemy.tell = null;
+            if((this.fire?.kind==='Undertow'||this.fire?.kind==='Fault')&&this.fire.id===enemy.id&&(style==='heavy'||damage>=enemy.health)){
+                this.events.push({type:'interrupt',kind:this.fire.kind,id:enemy.id});
+                this.fire=null;
+            }
+            if (enemy.tell?.counter && (headshot || style==='heavy')) enemy.tell = null;
             enemy.ward = false;
             enemy.health -= damage; enemy.flash = 0.18;
             // Committed elite attacks keep their tell through body hits. A
             // headshot or long stagger still breaks the entire sequence.
-            const poised = enemy.pattern && !headshot && enemy.health > 0 &&
+            const poised = enemy.pattern && !headshot && style!=='heavy' && enemy.health > 0 &&
                 (enemy.rank >= 3 || enemy.tier === 'guardian') && (enemy.tell || enemy.dash || enemy.beat);
-            if (poised) {
+            // Beyond the first checkpoint a charging hunter can follow
+            // through a glancing arrow. A sweep, pulse, longbow or aimed
+            // headshot still cancels the rush. Damage always applies.
+            const braced=this.depth>=5 && enemy.health>0 && style && style!=='heavy' &&
+                !headshot && enemy.chargePhase!=='idle';
+            if (poised || braced) {
                 this.events.push({ type:'hit', id:enemy.id, headshot, amount:damage });
                 return;
             }
             if (enemy.pattern) Patterns.interrupt(enemy);
             enemy.chargePhase = 'idle'; enemy.chargeCooldown = 2;
             if (enemy.markClock > 0) { enemy.markClock = 0; enemy.markCooldown = 2.4; }
-            if (enemy.bellClock > 0 && headshot) {
+            if (enemy.bellClock > 0 && (headshot || style==='heavy')) {
                 enemy.bellClock = 0;
                 enemy.attack = 1.25;
             }
             enemy.staggerDuration = { wanderer: 0.42, hunter: 0.34, sentinel: 0.24, guardian: 0.16 }[enemy.tier];
+            if (headshot && this.relic === 'lens') enemy.staggerDuration += .4;
+            // A follow-up hit cannot shorten the remaining Chime stun.
+            enemy.staggerDuration=Math.max(enemy.stagger,enemy.staggerDuration);
             enemy.stagger = enemy.staggerDuration;
             // An interrupted attack cannot land on the exact frame recovery ends.
             enemy.attack = Math.max(enemy.attack, enemy.stagger + 0.2);
             this.events.push({ type: 'hit', id: enemy.id, headshot, amount: damage });
             if (enemy.health <= 0) {
                 if (this.depth === 1 && this.maze.roomGrid && !this.maze.warehouse) this.pastOpening = true;
-                const coins = this.highestDepth >= 10 ? Math.floor(enemy.coins * 1.25) : enemy.coins;
+                const bounty = this.highestDepth >= 10 ? Math.floor(enemy.coins * 1.25) : enemy.coins;
+                const coins = this.relic === 'ember' ? Math.round(bounty * .75) : bounty;
                 this.coins += coins; this.health = Math.min(this.maxHealth, this.health + 3);
                 const before = this.archeryLevel;
                 const xp = Math.min(Number.MAX_SAFE_INTEGER - this.archeryXP,
@@ -474,7 +576,7 @@
                         hit.enemy.ward = false;
                         hit.enemy.flash = 0.14;
                         this.events.push({ type:'ward', id:hit.enemy.id });
-                    } else this.hurtEnemy(hit.enemy, arrow.damage * (hit.headshot ? 2 : 1), hit.headshot, {x:arrow.originX,z:arrow.originZ});
+                    } else this.hurtEnemy(hit.enemy, arrow.damage * (hit.headshot ? 2 : 1), hit.headshot, {x:arrow.originX,z:arrow.originZ},arrow.style);
                     const guardian = this.maze.concept && hit.enemy.tier==='guardian';
                     if ((this.pastOpening || guardian) && hit.enemy.health > 0 && !hit.enemy.pattern)
                         this.answerArrow(hit.enemy,arrow,blocked,hit.headshot);
@@ -496,7 +598,8 @@
                 enemy.chargePhase!=='idle' || enemy.counterReady>this.time ||
                 distance<2.6 || distance>18 || this.throwReady>this.time) return;
             const scout=enemy.tier==='wanderer';
-            if (scout && distance>8) return;
+            if (this.intro&&enemy.tier==='sentinel'&&distance<11)return;
+            if (scout && (this.intro||distance>8)) return;
             if (this.enemies.some(e=>e.health>0 && (e.tell || e.echoClock>0 || e.markClock>0 ||
                 e.bellClock>0 || e.chargePhase==='windup'))) return;
             const hunter=enemy.tier==='hunter';
@@ -592,6 +695,11 @@
             if (step.remaining<=0) enemy.sidestep=null;
             return true;
         }
+        equipRelic(id) {
+            if (id !== 'none' && !(this.relics & RELICS[id]?.bit)) return false;
+            this.relic = id;
+            return true;
+        }
         openChest(chest) {
             if (!this.chests.includes(chest) || this.health <= 0 || chest.state === 'open') return false;
             if (chest.state === 'guarded' && chest.guards.some(id => this.enemies.some(e => e.id === id && e.health > 0))) return false;
@@ -600,7 +708,7 @@
                 const corners = room.cells ? [room.cells[0], room.cells[room.cells.length - 1]] : [[room.x1, room.z1], [room.x2, room.z2]];
                 const guards = [];
                 for (const point of corners) {
-                    const guard = this.spawn(this.depth >= 2 && guards.length ? 'cinder' : 'hunter', point);
+                    const guard = this.spawn(this.intro?(guards.length?'wanderer':'sentinel'):this.depth >= 2 && guards.length ? 'cinder' : 'hunter', point);
                     this.investigate(guard, cell(chest));
                     guards.push(guard);
                     chest.guards.push(guard.id);
@@ -609,7 +717,14 @@
                 chest.state = 'guarded'; return true;
             }
             chest.state = 'open'; this.coins += chest.reward; this.health = Math.min(this.maxHealth, this.health + 10);
-            this.events.push({ type: 'treasure', coins: chest.reward }); return true;
+            const drop = RELICS[chest.relic];
+            const unlock = drop && !(this.relics & drop.bit);
+            if (unlock) {
+                if (!this.relics) this.relic = chest.relic;
+                this.relics |= drop.bit;
+            }
+            this.events.push({ type: 'treasure', coins: chest.reward, relic: unlock ? chest.relic : null });
+            return true;
         }
         hurtPlayer(enemy, damage) {
             if (this.health <= 0 || this.time + 1e-9 < this.hitGraceUntil) return;
@@ -653,6 +768,7 @@
             return true;
         }
         get seals() { return this.chests.filter(chest => chest.state === 'open').length; }
+        get exitLocked() {return this.sealed||!!(this.gate&&!this.gate.open)}
         get sealed() {
             return !this.maze.warehouse && this.depth > 0 && this.seals < 2 && this.enemies.some(e=>e.tier === 'guardian' && e.health > 0);
         }
@@ -725,14 +841,59 @@
             return true;
         }
         // Patrols take turns covering an approach while their partner closes.
-        // A released volley stays fixed in world space even if the thrower dies.
+        // Ordinary volleys persist at the release point after their thrower dies.
         supportFire(enemy,player,distance) {
+            if(enemy.pack)return false;
+            const trial=trials[this.depth];
+            if(trial&&enemy.tier==='guardian'&&!enemy.committed&&distance<=19){
+                if(this.fire)return false;
+                // The alarm carries the location of the first toll. Nearby
+                // defenders converge there and must reacquire a moving target.
+                const allies=this.enemies.filter(e=>e!==enemy&&e.health>0&&!e.alert&&
+                    Math.hypot(e.x-enemy.x,e.z-enemy.z)<24);
+                for(const ally of allies.slice(0,3))this.investigate(ally,cell(player));
+                enemy.committed=true;
+                this.fire={...trial,x:player.x,z:player.z,fromX:enemy.x,fromZ:enemy.z,
+                    dx:0,dz:1,id:enemy.id,length:0,damage:enemy.damage,initial:true,next:this.time+trial.delay};
+                if(trial.kind==='Kiln'){
+                    this.fire.x=enemy.x;this.fire.z=enemy.z;
+                }
+                enemy.fireReady=this.time+10;
+                enemy.attack=trial.delay;
+                this.events.push({type:'challenge',kind:trial.kind,id:enemy.id});
+                return true;
+            }
+            // Late guards anchor a flood to one spot. Killing its source or
+            // striking it with a Longbow breaks the channel even after release.
+            // Cinder fields are released spells and persist after a kill.
+            if(this.depth>=6&&!this.fire&&!enemy.stagger&&!(enemy.fireReady>this.time)&&
+                !enemy.tell&&!enemy.dash&&enemy.chargePhase==='idle'&&distance<=19){
+                const tide=this.depth>=10&&(enemy.tier==='guardian'||enemy.tier==='sentinel'&&enemy.posted);
+                if(tide||enemy.caster){
+                    this.fire={x:player.x,z:player.z,fromX:enemy.x,fromZ:enemy.z,
+                        kind:tide?'Undertow':'Pyre',dx:0,dz:1,id:enemy.id,
+                        radius:tide?5.8:4.8,length:0,damage:enemy.damage,
+                        delay:1.55,next:this.time+1.55,pulses:4,initial:true};
+                    enemy.fireReady=this.time+8;
+                    enemy.markCooldown=4;
+                    enemy.attack=1.25;
+                    return true;
+                }
+            }
             // The narrow fork on Antler Wood needs mobile hunters off the
             // central lane. They close behind the sentinel's covering fire.
+            if(this.intro&&enemy.tier==='sentinel'&&distance<10&&!enemy.crossing)return false;
             if (enemy.tier==='hunter' && !enemy.caster && (this.maze.layoutId==='layout-03' ||
                 (this.maze.layoutId==='layout-01' && distance<12))) return false;
-            if (this.fire || !enemy.posted || (enemy.pattern && (this.depth!==5 || enemy.dash || enemy.beat)) ||
-                enemy.tier==='wanderer' ||
+            // Scouts join covering fire only after watching an opponent
+            // hold one patch of ground. Repositioning breaks their setup.
+            if (enemy.tier==='wanderer') {
+                if(this.intro)return false;
+                if (!enemy.watchSpot || Math.hypot(player.x-enemy.watchSpot.x,player.z-enemy.watchSpot.z)>1.2)
+                    enemy.watchSpot={x:player.x,z:player.z,since:this.time};
+                if (this.time-enemy.watchSpot.since<1.2)return false;
+            }
+            if (this.fire || (!enemy.posted && !enemy.crossing) || (enemy.pattern && (this.depth<5 || enemy.dash || enemy.beat)) ||
                 enemy.fireReady>this.time || enemy.stagger>0 || enemy.attack>0 || enemy.tell ||
                 enemy.chargePhase!=='idle' || distance<4 || distance>22) return false;
             const kind=enemy.caster?'Embers':enemy.tier==='sentinel'?'Fissure':'Volley';
@@ -741,11 +902,21 @@
                 id:enemy.id,radius:enemy.caster?MARK_RADIUS:1.12,length:enemy.caster?0:7,
                 damage:enemy.damage,next:this.time+MARK_DELAY,pulses:enemy.pattern?2:3,initial:true};
             enemy.heading=Math.atan2(enemy.x-player.x,enemy.z-player.z);
+            // The gallery overlooks the east-west bridge. A posted Sentinel
+            // splits the length of the deck, leaving both banks safe to step to.
+            if(this.intro&&kind==='Fissure'&&enemy.patrol[0]===34&&
+                Math.abs(player.z/CELL-32)<.5&&Math.abs(player.x/CELL-32)<4){
+                this.fire.dx=1;this.fire.dz=0;
+            }
             enemy.fireReady=this.time+7;
             enemy.attack=1.25;
             enemy.markCooldown=3.2;
             enemy.counterReady=this.time+1.25;
             return true;
+        }
+        travelSpeed(player){
+            return this.fire?.kind==='Briars'&&!this.fire.initial&&this.inFire(player)&&!(player.y>.4)
+                ?this.speed*.16:this.speed;
         }
         inFire(player) {
             const f=this.fire;
@@ -757,7 +928,11 @@
         burn(player) {
             const f=this.fire;
             if (this.time<f.next) return;
-            if (this.inFire(player) && this.clearLine(f,player)) this.hurtPlayer(f,f.damage);
+            const source=f.kind==='Fault'||f.kind==='Kiln'?this.enemies.find(e=>e.id===f.id):f;
+            if(source&&this.inFire(player)&&this.clearLine(source,player)&&!(f.kind==='Briars'&&player.y>.4)){
+                if(f.kind==='Soulfire')f.attached=true;
+                this.hurtPlayer(f,this.relic==='ember'&&f.kind!=='Briars'&&f.kind!=='Fault'?Math.ceil(f.damage/2):f.damage);
+            }
             f.initial=false;
             f.next=this.time+.85;
             if (!--f.pulses) this.fire=null;
@@ -813,41 +988,27 @@
             enemy.search = null;
             if (!engaged) {
                 enemy.think = 0; enemy.path = [];
+                if(enemy.pack)this.rallyPack(enemy,enemy.lastSeen);
                 // A partner can hear a call nearby, never inherit live sight.
-                if (enemy.partner) this.warnPartner(enemy, enemy.lastSeen, player);
+                if (enemy.partner&&!(this.intro&&enemy.tier==='wanderer')) this.warnPartner(enemy, enemy.lastSeen, player);
             }
             return true;
         }
-        // An incoming projectile can be seen before its shooter. Commit to
-        // one short cut after a reaction delay, spending normal travel only.
-        evadeFlight(enemy,dt) {
+        // Commit on seeing the bow come up. The shooter can lead, switch
+        // targets or miss. Nothing here knows the trajectory after release.
+        evadeDraw(enemy,dt,player,visible,distance) {
             if (enemy.tier==='guardian' || enemy.pattern || enemy.caster || enemy.chargePhase!=='idle' || enemy.tell) return false;
-            if (!(enemy.cutUntil > this.time)) {
-                if (enemy.cutReady > this.time) return false;
-                for (const a of this.arrows) {
-                    const x=enemy.x-a.x,z=enemy.z-a.z;
-                    if (x*x+z*z>16*16 || a.hitIds.has(enemy.id)) continue;
-                    const speed=Math.hypot(a.vx,a.vz);
-                    if (!speed) continue;
-                    const dx=a.vx/speed,dz=a.vz/speed,eta=(dx*x+dz*z)/speed;
-                    if (eta<.16 || eta>.55) continue;
-                    const across=dx*z-dz*x, height=a.y+eta*(a.vy-1.5*eta);
-                    if (Math.abs(across)>enemy.radius+.24 || height<0 || height>enemy.height+.15 || !this.clearLine(enemy,a)) continue;
-                    const side=Math.abs(across)>.06?Math.sign(across):-(enemy.flank||enemy.laneSide||1);
-                    enemy.cutX=-dz*side; enemy.cutZ=dx*side;
-                    enemy.cutStart=this.time+.1;
-                    enemy.cutUntil=this.time+eta+.09;
-                    enemy.cutReady=this.time+1.2;
-                    // Follow the visible portion of the flight, never a hidden archer.
-                    enemy.cutSource=cell(a);
-                    break;
-                }
+            if (!(enemy.cutUntil>this.time)) {
+                if (!visible || !Number.isFinite(this.drawYaw) || enemy.cutReady>this.time || distance<5 || distance>16) return false;
+                const dx=(enemy.x-player.x)/distance,dz=(enemy.z-player.z)/distance;
+                if (-Math.sin(this.drawYaw)*dx-Math.cos(this.drawYaw)*dz<.95) return false;
+                const side=enemy.flank||enemy.laneSide||(enemy.id%2?1:-1);
+                enemy.cutX=-dz*side;enemy.cutZ=dx*side;
+                enemy.cutStart=this.time+.19+.04*(enemy.id%4);
+                enemy.cutUntil=enemy.cutStart+.33;
+                enemy.cutReady=this.time+2.1;
             }
-            if (!(enemy.cutUntil>this.time && this.time>=enemy.cutStart)) return false;
-            if (enemy.cutSource) {
-                if (!enemy.alert && !enemy.search) this.investigate(enemy,enemy.cutSource);
-                enemy.cutSource=null;
-            }
+            if(this.time<enemy.cutStart)return false;
             const travel=enemy.speed*dt;
             const x=enemy.x+enemy.cutX*travel,z=enemy.z+enemy.cutZ*travel;
             if (!this.canStand(x,z,enemy.radius)) {
@@ -896,6 +1057,12 @@
             if (this.health <= 0 || this.depth === 0) return;
             this.time += dt; this.cooldown = Math.max(0, this.cooldown - dt);
             this.updateArrows(dt);
+            if(this.fire?.attached){this.fire.x=player.x;this.fire.z=player.z}
+            if(this.fire?.kind==='Kiln'){
+                const owner=this.enemies.find(e=>e.id===this.fire.id&&e.health>0);
+                if(!owner)this.fire=null;
+                else {this.fire.x=owner.x;this.fire.z=owner.z}
+            }
             if(this.fire)this.burn(player);
             for (const door of this.maze.doors || []) if (!door.open && this.enemies.some(e => e.health > 0 && e.stagger <= 0 && Math.hypot(e.x - door.x * CELL, e.z - door.z * CELL) < 2.6)) {
                 door.open = true; this.maze.grid.blocked.delete(`${door.x},${door.z}`);
@@ -913,7 +1080,26 @@
                 }
                 const distance = Math.hypot(enemy.x - player.x, enemy.z - player.z);
                 const visible = this.sense(enemy, dt, player, distance);
-                if (visible && this.pastOpening && this.maze.concept && this.supportFire(enemy,player,distance)) continue;
+                enemy.seesPlayer=visible;
+                const patrol=this.pastOpening&&this.maze.concept || this.depth>5&&this.maze.roomGrid&&!this.maze.warehouse;
+                if (!visible)enemy.watchSpot=null;
+                if(this.intro&&visible&&enemy.tier==='wanderer'&&enemy.id!==1&&!enemy.called){
+                    if(!enemy.signal)enemy.signal=this.time+.95;
+                    if(this.time>=enemy.signal){
+                        enemy.called=true;
+                        const ally=this.enemies.find(e=>e.health>0&&e.tier==='sentinel'&&!e.alert&&
+                            Math.hypot(e.x-enemy.x,e.z-enemy.z)<16&&this.clearLine(enemy,e));
+                        if(ally){
+                            this.investigate(ally,cell(player));
+                            ally.chargeCooldown=0;
+                            this.events.push({type:'rally',id:enemy.id,ally:ally.id});
+                        }
+                        enemy.signal=0;
+                    }
+                }else if(!visible)enemy.signal=0;
+                if(enemy.habitat&&(enemy.alert||enemy.search||enemy.stagger>0))Ecology.interrupt(enemy.habitat);
+                if(this.maze.concept&&this.depth<=3&&!this.maze.warehouse&&Encounters.act(this,enemy,dt,player,visible,distance))continue;
+                if (visible && patrol && this.supportFire(enemy,player,distance)) continue;
                 if (visible && this.pastOpening && this.maze.concept) this.openAttack(enemy,player,distance);
                 if (!enemy.pattern && enemy.tier === 'guardian' && (visible || enemy.echoClock > 0) && this.echo(enemy, dt, player)) continue;
                 if (this.pastOpening && this.answerStep(enemy,player,dt)) continue;
@@ -932,7 +1118,7 @@
                     enemy.attack = 1.25;
                 }
                 const tactical = this.maze.concept && this.depth <= 5 && (this.depth !== 1 || this.pastOpening);
-                if (tactical && (this.arrows.length || enemy.cutUntil>this.time) && this.evadeFlight(enemy,dt)) continue;
+                if (tactical && this.evadeDraw(enemy,dt,player,visible,distance)) continue;
                 // A partner's warning only gives away the shooter's old cell.
                 if (tactical && !visible && enemy.search && !enemy.pattern && enemy.tier !== 'guardian') {
                     const [u,v] = enemy.search.goal;
@@ -965,11 +1151,17 @@
                         continue;
                     }
                 }
+                if(enemy.habitat&&!enemy.alert&&!enemy.search&&Ecology.idle(this,enemy,dt))continue;
                 const nearCenter = Math.hypot(enemy.x - Math.round(enemy.x / CELL) * CELL, enemy.z - Math.round(enemy.z / CELL) * CELL) < 0.08;
                 if (enemy.think <= 0 && (!enemy.path.length || nearCenter)) {
                     let goal, search;
                     if (enemy.alert > 0 && enemy.lastSeen) goal = enemy.lastSeen;
                     else if (enemy.search) goal = enemy.search.goal;
+                    else if (enemy.crossing) {
+                        if(Math.hypot(enemy.x-enemy.crossing[0]*CELL,enemy.z-enemy.crossing[1]*CELL)<.2)
+                            [enemy.patrol,enemy.crossing]=[enemy.crossing,enemy.patrol];
+                        goal=enemy.crossing;
+                    }
                     else if (enemy.posted) {
                         if (Math.hypot(enemy.x - enemy.patrol[0] * CELL, enemy.z - enemy.patrol[1] * CELL) < 0.2) {
                             enemy.heading = enemy.postHeading ?? enemy.heading;
@@ -989,7 +1181,7 @@
                     }
                     enemy.path = Maze.route(this.maze.grid, cell(enemy), goal, search).slice(1);
                     // Pursuit may have ended between the post and its cell edge.
-                    if (!enemy.path.length && enemy.posted && goal === enemy.patrol) enemy.path.push(goal);
+                    if (!enemy.path.length && ((enemy.posted && goal === enemy.patrol) || enemy.crossing && goal === enemy.crossing)) enemy.path.push(goal);
                     enemy.think = enemy.alert > 0 ? 0.25 : 1.5;
                 }
                 const next = enemy.path[0];
@@ -1023,5 +1215,5 @@
         }
         drainEvents() { return this.events.splice(0); }
     }
-    return { Run, TIERS, BOWS, BELL_RADIUS, BELL_DELAY, ECHO_DELAY, MARK_RADIUS, MARK_DELAY, cylinderHit, enemyHit };
+    return { Run, trials, TIERS, BOWS, RELICS, BELL_RADIUS, BELL_DELAY, ECHO_DELAY, MARK_RADIUS, MARK_DELAY, cylinderHit, enemyHit };
 });

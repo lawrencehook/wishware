@@ -257,3 +257,21 @@ test('stationary listener keeps wind modulation without rescheduling constant am
     assert.equal(score.rumble.events.length, 1);
     assert.equal(score.wind.events.length, 2);
 });
+
+test('area threats sound once per cast and the Sentinel never doubles its charge cue',()=>{
+    const {ctx,score}=setup();
+    const calls=[],cue=score.cue.bind(score);
+    score.cue=(kind,pan)=>{ calls.push([kind,pan]);cue(kind,pan) };
+    const run={depth:10,enemies:[{model:35,tier:'sentinel',chargePhase:'windup',x:2,z:0}]};
+    const tick=()=>{ctx.advance(.125);score.update(run,{x:0,z:0},0)};
+    score.start(10);
+    const kinds=['Briars','Fault','Undertow','Pyre','Soulfire','Kiln','Embers'];
+    for(const kind of kinds){
+        run.fire={kind,hint:kind==='Embers'?undefined:kind,fromX:4,fromZ:0};
+        tick();tick();
+    }
+    assert.deepEqual(calls,kinds.map(k=>[k,1]));
+    assert.ok(score.active.size<=48);
+    score.pause();ctx.advance(.25);
+    assert.equal(score.active.size,0);
+});

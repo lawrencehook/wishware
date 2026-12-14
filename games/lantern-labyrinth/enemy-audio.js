@@ -7,12 +7,199 @@
         sentinel: { pitch: 0.75, range: 22, stride: 1.15, volume: 0.2 },
         guardian: { pitch: 0.6, range: 26, stride: 1.4, volume: 0.24 }
     };
+    // Little acoustic models, baked into short reusable mono buffers. Impulse
+    // spacing and resonance describe what moves, from horn to wire to water.
+    // Each row gives body resonances, stride, then windup and gait gestures.
+    const anatomy = {
+        4:  [[790,1840,2880], .72, 'squeak','claws'],   // Rushwick
+        9:  [[290,960,2050], .95, 'surf','bubble'],     // Ribbon Eel
+        12: [[155,421,885], 1.4, 'bellow','hooves'],   // Thornhart
+        17: [[295,732,1690], 1.2, 'splash','wade'],     // Bog Stilts
+        18: [[365,742,1515], 1.1, 'hoot','fan'],       // Mourning Fan
+        20: [[212,882,1737], 1.1, 'roll','plate'],     // Tin Procession
+        23: [[411,1182,2300], 1.4, 'wire','sail'],     // Rust Kite
+        31: [[940,1960,3150], 1.3, 'chirp','flap'],    // Hearth Bat
+        33: [[418,858,1270], 1.2, 'rally','rustle'],   // Wanderer
+        35: [[135,327,941], 1.35, 'ratchet','stone'],  // Sentinel
+        37: [[102,243,601], 1.7, 'knell','bronze']     // Guardian
+    };
+    // Small, close sounds for the opening roosts. Two different accents per
+    // activity alternate independently so neighbours rarely share a cadence.
+    const habits={
+        gather:[440,1300,2860],feed:[720,1370,2410],flutter:[320,610,1940],
+        stalk:[230,580,1020],scuff:[140,472,910],drop:[350,790,2100]
+    };
+    function bake(context, body, gesture, length) {
+        const rate = Math.min(16000, context.sampleRate);
+        const buffer = context.createBuffer(1,Math.ceil(length*rate),rate);
+        const data = buffer.getChannelData(0), tau = Math.PI*2;
+        // A pressure puff through three damped resonators. Short impulses
+        // sound like a knock; longer bursts excite the same body with air.
+        function puff(start,duration,level,decay=.008,rough=.22) {
+            const first=Math.floor(start*rate), n=Math.min(data.length-first,Math.floor(duration*rate));
+            const air=new Float32Array(n);
+            for(let i=0;i<n;i++) {
+                const e=Math.sin(Math.PI*i/n);
+                air[i]=(Math.random()*2-1)*level*e*e;
+                data[first+i]+=rough*air[i];
+            }
+            const end=Math.min(data.length-first,n+Math.floor(5*decay*rate));
+            const damping=Math.exp(-1/(rate*decay));
+            for(const hz of body){
+                const phase=tau*hz/rate, a=2*damping*Math.cos(phase);
+                const gain=Math.sin(phase)*Math.sqrt(1-damping)*.62;
+                let prev=0,older=0;
+                for(let i=0;i<end;i++){
+                    const y=a*prev-damping*damping*older+(i<n?gain*air[i]:0);
+                    data[first+i]+=y;
+                    older=prev;prev=y;
+                }
+            }
+        }
+        // Falling bat clicks, bubble transients and the voiced part of
+        // calls vary in contour, with a little throat flutter and rasp.
+        function call(at,duration,hz,end,level,rasp=.18){
+            const start=Math.floor(at*rate),n=Math.min(data.length-start,Math.floor(duration*rate));
+            let phase=0;
+            for(let i=0;i<n;i++){
+                const t=i/n;
+                phase+=tau*(end+(hz-end)*(1-t)**2)*(1+rasp*(.17*Math.sin(29*t)+.09*(Math.random()-.5)))/rate;
+                const tone=Math.sin(phase);
+                data[start+i]+=level*Math.sin(Math.PI*t)*(tone+rasp*Math.sin(phase*2.04)+rasp*.4*Math.sin(phase*3.12));
+            }
+        }
+        const droplets=(count,span)=>{for(let i=0;i<count;i++){
+            const hz=370+Math.random()*1050;
+            call(span*Math.random(),.018+Math.random()*.05,hz,hz*1.6,.13);
+        }};
+        const off=gesture.endsWith('1');
+        switch(gesture){
+            case 'gather0':case 'gather1':
+                // Fibres snap a moment after the dry scrape.
+                puff(0,off?.108:.17,.52,.003,.7);
+                for(let i=0;i<6;i++)puff(.063+i*.028+Math.random()*.016,.009,.2+Math.random()*.44,.005,.5);
+                break;
+            case 'feed0':case 'feed1':
+                for(const t of off?[0,.028,.121,.168]:[0,.091,.109,.202]){
+                    puff(t,.009,.76,.006,.5);puff(t+.006,.042,.24,.003,.5);
+                }
+                break;
+            case 'flutter0':case 'flutter1':
+                for(const t of off?[0,.053,.109,.182]:[0,.082,.151])puff(t,.054,.65,.004,.16);
+                break;
+            case 'stalk0':case 'stalk1':
+                puff(0,.059,.86,.028,.08);puff(off?.088:.04,.135,.23,.004,.45);break;
+            case 'scuff0':case 'scuff1':
+                puff(0,.023,1,.031,.14);puff(off?.12:.062,.102,.44,.013,.28);break;
+            case 'drop0':case 'drop1':
+                puff(0,.026,.75,.018,.19);puff(off?.053:.088,.032,.33,.009,.42);
+                puff(.112,.088,.17,.004,.51);break;
+            case 'flush':
+                puff(0,.157,.85,.006,.56);puff(.105,.36,.66,.004,.12);
+                for(let i=0;i<10;i++)puff(.19+Math.random()*.24,.011,.68,.009,.36);
+                break;
+            case 'claws': for(const t of [0,.03,.095,.117])puff(t,.014,.7);break;
+            case 'squeak': puff(0,.19,.4);call(.02,.086,1180,2270,.23);call(.14,.14,1920,1050,.19);break;
+            case 'surf': puff(0,.41,1);droplets(19,.36);call(.09,.24,177,482,.23);break;
+            case 'bubble': puff(0,.19,.57);droplets(6,.14);break;
+            case 'hooves': puff(0,.021,1,.028);puff(.055,.019,.8,.024);puff(.084,.125,.34);break;
+            case 'bellow': puff(0,.46,1);call(.02,.34,86,175,.36,.7);call(.24,.23,147,69,.26,.64);break;
+            case 'splash': puff(.04,.32,1);droplets(14,.37);puff(.3,.038,.9,.03);break;
+            case 'wade': puff(0,.043,1,.024);puff(.045,.16,.61);droplets(4,.19);break;
+            case 'hoot': puff(0,.33,.55);call(.04,.16,370,510,.24);call(.21,.28,463,269,.28,.32);break;
+            case 'fan': for(let j=0;j<6;j++)puff(j*.027,.046,.9-j*.1);break;
+            case 'roll': for(const t of [0,.14,.24,.31,.36])puff(t,.02,.68,.052,.05);break;
+            case 'plate': puff(0,.02,1,.045,.08);puff(.079,.026,.6,.035);break;
+            case 'wire': puff(0,.15,.88);call(.07,.245,1160,316,.18,.36);puff(.27,.031,1,.052);break;
+            case 'sail': puff(0,.185,.86,.006,.46);puff(.12,.032,.9);break;
+            case 'chirp': for(const t of [0,.135,.215,.265])call(t,.038,2880,840,.18,.055);puff(.23,.22,.56);break;
+            case 'flap': puff(0,.111,1,.004,.13);puff(.115,.083,.67,.003,.18);break;
+            case 'rally': puff(0,.36,.72);call(.02,.16,432,607,.25);call(.21,.265,650,927,.31,.31);break;
+            case 'rustle': puff(0,.23,.73,.004,.5);break;
+            case 'ratchet': for(const t of [0,.145,.242,.306,.345,.37])puff(t,.029,1,.016);puff(.31,.18,.68);break;
+            case 'stone': puff(0,.033,1,.039);puff(.04,.165,.44,.005,.45);break;
+            case 'knell': puff(0,.023,1,.13,.05);puff(.192,.026,.86,.1,.04);break;
+            case 'bronze': puff(0,.032,1,.042,.07);puff(.052,.016,.84,.045,.05);break;
+        }
+        let peak=.01;
+        for(let i=0;i<data.length;i++)peak=Math.max(peak,Math.abs(data[i]));
+        for(let i=0;i<data.length;i++)data[i]*=.84/peak*Math.min(1,(data.length-i-1)/(.02*rate));
+        return buffer;
+    }
+
+    // Build the bank off the render thread when possible. The first sound can
+    // still be made on demand if workers are blocked or haven't finished yet.
+    const script=root.document?.currentScript?.src;
+    if(typeof DedicatedWorkerGlobalScope!=='undefined'&&root instanceof DedicatedWorkerGlobalScope&&root.location.search==='?foley'){
+        const context={sampleRate:16000,createBuffer(_,length){
+            const data=new Float32Array(length);
+            return {getChannelData:()=>data};
+        }};
+        for(const [body,,warning,motion] of Object.values(anatomy)){
+            for(const key of [warning,motion]){
+                const data=bake(context,body,key,key===warning ? .52 : .27).getChannelData(0);
+                root.postMessage({key,data},[data.buffer]);
+            }
+        }
+        for(const [name,body] of Object.entries(habits))for(const suffix of ['0','1']){
+            const key=name+suffix,data=bake(context,body,key,.27).getChannelData(0);
+            root.postMessage({key,data},[data.buffer]);
+        }
+        const data=bake(context,habits.flutter,'flush',.52).getChannelData(0);
+        root.postMessage({key:'flush',data},[data.buffer]);
+        root.close();
+        return;
+    }
+    function warm(context,cache){
+        if(!script||!root.Worker||context.sampleRate<16000)return;
+        try{
+            const url=new URL(script);
+            url.search='?foley';
+            const worker=new root.Worker(url);
+            worker.onmessage=({data:{key,data}})=>{
+                if(cache.has(key))return;
+                const buffer=context.createBuffer(1,data.length,16000);
+                buffer.getChannelData(0).set(data);
+                cache.set(key,buffer);
+            };
+            worker.onerror=e=>{e.preventDefault();worker.terminate()};
+        }catch{/* No Worker access on some local previews. */}
+    }
+
     class EnemyAudio {
-        constructor(context, output = context.destination) {
+        static hasVoice(model){return !!anatomy[model]}
+        preview(model,rank,event,low=false){
+            if(!EnemyAudio.hasVoice(model)||this.voices.size>=3)return;
+            const enemy={model,rank,x:0,z:0,tier:'wanderer',tell:{low}};
+            this.call(enemy,enemy,0,{clearLine:()=>true},event);
+        }
+        async loadRecordings(){
+            if(!root.MonsterRecordings)return false;
+            if(this.recordings)return true;
+            try{
+                this.recordings=await root.MonsterRecordings.load(this.context);
+                return true;
+            }catch{
+                // The cached synthesized palette remains available offline.
+                return false;
+            }
+        }
+        constructor(context, output = context.destination, previewOnly = false) {
             this.output = output;
             this.context = context; this.voices = new Set(); this.steps = new Map(); this.tick = 0; this.gap = 0;
             // Different heel impacts and trailing scrapes avoid an obvious repeating sample.
             this.samples = {};
+            this.foley = new Map();
+            warm(context,this.foley);
+            this.takes=new Map();
+            if(root.MonsterRecordings){
+                for(const clip of root.MonsterRecordings.clips){
+                    if(!this.takes.has(clip.model))this.takes.set(clip.model,{clips:[],next:0});
+                    this.takes.get(clip.model).clips.push(clip);
+                }
+                if(!previewOnly)this.loadRecordings();
+            }
+            if(previewOnly)return;
             for (const tier of Object.keys(VOICES)) this.samples[tier] = Array.from({ length: 4 }, () => {
                 const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * 0.3), context.sampleRate);
                 const data = buffer.getChannelData(0); let low = 0;
@@ -44,7 +231,8 @@
         update(dt, run, player, yaw) {
             this.gap = Math.max(0, this.gap - dt);
             const tick = ++this.tick;
-            let nearest = null, nearestDistance = Infinity;
+            let nearest = null, nearestDistance = Infinity, alert, priority=0, quiet;
+            const site=run.encounterSite;
             for (const enemy of run.enemies) {
                 if (!(enemy.health > 0)) continue;
                 const spec = VOICES[enemy.tier], distance = Math.hypot(enemy.x - player.x, enemy.z - player.z);
@@ -66,12 +254,43 @@
                     step.tell = enemy.tell;
                     continue;
                 }
+                const profile=anatomy[enemy.model];
+                // Read the same alarm edges that move the reserves. The bridge
+                // lookout already has its rising whistle below.
+                const fleeing=enemy.encounter==='spiral'&&site?.warning;
+                const flush=enemy.encounter==='alcove'&&(site?.marked||run.fire?.id===enemy.id);
+                if(flush&&!step.flush&&distance<spec.range&&3-distance/spec.range>priority){
+                    priority=3-distance/spec.range;alert={enemy,event:'flush'};
+                }
+                step.flush=flush;
+                if(profile){
+                    // Identify new windups by identity, including chained beats
+                    // with no intervening idle frame. Do not repeat on every hit.
+                    const tell=fleeing?'nest':enemy.signal>0&&!enemy.called?'rally':enemy.chargePhase==='windup'?'charge':enemy.tell;
+                    const rush=enemy.chargePhase==='rush'||enemy.dash;
+                    const hurt=step.health>enemy.health && !(step.cooldown>0);
+                    const event=tell&&tell!==step.tell?'warn':rush&&!step.rush?'rush':hurt?'hurt':null;
+                    step.tell=tell;step.rush=rush;step.health=enemy.health;
+                    step.cooldown=Math.max(0,(step.cooldown||0)-dt);
+                    if(event&&distance<spec.range){
+                        const score=(event==='warn'?3:event==='rush'?2:1)-distance/spec.range;
+                        if(score>priority){priority=score;alert={enemy,event}}
+                        if(event==='hurt')step.cooldown=.43;
+                    }
+                }
+                const activity=enemy.habitat?.activity;
+                if(activity!==step.activity){
+                    const event=activity==='gather'?'gather':activity==='feed'?
+                        (step.activity==='deliver'?'drop':'feed'):null;
+                    if(event&&!enemy.stagger&&distance<12&&(!quiet||distance<quiet.distance))quiet={enemy,event,distance};
+                    step.activity=activity;
+                }
                 const moved = Math.hypot(enemy.x - step.x, enemy.z - step.z);
                 step.x = enemy.x; step.z = enemy.z;
-                if (distance >= spec.range || moved > 2) { step.walked = 0; continue; }
+                if (distance >= (activity?12:spec.range) || moved > 2) { step.walked = 0; continue; }
                 if (enemy.stagger > 0 || moved < 0.001) continue;
                 step.walked += moved;
-                if (step.walked >= spec.stride && distance < nearestDistance) {
+                if (step.walked >= (profile?.[1]||spec.stride) && distance < nearestDistance) {
                     nearest = enemy;
                     nearestDistance = distance;
                 }
@@ -81,30 +300,81 @@
                 if (!this.steps.has(voice.enemy.id)) voice.stop();
                 else voice.position(player, yaw, run);
             }
-            if (this.gap > 0 || this.voices.size >= 3 || !nearest) return;
-            this.call(nearest, player, yaw, run);
+            if(alert){
+                // Attack cues take precedence over movement without increasing
+                // the existing three-voice limit, even in the warehouse.
+                if(this.voices.size>=3&&(alert.event==='warn'||alert.event==='flush')){
+                    for(const voice of this.voices)if(voice.event!=='warn'&&voice.event!=='flush'){voice.stop();break}
+                }
+                if(this.voices.size<3){
+                    this.call(alert.enemy,player,yaw,run,alert.event);
+                    this.gap=Math.max(this.gap,.12);
+                }
+            }
+            if (this.gap > 0 || this.voices.size >= 3) return;
+            if(quiet&&this.voices.size<2&&(!nearest||nearest.habitat?.activity)){
+                this.call(quiet.enemy,player,yaw,run,quiet.event);
+                this.gap=.24;return;
+            }
+            if(!nearest)return;
+            const h=nearest.habitat;
+            const motion=h?.activity?(h.role==='moth'?'flutter':h.role==='keeper'?'scuff':
+                h.role==='stalker'?'stalk':h.carrying?'gather':'move'):'move';
+            if(h?.activity&&this.voices.size>=2)return;
+            this.call(nearest,player,yaw,run,motion);
             this.steps.get(nearest.id).walked = Math.random() * VOICES[nearest.tier].stride * 0.2;
             this.gap = 0.18;
         }
-        call(enemy, player, yaw, run) {
+        call(enemy, player, yaw, run, event='move') {
             const context = this.context, spec = VOICES[enemy.tier], filter = context.createBiquadFilter(), gain = context.createGain();
             const panner = context.createStereoPanner ? context.createStereoPanner() : context.createGain();
             const source = context.createBufferSource();
             const pool = this.samples[enemy.tier];
-            source.buffer = pool[Math.floor(Math.random() * pool.length)];
-            source.playbackRate.value = spec.pitch * (0.88 + Math.random() * 0.24);
+            const profile=anatomy[enemy.model];
+            const major=event==='warn',ambient=habits[event],flush=event==='flush';
+            const bank=this.recordings&&this.takes.get(enemy.model);
+            let excerpt;
+            if(ambient||flush){
+                const step=this.steps.get(enemy.id);
+                const accents=step?(step.accents??={}):{};
+                const accent=accents[event]==null?Math.round(Math.random()):1-accents[event];
+                accents[event]=accent;
+                const key=flush?'flush':event+accent;
+                if(!this.foley.has(key))this.foley.set(key,bake(context,ambient||habits.flutter,key,flush?.52:.27));
+                source.buffer=this.foley.get(key);
+                source.playbackRate.value=.89+.22*Math.random();
+            }else if(bank&&event!=='hurt'){
+                // Alternate the two call takes. Vary the third, physical
+                // gesture with speed and mass without adding another voice.
+                excerpt=bank.clips[major?bank.next:2];
+                if(major)bank.next=1-bank.next;
+                source.buffer=this.recordings;
+                const pitch=1.1-.05*(Math.max(1,Math.min(5,enemy.rank||1))-1);
+                source.playbackRate.value=pitch*(event==='rush'?.78:enemy.tell?.low?.93:1)*(.955+.09*Math.random());
+            }else if(profile){
+                const key=profile[major?2:3];
+                if(!this.foley.has(key))this.foley.set(key,bake(context,profile[0],key,major?0.52:0.27));
+                source.buffer=this.foley.get(key);
+                const rank=Math.max(1,Math.min(5,enemy.rank||1));
+                const rate=event==='hurt'?1.55:event==='rush'?0.7:enemy.tell?.low?0.87:1;
+                source.playbackRate.value=rate*(1.08-.045*(rank-1))*(.945+.11*Math.random());
+            }else{
+                source.buffer = pool[Math.floor(Math.random() * pool.length)];
+                source.playbackRate.value = spec.pitch * (0.88 + Math.random() * 0.24);
+            }
+            const level=ambient?.084:flush?.25:profile?({warn:.31,rush:.23,hurt:.10,move:.112})[event]:spec.volume;
             const variation = 0.8 + Math.random() * 0.2;
             filter.type = 'lowpass'; filter.Q.value = 0.5;
             source.connect(filter); filter.connect(gain); gain.connect(panner); panner.connect(this.output);
             let stopped = false, lastVolume, lastClear, lastPan;
             const voice = {
-                enemy,
+                enemy, event,
                 position: (listener, heading, dungeon) => {
                     const dx = enemy.x - listener.x, dz = enemy.z - listener.z, distance = Math.hypot(dx, dz);
-                    const clear = dungeon.clearLine(listener, enemy), attenuation = Math.max(0, 1 - distance / spec.range);
-                    const volume = spec.volume * variation * attenuation * (clear ? 1 : 0.5);
+                    const clear = dungeon.clearLine(listener, enemy), attenuation = Math.max(0, 1 - distance / (ambient?12:spec.range));
+                    const volume = level * variation * attenuation * (clear ? 1 : 0.5);
                     if (volume !== lastVolume) gain.gain.setTargetAtTime(volume, context.currentTime, 0.025);
-                    if (clear !== lastClear) filter.frequency.setTargetAtTime(clear ? 1600 : 450, context.currentTime, 0.025);
+                    if (clear !== lastClear) filter.frequency.setTargetAtTime(clear ? (profile||ambient||flush?4400:1600) : 450, context.currentTime, 0.025);
                     lastVolume = volume; lastClear = clear;
                     if (panner.pan) {
                         const pan = Math.max(-1, Math.min(1, (dx * Math.cos(heading) - dz * Math.sin(heading)) / Math.max(1, distance)));
@@ -119,7 +389,9 @@
                 }
             };
             gain.gain.value = 0; voice.position(player, yaw, run); this.voices.add(voice);
-            source.onended = voice.stop; source.start();
+            source.onended = voice.stop;
+            if(excerpt)source.start(0,excerpt.offset,excerpt.duration);
+            else source.start();
         }
     }
     if (typeof module !== 'undefined' && module.exports) module.exports = { EnemyAudio, VOICES };

@@ -44,7 +44,7 @@ function render(){
         const queued=tasks.some(t=>t[0]==='polish-'+f.model);
         const status=reviews.length?'<em>'+reviews.length+' to review</em>':queued?'Queued':'Base';
         const win=row?Math.round(row.wins*100/(row.wins+row.losses)):0;
-        return '<tr><td>'+preview(url+'&detail',f.name+' · View in Studio','<b>'+f.name+'</b><small>'+(row?.archetype||f.type)+' · Floor '+f.floor+'</small>')+
+        return '<tr><td>'+preview(url+'&detail',f.name+' · View in Studio','<b>'+f.name+'</b><small>'+(row?.archetype||f.type)+' · Floor '+(f.model===4?3:f.floor)+'</small>')+
             '</td>'+f.names.map((_,i)=>portrait(f,i)).join('')+
             '<td>'+preview(reviews.length?'dashboard.html?family='+f.model:url+'&tab=study',reviews.length?'Review '+f.name:'Base models playable · Full development pass queued',status)+'</td>'+
             '<td>'+preview(url+'&tour',f.name+' · '+count+' distinct moves across all stages',count+' ▷')+'</td>'+
@@ -88,6 +88,21 @@ try{
     };
     worker.postMessage({ranger:true,compare:true,seed:19});
 }catch{unavailable()}
+const matrix=document.querySelector('.matrix');
+for(const button of $('distance').querySelectorAll('[data-size]')){
+    button.onclick=()=>{
+        matrix.dataset.size=button.dataset.size;
+        for(const peer of $('distance').querySelectorAll('[data-size]'))
+            peer.setAttribute('aria-pressed',String(peer===button));
+    };
+}
+$('silhouette').onclick=()=>{
+    $('silhouette').setAttribute('aria-pressed',String(matrix.classList.toggle('outlines')));
+};
+const options=new URLSearchParams(location.search);
+const size=options.get('size');
+if(size==='48'||size==='26')$('distance').querySelector('[data-size="'+size+'"]').click();
+if(options.has('silhouette'))$('silhouette').click();
 const viewer=$('viewer');
 document.addEventListener('click',event=>{
     const link=event.target.closest('a[data-preview]');

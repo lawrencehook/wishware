@@ -6,17 +6,28 @@
 <script defer src="maze.js"></script>
 <script defer src="progress.js"></script><script defer src="campaign.js"></script>
 <script defer src="design/story-art.js"></script>
+<script defer src="campaign-results.js"></script><script defer src="dungeon-results.js"></script>
 <script defer src="roadmap.js"></script><script defer src="overview.js"></script></head>
-<body>
+<body class="overview">
 <header><div class="wrap">
 <a class="brand" href="overview.html"><svg width="30" height="34" viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M16 1v5M5 26h22C20 20 29 8 16 6 3 8 12 20 5 26ZM13 29q3 7 6 0M3 12l-2 4 2 4M29 12l2 4-2 4"/><path d="M16 11l3 6-3 5-3-5Z" fill="currentColor"/></svg>The Hollow Bell</a>
-<nav><a aria-current="page" href="overview.html">Overview</a><a href="roadmap.html">Progress</a><a href="ranger-studio.html">Ranger Studio</a><a href="design/">Design</a><a href="design/concepts.html">Concepts</a><a href="dashboard.html">Reviews</a><a href="primaries.html">Edit picks</a><a href="calls.html">Calls</a><a href="studio.html">Monsters</a><a href="matchups.html">Matchups</a><a href="arena.html">Arena</a><a href="./?warehouse">Warehouse</a></nav>
+<nav><a aria-current="page" href="overview.html">Overview</a><a href="roadmap.html">Progress</a><a href="ranger-studio.html">Ranger Studio</a><a href="design/">Design</a><a href="design/concepts.html">Concepts</a><a href="dashboard.html">Reviews</a><a href="primaries.html">Edit picks</a><a href="voices.html">Voices</a><a href="calls.html">Frogs</a><a href="studio.html">Monsters</a><a href="matchups.html">Matchups</a><a href="arena.html">Arena</a><a href="./?warehouse">Warehouse</a></nav>
 <a class="play" href="./">▶ &nbsp; Play</a></div></header>
 <main class="wrap">
-<div class="title"><h1>Game overview</h1><div class="links"><a href="dungeon-trials.html">Dungeon AI ↗</a><a href="jumps.html">Jump to… ↗</a><a href="opening.html#compare">Opening ↗</a><a href="progression.html">Progression ↗</a><a href="primary-roster.html">Primary monsters ↗</a><a href="design/concepts.html#evolution">All families ↗</a><a href="arena.html?primaryBattle">Watch 5v5 ↗</a></div></div>
+<div class="title"><h1>Game overview</h1><div class="links"><a class="watchLink" href="campaign-trials.html">▶ Watch campaign</a><a href="decisions.html">Decision tests ↗</a><a href="glossary.html">Game terms ↗</a><a href="dungeon-trials.html">Dungeon AI ↗</a><a href="jumps.html">Jump to… ↗</a><a href="opening.html#compare">Opening ↗</a><a href="progression.html">Progression ↗</a><a href="primary-roster.html">Primary monsters ↗</a><a href="design/concepts.html#evolution">All families ↗</a><a href="arena.html?primaryBattle">Watch 5v5 ↗</a></div></div>
 <section class="world" aria-label="Game systems">
 <article id="village"></article><article id="dungeon"></article><article id="combat"></article><article id="work"></article>
 </section>
+<section class="benchmarks" aria-label="Simulation snapshots">
+<article><div class="strip"><h2><a href="campaign-trials.html">Full campaign ↗</a></h2><small>100 fresh starts per build · Reach floor 15</small></div>
+<div id="runs" class="results"></div><div class="foot" id="benchmark"></div></article>
+<article><div class="strip"><h2><a href="dungeon-trials.html">Single floor ↗</a></h2><small>100 seeds · No purchases · Mean damage taken</small></div>
+<div id="floors" class="results"></div><div class="foot"><a href="dungeon-trials.html?boss=off">Patrols only ↗</a><span>Choose a floor to play or a result to watch.</span></div></article>
+</section>
+<section class="queues" aria-label="Work by status">
+<article id="review"></article><article id="active"></article><article id="next"></article>
+</section>
+<div class="foot"><span>Simulation snapshots · Same seeds across builds · No live computation on this page</span><a href="roadmap.html?state=done">Completed work ↗</a><a href="roadmap.html?state=later">Deferred ↗</a></div>
 </main>
 <dialog id="viewer" aria-labelledby="caption"><div class="bar"><button id="close">← Overview</button><strong id="caption"></strong><a id="external" target="_blank" rel="noopener">Open separately ↗</a></div><div id="frame"></div></dialog>
 </body></html>

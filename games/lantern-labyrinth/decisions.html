@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decision tests · The Hollow Bell</title>
+<link rel="stylesheet" href="campaign-trials.css">
+<style>
+main{padding:12px 0}p{color:#b9ccd8;max-width:110ch;margin:6px 0 12px}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right}
+td,th{padding:7px 10px;border-bottom:1px solid var(--line)}th{font-weight:500;color:#b3c8d4;background:#192f3c;font-size:12px}
+th:first-child,td:first-child{text-align:left}td small{color:var(--dim);display:block;font-size:11px}
+tr:hover{background:#193646}.rate{background:linear-gradient(90deg,#22524f var(--p),#10232e var(--p));border-left:2px solid #0d202f}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.grid article{padding:12px}
+.grid p{margin-bottom:6px}strong{color:var(--gold)}
+.pairs{margin:10px 0;padding:10px 12px}.pairs p{margin:3px 0 6px;max-width:none;font-size:12px}
+#matches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px}
+#matches section{background:#0b1924;padding:7px 9px;border-top:2px solid #36625f}
+#matches h3{font-size:13px;margin:0 0 3px}#matches small{display:block;color:var(--dim);line-height:1.6}
+#matches summary{cursor:pointer;color:var(--mint);padding:4px 0}#matches details{max-height:213px;overflow:auto}
+.match{border-top:1px solid var(--line);padding:5px 0}.match a{display:block;font-size:12px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+#moments{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:6px;margin-bottom:10px}
+#moments a,#moments span{padding:6px 9px;background:#0b1924;border-left:2px solid #36625f;font-size:12px}
+#moments b{display:block;color:var(--mint)}
+</style>
+<script defer src="campaign-pilot.js"></script><script defer src="decision-results.js"></script><script defer src="decision-moments.js"></script><script defer src="decisions.js"></script>
+</head><body>
+<header><a href="overview.html" target="_top">← Overview</a><h1>Decision tests</h1>
+<nav><a href="campaign-trials.html">Campaign trials</a><a href="glossary.html">Game terms</a><a href="progression.html">Progression</a></nav></header>
+<main>
+<h2>Which choices get the Ranger through?</h2>
+<p>100 synthetic players · 25 per build · Same player and starting map in each comparison · Up to 12 departures. Each floor column counts arrivals. Select a rule to run it or watch an example from that group.</p>
+<p><b>Hard gates</b> · F2 requires Sweep to cut the thorn knot. F3 requires Chime to wake the silent bell. The stairs-only runs allow that cast at the exit to isolate combat performance.</p>
+<p id="ceiling"></p>
+<h2>Watch a gate open or a counter land</h2>
+<p>Players who used the action at least once, out of those who reached the floor with all choices available. Each replay starts about three seconds before the action.</p>
+<div id="moments"></div>
+<article class="pairs" id="paired" hidden>
+<h2>Which campaign outcomes changed?</h2>
+<p>Each pair shows the farthest floor reached under the restriction. Compare entry gear and guardian warnings. Starting seeds match, but earlier choices can change the whole run. A loss can occur later on a retry.</p>
+<div id="matches"></div>
+</article>
+<article class="scroll">
+<table><thead><tr><th>Campaign rule</th><th>Floor 2</th><th>5</th><th>10</th><th>15 · Goal</th><th>Deathless clears</th><th>Deaths</th><th>Mean spend</th><th>Most first deaths</th><th>Example</th></tr></thead>
+<tbody id="rows"></tbody></table>
+</article>
+<section class="grid">
+<article><h2>Same defeat, different decision</h2>
+<div id="pair"></div></article>
+<article><h2>Where progress stops</h2><p id="stalls"></p><p>These are <strong>soft gates</strong>. A failed run used up its trips or hit a floor time limit. The tests cannot establish that every possible player needs a specific item.</p></article>
+</section>
+<footer>Floors 7 and 11 · Chime returns Soulfire. Floors 9 and 13 · Sweep cuts Briars. Floors 12 and 14 · Longbow interrupts Fault. Movement, cover and chest routes offer alternatives. The pilot keeps free healing, automatic mastery, village bonuses, combat arts and optional loot routes. Rules restrict spending, equipment or attacks. Skill plans stay fixed. With arrows disabled, damage ranks still power Sweep and Chime. A different purchase can free up coins for other upgrades. “Starting bow style” keeps the Balanced bow and still allows damage upgrades.</footer>
+</main></body></html>

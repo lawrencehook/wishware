@@ -134,38 +134,227 @@ Object.assign(window.monsterSculpts,{
     // Rushwick
     4(h,r) {
         const {group,ball,eye,tube,animate}=h;
-        const coat=0x804123,cream=0xffd397;
-        const pup=group(0,0,0);
-        pup.rotation.y=.48;
-        ball(0,-.22,-.1,.52,.5,.89,coat,pup);
-        ball(0,-.22,.4,.41,.46,.47,cream,pup);
-        const head=group(0,.1,.72,pup);
-        ball(0,.02,0,.52,.45,.47,coat,head);
-        ball(0,-.13,.38,.335,.215,.31,cream,head);
-        ball(0,-.05,.65,.107,.083,.08,ink,head);
-        for(const s of sides){
-            eye(s*.253,.08,.407,.111,head);
-            blade(h,head,s*.28,.22,0,.52+.05*r,.186,.134,-.22,coat,-s*.35);
-            blade(h,head,s*.28,.23,.055,.37+.046*r,.12,.117,-.14,0xe99469,-s*.35);
-            for(let i=0;i<2;i++){
-                const leg=group(s*.33,-.31,.47-1.07*i,pup);
-                ball(0,-.22,0,.159,.35,.164,coat,leg);
-                ball(0,-.5,.081,.156,.12,.223,cream,leg);
-                animate(t=>leg.rotation.x=.32*sin(6*t+i*PI+s*1.57));
+        // A curled wax cub grows round lantern ears, springs up on longer
+        // legs, then trades the candle on its back for a mantle of fire.
+        const coat=[0xffb557,0x996275,0xba4922,0x39233a,0xefe0c6][r-1];
+        const cream=[0xfff1c6,0xffd5bb,0xffd397,0xf8742c,0xffc461][r-1];
+        const lift=[-.19,-.095,0,.15,.18][r-1],bulk=[1.12,.89,1,.96,1.24][r-1];
+        const pup=group(0,0,0),legs=[],legLength=1+lift*1.65;
+        const {surface}=h;
+        const tuft=(...args)=>surface(blade(h,...args),'fur');
+        const umber=[0x833521,0x49233a,0x471625,0x100d20,0x67446c][r-1];
+        // Guard hairs follow the shoulders and turn outward under the cheeks.
+        // Broad pigment bands survive the low resolution field bake.
+        const streak=(across,along)=>.07*sin(24*across+2*sin(4*along))+.043*cos(37*across-3*along);
+        const coatFur=(mesh,pattern,accent=cream,detail=false)=>
+            surface(h.coat(mesh,umber,accent,pattern,detail),'fur');
+        const saddle=(x,y,z)=>{
+            const stripe=Math.abs(x)+.12*cos(6*z);
+            const flecks=Math.max(0,cos(12*z+4*y))**4*Math.max(0,1-3*Math.abs(y-.25));
+            return -.38*Math.exp(-6*stripe*stripe)*Math.max(0,y)+.57*Math.max(0,-y)+
+                (r<3?.43:-.36)*flecks+streak(y+.14*z,z);
+        };
+        const bib=(x,y,z)=>-.51*Math.max(0,-y)-.12*cos(11*(y+.45*Math.abs(x)))+streak(x+.23*x*y,y);
+        coatFur(ball(0,-.22,-.1,.52*bulk,.5,.89,coat,pup),saddle);
+        coatFur(ball(0,-.22,.4,.41,.46,.47,cream,pup),bib,pearl,true);
+        const head=group(0,.1+lift,.72,pup);
+        head.scale.set([1.28,1,.96,.93,1.1][r-1],[1.18,1,1,.93,1.08][r-1],r<3?.81:r===4?1.27:1);
+        if(r>=4){
+            const mane=r===4?0xa92d1e:0x63416c;
+            coatFur(ball(0,-.03,.38,.71,.62,.46,mane,pup),
+                (x,y,z)=>-.21+.12*cos(12*Math.atan2(y,x)+3*z)+streak(x+.18*y,z),cream,true);
+            for(const s of sides){
+                tuft(pup,.26*s,-.28,.48,r===4?.97:1.15,.315,.16,-.55,mane,-s*.82);
+                tuft(pup,.31*s,-.37,.57,.87,.241,.12,-.29,cream,-s*1.3);
+                tuft(pup,.27*s,-.1,.64,.7,.213,.12,-.21,cream,-s*2.35);
             }
-            for(let n=0;n<2;n++) tube([[s*.19,-.14,.57],[s*.45,-.13,.63],[s*.74,-.16+n*.14,.56]],.009,pearl,head);
+        }
+        coatFur(ball(0,.02,0,.52,.45,.47,coat,head),(x,y,z)=>{
+            const a=Math.abs(x),front=Math.max(0,z);
+            const mask=Math.exp(-13*(a-.52)**2-21*(y-.14)**2);
+            const blaze=Math.exp(-75*(a+.045*sin(10*y))**2);
+            const cheek=Math.exp(-56*(y+.23-.18*a)**2)*Math.min(1,2*a);
+            return front*(.74*blaze-.87*mask+.8*cheek)+streak(a-.34*y,y)-.14*(1-z);
+        });
+        coatFur(ball(0,-.13,.38,.335,.215,.31,cream,head),(x,y,z)=>{
+            const roots=Math.max(0,sin(23*Math.abs(x)+3*y)*cos(21*y))**4;
+            return -.64*roots*Math.max(0,z)-.47*Math.max(0,-y)+.16*y;
+        },pearl,true);
+        // A sniff comes in pairs. The nose leads, the vibrissae fan and
+        // the muzzle follows. Pups sample scents faster than adults.
+        const sniff=t=>{
+            const u=(2.35-.16*r)*t+.21*r;
+            return Math.max(0,sin(u))**30+.74*Math.max(0,sin(u-.49))**30;
+        };
+        const nose=surface(ball(0,-.05,.65,.107,.083,.08,ink,head),'hide');
+        nose.name='Scent pad';
+        const jaw=group(0,-.225,.36,head);
+        jaw.name='Wax jaw';
+        ball(0,-.036,.124,.188,.059,.171,0x441727,jaw);
+        coatFur(ball(0,-.075,.121,.189,.068,.174,cream,jaw),bib,pearl,true);
+        ball(0,-.012,.208,.096,.025,.061,0xde746a,jaw);
+        for(const s of sides){
+            const lens=eye(s*.253,.098,.412,[.125,.121,.113,.104,.111][r-1],head);
+            lens.name='Wax eye';
+            const brow=group(s*.13,.218,.411,head);
+            brow.name='Wax brow';
+            tuft(brow,0,0,0,.245,r>=4?.048:.032,.031,-.098,r>=4?ink:umber,-s*1.49);
+            const pad=group(s*.145,-.144,.568,head);
+            pad.name='Whisker pad';
+            coatFur(ball(0,0,0,.137,.104,.093,cream,pad),
+                (x,y,z)=>-.22+.23*y+.18*sin(12*x)*cos(19*y),pearl,true);
+            for(let n=0;n<2;n++){
+                const y=(n-.5)*.065;
+                tube([[s*.045,y,.075],[s*.31,y+.012,.055],[s*.595,y*2.1+.022,-.017]],.008,pearl,pad);
+                if(!h.field)ball(s*.045,y,.075,.019,.014,.014,umber,pad);
+            }
+            const ear=group(s*.28,.22,0,head);
+            ear.name='Wax ear';
+            if(r<=2){
+                const size=r===1?.18:.38;
+                coatFur(ball(s*size*.53,.12,0,size,size,.128,coat,ear),bib,cream,true);
+                surface(ball(s*size*.53,.12,.062,size*.77,size*.77,.097,r===1?0xff7c54:0xecac9d,ear),'membrane');
+            }else{
+                const length=r===3?.79:r===4?.56:.93,angle=r===4?.84:.35;
+                tuft(ear,0,0,0,length,.186,.134,-.22,coat,-s*angle);
+                surface(blade(h,ear,0,.01,.055,length*.74,.12,.117,-.14,r===5?0x694289:0xff8758,-s*angle),'membrane');
+            }
+            animate((t,a,p,m)=>{
+                const lock=a==='cast'?p:a==='release'?1-p:0,leap=a==='dive'||a==='evade'?sin(PI*p):0;
+                const wince=a==='hit'?sin(PI*p):a==='knockout'?p:0;
+                const sample=a==='idle'?sniff(t):0;
+                const perk=Math.max(0,sin(2.1*t+.65*s+.11*r))**19*(1-lock);
+                // Ear nearest a new sound pricks first. Both flatten for a leap.
+                ear.rotation.x=.31*perk-.89*lock-.55*leap-.26*(m?.forward||0)-.7*wince;
+                ear.rotation.y=-s*(.24*perk+.24*sample)+.35*(m?.turn||0);
+                ear.rotation.z=s*(.22*perk-.073*sin(3*t)-.53*wince-.13*lock);
+                lens.rotation.y=s*(.13-.19*lock)+.16*(m?.turn||0);
+                lens.rotation.x=-.09*sample+.12*lock;
+                brow.position.y=.227+.021*sample+.019*perk-.041*lock-.035*wince;
+                brow.rotation.z=s*((r-3)*.115+.28*lock-.31*wince-.11*sample);
+                pad.rotation.y=s*(-.28*sample+.19*wince+.55*leap-.15*lock);
+                pad.rotation.z=s*(.037*sin(5*t+s)+.23*sample-.34*wince+.16*lock);
+                pad.position.y=-.144+.014*sample+.026*lock;
+            });
+            for(let i=0;i<2;i++){
+                const upper=group(),shin=group(),paw=group();
+                upper.name=i?'Haunch':'Shoulder';
+                shin.name=i?'Hock':'Wrist';
+                paw.name=i?'Hind paw':'Forepaw';
+                coatFur(ball(0,-.49,0,(i?.182:.143)*bulk,.74,.154*bulk,coat,upper),
+                    (x,y,z)=>-.36+.24*y+.34*Math.cos(7*y+.45*x)+streak(x,y),cream,true);
+                coatFur(ball(0,-.5,0,.111*bulk,.71,.112*bulk,coat,shin),bib,cream,true);
+                coatFur(ball(0,0,.053*bulk,.15*bulk,.112*legLength,.2*bulk,cream,paw),
+                    (x,y,z)=>-.43*Math.max(0,-y)-.42*Math.max(0,-cos(10*x))**4*Math.max(0,z),pearl,true);
+                legs.push({s,i,upper,shin,paw});
+            }
         }
         const tail=group(0,-.21,-.77,pup);
-        tube([[0,0,0],[.23,.23,-.53],[0,.94,-.86],[-.51,1.06,-.71]],.059,honey,tail);
-        if(r>=3) flame(h,tail,-.51,1.02,-.71,.75);
-        animate(t=>{tail.rotation.y=.49*sin(t*3);head.rotation.z=.09*sin(t*3);});
+        if(r===1){
+            coatFur(ball(0,.17,-.23,.28,.28,.26,cream,tail),bib,pearl,true);
+        }else{
+            surface(tube([[0,0,0],[.23,.23,-.53],[0,.94,-.86],[-.51,1.06,-.71]],r===2?.042:.09,r===2?cream:coat,tail),r===2?'hide':'fur');
+            if(r===2)ball(-.51,1.05,-.71,.17,.19,.17,h.glow(honey),tail);
+            else flame(h,tail,-.51,1.02,-.71,.75);
+        }
+        // Paw contacts live in ground space. Rotate the shoulders with the
+        // torso, then bend each elbow or hock toward the opposing pair.
+        const down=new h.THREE.Vector3(0,-1,0),axis=new h.THREE.Vector3();
+        function span(part,start,end){
+            part.position.copy(start);
+            axis.subVectors(end,start);
+            part.scale.y=axis.length();
+            part.quaternion.setFromUnitVectors(down,axis.normalize());
+        }
+        const hip=new h.THREE.Vector3(),knee=new h.THREE.Vector3();
+        const stride=[.61,.74,.94,1.14,.98][r-1];
+        const heave=[.093,.047,.06,.095,.044][r-1];
+        animate((t,a,p,m={})=>{
+            const travel=a==='locomotion';
+            const forward=travel?(m.forward||0):0,side=travel?(m.side||0):0,turn=travel?(m.turn||0):0;
+            const run=Math.min(1,Math.hypot(forward,side,turn));
+            const bound=(r===1||r===4)?Math.max(0,forward)*(1-Math.abs(side)):0;
+            const q=tau*p;
+            const release=a==='release'?sin(PI*p):0;
+            const lock=a==='cast'?p:a==='release'?1-p:a==='dive'?Math.max(0,1-p*5):0, leap=a==='dive'||a==='evade'?sin(PI*p):0;
+            const hit=a==='hit'?sin(PI*p):a==='knockout'?p:0;
+            const sidestep=a==='evade'||m.word==='sidestep';
+            const howl=m.word==='choir'?lock:0, spit=m.word==='ember'?lock:0;
+            const stamp=m.word==='ring'?lock:0;
+            const load=lock-howl-spit-stamp;
+            const flare=m.word==='ember'?release:0;
+            const call=m.word==='choir'?release:0;
+            const slam=m.word==='ring'?release:0;
+            const sway=.036*run*sin(q);
+            pup.position.set(sway+.064*side-.08*(sidestep?load:0),
+                heave*run*((1-bound)*cos(2*q)+bound*sin(q)+(r===1?.84:0))-.123*legLength*load+
+                .063*howl-.096*stamp+.079*slam+.029*leap+.016*sin(3*t)*(1-run),
+                -.094*load+.071*leap-.068*hit+.053*forward+.128*flare);
+            pup.rotation.set(.097*forward+.101*bound*cos(q)+.055*load-.2*howl+.08*stamp-.17*leap-.2*hit,
+                .13*turn+.08*side+.065*run*sin(q),
+                -.124*side-.111*turn-1.4*sway+(sidestep?.18*load-.32*leap:0),'YXZ');
+            tail.rotation.y=.49*sin(t*3)*(1-run)+.35*run*cos(q-.35)+.62*turn+.51*side-.52*spit;
+            tail.rotation.x=.48*load-.52*leap-.37*howl+.94*slam-.49*stamp+.16*run*sin(2*q-.6);
+            const sample=a==='idle'?sniff(t):0;
+            const pant=travel?.12*(1+cos(2*q)):.03*(1+sin(3*t));
+            nose.position.y=-.05+.02*sample+.014*lock;
+            nose.position.z=.65+.023*sample;
+            nose.scale.x=.107+.012*sample+.013*lock;
+            jaw.rotation.x=pant+.23*lock+.49*leap+.29*hit+.48*howl+.33*spit+.46*flare+.34*call;
+            head.rotation.z=.055*sin(t*3)+.24*hit+.12*sample+.08*side+.061*turn;
+            head.rotation.y=.37*turn-.15*side+.13*sin(t*2)*(1-lock-run)-.33*spit;
+            head.rotation.x=-.15*lock+.045*sin(t*5)+.12*sample-.22*hit-.47*howl-.24*call+.23*flare+.21*stamp-.051*forward;
+            for(let k=0;k<legs.length;k++){
+                const {s,i,upper,shin,paw}=legs[k];
+                const x=s*.33,z=.47-1.07*i;
+                hip.set(x,-.31,z).applyQuaternion(pup.quaternion).add(pup.position);
+                // Diagonal trot, paired bounds for pup and sprinter, and
+                // an offset four-beat gait for the heavy keeper. During a
+                // pivot each paw follows its own arc around the body.
+                const offset=i*(r===5?.68:.5)+(s>0?.5-.416*bound:0);
+                const beat=(p+offset)%1,stance=.55-.16*bound;
+                const liftPhase=Math.max(0,(beat-stance)/(1-stance));
+                const swing=sin(PI*liftPhase)**2*run;
+                const reach=stance*.5-beat+liftPhase-sin(tau*liftPhase)/tau;
+                const arc=turn*reach*PI*.5;
+                const spread=(i?-1:1)*leap;
+                const height=legLength*(swing*.145+leap*(i?.175:.09));
+                paw.position.set(x*cos(arc)+z*sin(arc)+side*reach*stride*.79+s*(.048*load+.09*stamp)+
+                    (sidestep?spread*.26:0),-.31-.5*legLength+height,
+                    z*cos(arc)-x*sin(arc)+forward*reach*stride+spread*(sidestep?.084:.331));
+                paw.rotation.set(.32*swing*forward+.34*leap*(i?1:-1),arc+.21*side,.14*side*swing,'YXZ');
+                knee.lerpVectors(hip,paw.position,.54);
+                knee.z+=(i?1:-1)*(.093+.082*load+.106*swing+.064*stamp)*legLength;
+                knee.x+=s*(.028+.05*swing);
+                span(upper,hip,knee);
+                span(shin,knee,paw.position);
+            }
+        });
         const wax=group(0,.25,-.37,pup);
-        const height=.18+r*.14;
+        if(r===4){
+            // A runner streams its fire back along the spine.
+            for(const s of sides){
+                blade(h,pup,s*.27,.12,.23,1.02,.27,.11,-1.19,h.glow(0xfd5a16),-.32*s);
+                blade(h,pup,s*.27,.18,.26,.82,.13,.07,-.84,h.glow(honey),-.32*s);
+            }
+            return;
+        }
+        if(r===5){
+            const crown=group(0,.22,-.055,pup);
+            const nimbus=h.ring(0,.26,0,.92,.051,h.glow(honey),crown);
+            nimbus.rotation.x=-.23;
+            for(const s of sides){
+                surface(blade(h,crown,.35*s,.19,0,1.1,.16,.09,-.41,h.metal(honey),-s*.65),'metal');
+                blade(h,crown,.39*s,.13,0,.88,.15,.083,-.26,h.glow(honey),-s*1.01);
+            }
+            flame(h,head,0,.37,.14,1.09);
+            animate(t=>{crown.rotation.y=.13*sin(t);crown.position.y=.22+.04*sin(2*t)});
+            return;
+        }
+        const height=[.125,.49,.63][r-1];
         h.cone(0,height/2,0,.217,.185,height,pearl,wax);
         for(let i=0;i<6;i++)ball(.18*cos(i*1.047),height-.065, .18*sin(i*1.047),.05,.1+.06*sin(i*3.41),.05,cream,wax);
-        flame(h,wax,0,height,0,.7+.13*r);
-        if(r>3) for(const s of sides) flame(h,pup,s*.38,.16,-.56,r*.175);
-        if(r===5) hoop(h,wax,height+.1,.4,.022,h.glow(honey));
+        flame(h,wax,0,height,0,.56+.15*r);
     },
     // Lace Mother
     5(h,r) {
@@ -400,6 +589,7 @@ Object.assign(window.monsterSculpts,{
             delete lidPaint.userData.studioPaint;
             lidPaint.vertexColors=true;
             upper.material=lower.material=lidPaint;
+            socket.userData.preserveEye=true;
             eyes.push({socket,globe,pupil,upper,lower,s});
             if(field)ball(-.052,.067,.212,.032,.032,.015,h.glow(0xfffdf1),globe);
             else{
@@ -728,41 +918,193 @@ Object.assign(window.monsterSculpts,{
         }
         pilgrim(.27,false); if(r>=2) pilgrim(-.69,true);
     },
-    // Ribbon Eel
+    // Ribbon Eel. A traveling bend runs down the lateral line. The tail
+    // gathers to one side before striking, flashing its underside.
     9(h,r) {
-        const {group,ball,tube,animate}=h;
-        const sea=0x13596a,jade=0x259b8e;
-        const n=12+r*4;
+        const {group,ball,tube,animate,coat}=h;
+        // Thread, dart, ribbon, mirror ray and crowned serpent. The fin
+        // placement and body wave change with the animal's swimming niche.
+        const sea=[0x4fbcc3,0x0d4765,0x294995,0x7664a4,0x10293b][r-1];
+        const jade=[0x89e7ca,0x168787,0x6650ae,0xd4dffc,0x087760][r-1];
+        const salt=[0xe9ffdb,0xe9d780,0xf9bdea,0xdefaff,0xffda93][r-1];
+        const fins=[0x9ceebc,0xff863c,0xe96194,0x7dd3ea,0xdd8c22][r-1];
+        const signal=h.glow([0x99ffe5,0xffb84f,0xff85bd,0xa4fffb,0xffc54c][r-1]);
+        const n=[9,13,16,16,20][r-1],spacing=.192,spine=[];
+        const bulk=[.81,1,1,.9,1.13][r-1];
+        const fin=(...args)=>h.surface(blade(h,...args),'membrane');
+        const scales=(...args)=>h.surface(coat(...args),'scale');
+        // Along increases from snout to tail. Offset each scale row by half
+        // a shingle and let the lateral stripe flow across segment joints.
+        const glint=(y,along)=>{
+            const row=PI*y*6;
+            return .091*cos(row*2)+.096*cos(8*along+.8*sin(row)+row);
+        };
         for(let i=0;i<n;i++){
-            const u=i/(n-1), k=1-.72*u;
-            const scale=group(0,0,0);scale.scale.setScalar(k);
-            ball(0,0,0,.339,.257,.242,i%3?sea:jade,scale);
-            ball(0,-.095,.038,.283,.182,.222,0x78d8ac,scale);
+            const u=i/(n-1),k=bulk*(r===1?1-.76*Math.sqrt(u):1-.73*u*u);
+            const scale=group();spine.push(scale);
+            scale.name=i===0?'River head':i===n-1?'River tail':'Lateral line';
+            scale.scale.set(k,k,1);
+            scales(ball(0,0,0,.28,.221,.212,i%3?sea:jade,scale),0x0a2045,salt,(x,y,z)=>{
+                const along=i-z*.212/spacing;
+                const line=y+.06+.08*sin(.82*along);
+                const saddle=.39*Math.max(0,y)*Math.max(0,cos(2.47*along+2*y))**2;
+                return .87*Math.exp(-65*line*line)+Math.max(0,-y-.25)*1.16-
+                    .23*Math.max(0,y)-saddle+glint(y,along);
+            },true);
             if(i===n-1){
-                for(const s of sides) blade(h,scale,0,0,0,1.04,.28,.12,-.16,h.glow(teal),PI/2+s*.55);
-                ball(0,0,0,.3,.3,.3,h.glow(pearl),scale);
-            } else if(r>=2){
-                blade(h,scale,0,.14,0,.24+.054*r,.102,.072,.019,r>=4&&i%2?honey:teal,.65);
-            }
-            if(!i){
-                ball(.21,0,.03,.263,.18,.216,jade,scale);
                 for(const s of sides){
-                    const face=group(.094,.061,s*.211,scale);
-                    face.rotation.y=s===1?.34:PI-.34;
-                    h.eye(0,0,0,.088,face);
-                    if(r>=3) tube([[.33,-.043,.12*s],[.57,-.058,.22*s],[.44,-.267,.32*s],[.23,-.25,.347*s]],.015,pearl,scale);
-                    if(r===5) blade(h,scale,0,.14,s*.1,.54,.053,.06,s*.19,h.metal(honey),.95);
-                    blade(h,scale,-.1,0,s*.17,.53,.098,.034,s*.28,teal,1.98);
+                    const fork=group(0,0,-.08,scale);
+                    fork.rotation.x=-PI/2;
+                    fin(fork,0,0,0,r===1?.38:.77,r===1?.14:.29,.09,.02,signal,s*(r===3?.28:.69));
+                }
+            }else if(i&&r>=2){
+                if(r===3){
+                    // A broad, rippling ribbon runs along both flanks.
+                    for(const s of sides){
+                        const rayon=fin(scale,.2*s,0,0,.33+.38*Math.sin(PI*u),.19,.048,-.18,fins,-s*1.51);
+                        rayon.rotation.x=.61;
+                        rayon.rotation.z+=s*.81*Math.sin(PI*u*2);
+                    }
+                }else{
+                    const sail=fin(scale,0,.16,0,r===2?.64*(1-u):.24+.17*u,.102,.042,-.18,fins);
+                    sail.rotation.y=PI/2;
                 }
             }
-            // Vary physical length as new vertebrae develop. Wave reaches tail last.
-            const wave=t=>{
-                const phase=i*.223-t*2;
-                scale.position.set((.5-u)*n*.122,.45*sin(phase),.25*cos(phase*.92));
-                scale.rotation.z=-.61*cos(phase);
-            };
-            wave(0);animate(wave);
         }
+        const head=spine[0],jaw=group(0,-.074,.08,head);
+        jaw.name='Pearl jaw';
+        const headSize=[1.18,1,1.22,1.11,1.53][r-1];
+        head.scale.set(headSize,headSize,r===1?.9:r===5?1.3:1);
+        scales(ball(0,.016,.15,.312,.214,.34,jade,head),0x10193c,salt,(x,y,z)=>{
+            const cheek=Math.abs(x);
+            const eyeBand=Math.exp(-28*(y-.35+.22*z)**2)*cheek;
+            const gill=Math.max(0,cos(17*z-4*y))**4*cheek*Math.max(0,1-2*Math.abs(z));
+            const spots=Math.max(0,cos(13*x)*sin(15*z-2*y))**4;
+            return .32*Math.abs(y)-.82*eyeBand+.62*gill+.33*spots+glint(y,-z);
+        });
+        ball(0,-.033,.184,.249,.082,.232,ink,jaw);
+        scales(ball(0,-.081,.182,.255,.086,.232,salt,jaw),sea,pearl,
+            (x,y,z)=>-.19+.28*y+.09*sin(19*z+3*y),true);
+        for(const s of sides){
+            const eye=h.eye(s*.197,.103,.348,r>=3?.104:.096,head);
+            eye.name='Current eye';
+            const rim=group(s*.11,.206,.321,head);
+            rim.name='Tidal brow';
+            tube([[0,0,0],[s*.095,.01,-.009],[s*.182,-.046,-.15]],.023,r>=4?honey:sea,rim);
+            const gill=group(s*.251,-.014,.198,head);
+            gill.name='Gill cover';
+            scales(ball(s*.036,0,-.095,.057,.134,.141,jade,gill),sea,salt,
+                (x,y,z)=>-.24+.21*cos(12*z)+.46*Math.max(0,-z),true);
+            tube([[s*.033,.084,-.15],[s*.044,0,-.208],[s*.034,-.087,-.142]],.014,fins,gill);
+            const barbel=r>=3?group(s*.103,-.023,.464,head):null;
+            if(barbel){
+                barbel.name='River barbel';
+                tube([[0,0,0],[s*.21,-.041,.082],[s*.409,-.092,-.223],[s*.323,-.169,-.544]],.014,pearl,barbel);
+            }
+            const angle=[2.44,2.02,.54,1.38,2.24][r-1];
+            const length=[.19,.59,1.04,1.26,.74][r-1];
+            const wing=fin(head,s*.18,-.035,.06,length,r===4?.38:r===3?.24:.14,.065,-.25,fins,-s*angle);
+            if(r===4){
+                // Pearly lobes fold around the eyes when the ray dives.
+                fin(head,.16*s,.035,.034,.99,.18,.062,-.32,0xf4fdff,-s*.79);
+                fin(head,s*.16,-.053,.02,1.01,.24,.084,-.31,0xb3c3fa,-s*2.01);
+            }
+            if(r===5){
+                h.surface(tube([[s*.11,.165,.215],[s*.24,.45,-.08],[s*.5,.71,-.21],[s*.46,.92,-.31]],.055,honey,head),'shell');
+                h.surface(blade(h,head,s*.23,.48,-.06,.44,.095,.05,-.19,h.metal(honey),-.06*s),'metal');
+                fin(head,s*.21,.13,.06,.77,.18,.095,-.36,fins,-1.16*s);
+            }
+            animate((t,a,p,m={})=>{
+                const cast=a==='cast'?p:a==='release'?1-p:0;
+                const dart=a==='dive'||a==='evade'?sin(PI*p):0;
+                const swim=a==='locomotion',steer=swim?(m.turn||0)+.76*(m.side||0):0;
+                const stroke=swim?sin(tau*p+.7*s*steer):0;
+                const shock=a==='hit'?sin(PI*p):a==='knockout'?p:0;
+                // The eyes converge on the strike. Gills pump just after the
+                // chin, then the covers and trailing barbels tuck in for speed.
+                const breath=(1+sin(t*(4.4-.24*r)-.71))*.5;
+                eye.rotation.y=s*(.34-.31*cast-.22*dart)+.15*(m.turn||0);
+                eye.rotation.x=-.045+.09*shock-.044*breath;
+                rim.position.y=.206+.009*breath-.018*cast+.02*shock;
+                rim.rotation.z=s*(.12*breath+.26*cast-.24*shock);
+                gill.rotation.y=-s*(.34*breath+.57*cast+.23*shock)*(1-.88*dart);
+                gill.rotation.z=-s*.12*breath;
+                if(barbel){
+                    barbel.rotation.y=s*(.12*sin(t*3.3+s*.3)+.51*dart-.39*cast);
+                    barbel.rotation.x=.18*sin(t*2.7+s*.35)-.54*shock+.21*cast;
+                }
+                // Brake with the inside fin, row on the outside.
+                wing.rotation.z=-s*(angle+(swim?(r===4?.58:.32)*stroke:.19*sin(t*5))-cast*.8+.23*shock)-.27*steer;
+                wing.rotation.x=-.76*dart+.15*breath+.36*stroke*(m.forward||0)-.33*s*steer;
+                wing.rotation.y=s*(.46*dart+.26*cast)+.26*steer;
+            });
+        }
+        const lure=ball(0,.125,.438,.047,.045,.037,signal,head);
+        // Bend from the head back at fixed spacing. Reversing the wave
+        // sends thrust toward the nose. A pivot wraps the tail around the
+        // inside of the turn, while a strafe uses an opposing S-bend.
+        const waveSize=[1.25,.5,.75,.49,1.06][r-1];
+        const neck=[.47,.85,.35,.05,.16][r-1];
+        const incline=[.48,.23,.48,.41,.57][r-1];
+        const wavelength=[6.4,7.8,8.5,5.2,6.7][r-1];
+        let tailRest;
+        animate((t,a,p,m={})=>{
+            const swim=a==='locomotion',forward=swim?(m.forward||0):0;
+            const side=swim?(m.side||0):0,turn=swim?(m.turn||0):0;
+            const phase=swim?p*tau:t*2;
+            const dart=a==='dive'||a==='evade'?sin(PI*p):0;
+            const coil=a==='cast'?p:a==='release'?1-p:a==='dive'?Math.max(0,1-p*4):0;
+            const release=a==='release'?sin(PI*p):0;
+            const reel=m.word==='reel',flank=m.word==='flank'||a==='evade';
+            const tail=m.word==='tail',loop=m.word==='loop',echo=m.word==='echo';
+            const recoil=a==='hit'?sin(PI*p):0;
+            const direction=flank||reel?-1:1;
+            const whip=tail?release:0,mirror=echo?release:0;
+            const gather=coil*direction;
+            const stroke=forward<0?-phase:phase;
+            const bank=side*.65+turn*.46+(flank?.89:reel?-1.05:.18)*dart;
+            let x=.17*sin(phase)-.46*gather+.15*side*cos(phase)+.39*whip;
+            let y=.09*cos(phase)-.1*recoil+.22*mirror-.17*whip+.14*dart;
+            let z=.4*n*spacing+dart*.4-.22*coil+.24*release;
+            for(let i=0;i<n;i++){
+                const seg=spine[i],u=i/(n-1),v=u*wavelength-stroke;
+                const flex=waveSize*Math.min(1,neck+u*3.7)*(1+.18*forward-.41*Math.abs(turn));
+                const current=flex*sin(v)*(1-.46*Math.abs(side))+
+                    side*(.71*cos(4.8*u)+.27*sin(v)) + turn*(.42-1.95*u);
+                const curl=loop?6.18*u:reel?1.7*sin(5.2*u)+1.51*u:
+                    echo?1.4*sin(tau*u):flank?1.45*sin(PI*u)-.5:
+                    tail?4.8*u*u-.44:1.05*sin(6*u);
+                // A delayed tip sweeps through the cross. The mirror rolls
+                // over to flash its pale underside. The serpent closes a ring.
+                const sweep=tail&&a==='release'?sin(PI*Math.min(1,p*(1.74-.74*u))):0;
+                const yaw=(1-dart*.87)*(current*(1-coil)*(1-.86*release)+gather*curl)
+                    +recoil*cos(5*u)+sweep*(.31-4.54*u)+mirror*sin(6*u+PI)
+                    +dart*(flank?.78:reel?-.64:0)*cos(4*u);
+                const pitch=(.23*cos(v+.4)-incline)*Math.min(1,.38+u*5)
+                    +.33*coil*sin(PI*u)+.42*recoil+.17*side*sin(v)
+                    +.21*forward*cos(v)*(r===4?1:.38)+.26*dart*sin(4*u)-.26*whip;
+                seg.position.set(x,y,z);
+                seg.scale.y=seg.scale.x*(i===0&&r===1?1.12:1)*(1+.14*coil-.12*dart);
+                seg.rotation.set(pitch,yaw,.18*sin(v)+.54*coil-bank*cos(3*u)
+                    +mirror*2.58-.81*sweep+.44*side*sin(v),'YXZ');
+                x-=spacing*sin(yaw)*cos(pitch);
+                z-=spacing*cos(yaw)*cos(pitch);
+                y+=spacing*sin(pitch);
+            }
+            // Keep the fork clear of the floor as it rolls. Measure its
+            // downward reach against the resting silhouette and let the
+            // entire spine ride up together on a deep downstroke.
+            const tip=spine[n-1],pitch=tip.rotation.x;
+            const depth=tip.position.y+(r===1?.38:.69)*sin(pitch)-.17*Math.abs(sin(tip.rotation.z));
+            if(tailRest===undefined)tailRest=depth;
+            // The runner and ray also need room for a lowered rowing fin.
+            const clearance=(r===2?.19:r===4?.16:0)*Math.min(1,Math.abs(side)+Math.abs(turn));
+            const rise=clearance+Math.max(0,tailRest-depth);
+            if(rise)for(let i=0;i<n;i++)spine[i].position.y+=rise;
+            const breath=sin(t*(4.4-.24*r));
+            jaw.rotation.x=.08+.071*breath+.39*coil+.51*dart+.26*recoil+.42*release;
+            lure.scale.setScalar(.044+.004*breath+.061*coil+.026*dart+.12*release);
+        });
     },
     // The Unwritten
     10(h,r) {

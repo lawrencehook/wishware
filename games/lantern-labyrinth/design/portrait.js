@@ -10,7 +10,9 @@ function pixels(pivot,width,height){
     const v=new T.Vector3(),n=new T.Vector3(),c=new T.Color();
     const exposure=x=>255*Math.pow(Math.min(1,Math.max(0,x)),1/2.2);
     pivot.traverse(o=>{
-        if(!o.isMesh || !o.visible)return;
+        // The frog cornea is a transparent procedural reflection. Rasterize
+        // the underlying eye rather than treating that shader as opaque.
+        if(!o.isMesh || !o.visible || o.material.userData.reflection || (o.material.isShaderMaterial&&o.material.transparent))return;
         matrix.multiplyMatrices(view,o.matrixWorld);
         normal.getNormalMatrix(matrix);
         const {position,color,normal:normals}=o.geometry.attributes;

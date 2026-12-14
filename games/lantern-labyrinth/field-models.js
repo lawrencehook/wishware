@@ -2,6 +2,7 @@
 (() => {
 'use strict';
 const T=window.THREE;
+const expressive=new Set([4,9,12,17,18,20,23,31,35]);
 function batch(model,rank,heightInWorld,canSkin=true) {
     const study=window.studio.sculpt(model,rank,true), {pivot,pose}=study;
     const rest=new Map(), animated=new Set([pivot]);
@@ -9,6 +10,7 @@ function batch(model,rank,heightInWorld,canSkin=true) {
     let vertices=0,indices=0;
     pivot.traverse(o=>{
         rest.set(o,o.matrix.clone());
+        if(o.userData.faceJoint)animated.add(o);
         if(!o.isMesh)return;
         vertices+=o.geometry.attributes.position.count;
         indices+=(o.geometry.index||o.geometry.attributes.position).count;
@@ -27,10 +29,18 @@ function batch(model,rank,heightInWorld,canSkin=true) {
         pivot.updateMatrixWorld(true);
         pivot.traverse(o=>{if(!o.matrix.equals(rest.get(o)))animated.add(o)});
     }
+    if(expressive.has(model)){
+        const motion={forward:.72,side:-.56,turn:.41,phase:.24,word:'bank'};
+        for(const action of ['cast','release','dive','hit','locomotion']){
+            pose(.34,action,.61,motion);pivot.updateMatrixWorld(true);
+            pivot.traverse(o=>{if(!o.matrix.equals(rest.get(o)))animated.add(o)});
+        }
+    }
     pose(0);pivot.updateMatrixWorld(true);
     const bones=[...animated], bounds=new T.Box3().setFromObject(pivot);
     const xyz=new Float32Array(3*vertices), normals=new Float32Array(3*vertices);
     const skinUV=model===6&&window.FrogSkin?new Float32Array(2*vertices).fill(-1):null;
+    const detailUV=expressive.has(model)&&window.CreatureSurface?new Uint16Array(2*vertices):null;
     const paint=new Float32Array(3*vertices), joints=new Uint16Array(4*vertices),weights=new Float32Array(4*vertices);
     const triangles=new (vertices>65535?Uint32Array:Uint16Array)(indices);
     const p=new T.Vector3(), n=new T.Matrix3();
@@ -43,6 +53,7 @@ function batch(model,rank,heightInWorld,canSkin=true) {
         n.getNormalMatrix(o.matrixWorld);
         const color=o.material.color.clone();
         const pigment=o.material.vertexColors&&o.geometry.attributes.color;
+        if(detailUV&&o.userData.surface)window.CreatureSurface.pack(o,detailUV,base);
         if(skinUV&&o.userData.frogSkin){
             skinUV.set(o.geometry.attributes.uv.array,2*base);
             // The atlas repeats horizontally. A second tile marks the softer underside.
@@ -74,6 +85,7 @@ function batch(model,rank,heightInWorld,canSkin=true) {
     for(const [name,data] of [['position',xyz],['normal',normals],['color',paint]])geo.setAttribute(name,new T.BufferAttribute(data,3));
     const stone=new T.MeshStandardMaterial({vertexColors:true,roughness:model===6?.37:.58});
     if(skinUV)window.FrogSkin.field(geo,stone,skinUV);
+    if(detailUV)window.CreatureSurface.field(geo,stone,detailUV);
     const skin=canSkin && bones.length>1;
     const mesh=skin?new T.SkinnedMesh(geo,stone):new T.Mesh(geo,stone);
     let dirty=true;
@@ -114,7 +126,7 @@ function batch(model,rank,heightInWorld,canSkin=true) {
         }
     }
     return {mesh,stone,step:skin?(t,action,phase,distance)=>{
-        const reach=action==='locomotion'?distance:distance==null?undefined:Math.max(.1,distance/(heightInWorld*horizontal*pivot.scale.x)-.8);
+        const reach=typeof distance==='object'?distance:distance==null?undefined:Math.max(.1,distance/(heightInWorld*horizontal*pivot.scale.x)-.8);
         pose(t,action,phase,reach);pivot.updateMatrixWorld(true);dirty=true}:null};
 }
 function create(enemy,canSkin){
@@ -205,5 +217,38 @@ function poseFrog(rig,e,time){
     else if(Math.max(Math.abs(m.forward),Math.abs(m.side),Math.abs(m.turn))>.04)rig.step(time,"locomotion",m.phase,m);
     else rig.step(time);
 }
-window.FieldModels={create,warn,poseFrog};
+function poseCreature(rig,e,time,player){
+    const m=footwork(rig,e,time);
+    m.focus=0;m.lookX=m.lookY=0;
+    // Attention comes from the simulation. Idle animals never track the camera.
+    if(e.seesPlayer&&e.alert>0&&player&&!e.search&&!e.returning){
+        const dx=player.x-e.x,dz=player.z-e.z;
+        const side=dz*Math.sin(e.heading)-dx*Math.cos(e.heading);
+        const ahead=-dx*Math.sin(e.heading)-dz*Math.cos(e.heading);
+        if(ahead>0){
+            m.focus=.87;
+            m.lookX=Math.max(-1,Math.min(1,side/ahead));
+            m.lookY=Math.max(-.65,Math.min(.65,(1.4-e.height*.8)/ahead));
+        }
+    }
+    // The simulation counts a completed tell down to zero. Interrupted
+    // tells retain positive time and must not play the strike.
+    if(e.tell||e.dash||e.chargePhase==='windup'||e.chargePhase==='rush'){
+        m.releaseAt=undefined;
+        if(e.tell)m.word=e.tell.word;
+    }else if(m.tell&&m.tell.remaining<=0)m.releaseAt=time;
+    m.tell=e.tell;
+    if(e.flash>0)m.releaseAt=undefined;
+    if(e.chargePhase==='windup'||e.chargePhase==='rush'){
+        const rush=e.chargePhase==='rush';
+        m.word='charge';
+        rig.step(time,rush?'dive':'cast',Math.min(1,Math.max(0,1-e.chargeClock/(rush?.85:.75))),m);
+    }else if(e.dash)rig.step(time,'dive',Math.min(1,Math.max(0,1-e.dash.remaining/(.28*e.dash.speed))),m);
+    else if(e.tell)rig.step(time,'cast',Math.min(1,Math.max(0,1-e.tell.remaining/e.tell.duration)),m);
+    else if(e.flash>0)rig.step(time,'hit',1-Math.min(1,e.flash/(e.maxHp?1:.18)),m);
+    else if(m.releaseAt!=null&&time-m.releaseAt<.36)rig.step(time,'release',(time-m.releaseAt)/.36,m);
+    else if(Math.max(Math.abs(m.forward),Math.abs(m.side),Math.abs(m.turn))>.04)rig.step(time,'locomotion',m.phase,m);
+    else rig.step(time,'idle',0,m);
+}
+window.FieldModels={create,warn,poseFrog,poseCreature,expressive,poseBat:poseCreature};
 })();

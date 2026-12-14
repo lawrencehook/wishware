@@ -495,6 +495,7 @@ function create(canvas){
             }
             if(poseChanged&&step){
                 if(f.model===6&&!reduced)FieldModels.poseFrog(rig.userData,f,time+i*.85);
+                else if(!reduced&&FieldModels.expressive.has(f.model))FieldModels.poseCreature(rig.userData,f,time+i*.85);
                 else step(time+i*.85);
             }
             window.FieldModels.warn(rig,f,reduced);

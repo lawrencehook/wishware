@@ -31,11 +31,15 @@
         const floor=grid.contours.map(loop=>'M'+loop.map(([x,z])=>
             +x.toFixed(3)+','+(+z.toFixed(3))).join('L')+'Z').join('');
         const trail=(path,color,width)=>{
-            let line='M'+path[0];
-            for(let i=1;i<path.length-1;i++){
-                const [x,z]=path[i],[a,b]=path[i+1];
-                line+='Q'+x+','+z+' '+(a+x)/2+','+(b+z)/2;
+            // Keep chest stops while pulling each leg across open floor.
+            const stops=new Set(run.chests.map(c=>c.room.cx+','+c.room.cz));
+            const points=[path[0]];
+            for(let i=1,start=0;i<path.length;i++){
+                if(i!==path.length-1&&!stops.has(path[i].join(',')))continue;
+                points.push(...M.smoothRoute(grid,path.slice(start,i+1)).slice(1));
+                start=i;
             }
+            const line='M'+points.slice(0,-1).join('L');
             return '<path data-route="'+path.join(' ')+'" d="'+line+'L'+path.at(-1)+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round"/>';
         };
         const markers=run.enemies.filter(e=>e.tier!=='guardian').map(e=>

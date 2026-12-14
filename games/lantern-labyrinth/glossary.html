@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game design cheat sheet · The Hollow Bell</title>
+<link rel="stylesheet" href="campaign-trials.css">
+<style>
+.intro{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:14px 0}
+p{margin:0;color:#bbcad5}
+input{background:#112632;color:white;padding:8px 12px;border:1px solid #466069;border-radius:5px;font:inherit;width:min(300px,90vw)}
+#terms{columns:3 355px;column-gap:12px}
+article{break-inside:avoid;margin-bottom:12px}
+h2{padding:9px 12px;background:#19303d}
+dl{margin:0;padding:0 12px 6px}
+dt{font-weight:600;color:var(--mint);margin-top:7px}
+dd{margin:2px 0 0;border-bottom:1px solid var(--line);padding-bottom:6px}
+dd:last-child{border:none}
+strong{color:var(--gold)}
+@media print{header a,nav,.intro,button,footer{display:none}body,article,h2{background:white;border:none}main{width:100%}*{color:#132434!important;font-size:9pt}h2,h1{font-size:13pt}#terms{columns:2}article{break-inside:auto}dt,h2{break-after:avoid}dd{break-inside:avoid}}
+</style></head>
+<body><header><a href="overview.html" target="_top">← Overview</a><h1>Game design cheat sheet</h1>
+<nav><a href="decisions.html">Decision tests</a><a href="campaign-trials.html">Campaign trials</a><button id="print">Print / PDF</button></nav></header>
+<main>
+<div class="intro"><p><strong id="count"></strong> · Examples use The Hollow Bell and possible design changes.</p><input type="search" id="filter" aria-label="Filter game terms" placeholder="Find a term or example…"></div>
+<section id="terms"></section>
+<footer>Useful playtest feedback names the situation, the cue you saw, the response you tried and what happened.</footer>
+</main><script src="glossary.js"></script></body></html>

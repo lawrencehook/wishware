@@ -63,42 +63,32 @@ test('No tactical lane changes during the opening lesson or after the opening ca
     }
 });
 
-test('Flight evasion waits for a visible projectile and commits to its original side',()=>{
-    const {run,a}=setup();
-    const {x,z}=a;
-    const dt=1/30;
-    const arrow={id:91,x:x+8,y:1,z,vx:-32,vy:0,vz:0,hitIds:new Set()};
-    run.arrows=[arrow];
-    const sight=run.clearLine;
-    run.clearLine=()=>false;
-    assert.equal(run.evadeFlight(a,dt),false);
+test('A visible draw prompts a delayed, committed cut without reading arrows',()=>{
+    const {run,a,player}=setup(),dt=1/30,z=a.z;
+    const step=(visible=true)=>run.evadeDraw(a,dt,player,visible,6);
+    run.arrows=[{x:player.x,y:1,z,vx:-32,vy:0,vz:0,hitIds:new Set()}];
+    step();
     assert.equal(a.cutStart,undefined);
-    run.clearLine=sight;
-    assert.equal(run.evadeFlight(a,dt),false);
-    assert.ok(a.cutStart>run.time);
-    assert.ok(!a.search);
-    run.time+=.11;
-    assert.equal(run.evadeFlight(a,dt),true);
-    assert.deepEqual(a.search.goal,[Math.round(arrow.x/3.2),Math.round(arrow.z/3.2)]);
-    assert.equal(a.alert,0);
-    assert.equal(a.x,x);
+    run.drawYaw=Math.PI/2;
+    step(false);
+    assert.equal(a.cutStart,undefined);
+    run.drawYaw=0;
+    step();
+    assert.equal(a.cutStart,undefined);
+    run.drawYaw=Math.PI/2;
+    assert.equal(step(),false);
+    assert.ok(a.cutStart>=run.time+.19);
+    run.time=a.cutStart;
+    run.drawYaw=null;
+    run.arrows=[];
+    assert.equal(step(),true);
     assert.ok(Math.abs(Math.abs(a.z-z)-a.speed*dt)<1e-8);
-    // A second arrow or a change of direction cannot flip a committed cut.
     const first=a.z;
-    arrow.z+=1;
+    player.z+=4;
     run.time+=dt;
-    assert.equal(run.evadeFlight(a,dt),true);
+    assert.equal(step(),true);
     assert.ok((a.z-first)*(first-z)>0);
     run.canStand=()=>false;
-    assert.equal(run.evadeFlight(a,dt),false);
+    assert.equal(step(),false);
     assert.equal(a.cutUntil,0);
-});
-
-test('Close, receding or overhead arrows do not grant a dodge',()=>{
-    const {run,a}=setup();
-    for (const [distance,vx,y] of [[4,-32,1],[8,32,1],[8,-32,8]]) {
-        run.arrows=[{x:a.x+distance,y,z:a.z,vx,vy:0,vz:0,hitIds:new Set()}];
-        assert.equal(run.evadeFlight(a,1/30),false);
-        assert.equal(a.cutStart,undefined);
-    }
 });
