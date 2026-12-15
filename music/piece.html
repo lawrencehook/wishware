@@ -884,7 +884,7 @@ addEventListener('blur', () => { if (player.isRunning() && document.activeElemen
             }
             const meta = document.createElement('span');
             meta.className = 'sim-meta';
-            meta.textContent = `${fmtDur(p[5])} · ${p[6].toFixed(1)} notes/s` + (p[10] ? ' · score' : '');
+            meta.textContent = `${fmtDur(p[5])} · ${p[6].toFixed(1)} notes/s` + (p[10] ? ' · score' : '') + (p[13] ? ' · recording' : '');
             a.append(meta);
             grid.append(a);
         }

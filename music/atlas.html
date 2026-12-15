@@ -70,6 +70,7 @@ canvas.atlas-canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
 .insp-badge{font-size:10px;letter-spacing:.09em;text-transform:uppercase;padding:3px 7px;border-radius:3px;background:light-dark(rgba(37,36,24,.06),rgba(239,237,224,.07));color:var(--muted);white-space:nowrap;flex:none}
 .insp-badge.era{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .insp-badge.sheet{background:light-dark(rgba(120,92,22,.11),rgba(233,206,128,.13));color:var(--gold)}
+.insp-badge.rec{background:light-dark(rgba(22,106,100,.11),rgba(124,212,200,.14));color:light-dark(#166a64,#7cd4c8)}
 .insp-composer{display:block;font-size:13px;line-height:1.35;height:18px;color:var(--gold);text-decoration:underline;text-underline-offset:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .insp-title{font:normal 21px/1.2 Georgia,serif;letter-spacing:-.025em;margin:0;height:calc(21px * 1.2 * 2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .insp-sub{font-size:13px;line-height:1.35;color:var(--muted);margin:0;height:calc(13px * 1.35 * 2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -158,6 +159,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
       <select id="color-by">
         <option value="era">Era</option>
         <option value="sheet">Sheet music</option>
+        <option value="rec">Recording</option>
         <option value="composer">Composer</option>
       </select>
     </label>
@@ -167,6 +169,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <label class="ctrl-check">
       <input id="sheet-only" type="checkbox">
       Sheet music only
+    </label>
+    <label class="ctrl-check">
+      <input id="rec-only" type="checkbox">
+      Recordings only
     </label>
   </div>
 

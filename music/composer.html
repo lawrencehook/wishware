@@ -11,6 +11,13 @@
 .comp-hero-meta{font:12.5px/1.4 ui-monospace,monospace;color:var(--muted);font-variant-numeric:tabular-nums;margin:0}
 .section-kicker{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);opacity:.8}
 .work-text{min-width:0}
+.comp-badge{display:inline-block;vertical-align:middle;font:10px/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;padding:2px 6px;border-radius:3px;flex:none}
+.comp-badge.sheet{background:light-dark(rgba(120,92,22,.11),rgba(233,206,128,.13));color:var(--gold)}
+.comp-badge.rec{background:light-dark(rgba(22,106,100,.11),rgba(124,212,200,.14));color:light-dark(#166a64,#7cd4c8)}
+.feature-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.feature-top .eyebrow{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.work-meta-row,.pair-label-row{display:flex;align-items:center;flex-wrap:nowrap;gap:5px 6px;min-width:0}
+.work-meta-row .meta{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .comp-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 20px}
 .comp-footer-credits{display:flex;flex-wrap:wrap;gap:8px 16px}
 .comp-footer-links{display:flex;flex-wrap:wrap;gap:8px 16px}
@@ -67,10 +74,18 @@ function render(composer) {
     document.title = composer.name + ' · Wishware';
     title.textContent = composer.name;
     const totalWorks = composer.sections.reduce((s, sec) => s + (sec.works ? sec.works.length : (sec.pairs ?? []).reduce((ps, p) => ps + p.links.length, 0)), 0);
+    const totalSync = composer.sections.reduce((s, sec) => s + (sec.works ? sec.works.filter((w) => w.sync).length : (sec.pairs ?? []).reduce((ps, p) => ps + p.links.filter((l) => l.sync).length, 0)), 0);
     const metaParts = [];
     if (composer.years) metaParts.push(composer.years);
     if (totalWorks > 0) metaParts.push(`${totalWorks} ${totalWorks === 1 ? 'work' : 'works'}`);
+    if (totalSync > 0) metaParts.push(`${totalSync} with ${totalSync === 1 ? 'recording' : 'recordings'}`);
     metaEl.textContent = metaParts.join(' · ');
+
+    function badge(kind, text, tip) {
+        const b = el('span', 'comp-badge ' + kind, text);
+        b.title = tip;
+        return b;
+    }
 
     if (composer.about) {
         const about = document.querySelector('.about');
@@ -86,7 +101,10 @@ function render(composer) {
         for (const work of composer.featured) {
             const card = el('a', 'feature');
             card.href = work.href;
-            card.append(el('span', 'eyebrow', work.eyebrow), el('h3', '', work.title), canvasFor(work.portrait, true), el('span', 'meta', work.meta));
+            const top = el('div', 'feature-top');
+            top.append(el('span', 'eyebrow', work.eyebrow));
+            if (work.sync) top.append(badge('rec', 'Recording', 'Synchronized audio recording available'));
+            card.append(top, el('h3', '', work.title), canvasFor(work.portrait, true), el('span', 'meta', work.meta));
             cards.append(card);
         }
         catalog.append(heading('Selected works'), cards);
@@ -100,7 +118,11 @@ function render(composer) {
                 row.href = work.href;
                 row.setAttribute('aria-label', work.label);
                 const text = el('div', 'work-text');
-                text.append(el('h3', '', work.title), el('div', 'meta', work.meta));
+                const metaRow = el('div', 'work-meta-row');
+                metaRow.append(el('div', 'meta', work.meta));
+                if (work.sheet) metaRow.append(badge('sheet', 'Sheet', 'Synchronized engraved sheet music available'));
+                if (work.sync) metaRow.append(badge('rec', 'Recording', 'Synchronized audio recording available'));
+                text.append(el('h3', '', work.title), metaRow);
                 row.append(el('span', 'number', String(work.number ?? index + 1).padStart(2, '0')), text, canvasFor(work.portrait), el('span', 'time', work.time));
                 grid.append(row);
             }
@@ -115,8 +137,11 @@ function render(composer) {
                 const link = el('a');
                 link.href = item.href;
                 link.setAttribute('aria-label', item.aria);
-                const label = el('span', '', item.label);
-                label.append(el('small', '', item.detail));
+                const label = el('span');
+                const head = el('span', 'pair-label-row');
+                head.append(document.createTextNode(item.label));
+                if (item.sync) head.append(badge('rec', 'Recording', 'Synchronized audio recording available'));
+                label.append(head, el('small', '', item.detail));
                 link.append(label, canvasFor(item.portrait));
                 row.append(link);
             }

@@ -131,6 +131,23 @@ const composedYear = (folder, index) => {
     return null;
 };
 
+// Per-movement check for synced real-audio recordings in pieces/<folder>/sync.js.
+const syncMovementsCache = new Map();
+function hasSyncAudio(folder, index) {
+    if (!syncMovementsCache.has(folder)) {
+        const p = path.join(PIECES, folder, 'sync.js');
+        const set = new Set();
+        if (fs.existsSync(p)) {
+            const src = fs.readFileSync(p, 'utf8');
+            for (const m of src.matchAll(/score\.movements\[(\d+)\]\.syncedAudio\s*=/g)) {
+                set.add(Number(m[1]));
+            }
+        }
+        syncMovementsCache.set(folder, set);
+    }
+    return syncMovementsCache.get(folder).has(index) ? 1 : 0;
+}
+
 const composers = {};
 const catalogEntries = require('./catalog.js');
 for (const [id, entry] of Object.entries(catalogEntries)) {
@@ -152,7 +169,7 @@ for (const [id, entry] of Object.entries(catalogEntries)) {
     const work = (folder, index, heading, sub, onsets) => {
         const notes = movement(folder, index);
         const sheet = fs.existsSync(path.join(HERE, 'notation', folder, index + '.js')) ? 1 : 0;
-        const sync = fs.existsSync(path.join(PIECES, folder, 'sync.js')) ? 1 : 0;
+        const sync = hasSyncAudio(folder, index);
         return { notes, time: clock(notes), href: link(folder, index), heading, sub, sheet, ...(sync && { sync }), ...brief(folder, index), ...credits(entry.sources[folder], index), portrait: piecePortrait(notes, onsets) };
     };
     composers[id] = () => ({
@@ -163,11 +180,15 @@ for (const [id, entry] of Object.entries(catalogEntries)) {
         featured: [
             ...entry.featured.map(([folder, index, eyebrow, title, number]) => {
                 const notes = movement(folder, index);
+                const sheet = fs.existsSync(path.join(HERE, 'notation', folder, index + '.js')) ? 1 : 0;
+                const sync = hasSyncAudio(folder, index);
                 return {
                     eyebrow,
                     title,
                     meta: number + ' · ' + clock(notes),
                     href: link(folder, index),
+                    ...(sheet && { sheet }),
+                    ...(sync && { sync }),
                     portrait: piecePortrait(notes, 56),
                 };
             }),
@@ -364,6 +385,7 @@ atlasComposers.forEach((comp, ci) => {
         const notes = movement(folder, m);
         const st = pieceStats(notes);
         const hasSheet = fs.existsSync(path.join(NOTATION, folder, m + '.js')) ? 1 : 0;
+        const hasSync = hasSyncAudio(folder, m);
         const year = composedYear(folder, m);
         if (year !== null) {
             if (comp.birth != null && (year < comp.birth || year > comp.death)) {
@@ -385,8 +407,8 @@ atlasComposers.forEach((comp, ci) => {
             (m === 0 ? 5 : Math.max(0, 3 - m * 0.4)) +
             (hasSheet ? 3 : 0);
         popMeta.push({ idx: atlasPieces.length, explicitRank, fallbackScore });
-        // [composerIndex, heading, sub, folder, movementIndex, durSec, density, span, meanPitch, chromaticism, hasSheet, year, popRank]
-        atlasPieces.push([ci, item.heading, item.sub, folder, m, st.dur, st.density, st.span, st.meanPitch, st.chromaticism, hasSheet, year, 0]);
+        // [composerIndex, heading, sub, folder, movementIndex, durSec, density, span, meanPitch, chromaticism, hasSheet, year, popRank, hasSync]
+        atlasPieces.push([ci, item.heading, item.sub, folder, m, st.dur, st.density, st.span, st.meanPitch, st.chromaticism, hasSheet, year, 0, hasSync]);
         // Short 4-second audio preview snippet (first <=48 notes from initial onset) for offline-safe auditioning.
         const t0 = notes.length ? notes.reduce((min, n) => (n[0] < min ? n[0] : min), notes[0][0]) : 0;
         const snippet = [];

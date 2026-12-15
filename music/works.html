@@ -22,6 +22,8 @@ main.works-page{max-width:1220px;padding-top:clamp(22px,3.2vw,38px)}
 .sheet-chip{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--rule);border-radius:6px;color:var(--muted);font:12.5px/1 "Instrument Sans",system-ui,sans-serif;padding:8px 11px;cursor:pointer;transition:border-color .14s,color .14s,background .14s;white-space:nowrap}
 .sheet-chip:hover{border-color:var(--gold);color:var(--ink)}
 .sheet-chip[aria-pressed="true"]{border-color:var(--gold);background:light-dark(rgba(120,92,22,.09),rgba(233,206,128,.1));color:var(--gold);font-weight:500}
+.rec-chip:hover{border-color:light-dark(#166a64,#7cd4c8);color:var(--ink)}
+.rec-chip[aria-pressed="true"]{border-color:light-dark(#166a64,#7cd4c8);background:light-dark(rgba(22,106,100,.1),rgba(124,212,200,.12));color:light-dark(#166a64,#7cd4c8);font-weight:500}
 .era-dot{width:5.5px;height:5.5px;border-radius:50%;flex:none}
 .ctrl-select{background:transparent;color:var(--ink);border:1px solid var(--rule);border-radius:6px;font:12.5px "Instrument Sans",system-ui,sans-serif;padding:7px 9px;cursor:pointer;transition:border-color .14s}
 .ctrl-select option{background:light-dark(#eaefef,#131b1a);color:var(--ink)}
@@ -56,6 +58,7 @@ main.works-page{max-width:1220px;padding-top:clamp(22px,3.2vw,38px)}
 .w-title{font:normal 18.5px/1.2 Georgia,serif;letter-spacing:-.02em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .w-sub{font-size:12.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.86}
 .w-sheet{font:10px/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;padding:2px 6px;border-radius:3px;background:light-dark(rgba(120,92,22,.11),rgba(233,206,128,.13));color:var(--gold);flex:none}
+.w-rec{font:10px/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;padding:2px 6px;border-radius:3px;background:light-dark(rgba(22,106,100,.11),rgba(124,212,200,.14));color:light-dark(#166a64,#7cd4c8);flex:none}
 
 /* Direct-click borderless piano roll preview */
 .w-roll-btn{position:relative;display:block;width:100%;height:34px;padding:0;border:0;background:transparent;border-radius:5px;cursor:pointer;color:var(--gold);transition:background .14s,box-shadow .14s}
@@ -132,6 +135,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <option value="">All composers</option>
   </select>
   <button type="button" id="sheet-only" class="sheet-chip" aria-pressed="false">Sheet music</button>
+  <button type="button" id="rec-only" class="sheet-chip rec-chip" aria-pressed="false">Recordings</button>
   <button type="button" class="reset-btn" id="reset-btn" hidden>Reset</button>
 </div>
 
@@ -230,6 +234,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
             dur: p[5],
             clock: formatClock(p[5]),
             hasSheet: !!p[10],
+            hasSync: !!p[13],
             year,
             popRank,
             href: `piece.html?c=${comp.id}&p=${p[3]}&m=${p[4]}`,
@@ -239,7 +244,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 
     const subEl = document.getElementById('works-sub');
     const sheetTotal = items.filter((w) => w.hasSheet).length;
-    subEl.textContent = `${items.length.toLocaleString()} works · ${composers.length} composers · ${sheetTotal} with sheet music`;
+    const syncTotal = items.filter((w) => w.hasSync).length;
+    subEl.textContent = `${items.length.toLocaleString()} works · ${composers.length} composers · ${sheetTotal} with sheet music` + (syncTotal ? ` · ${syncTotal} with recordings` : '');
 
     const topbarEl = document.querySelector('.topbar');
     const syncTopbarHeight = () => {
@@ -254,6 +260,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     const eraSelect = document.getElementById('era-select');
     const composerSelect = document.getElementById('composer-select');
     const sheetOnlyBtn = document.getElementById('sheet-only');
+    const recOnlyBtn = document.getElementById('rec-only');
     const statusCountEl = document.getElementById('status-count');
     const audioStatusEl = document.getElementById('audio-status');
     const resetBtn = document.getElementById('reset-btn');
@@ -275,6 +282,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         composer: '',
         q: '',
         sheetOnly: false,
+        recOnly: false,
         limit: PAGE_SIZE,
     };
 
@@ -789,6 +797,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
             if (state.era && w.comp.era !== state.era) return false;
             if (state.composer && w.comp.id !== state.composer) return false;
             if (state.sheetOnly && !w.hasSheet) return false;
+            if (state.recOnly && !w.hasSync) return false;
             for (let i = 0; i < toks.length; i++) {
                 if (!w.searchText.includes(toks[i])) return false;
             }
@@ -833,15 +842,17 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         setOrDel('composer', state.composer, '');
         setOrDel('q', state.q.trim(), '');
         setOrDel('sheet', state.sheetOnly ? '1' : '', '');
+        setOrDel('rec', state.recOnly ? '1' : '', '');
         history.replaceState(null, '', url.pathname + url.search + url.hash);
     }
 
     function render() {
         syncUrl();
         sheetOnlyBtn.setAttribute('aria-pressed', String(state.sheetOnly));
+        recOnlyBtn.setAttribute('aria-pressed', String(state.recOnly));
 
         const filtered = getFilteredAndSorted();
-        const anyFilter = Boolean(state.era || state.composer || state.q.trim() || state.sheetOnly || state.sort !== 'popular');
+        const anyFilter = Boolean(state.era || state.composer || state.q.trim() || state.sheetOnly || state.recOnly || state.sort !== 'popular');
         resetBtn.hidden = !anyFilter;
 
         const shown = Math.min(state.limit, filtered.length);
@@ -893,6 +904,13 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
                 badge.textContent = 'Sheet';
                 badge.title = 'Synchronized engraved sheet music available';
                 compRow.append(badge);
+            }
+            if (w.hasSync) {
+                const rec = document.createElement('span');
+                rec.className = 'w-rec';
+                rec.textContent = 'Recording';
+                rec.title = 'Synchronized audio recording available';
+                compRow.append(rec);
             }
 
             const workLink = document.createElement('a');
@@ -959,12 +977,14 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     eraSelect.addEventListener('change', () => { state.era = eraSelect.value; state.limit = PAGE_SIZE; render(); });
     composerSelect.addEventListener('change', () => { state.composer = composerSelect.value; state.limit = PAGE_SIZE; render(); });
     sheetOnlyBtn.addEventListener('click', () => { state.sheetOnly = !state.sheetOnly; state.limit = PAGE_SIZE; render(); });
+    recOnlyBtn.addEventListener('click', () => { state.recOnly = !state.recOnly; state.limit = PAGE_SIZE; render(); });
     resetBtn.addEventListener('click', () => {
         state.sort = 'popular';
         state.era = '';
         state.composer = '';
         state.q = '';
         state.sheetOnly = false;
+        state.recOnly = false;
         state.limit = PAGE_SIZE;
         sortSelect.value = 'popular';
         eraSelect.value = '';
@@ -992,6 +1012,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         filterInput.value = state.q;
     }
     if (params.get('sheet') === '1') state.sheetOnly = true;
+    if (params.get('rec') === '1') state.recOnly = true;
 
     new MutationObserver(() => { syncEraColors(); redrawVisibleRolls(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     new ResizeObserver(redrawVisibleRolls).observe(listEl);
