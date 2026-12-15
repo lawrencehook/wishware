@@ -142,6 +142,7 @@
             era: ERA_COLORS[light ? 'light' : 'dark'],
             sheetYes: light ? '#836b26' : '#e9ce80',
             sheetNo: light ? 'rgba(76,85,78,0.38)' : 'rgba(180,190,182,0.34)',
+            recYes: light ? '#166a64' : '#7cd4c8',
         };
     }
     function composerHue(ci, light) {
@@ -162,6 +163,7 @@
         selectedComposer: null, // composer index or null
         selectedEra: null, // era string or null
         sheetOnly: false,
+        recOnly: false,
         search: '',
         hoverYear: 1820,
         hoverComposer: null,
@@ -193,6 +195,7 @@
     const colorSelect = document.getElementById('color-by');
     const searchInput = document.getElementById('search-input');
     const sheetOnlyInput = document.getElementById('sheet-only');
+    const recOnlyInput = document.getElementById('rec-only');
     const filterTagsEl = document.getElementById('filter-tags');
     const matchCountEl = document.getElementById('match-count');
     const resetFiltersBtn = document.getElementById('reset-filters');
@@ -209,7 +212,8 @@
     const footerStatsEl = document.getElementById('atlas-footer-stats');
 
     const sheetCount = pieces.reduce((acc, p) => acc + p[10], 0);
-    footerStatsEl.textContent = `${composers.length} composers · ${TOTAL} works · ${sheetCount} with synchronized sheet music`;
+    const syncCount = pieces.reduce((acc, p) => acc + (p[13] ? 1 : 0), 0);
+    footerStatsEl.textContent = `${composers.length} composers · ${TOTAL} works · ${sheetCount} with synchronized sheet music` + (syncCount ? ` · ${syncCount} with recordings` : '');
 
     // Build era legend buttons
     const eraButtons = new Map();
@@ -287,6 +291,7 @@
             if (state.selectedComposer !== null && p[0] !== state.selectedComposer) continue;
             if (state.selectedEra !== null && comp.era !== state.selectedEra) continue;
             if (state.sheetOnly && !p[10]) continue;
+            if (state.recOnly && !p[13]) continue;
             if (q) {
                 const hay = (p[1] + ' ' + p[2] + ' ' + comp.name).toLowerCase();
                 if (!hay.includes(q)) continue;
@@ -364,6 +369,23 @@
             filterTagsEl.append(pill);
         }
 
+        if (state.recOnly) {
+            anyFilter = true;
+            const pill = document.createElement('span');
+            pill.className = 'filter-pill';
+            const clear = document.createElement('button');
+            clear.type = 'button';
+            clear.setAttribute('aria-label', 'Clear recordings filter');
+            clear.textContent = '×';
+            clear.addEventListener('click', () => {
+                state.recOnly = false;
+                recOnlyInput.checked = false;
+                refreshAll();
+            });
+            pill.append('With recording ', clear);
+            filterTagsEl.append(pill);
+        }
+
         if (state.search.trim()) {
             anyFilter = true;
             const pill = document.createElement('span');
@@ -394,6 +416,8 @@
 
         if (state.colorBy === 'sheet') {
             mapLegendNoteEl.textContent = 'Gold = synchronized sheet music · Muted = piano roll only';
+        } else if (state.colorBy === 'rec') {
+            mapLegendNoteEl.textContent = 'Teal = synchronized audio recording · Muted = synth only';
         } else if (state.colorBy === 'composer') {
             mapLegendNoteEl.textContent = 'Colored uniquely per composer';
         } else {
@@ -824,15 +848,17 @@
             let color;
             if (state.colorBy === 'sheet') {
                 color = p[10] ? tok.sheetYes : tok.sheetNo;
+            } else if (state.colorBy === 'rec') {
+                color = p[13] ? tok.recYes : tok.sheetNo;
             } else if (state.colorBy === 'composer') {
                 color = composerHue(p[0], tok.light);
             } else {
                 color = tok.era[comp.era];
             }
-            const r = p[10] && state.colorBy === 'sheet' ? baseRadius + 0.8 : baseRadius;
+            const r = (p[10] && state.colorBy === 'sheet') || (p[13] && state.colorBy === 'rec') ? baseRadius + 1.1 : baseRadius;
             pts.push({ idx: i, sx, sy, r, color });
 
-            mapCtx.globalAlpha = state.colorBy === 'sheet' && !p[10] ? 0.45 : 0.78;
+            mapCtx.globalAlpha = (state.colorBy === 'sheet' && !p[10]) || (state.colorBy === 'rec' && !p[13]) ? 0.45 : 0.78;
             mapCtx.fillStyle = color;
             mapCtx.beginPath();
             mapCtx.arc(sx, sy, r, 0, Math.PI * 2);
@@ -1030,6 +1056,13 @@
             sheetBadge.className = 'insp-badge sheet';
             sheetBadge.textContent = 'Sheet music';
             inspBadgesEl.append(sheetBadge);
+        }
+        if (p[13]) {
+            const recBadge = document.createElement('span');
+            recBadge.className = 'insp-badge rec';
+            recBadge.textContent = 'Recording';
+            recBadge.title = 'Synchronized audio recording available';
+            inspBadgesEl.append(recBadge);
         }
         if (state.hoveredPiece !== null && state.hoveredPiece !== state.lockedPiece) {
             const hoverBadge = document.createElement('span');
@@ -1378,12 +1411,18 @@
         state.sheetOnly = sheetOnlyInput.checked;
         refreshAll();
     });
+    recOnlyInput.addEventListener('change', () => {
+        state.recOnly = recOnlyInput.checked;
+        refreshAll();
+    });
     resetFiltersBtn.addEventListener('click', () => {
         state.selectedComposer = null;
         state.selectedEra = null;
         state.sheetOnly = false;
+        state.recOnly = false;
         state.search = '';
         sheetOnlyInput.checked = false;
+        recOnlyInput.checked = false;
         searchInput.value = '';
         refreshAll();
     });

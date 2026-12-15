@@ -51,6 +51,7 @@ main.tours-page{max-width:1160px;padding-top:clamp(22px,3.2vw,38px)}
 .stop-comp:hover{text-decoration:underline;text-underline-offset:3px}
 .stop-tag{font-size:11.5px;color:var(--muted)}
 .stop-badge{font:10px/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;padding:2px 6px;border-radius:3px;background:light-dark(rgba(120,92,22,.11),rgba(233,206,128,.13));color:var(--gold)}
+.stop-badge.rec{background:light-dark(rgba(22,106,100,.11),rgba(124,212,200,.14));color:light-dark(#166a64,#7cd4c8)}
 .stop-title-link{display:inline-block}
 .stop-title-link:hover .stop-title{color:var(--gold)}
 .stop-title{font:normal 20.5px/1.2 Georgia,serif;letter-spacing:-.022em;color:var(--ink);margin:0 0 6px}
@@ -162,6 +163,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
             mvt: p[4],
             dur: p[5],
             hasSheet: !!p[10],
+            hasSync: !!p[13],
             year: p[11],
         });
     });
@@ -1084,6 +1086,13 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
                 badge.className = 'stop-badge';
                 badge.textContent = 'Sheet music';
                 metaRow.append(badge);
+            }
+            if (meta.hasSync) {
+                const rec = document.createElement('span');
+                rec.className = 'stop-badge rec';
+                rec.textContent = 'Recording';
+                rec.title = 'Synchronized audio recording available';
+                metaRow.append(rec);
             }
 
             const titleLink = document.createElement('a');

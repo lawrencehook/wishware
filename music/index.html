@@ -58,6 +58,8 @@ main.directory{max-width:1220px;padding-top:clamp(22px,3.2vw,38px)}
 .comp-link:hover .comp-name{color:var(--gold)}
 .comp-name{display:block;font:normal 19px/1.18 Georgia,serif;letter-spacing:-.02em;color:var(--ink);transition:color .12s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .comp-picks{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.86}
+.comp-name-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px}
+.comp-rec{font:10px/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;padding:2px 6px;border-radius:3px;background:light-dark(rgba(22,106,100,.11),rgba(124,212,200,.14));color:light-dark(#166a64,#7cd4c8);flex:none}
 
 .comp-era{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
@@ -202,7 +204,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
     // Enrich COMPOSER_INDEX with era, sheet count, total duration, top 2 highlights, and lead piece for preview playback
     const atlasById = new Map();
     const statsById = new Map();
-    let totalWorks = 0, totalSheets = 0;
+    let totalWorks = 0, totalSheets = 0, totalSyncs = 0;
 
     const GENERIC_MVT = /^(Prelude|Fugue|Allegro|Andante|Adagio|Adagio sostenuto|Scene|Allemande|Allegro feroce|Presto|Largo|Moderato|Scherzo|Menuetto|Minuet|Rondo|Finale)$/i;
     function formatPickLabel(title, sub) {
@@ -219,7 +221,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
     if (typeof MUSIC_ATLAS !== 'undefined') {
         MUSIC_ATLAS.composers.forEach((c, ci) => {
             atlasById.set(c.id, { ...c, ci });
-            statsById.set(c.id, { sheets: 0, dur: 0, picks: [] });
+            statsById.set(c.id, { sheets: 0, syncs: 0, dur: 0, picks: [] });
         });
         MUSIC_ATLAS.pieces.forEach((p, idx) => {
             const c = MUSIC_ATLAS.composers[p[0]];
@@ -227,6 +229,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
             const st = statsById.get(c.id);
             totalWorks++;
             if (p[10]) { st.sheets++; totalSheets++; }
+            if (p[13]) { st.syncs++; totalSyncs++; }
             st.dur += p[5] || 0;
             st.picks.push({ idx, title: p[1], sub: p[2] || '', folder: p[3], mvt: p[4], rank: p[12] || 99999 });
         });
@@ -249,13 +252,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 
     const rowsData = COMPOSER_INDEX.map((c, idx) => {
         const a = atlasById.get(c.id);
-        const st = statsById.get(c.id) ?? { sheets: 0, dur: 0, topWorks: [], lead: null };
+        const st = statsById.get(c.id) ?? { sheets: 0, syncs: 0, dur: 0, topWorks: [], lead: null };
         return {
             ...c,
             orderIdx: idx,
             era: a?.era ?? 'Classical',
             collection: !!a?.collection,
             sheets: st.sheets,
+            syncs: st.syncs,
             dur: st.dur,
             topWorks: st.topWorks ?? [],
             lead: st.lead,
@@ -263,7 +267,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
     });
 
     const peopleCount = rowsData.filter((r) => !r.collection).length;
-    document.getElementById('dir-summary').textContent = `${peopleCount} composers · ${totalWorks.toLocaleString()} playable works · ${totalSheets} with sheet music`;
+    document.getElementById('dir-summary').textContent = `${peopleCount} composers · ${totalWorks.toLocaleString()} playable works · ${totalSheets} with sheet music` + (totalSyncs ? ` · ${totalSyncs} with recordings` : '');
     document.getElementById('footer-stats').textContent = `${peopleCount} composers + Traditional & Folk · ${totalWorks.toLocaleString()} works`;
 
     function fmtTotalDur(sec) {
@@ -768,10 +772,20 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
             const link = document.createElement('a');
             link.className = 'comp-link';
             link.href = 'composer.html?c=' + c.id;
+            const nameRow = document.createElement('span');
+            nameRow.className = 'comp-name-row';
             const name = document.createElement('span');
             name.className = 'comp-name';
             name.textContent = c.name;
-            link.append(name);
+            nameRow.append(name);
+            if (c.syncs > 0) {
+                const rec = document.createElement('span');
+                rec.className = 'comp-rec';
+                rec.textContent = c.syncs === 1 ? 'Recording' : `${c.syncs} rec`;
+                rec.title = `${c.syncs} ${c.syncs === 1 ? 'work' : 'works'} with synchronized audio recording`;
+                nameRow.append(rec);
+            }
+            link.append(nameRow);
             if (c.topWorks.length) {
                 const picks = document.createElement('span');
                 picks.className = 'comp-picks';

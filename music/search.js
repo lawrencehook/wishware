@@ -141,6 +141,7 @@
                     const mvt = p[4];
                     const dur = p[5];
                     const hasSheet = !!p[10];
+                    const hasSync = !!p[13];
                     const year = p[11];
                     const popRank = p[12] || (idx + 1);
                     const titleNorm = norm(title);
@@ -158,6 +159,7 @@
                         dur,
                         clock: formatClock(dur),
                         hasSheet,
+                        hasSync,
                         year,
                         popRank,
                         href: `piece.html?c=${comp.id}&p=${folder}&m=${mvt}`,
@@ -187,13 +189,13 @@
         return indexPromise;
     }
 
-    function runQuery(index, rawQuery, sheetOnly) {
+    function runQuery(index, rawQuery, sheetOnly, recOnly) {
         const qNorm = norm(rawQuery);
         const tokens = qNorm ? qNorm.split(' ') : [];
 
-        // Match composers (only when there is text; sheetOnly is a work-level filter)
+        // Match composers (only when there is text; sheetOnly/recOnly are work-level filters)
         const matchedComposers = [];
-        if (tokens.length && !sheetOnly) {
+        if (tokens.length && !sheetOnly && !recOnly) {
             for (const c of index.composers) {
                 let ok = true;
                 for (let i = 0; i < tokens.length; i++) {
@@ -217,9 +219,10 @@
 
         // Match works
         const matchedWorks = [];
-        if (tokens.length || sheetOnly) {
+        if (tokens.length || sheetOnly || recOnly) {
             for (const w of index.pieces) {
                 if (sheetOnly && !w.hasSheet) continue;
+                if (recOnly && !w.hasSync) continue;
                 let ok = true;
                 for (let i = 0; i < tokens.length; i++) {
                     if (!w.allNorm.includes(tokens[i])) {
@@ -334,7 +337,10 @@
 .ms-work-title{font:normal 18.5px/1.22 Georgia,serif;letter-spacing:-.02em;color:var(--ink,light-dark(#252418,#efede0))}
 .ms-work-sub{font-size:13px;color:var(--muted,light-dark(#525b54,#a9b4ac));margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ms-work-aside{display:flex;align-items:center;gap:10px;flex:none;font:12px/1 ui-monospace,monospace;color:var(--muted,light-dark(#525b54,#a9b4ac));font-variant-numeric:tabular-nums}
+.ms-chip-rec:hover{border-color:light-dark(#166a64,#7cd4c8);color:var(--ink,light-dark(#2e2c1c,#efede0))}
+.ms-chip-rec[aria-pressed="true"]{border-color:light-dark(#166a64,#7cd4c8);background:light-dark(rgba(22,106,100,.1),rgba(124,212,200,.12));color:light-dark(#166a64,#7cd4c8);font-weight:500}
 .ms-badge-sheet{font:10px/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:3px 6px;border:0;border-radius:3px;background:light-dark(rgba(120,92,22,.11),rgba(233,206,128,.13));color:var(--gold,light-dark(#785c16,#e9ce80))}
+.ms-badge-rec{font:10px/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:3px 6px;border:0;border-radius:3px;background:light-dark(rgba(22,106,100,.11),rgba(124,212,200,.14));color:light-dark(#166a64,#7cd4c8)}
 .ms-more{margin:16px 0 4px;background:transparent;border:1px solid var(--rule,light-dark(#c1c9c6,#36413d));color:var(--ink,light-dark(#2e2c1c,#efede0));font:13.5px "Instrument Sans",system-ui,sans-serif;padding:9px 16px;cursor:pointer;align-self:flex-start}
 .ms-more:hover{border-color:var(--gold,light-dark(#836b26,#e9ce80));color:var(--gold,light-dark(#836b26,#e9ce80))}
 .ms-empty{padding:28px 20px;background:light-dark(#e3e9e9,#141c1b);border:1px solid var(--rule,light-dark(#c1c9c6,#36413d));text-align:center;color:var(--muted,light-dark(#4c554e,#b4beb6))}
@@ -395,13 +401,13 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
             }
         }
 
-        function render(index, rawQuery, sheetOnly, onPickExample, onClear) {
+        function render(index, rawQuery, sheetOnly, recOnly, onPickExample, onClear) {
             container.replaceChildren();
             activeLinks = [];
             activeIdx = -1;
 
             const trimmed = rawQuery.trim();
-            const hasFilter = trimmed.length > 0 || sheetOnly;
+            const hasFilter = trimmed.length > 0 || sheetOnly || recOnly;
 
             if (!hasFilter) {
                 if (opts.emptyPrompt) {
@@ -424,7 +430,7 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
                 return;
             }
 
-            const res = runQuery(index, trimmed, sheetOnly);
+            const res = runQuery(index, trimmed, sheetOnly, recOnly);
             const totalHits = res.composers.length + res.works.length;
 
             // Status strip
@@ -434,16 +440,20 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
             const parts = [];
             if (res.composers.length) parts.push(`${res.composers.length} ${res.composers.length === 1 ? 'composer' : 'composers'}`);
             if (res.works.length) parts.push(`${res.works.length} ${res.works.length === 1 ? 'work' : 'works'}`);
+            const filterDesc = [sheetOnly && 'synchronized sheet music', recOnly && 'recordings'].filter(Boolean).join(' & ');
             if (!parts.length) {
-                summary.textContent = `No matches${trimmed ? ` for “${trimmed}”` : ''}${sheetOnly ? ' with synchronized sheet music' : ''}`;
+                summary.textContent = `No matches${trimmed ? ` for “${trimmed}”` : ''}${filterDesc ? ` with ${filterDesc}` : ''}`;
             } else {
-                summary.textContent = parts.join(' · ') + (trimmed ? ` matching “${trimmed}”` : ' with synchronized sheet music');
+                summary.textContent = parts.join(' · ') + (trimmed ? ` matching “${trimmed}”` : '') + (filterDesc ? ` with ${filterDesc}` : '');
             }
             status.append(summary);
             if (opts.statusExtra || onClear) {
                 const actions = document.createElement('div');
                 actions.className = 'ms-status-actions';
-                if (opts.statusExtra) actions.append(opts.statusExtra);
+                if (opts.statusExtra) {
+                    if (Array.isArray(opts.statusExtra)) actions.append(...opts.statusExtra);
+                    else actions.append(opts.statusExtra);
+                }
                 if (onClear) {
                     const clearBtn = document.createElement('button');
                     clearBtn.type = 'button';
@@ -553,6 +563,13 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
                         badge.title = 'Synchronized engraved sheet music available';
                         aside.append(badge);
                     }
+                    if (w.hasSync) {
+                        const rec = document.createElement('span');
+                        rec.className = 'ms-badge-rec';
+                        rec.textContent = 'Recording';
+                        rec.title = 'Synchronized audio recording available';
+                        aside.append(rec);
+                    }
                     if (w.year != null && !(w.sub && w.sub.includes(String(w.year)))) {
                         const yr = document.createElement('span');
                         yr.textContent = String(w.year);
@@ -575,7 +592,7 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
                     more.textContent = `Show all ${res.works.length} matching works`;
                     more.addEventListener('click', () => {
                         showAll = true;
-                        render(index, rawQuery, sheetOnly, onPickExample, onClear);
+                        render(index, rawQuery, sheetOnly, recOnly, onPickExample, onClear);
                     });
                     container.append(more);
                 }
@@ -583,9 +600,9 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
         }
 
         return {
-            render(index, rawQuery, sheetOnly, onPickExample, onClear, resetLimit) {
+            render(index, rawQuery, sheetOnly, recOnly, onPickExample, onClear, resetLimit) {
                 if (resetLimit) showAll = false;
-                render(index, rawQuery, sheetOnly, onPickExample, onClear);
+                render(index, rawQuery, sheetOnly, recOnly, onPickExample, onClear);
             },
             handleNavKey(ev) {
                 if (!activeLinks.length) return false;
@@ -645,6 +662,13 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
         sheetBtn.textContent = 'Sheet music';
         sheetBtn.title = 'Show only works with synchronized engraved sheet music';
 
+        const recBtn = document.createElement('button');
+        recBtn.type = 'button';
+        recBtn.className = 'ms-chip ms-chip-rec';
+        recBtn.setAttribute('aria-pressed', 'false');
+        recBtn.textContent = 'Recordings';
+        recBtn.title = 'Show only works with synchronized audio recordings';
+
         const clearBtn = document.createElement('button');
         clearBtn.type = 'button';
         clearBtn.className = 'ms-clear';
@@ -660,7 +684,7 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
         if (compact) {
             bar.append(searchIconSvg(), input, clearBtn, kbd);
         } else {
-            bar.append(searchIconSvg(), input, sheetBtn, clearBtn, kbd);
+            bar.append(searchIconSvg(), input, sheetBtn, recBtn, clearBtn, kbd);
         }
 
         const results = document.createElement('div');
@@ -676,8 +700,9 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
         }
 
         let sheetOnly = false;
+        let recOnly = false;
         let cachedIndex = null;
-        const view = createSearchView(results, { workLimit: INITIAL_WORK_LIMIT, emptyPrompt: false, statusExtra: compact ? sheetBtn : null });
+        const view = createSearchView(results, { workLimit: INITIAL_WORK_LIMIT, emptyPrompt: false, statusExtra: compact ? [sheetBtn, recBtn] : null });
 
         function syncUrl() {
             const url = new URL(location.href);
@@ -686,13 +711,17 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
             else url.searchParams.delete('q');
             if (sheetOnly) url.searchParams.set('sheet', '1');
             else url.searchParams.delete('sheet');
+            if (recOnly) url.searchParams.set('rec', '1');
+            else url.searchParams.delete('rec');
             history.replaceState(null, '', url.pathname + url.search + url.hash);
         }
 
         function clearAll() {
             input.value = '';
             sheetOnly = false;
+            recOnly = false;
             sheetBtn.setAttribute('aria-pressed', 'false');
+            recBtn.setAttribute('aria-pressed', 'false');
             update(true);
             input.focus();
         }
@@ -700,13 +729,15 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
         function pickExample(q) {
             input.value = q;
             sheetOnly = false;
+            recOnly = false;
             sheetBtn.setAttribute('aria-pressed', 'false');
+            recBtn.setAttribute('aria-pressed', 'false');
             update(true);
             input.focus();
         }
 
         function update(resetLimit) {
-            const active = input.value.trim().length > 0 || sheetOnly;
+            const active = input.value.trim().length > 0 || sheetOnly || recOnly;
             clearBtn.hidden = !active;
             kbd.hidden = active || document.activeElement === input;
             syncUrl();
@@ -738,7 +769,7 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
                     });
                 return;
             }
-            view.render(cachedIndex, input.value, sheetOnly, pickExample, clearAll, resetLimit);
+            view.render(cachedIndex, input.value, sheetOnly, recOnly, pickExample, clearAll, resetLimit);
         }
 
         // Preload index quietly once idle so the first keystroke is instant.
@@ -761,11 +792,11 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
             preload();
         });
         input.addEventListener('blur', () => {
-            kbd.hidden = input.value.trim().length > 0 || sheetOnly;
+            kbd.hidden = input.value.trim().length > 0 || sheetOnly || recOnly;
         });
         input.addEventListener('keydown', (ev) => {
             if (ev.key === 'Escape') {
-                if (input.value || sheetOnly) {
+                if (input.value || sheetOnly || recOnly) {
                     ev.preventDefault();
                     clearAll();
                 } else {
@@ -781,6 +812,11 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
             sheetBtn.setAttribute('aria-pressed', String(sheetOnly));
             update(true);
         });
+        recBtn.addEventListener('click', () => {
+            recOnly = !recOnly;
+            recBtn.setAttribute('aria-pressed', String(recOnly));
+            update(true);
+        });
         clearBtn.addEventListener('click', clearAll);
 
         document.addEventListener('keydown', (ev) => {
@@ -792,14 +828,17 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
             }
         });
 
-        // Restore ?q= or ?sheet=1 if present in URL
+        // Restore ?q=, ?sheet=1, or ?rec=1 if present in URL
         const params = new URLSearchParams(location.search);
         const initQ = params.get('q') || '';
         const initSheet = params.get('sheet') === '1';
-        if (initQ || initSheet) {
+        const initRec = params.get('rec') === '1';
+        if (initQ || initSheet || initRec) {
             input.value = initQ;
             sheetOnly = initSheet;
+            recOnly = initRec;
             sheetBtn.setAttribute('aria-pressed', String(sheetOnly));
+            recBtn.setAttribute('aria-pressed', String(recOnly));
             update(true);
         }
     }
@@ -852,13 +891,19 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
         sheetBtn.setAttribute('aria-pressed', 'false');
         sheetBtn.textContent = 'Sheet music';
 
+        const recBtn = document.createElement('button');
+        recBtn.type = 'button';
+        recBtn.className = 'ms-chip ms-chip-rec';
+        recBtn.setAttribute('aria-pressed', 'false');
+        recBtn.textContent = 'Recordings';
+
         const closeBtn = document.createElement('button');
         closeBtn.type = 'button';
         closeBtn.className = 'ms-clear';
         closeBtn.setAttribute('aria-label', 'Close search');
         closeBtn.textContent = '×';
 
-        head.append(searchIconSvg(), input, sheetBtn, closeBtn);
+        head.append(searchIconSvg(), input, sheetBtn, recBtn, closeBtn);
 
         const body = document.createElement('div');
         body.className = 'ms-dlg-body';
@@ -887,13 +932,16 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
         document.body.append(dialog);
 
         let sheetOnly = false;
+        let recOnly = false;
         let cachedIndex = null;
         const view = createSearchView(body, { workLimit: PALETTE_WORK_LIMIT, emptyPrompt: true });
 
         function pickExample(q) {
             input.value = q;
             sheetOnly = false;
+            recOnly = false;
             sheetBtn.setAttribute('aria-pressed', 'false');
+            recBtn.setAttribute('aria-pressed', 'false');
             renderBody(true);
             input.focus();
         }
@@ -901,7 +949,9 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
         function clearQuery() {
             input.value = '';
             sheetOnly = false;
+            recOnly = false;
             sheetBtn.setAttribute('aria-pressed', 'false');
+            recBtn.setAttribute('aria-pressed', 'false');
             renderBody(true);
             input.focus();
         }
@@ -922,7 +972,7 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
             }
             const q = input.value.trim();
             allLink.href = q ? 'index.html?q=' + encodeURIComponent(q) : 'index.html';
-            view.render(cachedIndex, input.value, sheetOnly, pickExample, q || sheetOnly ? clearQuery : null, resetLimit);
+            view.render(cachedIndex, input.value, sheetOnly, recOnly, pickExample, q || sheetOnly || recOnly ? clearQuery : null, resetLimit);
         }
 
         function open() {
@@ -944,7 +994,7 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
         input.addEventListener('keydown', (ev) => {
             if (ev.key === 'Escape') {
                 ev.preventDefault();
-                if (input.value || sheetOnly) {
+                if (input.value || sheetOnly || recOnly) {
                     clearQuery();
                 } else {
                     dialog.close();
@@ -956,6 +1006,11 @@ dialog.ms-dialog::backdrop{background:rgba(5,9,10,.62);backdrop-filter:blur(2px)
         sheetBtn.addEventListener('click', () => {
             sheetOnly = !sheetOnly;
             sheetBtn.setAttribute('aria-pressed', String(sheetOnly));
+            renderBody(true);
+        });
+        recBtn.addEventListener('click', () => {
+            recOnly = !recOnly;
+            recBtn.setAttribute('aria-pressed', String(recOnly));
             renderBody(true);
         });
 
