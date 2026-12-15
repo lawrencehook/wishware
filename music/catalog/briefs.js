@@ -1128,10 +1128,16 @@ module.exports = {
             'The Four Seasons (Vivaldi)',
         ],
     },
-    'vivaldi-autumn': [
-        'Celebrating the wine harvest in F major: tipsy peasant dances give way to a hushed, shifting D-minor slumber before horn-like calls launch the final hunt.',
-        'The Four Seasons (Vivaldi)',
-    ],
+    'vivaldi-autumn': {
+        all: [
+            'Celebrating the wine harvest in F major: tipsy peasant dances give way to a hushed, shifting D-minor slumber before horn-like calls launch the final hunt.',
+            'The Four Seasons (Vivaldi)',
+        ],
+        1: [
+            'Depicting the sleeping drunkards in hushed, shifting D-minor chords: Vivaldi wrote out only the long sustained string harmonies plus the instruction “Il Cembalo arpeggio,” leaving the harpsichordist to improvise the flowing arpeggios heard in the recording.',
+            'The Four Seasons (Vivaldi)',
+        ],
+    },
     'vivaldi-winter': {
         all: [
             'Built around biting F-minor dissonances and chattering teeth, Winter contrasts shivering string tremolos with a warm E-flat-major Largo beside the fire.',
