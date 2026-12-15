@@ -157,6 +157,7 @@ def synthesize_score_features(score_notes, instruments, hop_s=0.020):
     n_frames = int(np.ceil(max_sec / hop_s)) + 1
     t_s = np.arange(n_frames, dtype=np.float32) * hop_s
     is_piano = all(inst in ("piano", "harpsichord") for inst in instruments)
+    is_organ = all(inst == "organ" for inst in instruments)
 
     pitches_all = [int(n[1]) for n in score_notes]
     bass_cutoff = float(np.percentile(pitches_all, 28))
@@ -206,7 +207,7 @@ def synthesize_score_features(score_notes, instruments, hop_s=0.020):
         fm = np.mean(M, axis=0, keepdims=True) + 1e-9
         Ml = np.log1p(12.0 * M / fm)
         Mn = Ml / (np.linalg.norm(Ml, axis=0, keepdims=True) + 1e-8)
-        Mn[:, sil_mask] = 1.0 / np.sqrt(M.shape[0])
+        Mn[:, sil_mask] = 0.0
         return Mn
 
     P60_n = norm_mat(P60, sil)
@@ -214,22 +215,24 @@ def synthesize_score_features(score_notes, instruments, hop_s=0.020):
     oa_n = np.clip(onset_all / (np.percentile(onset_all[onset_all > 0], 90) + 1e-8) if np.any(onset_all > 0) else onset_all, 0, 2.0)
     ob_n = np.clip(onset_bass / (np.percentile(onset_bass[onset_bass > 0], 90) + 1e-8) if np.any(onset_bass > 0) else onset_bass, 0, 2.0)
 
-    # Combined DTW feature vector: 60-semitone pitch-gram (52%) + 12-bin chroma (30%) + waveform onset pulses (12%) + presence (6%)
+    # Combined DTW feature vector: zero out pitch/chroma during rests and carry full norm in is_sil
+    # so DTW never parks a loud held chord inside a written score rest (or vice versa).
+    w_p60, w_c12 = (0.28, 0.54) if is_organ else (0.52, 0.30)
     act = (~sil).astype(np.float32)[None, :]
     is_sil = sil.astype(np.float32)[None, :]
     feat = np.vstack([
-        P60_n * np.sqrt(0.52),
-        C12_n * np.sqrt(0.30),
-        oa_n[None, :] * np.sqrt(0.08),
-        ob_n[None, :] * np.sqrt(0.04),
-        act * np.sqrt(0.03),
-        is_sil * np.sqrt(0.03),
+        P60_n * np.sqrt(w_p60),
+        C12_n * np.sqrt(w_c12),
+        (oa_n * (~sil))[None, :] * np.sqrt(0.08),
+        (ob_n * (~sil))[None, :] * np.sqrt(0.04),
+        act * np.sqrt(0.06),
+        is_sil * 1.0,
     ])
     feat = feat / (np.linalg.norm(feat, axis=0, keepdims=True) + 1e-8)
     return t_s, P60_n, C12_n, feat, max_sec
 
 
-def compute_audio_pitch_and_features(x, sr, hop_s=0.020, nperseg=4096, tuning_cents=0.0, wf_data=None):
+def compute_audio_pitch_and_features(x, sr, hop_s=0.020, nperseg=4096, tuning_cents=0.0, wf_data=None, is_organ=False):
     """Compute 60-semitone pitch-gram (C2..B6) + 12-bin chroma + synced waveform onset features."""
     hop = int(round(hop_s * sr))
     f, t, Z = signal.stft(x, fs=sr, window="hann", nperseg=nperseg, noverlap=nperseg - hop, boundary="zeros")
@@ -260,7 +263,7 @@ def compute_audio_pitch_and_features(x, sr, hop_s=0.020, nperseg=4096, tuning_ce
         fm = np.mean(M, axis=0, keepdims=True) + 1e-9
         Ml = np.log1p(12.0 * M / fm)
         Mn = Ml / (np.linalg.norm(Ml, axis=0, keepdims=True) + 1e-8)
-        Mn[:, sil_mask] = 1.0 / np.sqrt(M.shape[0])
+        Mn[:, sil_mask] = 0.0
         return Mn
 
     P60_n = norm_mat(P60_raw, sil)
@@ -276,22 +279,24 @@ def compute_audio_pitch_and_features(x, sr, hop_s=0.020, nperseg=4096, tuning_ce
         oa = np.zeros(len(t), dtype=np.float32)
         ob = np.zeros(len(t), dtype=np.float32)
 
-    act = np.clip((rms_sm + 36.0) / 36.0, 0.0, 1.0)[None, :].astype(np.float32)
+    # Soft acoustic activity ramp (rel to P90): >=-14dB -> act=1.0; <=-28dB -> act=0.0 (is_sil=1.0)
+    act = np.clip((rms_sm + 28.0) / 14.0, 0.0, 1.0)[None, :].astype(np.float32)
     is_sil = (1.0 - act)
 
+    w_p60, w_c12 = (0.28, 0.54) if is_organ else (0.52, 0.30)
     feat = np.vstack([
-        P60_n * np.sqrt(0.52),
-        C12_n * np.sqrt(0.30),
-        oa[None, :] * np.sqrt(0.08),
-        ob[None, :] * np.sqrt(0.04),
-        act * np.sqrt(0.03),
-        is_sil * np.sqrt(0.03),
+        P60_n * (act * np.sqrt(w_p60)),
+        C12_n * (act * np.sqrt(w_c12)),
+        (oa[None, :] * act) * np.sqrt(0.08),
+        (ob[None, :] * act) * np.sqrt(0.04),
+        act * np.sqrt(0.06),
+        is_sil * 1.0,
     ])
     feat = feat / (np.linalg.norm(feat, axis=0, keepdims=True) + 1e-8)
     return t, P60_n, C12_n, feat, rms_sm
 
 
-def shift_pitch_features(P60, C12, feat, shift_st):
+def shift_pitch_features(P60, C12, feat, shift_st, is_organ=False):
     """Shift 60-semitone pitch-gram & 12-bin chroma by shift_st semitones."""
     if shift_st == 0:
         return P60, C12, feat
@@ -301,9 +306,10 @@ def shift_pitch_features(P60, C12, feat, shift_st):
     else:
         P_sh[-shift_st:] = P60[:shift_st]
     C_sh = np.roll(C12, -shift_st, axis=0)
+    w_p60, w_c12 = (0.28, 0.54) if is_organ else (0.52, 0.30)
     F_sh = feat.copy()
-    F_sh[:N_PITCH] = P_sh * np.sqrt(0.52)
-    F_sh[N_PITCH : N_PITCH + 12] = C_sh * np.sqrt(0.30)
+    F_sh[:N_PITCH] = P_sh * np.sqrt(w_p60)
+    F_sh[N_PITCH : N_PITCH + 12] = C_sh * np.sqrt(w_c12)
     F_sh = F_sh / (np.linalg.norm(F_sh, axis=0, keepdims=True) + 1e-8)
     return P_sh, C_sh, F_sh
 
@@ -320,8 +326,11 @@ def dtw_align(Fs, Fr, start_range=(0, 30), end_range=None, guide_j=None, band=No
     D[0, s0:s1] = dist[0, s0:s1]
 
     # Sakoe-Chiba style weights (>=1.0 per frame) prevent DTW from rushing through repeated unison bars
-    # into an adjacent low-cost silence region while still tracking genuine 2x-3x tempo shifts cleanly.
-    w_diag, w_2, w_3 = 1.0, 1.04, 1.12
+    # into an adjacent low-cost silence region while still tracking genuine 2x-3x tempo shifts AND
+    # long fermatas / dramatic organ pauses (up to 8x hold via 5-frame and 8-frame horizontal steps).
+    w_diag, w_2, w_3, w_5, w_8 = 1.0, 1.04, 1.12, 1.22, 1.32
+    # Precompute row-wise prefix sums of dist for O(1) multi-frame horizontal hold costs
+    dist_cs = np.concatenate([np.zeros((N, 1), dtype=np.float64), np.cumsum(dist, axis=1)], axis=1)
     for i in range(1, N):
         if guide_j is not None and band is not None:
             g = int(guide_j[i])
@@ -340,7 +349,7 @@ def dtw_align(Fs, Fr, start_range=(0, 30), end_range=None, guide_j=None, band=No
         if off2 < L:
             js, je = j0 + off2, j1
             c1 = np.full(L, np.inf)
-            c1[off2:] = D[i - 1, js - 2 : je - 2] + w_2 * (dist[i, js:je] + dist[i, js - 1 : je - 1])
+            c1[off2:] = D[i - 1, js - 2 : je - 2] + w_2 * (dist_cs[i, js + 1 : je + 1] - dist_cs[i, js - 1 : je - 1])
             m1 = c1 < best_c
             best_c = np.where(m1, c1, best_c)
             best_p = np.where(m1, 1, best_p)
@@ -355,9 +364,7 @@ def dtw_align(Fs, Fr, start_range=(0, 30), end_range=None, guide_j=None, band=No
         if off3 < L:
             js, je = j0 + off3, j1
             c3 = np.full(L, np.inf)
-            c3[off3:] = D[i - 1, js - 3 : je - 3] + w_3 * (
-                dist[i, js:je] + dist[i, js - 1 : je - 1] + dist[i, js - 2 : je - 2]
-            )
+            c3[off3:] = D[i - 1, js - 3 : je - 3] + w_3 * (dist_cs[i, js + 1 : je + 1] - dist_cs[i, js - 2 : je - 2])
             m3 = c3 < best_c
             best_c = np.where(m3, c3, best_c)
             best_p = np.where(m3, 3, best_p)
@@ -367,6 +374,24 @@ def dtw_align(Fs, Fr, start_range=(0, 30), end_range=None, guide_j=None, band=No
             m4 = c4 < best_c
             best_c = np.where(m4, c4, best_c)
             best_p = np.where(m4, 4, best_p)
+
+        off5 = max(0, 5 - j0)
+        if off5 < L:
+            js, je = j0 + off5, j1
+            c5 = np.full(L, np.inf)
+            c5[off5:] = D[i - 1, js - 5 : je - 5] + w_5 * (dist_cs[i, js + 1 : je + 1] - dist_cs[i, js - 4 : je - 4])
+            m5 = c5 < best_c
+            best_c = np.where(m5, c5, best_c)
+            best_p = np.where(m5, 5, best_p)
+
+        off8 = max(0, 8 - j0)
+        if off8 < L:
+            js, je = j0 + off8, j1
+            c6 = np.full(L, np.inf)
+            c6[off8:] = D[i - 1, js - 8 : je - 8] + w_8 * (dist_cs[i, js + 1 : je + 1] - dist_cs[i, js - 7 : je - 7])
+            m6 = c6 < best_c
+            best_c = np.where(m6, c6, best_c)
+            best_p = np.where(m6, 6, best_p)
 
         D[i, j0:j1] = best_c
         P[i, j0:j1] = best_p
@@ -382,13 +407,15 @@ def dtw_align(Fs, Fr, start_range=(0, 30), end_range=None, guide_j=None, band=No
     extreme_steps = 0
     while i > 0:
         st = P[i, j]
-        if st in (3, 4):
+        if st in (3, 4, 5, 6):
             extreme_steps += 1
         if st == 0: i, j = i - 1, j - 1
         elif st == 1: i, j = i - 1, j - 2
         elif st == 2: i, j = i - 2, j - 1
         elif st == 3: i, j = i - 1, j - 3
         elif st == 4: i, j = i - 3, j - 1
+        elif st == 5: i, j = i - 1, j - 5
+        elif st == 6: i, j = i - 1, j - 8
         else: break
         if j < 0: j = 0
         path.append((i, j))
@@ -408,6 +435,7 @@ def align_piece(piece_dir, movement_index, audio_path, plot_path=None, wf_plot_p
     bars_pts = mov["bars"]
     sec_to_beat, beat_to_sec = make_time_mappers(tempo_pts)
     is_piano = all(inst in ("piano", "harpsichord") for inst in instruments)
+    is_organ = all(inst == "organ" for inst in instruments)
 
     # 1. Decode real audio + extract 5ms multi-band waveform onset envelopes
     sr, x_r, invert_r, lr_corr = load_audio_ffmpeg(audio_path, sr=44100)
@@ -430,6 +458,40 @@ def align_piece(piece_dir, movement_index, audio_path, plot_path=None, wf_plot_p
             break
     t_mus_start = float(t_wf[act_idx[0]]) if len(act_idx) else 0.0
     t_mus_end = float(t_wf[act_idx[-1]]) if len(act_idx) else real_dur
+
+    # Strip trailing live-concert applause (broadband high spectral flatness > 0.22 for >= 1.5s)
+    # plus any preceding silence gap so DTW never stretches the final bars into audience clapping.
+    tail_win_s = 0.25
+    tail_scan_start = max(t_mus_start + 5.0, t_mus_end - max(25.0, 0.25 * (t_mus_end - t_mus_start)))
+    if t_mus_end - tail_scan_start >= 3.0:
+        step_n = int(round(tail_win_s * sr))
+        n_tw = int((t_mus_end - tail_scan_start) / tail_win_s)
+        flats = np.zeros(n_tw, dtype=np.float32)
+        rdbs = np.zeros(n_tw, dtype=np.float32)
+        p90_all = float(np.percentile(np.abs(x_r), 95)) + 1e-9
+        win_h = np.hanning(step_n).astype(np.float32)
+        f_tw = np.fft.rfftfreq(step_n, 1.0 / sr)
+        f_mask = (f_tw >= 200.0) & (f_tw <= 4000.0)
+        for ti in range(n_tw):
+            i0 = int((tail_scan_start + ti * tail_win_s) * sr)
+            seg = x_r[i0 : i0 + step_n]
+            if len(seg) < step_n:
+                break
+            rms = float(np.sqrt(np.mean(seg * seg))) + 1e-9
+            rdbs[ti] = 20.0 * np.log10(rms / p90_all + 1e-6)
+            ps = (np.abs(np.fft.rfft(seg * win_h))[f_mask] ** 2) + 1e-18
+            flats[ti] = float(np.exp(np.mean(np.log(ps))) / np.mean(ps))
+        # Walk backwards from end if at least 6 contiguous/near-contiguous windows (1.5s) are applause
+        end_i = n_tw - 1
+        app_cnt = 0
+        j = end_i
+        while j >= 0 and (flats[j] > 0.20 or rdbs[j] < -32.0):
+            if flats[j] > 0.22 and rdbs[j] >= -34.0:
+                app_cnt += 1
+            j -= 1
+        if app_cnt >= 6 and j >= 0:
+            # Land cleanly at the end of the last tonal chord decay (just past window j)
+            t_mus_end = min(t_mus_end, tail_scan_start + (j + 2) * tail_win_s)
 
     # Tight ±0.35s start box prevents skipping bar 1 onto a repeated figure
     s_rng_100 = (max(0, int((t_mus_start - 0.30) / 0.10)), int((t_mus_start + 0.40) / 0.10) + 1)
@@ -457,16 +519,17 @@ def align_piece(piece_dir, movement_index, audio_path, plot_path=None, wf_plot_p
             best_fine, best_cents = ms, c_off
 
     # Stage 2: 20ms Banded DTW using FULL 60-semitone pitch-gram + 12-bin chroma + waveform onset envelopes!
-    t_r20, P_r20, C_r20, F_r20, _ = compute_audio_pitch_and_features(x_r, sr, hop_s=hop20, nperseg=4096, tuning_cents=best_cents, wf_data=wf_data)
-    P_r20_sh, C_r20_sh, F_r20_sh = shift_pitch_features(P_r20, C_r20, F_r20, shift_signed)
+    t_r20, P_r20, C_r20, F_r20, _ = compute_audio_pitch_and_features(x_r, sr, hop_s=hop20, nperseg=4096, tuning_cents=best_cents, wf_data=wf_data, is_organ=is_organ)
+    P_r20_sh, C_r20_sh, F_r20_sh = shift_pitch_features(P_r20, C_r20, F_r20, shift_signed, is_organ=is_organ)
 
     path_c, _, _ = dtw_align(F_s20[:, ::5], F_r20_sh[:, ::5], start_range=s_rng_100, end_range=e_rng_100)
     tc_s = t_s20[::5][path_c[:, 0]]
     tc_r = t_r20[::5][path_c[:, 1]]
     guide_r20 = np.round(np.interp(t_s20, tc_s, tc_r) / hop20).astype(int)
 
+    band_s = 14.0 if is_organ else 6.0
     path_20, _, max_slope_pct = dtw_align(
-        F_s20, F_r20_sh, start_range=s_rng_20, end_range=e_rng_20, guide_j=guide_r20, band=int(round(6.0 / hop20))
+        F_s20, F_r20_sh, start_range=s_rng_20, end_range=e_rng_20, guide_j=guide_r20, band=int(round(band_s / hop20))
     )
     ts_p = t_s20[path_20[:, 0]]
     tr_p = t_r20[path_20[:, 1]]
@@ -483,13 +546,14 @@ def align_piece(piece_dir, movement_index, audio_path, plot_path=None, wf_plot_p
     bn = [(round(sec_to_beat(n[0]), 4), round(sec_to_beat(n[0] + n[2]), 4), int(n[1])) for n in score_notes]
     bass_cutoff = float(np.percentile([x[2] for x in bn], 28))
 
-    # Build 16th-note (0.25-beat) exact 60-semitone score lookup
-    n_q = int(np.ceil(total_beats * 4)) + 4
+    # Build 32nd-note (0.125-beat) exact 60-semitone score lookup so post-fermata rest edges (e.g. b=0.625) stay exact
+    SUB = 8
+    n_q = int(np.ceil(total_beats * SUB)) + SUB
     q_p60 = np.zeros((N_PITCH, n_q), dtype=np.float32)
     q_cnt = np.zeros(n_q, dtype=np.int32)
     for b0, b1, p in bn:
-        q0 = max(0, int(round(b0 * 4)))
-        q1 = min(n_q, max(q0 + 1, int(round(b1 * 4))))
+        q0 = max(0, int(round(b0 * SUB)))
+        q1 = min(n_q, max(q0 + 1, int(round(b1 * SUB))))
         for off, w in ((0, 1.0), (12, 0.30), (19, 0.15)):
             idx = p + off - MIDI_LO
             if 0 <= idx < N_PITCH:
@@ -499,36 +563,36 @@ def align_piece(piece_dir, movement_index, audio_path, plot_path=None, wf_plot_p
     def score_p60_at(b):
         if b < 0.0 or b >= total_beats:
             return np.zeros(N_PITCH, dtype=np.float32), 0
-        qi = int(np.clip(round(b * 4), 0, n_q - 1))
+        qi = int(np.clip(round(b * SUB), 0, n_q - 1))
         c = int(q_cnt[qi])
         if c == 0:
             return np.zeros(N_PITCH, dtype=np.float32), 0
         v = q_p60[:, qi]
         return v / (np.linalg.norm(v) + 1e-8), c
 
-    # Index entering pitches by 0.25-beat slot
+    # Index entering pitches by 0.125-beat slot
     entering_at = {}
     for b0, _, p in bn:
-        kb = round(b0 * 4) / 4.0
+        kb = round(b0 * SUB) / float(SUB)
         entering_at.setdefault(kb, []).append(p)
 
-    bar_beats = set(round(bar[0] * 4) / 4.0 for bar in bars_pts)
+    bar_beats = set(round(bar[0] * SUB) / float(SUB) for bar in bars_pts)
     raw_starts = sorted(entering_at.keys())
-    cand_beats = sorted(set([0.0, round(total_beats * 4) / 4.0] + list(bar_beats) + raw_starts))
+    cand_beats = sorted(set([0.0, round(total_beats * SUB) / float(SUB)] + list(bar_beats) + raw_starts))
 
-    # Keep salient events: bar downbeats, rest edges, bass strikes, pitch contour changes (spaced >= 0.5 beat, up to ~400 events)
+    # Keep salient events: bar downbeats, rest edges, bass strikes, pitch contour changes
     events = []
     last_b = -99.0
     for b in cand_beats:
-        v_prev, c_prev = score_p60_at(b - 0.12)
-        v_next, c_next = score_p60_at(b + 0.12)
+        v_prev, c_prev = score_p60_at(b - 0.06)
+        v_next, c_next = score_p60_at(b + 0.06)
         ent = entering_at.get(b, [])
         has_bass = any(p <= bass_cutoff for p in ent)
         is_bar = b in bar_beats
         is_edge = (c_prev == 0 and c_next > 0) or (c_prev > 0 and c_next == 0)
         is_end = (b == 0.0 or b >= total_beats - 0.05)
         p_diff = float(np.linalg.norm(v_next - v_prev)) if (c_prev > 0 and c_next > 0) else 1.0
-        min_step = 0.25 if (is_edge or is_bar or is_end) else (0.5 if (has_bass or p_diff > 0.50) else 1.0)
+        min_step = 0.125 if (is_edge or is_bar or is_end) else (0.5 if (has_bass or p_diff > 0.50) else 1.0)
         if b - last_b < min_step and not (is_edge or is_bar or is_end):
             continue
         last_b = b
@@ -558,12 +622,11 @@ def align_piece(piece_dir, movement_index, audio_path, plot_path=None, wf_plot_p
     HALF_W = 60  # ±300ms in 5ms frames
     OFFSETS = np.arange(-HALF_W, HALF_W + 1)
     K, G = len(events), len(OFFSETS)
-    guide_wf_idx = np.clip(np.round(guide_sec / hop_wf).astype(int), 32, Twf - 36)
-    # Ensure beat 0's ±300ms search window always spans [t_mus_start - 0.08s .. t_mus_start + 0.52s]
-    # so short opening pickups (Vivaldi, Chopin) or solo bass attacks (WTC1) cannot be clipped out
-    # while still allowing up to 0.5s of quiet pre-entry breath (e.g. live choral recordings).
+    guide_wf_idx = np.clip(np.round(guide_sec / hop_wf).astype(int), 0, Twf - 36)
+    # Ensure beat 0's ±300ms search window always spans [max(0, t_mus_start - 0.08s) .. t_mus_start + 0.52s]
+    # so immediate-start recordings (e.g. t=0.05s) and short pickups lock onto the true first attack.
     if events[0]["beat"] <= 0.01 and guide_sec[0] > t_mus_start + 0.22:
-        guide_wf_idx[0] = int(np.clip(round((t_mus_start + 0.22) / hop_wf), 32, Twf - 36))
+        guide_wf_idx[0] = int(np.clip(round((t_mus_start + 0.22) / hop_wf), 0, Twf - 36))
 
     # Prefix sums of 10ms 60-semitone pitch-gram for fast window means
     P_cs = np.concatenate([np.zeros((N_PITCH, 1), dtype=np.float64), np.cumsum(P_r10.astype(np.float64), axis=1)], axis=1)
@@ -590,7 +653,7 @@ def align_piece(piece_dir, movement_index, audio_path, plot_path=None, wf_plot_p
 
     scores = np.zeros((K, G), dtype=np.float64)
     for k, ev in enumerate(events):
-        cand = np.clip(guide_wf_idx[k] + OFFSETS, 30, Twf - 34)
+        cand = np.clip(guide_wf_idx[k] + OFFSETS, 0, Twf - 34)
         prior = -0.25 * ((OFFSETS * hop_wf) / 0.25) ** 2
 
         wf_b = peak_wf(osf_b, cand, -1, 2)
@@ -599,7 +662,10 @@ def align_piece(piece_dir, movement_index, audio_path, plot_path=None, wf_plot_p
         wf_onset = 0.50 * wf_b + 0.50 * wf_hf + (0.45 * wf_lo if ev["has_bass"] else 0.0)
 
         if ev["etype"] == "entry_from_rest":
-            pre_db = np.array([np.mean(env_wf_db[max(0, j - 30) : max(1, j - 5)]) for j in cand])
+            pre_db = np.array([
+                float(np.mean(env_wf_db[max(0, j - 30) : j - 5])) if j >= 6 else -42.0
+                for j in cand
+            ])
             post_db = np.array([np.mean(env_wf_db[j + 3 : min(Twf, j + 30)]) for j in cand])
             rise = np.clip((post_db - pre_db) / 14.0, -1.0, 2.5)
             at_edge = -1.0 * np.maximum(0.0, (pre_db - (post_db - 8.0)) / 7.0)
@@ -644,15 +710,16 @@ def align_piece(piece_dir, movement_index, audio_path, plot_path=None, wf_plot_p
         is_rest = events[k - 1]["c_next"] == 0
         is_pickup_start = (k == 1 and events[0]["beat"] <= 0.01 and db <= 1.0)
         nom_dt = max(0.03, db * global_spb)
-        exp_dt = raw_dt if is_rest else (nom_dt if is_pickup_start else float(np.clip(raw_dt, nom_dt * 0.55, nom_dt * 1.85)))
+        is_fermata = (raw_dt > nom_dt * 2.0) or is_rest
+        exp_dt = raw_dt if is_fermata else (nom_dt if is_pickup_start else float(np.clip(raw_dt, nom_dt * 0.35, nom_dt * 2.50)))
         t_prev = (guide_wf_idx[k - 1] + OFFSETS) * hop_wf
         t_cur = (guide_wf_idx[k] + OFFSETS) * hop_wf
         dt = t_cur[None, :] - t_prev[:, None]
-        min_dt = max(0.025 * db, exp_dt * (0.38 if (is_rest or is_pickup_start) else 0.62))
-        max_dt = max(exp_dt * (2.4 if (is_rest or is_pickup_start) else 1.65), exp_dt + (0.45 if (is_rest or is_pickup_start) else 0.16))
+        min_dt = max(0.020 * db, exp_dt * (0.35 if (is_fermata or is_pickup_start) else 0.58))
+        max_dt = max(exp_dt * (2.6 if (is_fermata or is_pickup_start) else 1.70), exp_dt + (0.55 if (is_fermata or is_pickup_start) else 0.18))
         valid = (dt >= min_dt) & (dt <= max_dt)
         ratio = np.clip(dt / max(0.03, exp_dt), 0.30, 3.5)
-        w_sm = 0.70 if is_pickup_start else (3.0 if (not is_rest and db <= 1.0) else (1.9 if not is_rest else 0.50))
+        w_sm = 0.60 if (is_pickup_start or is_fermata) else (2.8 if db <= 1.0 else 1.8)
         trans = np.where(valid, -w_sm * (np.log(ratio) ** 2), -1e9)
         cand_v = V[k - 1][:, None] + trans
         best_p = np.argmax(cand_v, axis=0)

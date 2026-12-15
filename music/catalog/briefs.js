@@ -1148,7 +1148,7 @@ module.exports = {
             'The Four Seasons (Vivaldi)',
         ],
         1: [
-            'A serene E-flat-major cantabile for solo violin accompanied by delicate pizzicato raindrops outside the window.',
+            'A serene E-flat-major cantabile for solo violin accompanied by delicate pizzicato raindrops outside the window. In true Baroque fashion, soloists often embellish Vivaldi’s bare written melody with improvised trills, grace notes, and turns not shown in the score.',
             'The Four Seasons (Vivaldi)',
         ],
     },
