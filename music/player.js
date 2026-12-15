@@ -998,6 +998,12 @@ const audioModeBtns = audioModeWrap ? [...audioModeWrap.querySelectorAll('button
 const voiceTrayHint = document.querySelector('.voice-tray-hint');
 const origVoiceTrayHint = voiceTrayHint ? voiceTrayHint.textContent : '';
 
+function syncedNotice(playingNow = false) {
+    if (!syncedAudio) return '';
+    const prefix = playingNow ? 'Playing synced recording' : 'Synced recording';
+    return `${prefix} · ${syncedAudio.performer} — auto-aligned (best effort; switch to Synth for exact beat sync)`;
+}
+
 function updateAudioModeUI() {
     if (!audioModeWrap) return;
     audioModeWrap.hidden = !syncedAudio;
@@ -1005,8 +1011,8 @@ function updateAudioModeUI() {
     audioModeBtns.forEach(btn => {
         const isRec = btn.dataset.mode === 'recording';
         btn.setAttribute('aria-pressed', String(btn.dataset.mode === audioMode));
-        if (isRec) btn.title = `Synced real recording · ${syncedAudio.performer} (${syncedAudio.license})`;
-        else btn.title = 'Interactive browser synthesizer (supports voice muting & instrument swapping)';
+        if (isRec) btn.title = `Synced real recording · ${syncedAudio.performer} (${syncedAudio.license}) — best-effort auto-alignment`;
+        else btn.title = 'Interactive browser synthesizer (exact beat sync, voice muting & instrument swapping)';
     });
     if (voiceTrayHint) {
         voiceTrayHint.textContent = audioMode === 'recording'
@@ -1016,6 +1022,11 @@ function updateAudioModeUI() {
     if (liveBpmEl) {
         liveBpmEl.hidden = audioMode === 'recording' ? false : origLiveBpmHidden;
         lastLiveBpm = null;
+    }
+    const statusEl = document.querySelector('#status');
+    if (statusEl) {
+        if (audioMode === 'recording') statusEl.textContent = syncedNotice(running);
+        else if (statusEl.textContent.includes('synced recording') || statusEl.textContent.includes('Synced recording')) statusEl.textContent = '';
     }
 }
 
@@ -1086,7 +1097,7 @@ play.onclick = async () => {
         }
         if (id !== playRequest) return;
         if (statusEl && audioMode === 'recording') {
-            statusEl.textContent = `Playing synced recording · ${syncedAudio.performer}`;
+            statusEl.textContent = syncedNotice(true);
         } else if (statusEl && !statusEl.textContent.includes('switched to Synth')) {
             statusEl.textContent = '';
         }
