@@ -1572,9 +1572,11 @@ function render(){
  let lastLabelRight=-Infinity, lastBarX=-Infinity;
  for(let i=0;i<measures;i++){const xx=x(bars[i]);if(xx<0)continue;if(xx>w)break;const lbl=piece.label(i).replace('m. ', '');const lw=ctx.measureText(lbl).width;const drewLabel=xx+4>=lastLabelRight+6&&xx+4+lw<=w-4;if(drewLabel){ctx.fillStyle=light?'#4b5450':'#647371';ctx.fillText(lbl,xx+4,h-12);lastLabelRight=xx+4+lw;}if(drewLabel||xx>=lastBarX+12){ctx.fillStyle=light?'rgba(30,44,42,.15)':'rgba(255,255,255,.065)';ctx.fillRect(xx,18,1,h-48);lastBarX=xx;}}
 
- // Voices: sheer sustain ribbons, native vector optical-glass heads, and strike ripples
+ // Voices: draw back-to-front (accompaniment/bass first, lead/solo voice 0 on top)
+ // so shared pitches never hide the melody behind accompaniment notes.
  const activeSparks=[];
- voices.forEach((notes,v)=>{
+ for(let v=voices.length-1;v>=0;v--){
+    const notes=voices[v];
     const group=groups[v];
     const color=palette[group%palette.length];
     const {rgb, bright}=colorRgb(color);
@@ -1646,7 +1648,7 @@ function render(){
 
             if(canHover && on){
                 const dNote=Math.hypot(hoverX-xx,hoverY-yy);
-                if(dNote<=Math.max(11,r+5) && dNote<hoverHitDist){
+                if(dNote<=Math.max(11,r+5) && dNote<=hoverHitDist){
                     hoverHitDist=dNote;
                     hoverHit={xx,yy,r,pitch,group,color,beat:n.t};
                 } else if(!hoverHit && ribW>r*3.6 && hoverX>=xx && hoverX<=xEnd && Math.abs(hoverY-yy)<=Math.max(6,ribbonH*0.8+2)){
@@ -1659,7 +1661,7 @@ function render(){
             }
         });
     }
- });
+ }
 
  // Top pass: silky luminous radial bloom & gossamer expanding light ring on strike
  for(const [xx,yy,r,lvl,color,active,ageSec] of activeSparks){
