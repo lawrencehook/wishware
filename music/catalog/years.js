@@ -540,4 +540,5 @@ module.exports = {
     'gesualdo-tenebrae-factae-sunt': 1611,
     'gesualdo-ave-dulcissima-maria': 1603,
     'gesualdo-in-te-domine-speravi': 1603,
+    'gesualdo-miserere': 1611,
 };

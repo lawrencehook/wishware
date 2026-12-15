@@ -1502,4 +1502,8 @@ module.exports = {
         'One of Gesualdo’s rarest four-voice sacred settings (“In Thee, O Lord, have I put my trust”), stripping back his usual five- and six-voice density to limpid, transparent SATB counterpoint.',
         'Carlo Gesualdo',
     ],
+    'gesualdo-miserere': [
+        'Closing Gesualdo’s 1611 Tenebrae Responsoria, this six-voice setting of Psalm 51 (“Have mercy upon me, O God”) unfolds in austere, darkly luminous fauxbourdon-inflected polyphony—alternating ten polyphonic verses originally framed by plainchant.',
+        'Tenebrae Responsoria (Gesualdo)',
+    ],
 };
