@@ -14,6 +14,7 @@ module.exports = {
         ['gesualdo-dolcissima-mia-vita', 0, 'Madrigals · Book V', 'Dolcissima mia vita', 'Five voices · 1611'],
         ['gesualdo-o-vos-omnes', 0, 'Sacrae Cantiones', 'O vos omnes', 'Five voices · 1603'],
         ['gesualdo-tenebrae-factae-sunt', 0, 'Tenebrae Responsoria', 'Tenebrae factae sunt', 'Six voices · 1611'],
+        ['gesualdo-miserere', 0, 'Tenebrae Responsoria', 'Miserere mei, Deus', 'Six voices · 1611'],
     ],
     sections: [
         {
@@ -30,12 +31,13 @@ module.exports = {
         },
         {
             title: 'Sacred Polyphony (Sacrae Cantiones & Responsoria)',
-            count: '4 works',
+            count: '5 works',
             rows: [
                 ['gesualdo-in-te-domine-speravi', 'In te, Domine, speravi', 'Sacred motet · four voices (SATB)'],
                 ['gesualdo-o-vos-omnes', 'O vos omnes', 'Sacrae Cantiones, Book I (1603) · five voices'],
                 ['gesualdo-ave-dulcissima-maria', 'Ave, dulcissima Maria', 'Sacrae Cantiones, Book I (1603) · five voices'],
                 ['gesualdo-tenebrae-factae-sunt', 'Tenebrae factae sunt', 'Responsoria (1611) · Good Friday · six voices'],
+                ['gesualdo-miserere', 'Miserere mei, Deus', 'Responsoria (1611) · Psalm 51 · six voices (SAATTB)'],
             ],
         },
     ],
