@@ -319,7 +319,9 @@ def dtw_align(Fs, Fr, start_range=(0, 30), end_range=None, guide_j=None, band=No
     s1 = max(s0 + 1, min(M, int(start_range[1])))
     D[0, s0:s1] = dist[0, s0:s1]
 
-    w_diag, w_2, w_3 = 1.0, 0.80, 0.80
+    # Sakoe-Chiba style weights (>=1.0 per frame) prevent DTW from rushing through repeated unison bars
+    # into an adjacent low-cost silence region while still tracking genuine 2x-3x tempo shifts cleanly.
+    w_diag, w_2, w_3 = 1.0, 1.04, 1.12
     for i in range(1, N):
         if guide_j is not None and band is not None:
             g = int(guide_j[i])

@@ -87,39 +87,77 @@ function syncLocalBpmAt(beat) {
     const dt = syncSecAt(b1) - syncSecAt(b0);
     return dt > 0.05 ? (60 * (b1 - b0)) / dt : (piece.bpm || 60);
 }
+function createSyncAudioEl(url) {
+    const el = new Audio();
+    el.preload = 'auto';
+    el.preservesPitch = true;
+    el.webkitPreservesPitch = true;
+    el.mozPreservesPitch = true;
+    el.addEventListener('ended', () => {
+        if (running && audioMode === 'recording') {
+            offset = totalBeats;
+            stop();
+        }
+    });
+    el.src = url;
+    return el;
+}
+function loadSyncAttempt(url, timeoutMs) {
+    return new Promise((resolve, reject) => {
+        const el = createSyncAudioEl(url);
+        let settled = false;
+        const finish = (ok, err) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            el.removeEventListener('canplay', onReady);
+            el.removeEventListener('canplaythrough', onReady);
+            el.removeEventListener('error', onErr);
+            if (ok) resolve(el);
+            else {
+                try { el.pause(); el.removeAttribute('src'); el.load(); } catch {}
+                reject(err);
+            }
+        };
+        const onReady = () => finish(true);
+        const onErr = () => finish(false, new Error('Synced recording could not be loaded'));
+        const timer = setTimeout(() => finish(false, new Error('Synced recording timed out')), timeoutMs);
+        el.addEventListener('canplay', onReady);
+        el.addEventListener('canplaythrough', onReady);
+        el.addEventListener('error', onErr);
+        if (el.readyState >= 3) finish(true);
+    });
+}
 function prepareSyncedAudio() {
     if (!syncedAudio) return Promise.reject(new Error('No synced recording'));
-    if (syncAudio && syncAudio.readyState >= 1) return Promise.resolve();
+    if (syncAudio && syncAudio.readyState >= 3) return Promise.resolve();
     if (syncAudioPromise) return syncAudioPromise;
-    syncAudioPromise = new Promise((resolve, reject) => {
-        const el = syncAudio || new Audio();
-        el.preload = 'auto';
-        el.preservesPitch = true;
-        el.webkitPreservesPitch = true;
-        el.mozPreservesPitch = true;
-        const onReady = () => { cleanup(); resolve(); };
-        const onErr = () => { cleanup(); reject(new Error('Synced recording could not be loaded')); };
-        const cleanup = () => {
-            el.removeEventListener('loadedmetadata', onReady);
-            el.removeEventListener('canplay', onReady);
-            el.removeEventListener('error', onErr);
-        };
-        el.addEventListener('loadedmetadata', onReady);
-        el.addEventListener('canplay', onReady);
-        el.addEventListener('error', onErr);
-        if (!syncAudio) {
-            el.addEventListener('ended', () => {
-                if (running && audioMode === 'recording') {
-                    offset = totalBeats;
-                    stop();
-                }
-            });
-            el.src = syncedAudio.url;
-            syncAudio = el;
+    syncAudioPromise = (async () => {
+        if (syncAudio) {
+            try { syncAudio.pause(); syncAudio.removeAttribute('src'); syncAudio.load(); } catch {}
+            syncAudio = null;
         }
-        el.load();
-    }).finally(() => { syncAudioPromise = null; });
+        try {
+            syncAudio = await loadSyncAttempt(syncedAudio.url, 4000);
+        } catch {
+            // Retry once on a fresh connection if an HTTP/1.1 range socket stalled
+            const retryUrl = syncedAudio.url + (syncedAudio.url.includes('?') ? '&' : '?') + 'r=1';
+            syncAudio = await loadSyncAttempt(retryUrl, 6000);
+        }
+    })().finally(() => { syncAudioPromise = null; });
     return syncAudioPromise;
+}
+// Warm the synced recording only when this tab is visible (instant Play, zero background-tab contention)
+if (syncedAudio) {
+    let warmed = false;
+    const warmIfVisible = () => {
+        if (warmed || document.hidden || audioMode !== 'recording') return;
+        warmed = true;
+        document.removeEventListener('visibilitychange', warmIfVisible);
+        prepareSyncedAudio().catch(() => {});
+    };
+    if (!document.hidden) setTimeout(warmIfVisible, 0);
+    else document.addEventListener('visibilitychange', warmIfVisible);
 }
 
 const SUSTAINED = new Set(['violin', 'viola', 'cello', 'soloViolin', 'contrabass', 'flute', 'organ']);
@@ -1534,7 +1572,7 @@ function render(){
  let lastLabelRight=-Infinity, lastBarX=-Infinity;
  for(let i=0;i<measures;i++){const xx=x(bars[i]);if(xx<0)continue;if(xx>w)break;const lbl=piece.label(i).replace('m. ', '');const lw=ctx.measureText(lbl).width;const drewLabel=xx+4>=lastLabelRight+6&&xx+4+lw<=w-4;if(drewLabel){ctx.fillStyle=light?'#4b5450':'#647371';ctx.fillText(lbl,xx+4,h-12);lastLabelRight=xx+4+lw;}if(drewLabel||xx>=lastBarX+12){ctx.fillStyle=light?'rgba(30,44,42,.15)':'rgba(255,255,255,.065)';ctx.fillRect(xx,18,1,h-48);lastBarX=xx;}}
 
- // Voices: sheer sustain ribbons, edge-trimmed phrase curves, native vector optical-glass heads, and strike ripples
+ // Voices: sheer sustain ribbons, native vector optical-glass heads, and strike ripples
  const activeSparks=[];
  voices.forEach((notes,v)=>{
     const group=groups[v];
@@ -1542,12 +1580,11 @@ function render(){
     const {rgb, bright}=colorRgb(color);
     const on=enabled[group];
     ctx.strokeStyle=ctx.fillStyle=color;
-    let prev;
     for(const n of notes){
         const xx=x(n.t);
         if(xx>w+30) break;
         const xEnd=x(n.t+n.length);
-        if(xEnd < -30){ prev=n; continue; }
+        if(xEnd < -30) continue;
         const active=(running||scrubbing) && t>=n.t && t<n.t+n.length;
         const past=n.t+n.length<=t;
         const dotR=Math.min(piece.dotMax,3.7+Math.sqrt(n.length)*4.1)*curDotScale;
@@ -1560,39 +1597,6 @@ function render(){
             const lvl=n.levels?.[i] ?? n.level ?? .78;
             const depthBoost=0.88 + Math.min(1.1, lvl) * 0.18;
             const r=(active && on ? dotR*1.16 : dotR)*depthBoost;
-
-            // Smooth S-curve connector trimmed cleanly to bead rims (connects to nearest pitch across chord size changes)
-            if(prev && Math.abs(prev.t+prev.length-n.t)<.004){
-                let pi = i;
-                if (prev.pitches.length !== n.pitches.length) {
-                    pi = 0;
-                    let bestDist = Math.abs(prev.pitches[0] - pitch);
-                    for (let k = 1; k < prev.pitches.length; k++) {
-                        const dist = Math.abs(prev.pitches[k] - pitch);
-                        if (dist < bestDist) { bestDist = dist; pi = k; }
-                    }
-                }
-                const px0=x(prev.t);
-                const py0=y(prev.pitches[pi]);
-                const prevDotR=Math.min(piece.dotMax,3.7+Math.sqrt(prev.length)*4.1)*curDotScale;
-                const prevLvl=prev.levels?.[pi] ?? prev.level ?? .78;
-                const prevActive=(running||scrubbing) && t>=prev.t && t<prev.t+prev.length;
-                const prevR=(prevActive && on ? prevDotR*1.16 : prevDotR)*(0.88 + Math.min(1.1, prevLvl) * 0.18);
-                const xStart=px0 + prevR*0.92;
-                const xStop=xx - r*0.92;
-                if(xStop > xStart + 1.5){
-                    const mx=(xStart+xStop)/2;
-                    const connPast=n.t<=t;
-                    const connActive=(running||scrubbing) && t>=prev.t && t<n.t;
-                    ctx.strokeStyle=color;
-                    ctx.lineWidth=Math.max(0.55,(connActive?1.9:1.25)*Math.min(1,Math.pow(zoom,0.28)));
-                    ctx.globalAlpha=on ? (connActive ? .72 : connPast ? .18 : .40) : .07;
-                    ctx.beginPath();
-                    ctx.moveTo(xStart,py0);
-                    ctx.bezierCurveTo(mx,py0,mx,yy,xStop,yy);
-                    ctx.stroke();
-                }
-            }
 
             // Sheer tapering sustain ribbon (only for genuinely held notes; gently fades like acoustic decay)
             if(ribW > r*3.6){
@@ -1654,7 +1658,6 @@ function render(){
                 activeSparks.push([xx,yy,r,lvl,color,active,ageSec]);
             }
         });
-        prev=n;
     }
  });
 
