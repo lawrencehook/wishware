@@ -1,27 +1,35 @@
 {
- "blake-charleston-rag": {
-  "score": [
-   "BitMidi public domain piano sequence",
-   "Public domain",
-   "https://bitmidi.com/charleston-rag-mid"
-  ],
-  "recording": [
-   "mN89vHZ414s",
-   "Eubie Blake"
-  ]
- },
- "blake-chevy-chase": {
-  "score": [
-   "BitMidi public domain piano sequence",
-   "Public domain",
-   "https://bitmidi.com/the-chevy-chase-mid"
-  ]
- },
- "blake-memories-of-you": {
-  "score": [
-   "BitMidi public domain piano sequence",
-   "Public domain",
-   "https://bitmidi.com/memories-of-you-mid"
-  ]
- }
+  "blake-charleston-rag": {
+    "score": [
+      "BitMidi public domain piano sequence",
+      "Public domain",
+      "https://bitmidi.com/charleston-rag-mid"
+    ],
+    "recording": [
+      "mN89vHZ414s",
+      "Eubie Blake"
+    ]
+  },
+  "blake-chevy-chase": {
+    "score": [
+      "BitMidi public domain piano sequence",
+      "Public domain",
+      "https://bitmidi.com/the-chevy-chase-mid"
+    ],
+    "recording": [
+      "tpP9rLmRK6k",
+      "Eubie Blake"
+    ]
+  },
+  "blake-memories-of-you": {
+    "score": [
+      "BitMidi public domain piano sequence",
+      "Public domain",
+      "https://bitmidi.com/memories-of-you-mid"
+    ],
+    "recording": [
+      "Xw9KzKJJjPs",
+      "Eubie Blake"
+    ]
+  }
 }

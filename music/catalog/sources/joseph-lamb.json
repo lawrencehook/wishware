@@ -1,55 +1,79 @@
 {
- "lamb-american-beauty-rag": {
-  "score": [
-   "BitMidi public domain piano sequence",
-   "Public domain",
-   "https://bitmidi.com/american-beauty-rag-1-mid"
-  ],
-  "recording": [
-   "F8WgcU2MsLo",
-   "Cory Hall"
-  ]
- },
- "lamb-sensation-rag": {
-  "score": [
-   "BitMidi public domain piano sequence",
-   "Public domain",
-   "https://bitmidi.com/sensation-a-rag-mid"
-  ]
- },
- "lamb-ethiopia-rag": {
-  "score": [
-   "BitMidi public domain piano sequence",
-   "Public domain",
-   "https://bitmidi.com/ethiopia-rag-mid"
-  ]
- },
- "lamb-excelsior-rag": {
-  "score": [
-   "BitMidi public domain piano sequence",
-   "Public domain",
-   "https://bitmidi.com/excelsior-rag-mid"
-  ]
- },
- "lamb-champagne-rag": {
-  "score": [
-   "BitMidi public domain piano sequence",
-   "Public domain",
-   "https://bitmidi.com/champagne-rag-mid"
-  ]
- },
- "lamb-ragtime-nightingale": {
-  "score": [
-   "BitMidi public domain piano sequence",
-   "Public domain",
-   "https://bitmidi.com/rag-time-nightingale-mid"
-  ]
- },
- "lamb-contentment-rag": {
-  "score": [
-   "BitMidi public domain piano sequence",
-   "Public domain",
-   "https://bitmidi.com/contentment-rag-mid"
-  ]
- }
+  "lamb-american-beauty-rag": {
+    "score": [
+      "BitMidi public domain piano sequence",
+      "Public domain",
+      "https://bitmidi.com/american-beauty-rag-1-mid"
+    ],
+    "recording": [
+      "F8WgcU2MsLo",
+      "Cory Hall"
+    ]
+  },
+  "lamb-sensation-rag": {
+    "score": [
+      "BitMidi public domain piano sequence",
+      "Public domain",
+      "https://bitmidi.com/sensation-a-rag-mid"
+    ],
+    "recording": [
+      "irEWMgcGy94",
+      "Joseph Lamb Ragtime"
+    ]
+  },
+  "lamb-ethiopia-rag": {
+    "score": [
+      "BitMidi public domain piano sequence",
+      "Public domain",
+      "https://bitmidi.com/ethiopia-rag-mid"
+    ],
+    "recording": [
+      "1SSBaLYQUu0",
+      "Cory Hall"
+    ]
+  },
+  "lamb-excelsior-rag": {
+    "score": [
+      "BitMidi public domain piano sequence",
+      "Public domain",
+      "https://bitmidi.com/excelsior-rag-mid"
+    ],
+    "recording": [
+      "4ExOuorqnOE",
+      "Cory Hall"
+    ]
+  },
+  "lamb-champagne-rag": {
+    "score": [
+      "BitMidi public domain piano sequence",
+      "Public domain",
+      "https://bitmidi.com/champagne-rag-mid"
+    ],
+    "recording": [
+      "cFOrGn5ScNs",
+      "Joseph Lamb Ragtime"
+    ]
+  },
+  "lamb-ragtime-nightingale": {
+    "score": [
+      "BitMidi public domain piano sequence",
+      "Public domain",
+      "https://bitmidi.com/rag-time-nightingale-mid"
+    ],
+    "recording": [
+      "Vw6XKB44yHI",
+      "Joshua Rifkin"
+    ]
+  },
+  "lamb-contentment-rag": {
+    "score": [
+      "BitMidi public domain piano sequence",
+      "Public domain",
+      "https://bitmidi.com/contentment-rag-mid"
+    ],
+    "recording": [
+      "OFraR6nPdVk",
+      "Joseph Lamb Ragtime"
+    ]
+  }
 }

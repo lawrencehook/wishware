@@ -1,55 +1,79 @@
 {
- "scott-frog-legs-rag": {
-  "score": [
-   "Vivace Music (from 1906 public domain edition)",
-   "Public domain",
-   "https://vivace-music.org/library/frog-legs-rag-james-scott-piano/"
-  ],
-  "recording": [
-   "_60dR_fPDK8",
-   "Nathaniel Jordon"
-  ]
- },
- "scott-grace-and-beauty": {
-  "score": [
-   "BitMidi public domain piano sequence",
-   "Public domain",
-   "https://bitmidi.com/grace-and-beauty-1-mid"
-  ]
- },
- "scott-sunburst-rag": {
-  "score": [
-   "BitMidi public domain piano sequence",
-   "Public domain",
-   "https://bitmidi.com/sunburst-rag-mid"
-  ]
- },
- "scott-hilarity-rag": {
-  "score": [
-   "BitMidi public domain piano sequence",
-   "Public domain",
-   "https://bitmidi.com/hilarity-mid"
-  ]
- },
- "scott-ragtime-oriole": {
-  "score": [
-   "BitMidi public domain piano sequence",
-   "Public domain",
-   "https://bitmidi.com/ragtime-oriole-mid"
-  ]
- },
- "scott-climax-rag": {
-  "score": [
-   "BitMidi public domain piano sequence",
-   "Public domain",
-   "https://bitmidi.com/climax-mid"
-  ]
- },
- "scott-kansas-city-rag": {
-  "score": [
-   "BitMidi public domain piano sequence",
-   "Public domain",
-   "https://bitmidi.com/kansas-city-rag-mid"
-  ]
- }
+  "scott-frog-legs-rag": {
+    "score": [
+      "Vivace Music (from 1906 public domain edition)",
+      "Public domain",
+      "https://vivace-music.org/library/frog-legs-rag-james-scott-piano/"
+    ],
+    "recording": [
+      "_60dR_fPDK8",
+      "Nathaniel Jordon"
+    ]
+  },
+  "scott-grace-and-beauty": {
+    "score": [
+      "BitMidi public domain piano sequence",
+      "Public domain",
+      "https://bitmidi.com/grace-and-beauty-1-mid"
+    ],
+    "recording": [
+      "6tD46nzIZAY",
+      "Scott Kirby"
+    ]
+  },
+  "scott-sunburst-rag": {
+    "score": [
+      "BitMidi public domain piano sequence",
+      "Public domain",
+      "https://bitmidi.com/sunburst-rag-mid"
+    ],
+    "recording": [
+      "RwD7fvQufho",
+      "Paul Orsi"
+    ]
+  },
+  "scott-hilarity-rag": {
+    "score": [
+      "BitMidi public domain piano sequence",
+      "Public domain",
+      "https://bitmidi.com/hilarity-mid"
+    ],
+    "recording": [
+      "Fl6KbH4TWVU",
+      "Vincent W"
+    ]
+  },
+  "scott-ragtime-oriole": {
+    "score": [
+      "BitMidi public domain piano sequence",
+      "Public domain",
+      "https://bitmidi.com/ragtime-oriole-mid"
+    ],
+    "recording": [
+      "E1sazMIlWKc",
+      "Piano Classics"
+    ]
+  },
+  "scott-climax-rag": {
+    "score": [
+      "BitMidi public domain piano sequence",
+      "Public domain",
+      "https://bitmidi.com/climax-mid"
+    ],
+    "recording": [
+      "geNkpEfkw7g",
+      "Piano Classics"
+    ]
+  },
+  "scott-kansas-city-rag": {
+    "score": [
+      "BitMidi public domain piano sequence",
+      "Public domain",
+      "https://bitmidi.com/kansas-city-rag-mid"
+    ],
+    "recording": [
+      "vWAk--31FiY",
+      "Cory Hall"
+    ]
+  }
 }

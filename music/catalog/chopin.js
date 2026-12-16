@@ -28,39 +28,81 @@ module.exports = {
     sources: {
         'chopin-polonaise-fantaisie-op-61': {
             score: ['Chopin First Editions · Fryderyk Chopin Institute · CC BY 4.0', '', 'https://github.com/pl-wnifc/humdrum-chopin-first-editions'],
+            recording: ["Y-P9ZXXKipg", "Maurizio Pollini"],
         },
         'chopin-scherzo-no-4-op-54': {
             score: ['Chopin First Editions · Fryderyk Chopin Institute · CC BY 4.0', '', 'https://github.com/pl-wnifc/humdrum-chopin-first-editions'],
+            recording: ["Pfpin8xygtU", "Maurizio Pollini"],
         },
         'chopin-piano-sonata-no-3-op-58': {
             score: ['Chopin First Editions · Fryderyk Chopin Institute · CC BY 4.0', '', 'https://github.com/pl-wnifc/humdrum-chopin-first-editions'],
+            recording: [
+                ["ikL1bR01o5c", "Vladimir Ashkenazy"],
+                ["gDufrs-p040", "Maurizio Pollini"],
+                ["HZ8D1m-ubHA", "Maurizio Pollini"],
+                ["CUcOuKvfO_k", "Maurizio Pollini"],
+            ],
         },
         'chopin-fantasie-in-f-minor-op-49': {
             score: ['Chopin First Editions · Fryderyk Chopin Institute · CC BY 4.0', '', 'https://github.com/pl-wnifc/humdrum-chopin-first-editions'],
+            recording: ["etjdOBLbT3c", "Krystian Zimerman"],
         },
         'chopin-etudes-op-10-more': {
             score: ['Chopin First Editions · Fryderyk Chopin Institute · CC BY 4.0', '', 'https://github.com/pl-wnifc/humdrum-chopin-first-editions'],
+            recording: [
+                ["7PqeFFLNZZc", "Guillaume Masson"],
+                ["9MOA-0XvYfw", "Maurizio Pollini"],
+                ["Ry7hbUQkqPg", "Seong"],
+            ],
         },
         'chopin-etudes-op-25-more': {
             score: ['Chopin First Editions · Fryderyk Chopin Institute · CC BY 4.0', '', 'https://github.com/pl-wnifc/humdrum-chopin-first-editions'],
+            recording: [
+                ["JAOePD0mEXs", "Szymon Nehring"],
+                ["Kq-zzAczGRE", "Eric Lu"],
+                ["zBNkMgpIFKU", "Maurizio Pollini"],
+                ["lccVbc05AYA", "Daniel Barenboim"],
+            ],
         },
         'chopin-nocturnes-selected': {
             score: ['Chopin First Editions · Fryderyk Chopin Institute · CC BY 4.0', '', 'https://github.com/pl-wnifc/humdrum-chopin-first-editions'],
+            recording: [
+                ["SFMgSwcgaRE", "Eric Lu"],
+                ["QeH1Dkxsahg", "Maurizio Pollini"],
+                ["_Vl1IK4ew8w", "Maurizio Pollini"],
+            ],
         },
         'chopin-waltzes-selected': {
             score: ['Chopin First Editions · Fryderyk Chopin Institute · CC BY 4.0', '', 'https://github.com/pl-wnifc/humdrum-chopin-first-editions'],
+            recording: [
+                ["-3AXXAkaxJg", "Vladimir Ashkenazy"],
+                ["9GjaiJ6JsWs", "Maurizio Pollini"],
+                ["p0viVwgoCFY", "Maurizio Pollini"],
+                ["VxwQDnKUcco", "Vladimir Ashkenazy"],
+            ],
         },
         'chopin-mazurkas-selected': {
             score: ['Chopin First Editions · Fryderyk Chopin Institute · CC BY 4.0', '', 'https://github.com/pl-wnifc/humdrum-chopin-first-editions'],
+            recording: [
+                ["-xhpWXe6dw0", "Garrick Ohlsson"],
+                ["sbWaAmAqzrc", "Garrick Ohlsson"],
+                ["5cpf2kOoTQA", "Maurizio Pollini"],
+                ["eeyPd334sh0", "Maurizio Pollini"],
+                ["LrhoJzrV7Kc", "Maurizio Pollini"],
+                ["_TSin9Kelfk", "Fazioli Pianoforti"],
+            ],
         },
         'chopin-military-polonaise-op-40-no-1': {
             score: ['Chopin First Editions · Fryderyk Chopin Institute · CC BY 4.0', '', 'https://github.com/pl-wnifc/humdrum-chopin-first-editions'],
+            recording: ["CrTlpMiiHfE", "Pawe\u0142 Wakarecy"],
         },
         'chopin-andante-spianato-op-22': {
             score: ['Chopin First Editions · Fryderyk Chopin Institute · CC BY 4.0', '', 'https://github.com/pl-wnifc/humdrum-chopin-first-editions'],
+            recording: ["t3FVhlbX958", "Martha Argerich"],
         },
         'chopin-nocturne-in-c-sharp-minor-op-posth': {
             score: ['janiyaaaaa · via PDMX and Vivace Music · CC0', '', 'https://vivace-music.org/sheets/nocturne-no-20-in-c-sharp-minor-b-49-chopin-piano.html', 'https://vivace-music.org/pdfs/nocturne-no-20-in-c-sharp-minor-b-49-chopin-piano.pdf'],
+            recording: ["SreMxXuXjA4", "Claudio Arrau"],
         },
         'chopin-four-ballades': {
             score: asap('Ballades'),

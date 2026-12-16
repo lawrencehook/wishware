@@ -1,27 +1,35 @@
 {
- "confrey-kitten-on-the-keys": {
-  "score": [
-   "BitMidi public domain piano sequence",
-   "Public domain",
-   "https://bitmidi.com/kitten-on-the-keys-mid"
-  ],
-  "recording": [
-   "TBxRRUj1bcA",
-   "Zez Confrey (1921 recording)"
-  ]
- },
- "confrey-my-pet": {
-  "score": [
-   "BitMidi public domain piano sequence",
-   "Public domain",
-   "https://bitmidi.com/my-pet-mid"
-  ]
- },
- "confrey-greenwich-witch": {
-  "score": [
-   "BitMidi public domain piano sequence",
-   "Public domain",
-   "https://bitmidi.com/greenwich-witch-mid"
-  ]
- }
+  "confrey-kitten-on-the-keys": {
+    "score": [
+      "BitMidi public domain piano sequence",
+      "Public domain",
+      "https://bitmidi.com/kitten-on-the-keys-mid"
+    ],
+    "recording": [
+      "TBxRRUj1bcA",
+      "Zez Confrey (1921 recording)"
+    ]
+  },
+  "confrey-my-pet": {
+    "score": [
+      "BitMidi public domain piano sequence",
+      "Public domain",
+      "https://bitmidi.com/my-pet-mid"
+    ],
+    "recording": [
+      "o-mzGv4ac3I",
+      "Zez Confrey"
+    ]
+  },
+  "confrey-greenwich-witch": {
+    "score": [
+      "BitMidi public domain piano sequence",
+      "Public domain",
+      "https://bitmidi.com/greenwich-witch-mid"
+    ],
+    "recording": [
+      "Ux9wMMaqz70",
+      "Zez Confrey"
+    ]
+  }
 }
