@@ -1,213 +1,272 @@
 {
- "brahms-intermezzo-in-a-op-118-no-2": {
-  "score": [
-   "ASAP dataset · Foscarin et al. · CC BY-NC-SA 4.0",
-   "",
-   "https://github.com/fosfrancesco/asap-dataset/tree/master/Brahms/Six_Pieces_op_118/2"
-  ],
-  "recording": [
-   "20Gb0JcviRA",
-   "Stephen Kovacevich"
-  ]
- },
- "brahms-waltzes-op-39": {
-  "score": [
-   [
-    "Mutopia · John Mamoun · Public Domain",
-    "",
-    "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/BrahmsJ/O39/waltz-op39-10",
-    "https://www.mutopiaproject.org/ftp/BrahmsJ/O39/waltz-op39-10/waltz-op39-10-a4.pdf"
-   ],
-   [
-    "Mutopia · Brian D. Rude · Public Domain",
-    "",
-    "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/BrahmsJ/O39/waltz-op39-15",
-    "https://www.mutopiaproject.org/ftp/BrahmsJ/O39/waltz-op39-15/waltz-op39-15-a4.pdf"
-   ]
-  ],
-  "recording": [
-   [
-    "hF6iCr0qwgQ",
-    "Salvatore Nicolosi (channel)"
-   ],
-   [
-    "mk9lXOVT98A",
-    "The Great Repertoire (channel)"
-   ]
-  ]
- },
- "brahms-wiegenlied-op-49-no-4": {
-  "score": [
-   "Mutopia · 森 章吾 · Public Domain",
-   "",
-   "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/BrahmsJ/O49/Wiegenlied"
-  ],
-  "recording": [
-   "6UuB19R14rE",
-   "Classical Music Gallery (channel)"
-  ]
- },
- "brahms-hungarian-dance-no-5": {
-  "score": [
-   "PDScores · via PDMX and Vivace Music · CC0",
-   "",
-   "https://vivace-music.org/sheets/hungarian-dance-no-5-brahms-piano.html",
-   "https://vivace-music.org/pdfs/hungarian-dance-no-5-brahms-piano.pdf"
-  ],
-  "recording": [
-   "3X9LvC9WkkQ",
-   "FacundoJG (channel)"
-  ]
- },
- "brahms-hungarian-dance-no-1": {
-  "score": [
-   "Музыкант · via PDMX and Vivace Music · CC0",
-   "",
-   "https://vivace-music.org/sheets/hungarian-dance-no-1-brahms-piano.html",
-   "https://vivace-music.org/pdfs/hungarian-dance-no-1-brahms-piano.pdf"
-  ]
- },
- "brahms-rhapsody-op-79-no-1": {
-  "score": [
-   "lazzarello · via PDMX and Vivace Music · CC0",
-   "",
-   "https://vivace-music.org/sheets/rhapsody-in-b-minor-op-79-no-1-brahms-piano.html",
-   "https://vivace-music.org/pdfs/rhapsody-in-b-minor-op-79-no-1-brahms-piano.pdf"
-  ]
- },
- "brahms-ballade-op-10-no-1": {
-  "score": [
-   "Vivace Music · licence not stated",
-   "",
-   "https://vivace-music.org/sheets/ballad-no-1-in-d-minor-op-10-brahms-piano.html",
-   "https://vivace-music.org/pdfs/ballad-no-1-in-d-minor-op-10-brahms-piano.pdf"
-  ]
- },
- "brahms-intermezzo-op-117-no-1": {
-  "score": [
-   "piano-midi.de · Bernd Krueger · CC BY-SA 3.0 DE",
-   "",
-   "http://piano-midi.de/brahms.htm"
-  ]
- },
- "brahms-intermezzo-op-117-no-2": {
-  "score": [
-   "piano-midi.de · Bernd Krueger · CC BY-SA 3.0 DE",
-   "",
-   "http://piano-midi.de/brahms.htm"
-  ]
- },
- "brahms-intermezzo-op-116-no-2": {
-  "score": [
-   "piano-midi.de · Bernd Krueger · CC BY-SA 3.0 DE",
-   "",
-   "http://piano-midi.de/brahms.htm"
-  ]
- },
- "brahms-intermezzo-op-116-no-5": {
-  "score": [
-   "piano-midi.de · Bernd Krueger · CC BY-SA 3.0 DE",
-   "",
-   "http://piano-midi.de/brahms.htm"
-  ]
- },
- "brahms-intermezzo-op-116-no-6": {
-  "score": [
-   "piano-midi.de · Bernd Krueger · CC BY-SA 3.0 DE",
-   "",
-   "http://piano-midi.de/brahms.htm"
-  ]
- },
- "brahms-rhapsody-op-119-no-4": {
-  "score": [
-   "piano-midi.de · Bernd Krueger · CC BY-SA 3.0 DE",
-   "",
-   "http://piano-midi.de/brahms.htm"
-  ]
- },
- "brahms-piano-sonata-no-1": {
-  "score": [
-   "piano-midi.de · Bernd Krueger · CC BY-SA 3.0 DE",
-   "",
-   "http://piano-midi.de/brahms.htm"
-  ],
-  "recording": [
-   [
-    "EuW2WJFFh4c",
-    "olla-vogala (channel)",
-    "complete work",
-    0
-   ],
-   [
-    "EuW2WJFFh4c",
-    "olla-vogala (channel)",
-    "complete work",
-    482
-   ],
-   [
-    "EuW2WJFFh4c",
-    "olla-vogala (channel)",
-    "complete work",
-    796
-   ],
-   [
-    "EuW2WJFFh4c",
-    "olla-vogala (channel)",
-    "complete work",
-    1078
-   ]
-  ]
- },
- "brahms-six-pieces-op-118": {
-  "score": [
-   [
-    "Knute Snortum · CC BY-SA 4.0",
-    "",
-    "https://github.com/ksnortum/brahms-opus-118/releases/tag/v0.1",
-    "https://github.com/ksnortum/brahms-opus-118/releases/download/v0.1/intermezzo-op118-no1-individual.pdf"
-   ],
-   [
-    "Knute Snortum · CC BY-SA 4.0",
-    "",
-    "https://github.com/ksnortum/brahms-opus-118/releases/tag/v0.1",
-    "https://github.com/ksnortum/brahms-opus-118/releases/download/v0.1/intermezzo-op118-no2-individual.pdf"
-   ],
-   [
-    "Knute Snortum · CC BY-SA 4.0",
-    "",
-    "https://github.com/ksnortum/brahms-opus-118/releases/tag/v0.1",
-    "https://github.com/ksnortum/brahms-opus-118/releases/download/v0.1/ballade-op118-no3-individual.pdf"
-   ],
-   [
-    "Knute Snortum · CC BY-SA 4.0",
-    "",
-    "https://github.com/ksnortum/brahms-opus-118/releases/tag/v0.1",
-    "https://github.com/ksnortum/brahms-opus-118/releases/download/v0.1/intermezzo-op118-no4-individual.pdf"
-   ],
-   [
-    "Knute Snortum · CC BY-SA 4.0",
-    "",
-    "https://github.com/ksnortum/brahms-opus-118/releases/tag/v0.1",
-    "https://github.com/ksnortum/brahms-opus-118/releases/download/v0.1/romanze-op118-no5-individual.pdf"
-   ],
-   [
-    "Knute Snortum · CC BY-SA 4.0",
-    "",
-    "https://github.com/ksnortum/brahms-opus-118/releases/tag/v0.1",
-    "https://github.com/ksnortum/brahms-opus-118/releases/download/v0.1/intermezzo-op118-no6-individual.pdf"
-   ]
-  ]
- },
- "brahms-scherzo-op-4": {
-  "score": [
-   "Vivace Music · Public Domain",
-   "",
-   "https://vivace-music.org/sheets/scherzo-in-e-flat-minor-for-piano-op-4-brahms.html",
-   "https://vivace-music.org/pdfs/scherzo-in-e-flat-minor-for-piano-op-4-brahms.pdf"
-  ],
-  "recording": [
-   "N5XSMBo7Rjw",
-   "JoshScores (channel)"
-  ]
- }
+  "brahms-intermezzo-in-a-op-118-no-2": {
+    "score": [
+      "ASAP dataset · Foscarin et al. · CC BY-NC-SA 4.0",
+      "",
+      "https://github.com/fosfrancesco/asap-dataset/tree/master/Brahms/Six_Pieces_op_118/2"
+    ],
+    "recording": [
+      "20Gb0JcviRA",
+      "Stephen Kovacevich"
+    ]
+  },
+  "brahms-waltzes-op-39": {
+    "score": [
+      [
+        "Mutopia · John Mamoun · Public Domain",
+        "",
+        "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/BrahmsJ/O39/waltz-op39-10",
+        "https://www.mutopiaproject.org/ftp/BrahmsJ/O39/waltz-op39-10/waltz-op39-10-a4.pdf"
+      ],
+      [
+        "Mutopia · Brian D. Rude · Public Domain",
+        "",
+        "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/BrahmsJ/O39/waltz-op39-15",
+        "https://www.mutopiaproject.org/ftp/BrahmsJ/O39/waltz-op39-15/waltz-op39-15-a4.pdf"
+      ]
+    ],
+    "recording": [
+      [
+        "hF6iCr0qwgQ",
+        "Salvatore Nicolosi (channel)"
+      ],
+      [
+        "mk9lXOVT98A",
+        "The Great Repertoire (channel)"
+      ]
+    ]
+  },
+  "brahms-wiegenlied-op-49-no-4": {
+    "score": [
+      "Mutopia · 森 章吾 · Public Domain",
+      "",
+      "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/BrahmsJ/O49/Wiegenlied"
+    ],
+    "recording": [
+      "6UuB19R14rE",
+      "Classical Music Gallery (channel)"
+    ]
+  },
+  "brahms-hungarian-dance-no-5": {
+    "score": [
+      "PDScores · via PDMX and Vivace Music · CC0",
+      "",
+      "https://vivace-music.org/sheets/hungarian-dance-no-5-brahms-piano.html",
+      "https://vivace-music.org/pdfs/hungarian-dance-no-5-brahms-piano.pdf"
+    ],
+    "recording": [
+      "3X9LvC9WkkQ",
+      "FacundoJG (channel)"
+    ]
+  },
+  "brahms-hungarian-dance-no-1": {
+    "score": [
+      "Музыкант · via PDMX and Vivace Music · CC0",
+      "",
+      "https://vivace-music.org/sheets/hungarian-dance-no-1-brahms-piano.html",
+      "https://vivace-music.org/pdfs/hungarian-dance-no-1-brahms-piano.pdf"
+    ],
+    "recording": [
+      "nrg7jp3faJQ",
+      "Julius Katchen"
+    ]
+  },
+  "brahms-rhapsody-op-79-no-1": {
+    "score": [
+      "lazzarello · via PDMX and Vivace Music · CC0",
+      "",
+      "https://vivace-music.org/sheets/rhapsody-in-b-minor-op-79-no-1-brahms-piano.html",
+      "https://vivace-music.org/pdfs/rhapsody-in-b-minor-op-79-no-1-brahms-piano.pdf"
+    ],
+    "recording": [
+      "b76pK6FRGJc",
+      "Radu Lupu"
+    ]
+  },
+  "brahms-ballade-op-10-no-1": {
+    "score": [
+      "Vivace Music · licence not stated",
+      "",
+      "https://vivace-music.org/sheets/ballad-no-1-in-d-minor-op-10-brahms-piano.html",
+      "https://vivace-music.org/pdfs/ballad-no-1-in-d-minor-op-10-brahms-piano.pdf"
+    ],
+    "recording": [
+      "IjGMJ-xBZqE",
+      "Alfred Brendel"
+    ]
+  },
+  "brahms-intermezzo-op-117-no-1": {
+    "score": [
+      "piano-midi.de · Bernd Krueger · CC BY-SA 3.0 DE",
+      "",
+      "http://piano-midi.de/brahms.htm"
+    ],
+    "recording": [
+      "g5Ao5cbSzq4",
+      "Radu Lupu"
+    ]
+  },
+  "brahms-intermezzo-op-117-no-2": {
+    "score": [
+      "piano-midi.de · Bernd Krueger · CC BY-SA 3.0 DE",
+      "",
+      "http://piano-midi.de/brahms.htm"
+    ],
+    "recording": [
+      "G2yUnJRc3_Y",
+      "harmonia mundi music"
+    ]
+  },
+  "brahms-intermezzo-op-116-no-2": {
+    "score": [
+      "piano-midi.de · Bernd Krueger · CC BY-SA 3.0 DE",
+      "",
+      "http://piano-midi.de/brahms.htm"
+    ],
+    "recording": [
+      "VygnZDGfzKY",
+      "Emil Gilels"
+    ]
+  },
+  "brahms-intermezzo-op-116-no-5": {
+    "score": [
+      "piano-midi.de · Bernd Krueger · CC BY-SA 3.0 DE",
+      "",
+      "http://piano-midi.de/brahms.htm"
+    ],
+    "recording": [
+      "9GjMibc1jQY",
+      "Julius Katchen"
+    ]
+  },
+  "brahms-intermezzo-op-116-no-6": {
+    "score": [
+      "piano-midi.de · Bernd Krueger · CC BY-SA 3.0 DE",
+      "",
+      "http://piano-midi.de/brahms.htm"
+    ],
+    "recording": [
+      "yjQiWSDpOhY",
+      "Emil Gilels"
+    ]
+  },
+  "brahms-rhapsody-op-119-no-4": {
+    "score": [
+      "piano-midi.de · Bernd Krueger · CC BY-SA 3.0 DE",
+      "",
+      "http://piano-midi.de/brahms.htm"
+    ],
+    "recording": [
+      "cwrfFSmQuYU",
+      "Radu Lupu"
+    ]
+  },
+  "brahms-piano-sonata-no-1": {
+    "score": [
+      "piano-midi.de · Bernd Krueger · CC BY-SA 3.0 DE",
+      "",
+      "http://piano-midi.de/brahms.htm"
+    ],
+    "recording": [
+      [
+        "EuW2WJFFh4c",
+        "olla-vogala (channel)",
+        "complete work",
+        0
+      ],
+      [
+        "EuW2WJFFh4c",
+        "olla-vogala (channel)",
+        "complete work",
+        482
+      ],
+      [
+        "EuW2WJFFh4c",
+        "olla-vogala (channel)",
+        "complete work",
+        796
+      ],
+      [
+        "EuW2WJFFh4c",
+        "olla-vogala (channel)",
+        "complete work",
+        1078
+      ]
+    ]
+  },
+  "brahms-six-pieces-op-118": {
+    "score": [
+      [
+        "Knute Snortum · CC BY-SA 4.0",
+        "",
+        "https://github.com/ksnortum/brahms-opus-118/releases/tag/v0.1",
+        "https://github.com/ksnortum/brahms-opus-118/releases/download/v0.1/intermezzo-op118-no1-individual.pdf"
+      ],
+      [
+        "Knute Snortum · CC BY-SA 4.0",
+        "",
+        "https://github.com/ksnortum/brahms-opus-118/releases/tag/v0.1",
+        "https://github.com/ksnortum/brahms-opus-118/releases/download/v0.1/intermezzo-op118-no2-individual.pdf"
+      ],
+      [
+        "Knute Snortum · CC BY-SA 4.0",
+        "",
+        "https://github.com/ksnortum/brahms-opus-118/releases/tag/v0.1",
+        "https://github.com/ksnortum/brahms-opus-118/releases/download/v0.1/ballade-op118-no3-individual.pdf"
+      ],
+      [
+        "Knute Snortum · CC BY-SA 4.0",
+        "",
+        "https://github.com/ksnortum/brahms-opus-118/releases/tag/v0.1",
+        "https://github.com/ksnortum/brahms-opus-118/releases/download/v0.1/intermezzo-op118-no4-individual.pdf"
+      ],
+      [
+        "Knute Snortum · CC BY-SA 4.0",
+        "",
+        "https://github.com/ksnortum/brahms-opus-118/releases/tag/v0.1",
+        "https://github.com/ksnortum/brahms-opus-118/releases/download/v0.1/romanze-op118-no5-individual.pdf"
+      ],
+      [
+        "Knute Snortum · CC BY-SA 4.0",
+        "",
+        "https://github.com/ksnortum/brahms-opus-118/releases/tag/v0.1",
+        "https://github.com/ksnortum/brahms-opus-118/releases/download/v0.1/intermezzo-op118-no6-individual.pdf"
+      ]
+    ],
+    "recording": [
+      [
+        "ln24_E8HAr0",
+        "Radu Lupu"
+      ],
+      null,
+      [
+        "oHg25UhcQqY",
+        "Radu Lupu"
+      ],
+      [
+        "y30hOeURs20",
+        "Grigory Sokolov"
+      ],
+      [
+        "Y8y5gVMcyoo",
+        "Radu Lupu"
+      ],
+      [
+        "uWvCpC6cDRw",
+        "Radu Lupu"
+      ]
+    ]
+  },
+  "brahms-scherzo-op-4": {
+    "score": [
+      "Vivace Music · Public Domain",
+      "",
+      "https://vivace-music.org/sheets/scherzo-in-e-flat-minor-for-piano-op-4-brahms.html",
+      "https://vivace-music.org/pdfs/scherzo-in-e-flat-minor-for-piano-op-4-brahms.pdf"
+    ],
+    "recording": [
+      "N5XSMBo7Rjw",
+      "JoshScores (channel)"
+    ]
+  }
 }

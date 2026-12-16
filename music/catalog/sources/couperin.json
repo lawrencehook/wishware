@@ -1,9 +1,47 @@
 {
- "couperin-l-art-de-toucher-le-clavecin": {
-  "score": [
-   "DCML Couperin Clavecin corpus · CC BY-NC-SA 4.0",
-   "",
-   "https://github.com/DCMLab/couperin_clavecin"
-  ]
- }
+  "couperin-l-art-de-toucher-le-clavecin": {
+    "score": [
+      "DCML Couperin Clavecin corpus · CC BY-NC-SA 4.0",
+      "",
+      "https://github.com/DCMLab/couperin_clavecin"
+    ],
+    "recording": [
+      [
+        "2irgxRZ0LXE",
+        "My Life With Early Music"
+      ],
+      [
+        "yRcIdm5lXhw",
+        "Simona Fruscella"
+      ],
+      [
+        "a3D-vsA2cQI",
+        "Gustav Leonhardt"
+      ],
+      [
+        "65cf40i0b3Y",
+        "Simona Fruscella"
+      ],
+      [
+        "q_jc7NnszqY",
+        "Gustav Leonhardt"
+      ],
+      [
+        "Ncq42wKobp0",
+        "An open music curator"
+      ],
+      [
+        "v4G8iRSTbTc",
+        "Gustav Leonhardt"
+      ],
+      [
+        "KepcLp5BKQ0",
+        "Gustav Leonhardt"
+      ],
+      [
+        "v0OYOHqapgc",
+        "Gustav Leonhardt"
+      ]
+    ]
+  }
 }

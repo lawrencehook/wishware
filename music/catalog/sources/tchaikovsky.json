@@ -1,213 +1,221 @@
 {
- "tchaikovsky-the-seasons-op-37a": {
-  "score": [
-   "DCML · tchaikovsky_seasons · CC BY-NC-SA 4.0",
-   "",
-   "https://github.com/DCMLab/tchaikovsky_seasons"
-  ],
-  "recording": [
-   [
-    "7ABGZhFsXYI",
-    "Vladimir Ashkenazy",
-    "The Seasons, Op. 37a",
-    0
-   ],
-   [
-    "7ABGZhFsXYI",
-    "Vladimir Ashkenazy",
-    "The Seasons, Op. 37a",
-    310
-   ],
-   [
-    "7ABGZhFsXYI",
-    "Vladimir Ashkenazy",
-    "The Seasons, Op. 37a",
-    465
-   ],
-   [
-    "7ABGZhFsXYI",
-    "Vladimir Ashkenazy",
-    "The Seasons, Op. 37a",
-    638
-   ],
-   [
-    "7ABGZhFsXYI",
-    "Vladimir Ashkenazy",
-    "The Seasons, Op. 37a",
-    798
-   ],
-   [
-    "7ABGZhFsXYI",
-    "Vladimir Ashkenazy",
-    "The Seasons, Op. 37a",
-    1088
-   ],
-   [
-    "7ABGZhFsXYI",
-    "Vladimir Ashkenazy",
-    "The Seasons, Op. 37a",
-    1413
-   ],
-   [
-    "7ABGZhFsXYI",
-    "Vladimir Ashkenazy",
-    "The Seasons, Op. 37a",
-    1515
-   ],
-   [
-    "7ABGZhFsXYI",
-    "Vladimir Ashkenazy",
-    "The Seasons, Op. 37a",
-    1700
-   ],
-   [
-    "7ABGZhFsXYI",
-    "Vladimir Ashkenazy",
-    "The Seasons, Op. 37a",
-    1847
-   ],
-   [
-    "7ABGZhFsXYI",
-    "Vladimir Ashkenazy",
-    "The Seasons, Op. 37a",
-    2164
-   ],
-   [
-    "7ABGZhFsXYI",
-    "Vladimir Ashkenazy",
-    "The Seasons, Op. 37a",
-    2341
-   ]
-  ]
- },
- "tchaikovsky-children-s-album-op-39": {
-  "score": [
-   [
-    "Mutopia · Rem Zolotykh · Public Domain",
-    "",
-    "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/TchaikovskyPI/O39/01MorningPrayer",
-    "https://www.mutopiaproject.org/ftp/TchaikovskyPI/O39/01MorningPrayer/01MorningPrayer-a4.pdf"
-   ],
-   [
-    "Mutopia · Anonymous · Public Domain",
-    "",
-    "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/TchaikovskyPI/O39/05MarchOfTheWoodenSoldiers",
-    "https://www.mutopiaproject.org/ftp/TchaikovskyPI/O39/05MarchOfTheWoodenSoldiers/05MarchOfTheWoodenSoldiers-a4.pdf"
-   ],
-   [
-    "Mutopia · David McNamara · Public Domain",
-    "",
-    "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/TchaikovskyPI/O39/16OldFrenchSong",
-    "https://www.mutopiaproject.org/ftp/TchaikovskyPI/O39/16OldFrenchSong/16OldFrenchSong-a4.pdf"
-   ]
-  ],
-  "recording": [
-   [
-    "tJTYHf-YxC4",
-    "Stanislav Stanchev (channel)",
-    "Children’s Album, Op. 39",
-    0
-   ],
-   [
-    "tJTYHf-YxC4",
-    "Stanislav Stanchev (channel)",
-    "Children’s Album, Op. 39",
-    289
-   ],
-   [
-    "tJTYHf-YxC4",
-    "Stanislav Stanchev (channel)",
-    "Children’s Album, Op. 39",
-    1028
-   ]
-  ]
- },
- "tchaikovsky-dumka-op-59": {
-  "score": [
-   "Mutopia · Vassily Checkin · Public Domain",
-   "",
-   "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/TchaikovskyPI/O59/dumka",
-   "https://www.mutopiaproject.org/ftp/TchaikovskyPI/O59/dumka/dumka-a4.pdf"
-  ],
-  "recording": [
-   "6xHcDexnR90",
-   "Vladimir Ashkenazy"
-  ]
- },
- "tchaikovsky-dance-of-the-sugar-plum-fairy": {
-  "score": [
-   "James Brigham · via PDMX and Vivace Music · CC0",
-   "",
-   "https://vivace-music.org/sheets/dance-of-the-sugar-plum-fairy-nutcracker-tchaikovsky-piano.html",
-   "https://vivace-music.org/pdfs/dance-of-the-sugar-plum-fairy-nutcracker-tchaikovsky-piano.pdf"
-  ],
-  "recording": [
-   "zV1qLYukTH8",
-   "Royal Ballet and Opera (channel)"
-  ]
- },
- "tchaikovsky-nutcracker-march": {
-  "score": [
-   "Hinci · via PDMX and Vivace Music · CC0",
-   "",
-   "https://vivace-music.org/sheets/march-the-nutcracker-tchaikovsky-piano.html",
-   "https://vivace-music.org/pdfs/march-the-nutcracker-tchaikovsky-piano.pdf"
-  ]
- },
- "tchaikovsky-dance-of-the-little-swans": {
-  "score": [
-   "Hinci · via PDMX and Vivace Music · CC0",
-   "",
-   "https://vivace-music.org/sheets/dance-of-the-little-swans-tchaikovsky-piano.html",
-   "https://vivace-music.org/pdfs/dance-of-the-little-swans-tchaikovsky-piano.pdf"
-  ],
-  "recording": [
-   "Xd2nTXsivHs",
-   "medici.tv (channel)"
-  ]
- },
- "tchaikovsky-swan-lake-theme": {
-  "score": [
-   "willdsc · via PDMX and Vivace Music · CC0",
-   "",
-   "https://vivace-music.org/sheets/swan-lake-main-theme-tchaikovsky-easy-piano.html",
-   "https://vivace-music.org/pdfs/swan-lake-main-theme-tchaikovsky-easy-piano.pdf"
-  ],
-  "recording": [
-   "9cNQFB0TDfY",
-   "pianushko (channel)"
-  ]
- },
- "tchaikovsky-waltz-of-the-flowers": {
-  "score": [
-   "hmscomp · via PDMX and Vivace Music · CC0",
-   "",
-   "https://vivace-music.org/sheets/waltz-of-the-flowers-the-nutcracker-tchaikovsky-piano-duet.html",
-   "https://vivace-music.org/pdfs/waltz-of-the-flowers-the-nutcracker-tchaikovsky-piano-duet.pdf"
-  ],
-  "recording": [
-   "QxHkLdQy5f0",
-   "ClassicMusicVals (channel)"
-  ]
- },
- "tchaikovsky-nutcracker-pas-de-deux": {
-  "score": [
-   "Hinci · via PDMX and Vivace Music · CC0",
-   "",
-   "https://vivace-music.org/sheets/pas-de-deux-tchaikovsky-piano.html",
-   "https://vivace-music.org/pdfs/pas-de-deux-tchaikovsky-piano.pdf"
-  ],
-  "recording": [
-   "YR5USHu6D6U",
-   "Johannes (channel)"
-  ]
- },
- "tchaikovsky-piano-concerto-no-1-theme": {
-  "score": [
-   "gabriellanzi · via PDMX and Vivace Music · Public Domain",
-   "",
-   "https://vivace-music.org/sheets/piano-concerto-no-1-theme-tchaikovsky.html",
-   "https://vivace-music.org/pdfs/piano-concerto-no-1-theme-tchaikovsky.pdf"
-  ]
- }
+  "tchaikovsky-the-seasons-op-37a": {
+    "score": [
+      "DCML · tchaikovsky_seasons · CC BY-NC-SA 4.0",
+      "",
+      "https://github.com/DCMLab/tchaikovsky_seasons"
+    ],
+    "recording": [
+      [
+        "7ABGZhFsXYI",
+        "Vladimir Ashkenazy",
+        "The Seasons, Op. 37a",
+        0
+      ],
+      [
+        "7ABGZhFsXYI",
+        "Vladimir Ashkenazy",
+        "The Seasons, Op. 37a",
+        310
+      ],
+      [
+        "7ABGZhFsXYI",
+        "Vladimir Ashkenazy",
+        "The Seasons, Op. 37a",
+        465
+      ],
+      [
+        "7ABGZhFsXYI",
+        "Vladimir Ashkenazy",
+        "The Seasons, Op. 37a",
+        638
+      ],
+      [
+        "7ABGZhFsXYI",
+        "Vladimir Ashkenazy",
+        "The Seasons, Op. 37a",
+        798
+      ],
+      [
+        "7ABGZhFsXYI",
+        "Vladimir Ashkenazy",
+        "The Seasons, Op. 37a",
+        1088
+      ],
+      [
+        "7ABGZhFsXYI",
+        "Vladimir Ashkenazy",
+        "The Seasons, Op. 37a",
+        1413
+      ],
+      [
+        "7ABGZhFsXYI",
+        "Vladimir Ashkenazy",
+        "The Seasons, Op. 37a",
+        1515
+      ],
+      [
+        "7ABGZhFsXYI",
+        "Vladimir Ashkenazy",
+        "The Seasons, Op. 37a",
+        1700
+      ],
+      [
+        "7ABGZhFsXYI",
+        "Vladimir Ashkenazy",
+        "The Seasons, Op. 37a",
+        1847
+      ],
+      [
+        "7ABGZhFsXYI",
+        "Vladimir Ashkenazy",
+        "The Seasons, Op. 37a",
+        2164
+      ],
+      [
+        "7ABGZhFsXYI",
+        "Vladimir Ashkenazy",
+        "The Seasons, Op. 37a",
+        2341
+      ]
+    ]
+  },
+  "tchaikovsky-children-s-album-op-39": {
+    "score": [
+      [
+        "Mutopia · Rem Zolotykh · Public Domain",
+        "",
+        "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/TchaikovskyPI/O39/01MorningPrayer",
+        "https://www.mutopiaproject.org/ftp/TchaikovskyPI/O39/01MorningPrayer/01MorningPrayer-a4.pdf"
+      ],
+      [
+        "Mutopia · Anonymous · Public Domain",
+        "",
+        "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/TchaikovskyPI/O39/05MarchOfTheWoodenSoldiers",
+        "https://www.mutopiaproject.org/ftp/TchaikovskyPI/O39/05MarchOfTheWoodenSoldiers/05MarchOfTheWoodenSoldiers-a4.pdf"
+      ],
+      [
+        "Mutopia · David McNamara · Public Domain",
+        "",
+        "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/TchaikovskyPI/O39/16OldFrenchSong",
+        "https://www.mutopiaproject.org/ftp/TchaikovskyPI/O39/16OldFrenchSong/16OldFrenchSong-a4.pdf"
+      ]
+    ],
+    "recording": [
+      [
+        "tJTYHf-YxC4",
+        "Stanislav Stanchev (channel)",
+        "Children’s Album, Op. 39",
+        0
+      ],
+      [
+        "tJTYHf-YxC4",
+        "Stanislav Stanchev (channel)",
+        "Children’s Album, Op. 39",
+        289
+      ],
+      [
+        "tJTYHf-YxC4",
+        "Stanislav Stanchev (channel)",
+        "Children’s Album, Op. 39",
+        1028
+      ]
+    ]
+  },
+  "tchaikovsky-dumka-op-59": {
+    "score": [
+      "Mutopia · Vassily Checkin · Public Domain",
+      "",
+      "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/TchaikovskyPI/O59/dumka",
+      "https://www.mutopiaproject.org/ftp/TchaikovskyPI/O59/dumka/dumka-a4.pdf"
+    ],
+    "recording": [
+      "6xHcDexnR90",
+      "Vladimir Ashkenazy"
+    ]
+  },
+  "tchaikovsky-dance-of-the-sugar-plum-fairy": {
+    "score": [
+      "James Brigham · via PDMX and Vivace Music · CC0",
+      "",
+      "https://vivace-music.org/sheets/dance-of-the-sugar-plum-fairy-nutcracker-tchaikovsky-piano.html",
+      "https://vivace-music.org/pdfs/dance-of-the-sugar-plum-fairy-nutcracker-tchaikovsky-piano.pdf"
+    ],
+    "recording": [
+      "zV1qLYukTH8",
+      "Royal Ballet and Opera (channel)"
+    ]
+  },
+  "tchaikovsky-nutcracker-march": {
+    "score": [
+      "Hinci · via PDMX and Vivace Music · CC0",
+      "",
+      "https://vivace-music.org/sheets/march-the-nutcracker-tchaikovsky-piano.html",
+      "https://vivace-music.org/pdfs/march-the-nutcracker-tchaikovsky-piano.pdf"
+    ],
+    "recording": [
+      "A99-9vzuxhE",
+      "AwesomePianoSheetMusic"
+    ]
+  },
+  "tchaikovsky-dance-of-the-little-swans": {
+    "score": [
+      "Hinci · via PDMX and Vivace Music · CC0",
+      "",
+      "https://vivace-music.org/sheets/dance-of-the-little-swans-tchaikovsky-piano.html",
+      "https://vivace-music.org/pdfs/dance-of-the-little-swans-tchaikovsky-piano.pdf"
+    ],
+    "recording": [
+      "Xd2nTXsivHs",
+      "medici.tv (channel)"
+    ]
+  },
+  "tchaikovsky-swan-lake-theme": {
+    "score": [
+      "willdsc · via PDMX and Vivace Music · CC0",
+      "",
+      "https://vivace-music.org/sheets/swan-lake-main-theme-tchaikovsky-easy-piano.html",
+      "https://vivace-music.org/pdfs/swan-lake-main-theme-tchaikovsky-easy-piano.pdf"
+    ],
+    "recording": [
+      "9cNQFB0TDfY",
+      "pianushko (channel)"
+    ]
+  },
+  "tchaikovsky-waltz-of-the-flowers": {
+    "score": [
+      "hmscomp · via PDMX and Vivace Music · CC0",
+      "",
+      "https://vivace-music.org/sheets/waltz-of-the-flowers-the-nutcracker-tchaikovsky-piano-duet.html",
+      "https://vivace-music.org/pdfs/waltz-of-the-flowers-the-nutcracker-tchaikovsky-piano-duet.pdf"
+    ],
+    "recording": [
+      "QxHkLdQy5f0",
+      "ClassicMusicVals (channel)"
+    ]
+  },
+  "tchaikovsky-nutcracker-pas-de-deux": {
+    "score": [
+      "Hinci · via PDMX and Vivace Music · CC0",
+      "",
+      "https://vivace-music.org/sheets/pas-de-deux-tchaikovsky-piano.html",
+      "https://vivace-music.org/pdfs/pas-de-deux-tchaikovsky-piano.pdf"
+    ],
+    "recording": [
+      "YR5USHu6D6U",
+      "Johannes (channel)"
+    ]
+  },
+  "tchaikovsky-piano-concerto-no-1-theme": {
+    "score": [
+      "gabriellanzi · via PDMX and Vivace Music · Public Domain",
+      "",
+      "https://vivace-music.org/sheets/piano-concerto-no-1-theme-tchaikovsky.html",
+      "https://vivace-music.org/pdfs/piano-concerto-no-1-theme-tchaikovsky.pdf"
+    ],
+    "recording": [
+      "NwOetsi7tPI",
+      "Vladimir Ashkenazy"
+    ]
+  }
 }

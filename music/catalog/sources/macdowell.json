@@ -1,21 +1,47 @@
 {
- "macdowell-10-woodland-sketches-op-51": {
-  "score": [
-   "Michael Bednarek · CC0",
-   "",
-   "https://imslp.org/wiki/10_Woodland_Sketches,_Op.51_(MacDowell,_Edward)"
-  ],
-  "recording": [
-   "qVxKM_6d_Rg",
-   "Chenyin Li"
-  ]
- },
- "macdowell-12-etudes-op-39": {
-  "score": [
-   "Vivace Music (12 Etudes, Op. 39 Nos. 1–6)",
-   "Public domain",
-   "https://vivace-music.org/sheets/hunting-song-12-etudes-op-39-no-1-macdowell-piano.html",
-   "https://vivace-music.org/pdfs/hunting-song-12-etudes-op-39-no-1-macdowell-piano.pdf"
-  ]
- }
+  "macdowell-10-woodland-sketches-op-51": {
+    "score": [
+      "Michael Bednarek · CC0",
+      "",
+      "https://imslp.org/wiki/10_Woodland_Sketches,_Op.51_(MacDowell,_Edward)"
+    ],
+    "recording": [
+      "qVxKM_6d_Rg",
+      "Chenyin Li"
+    ]
+  },
+  "macdowell-12-etudes-op-39": {
+    "score": [
+      "Vivace Music (12 Etudes, Op. 39 Nos. 1–6)",
+      "Public domain",
+      "https://vivace-music.org/sheets/hunting-song-12-etudes-op-39-no-1-macdowell-piano.html",
+      "https://vivace-music.org/pdfs/hunting-song-12-etudes-op-39-no-1-macdowell-piano.pdf"
+    ],
+    "recording": [
+      [
+        "xpjSnrPeuBs",
+        "Edward MacDowell"
+      ],
+      [
+        "gZvwf4B20Js",
+        "Edward MacDowell"
+      ],
+      [
+        "tLrS-wOKBKA",
+        "Piano Path"
+      ],
+      [
+        "k51jxaWA5AE",
+        "UNSW Piano Society"
+      ],
+      [
+        "qG_GuPtVf2o",
+        "350,000pts"
+      ],
+      [
+        "dsl2f3BoKgE",
+        "Ruta Mikel"
+      ]
+    ]
+  }
 }

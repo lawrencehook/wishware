@@ -1,41 +1,49 @@
 {
- "verdi-la-donna-e-mobile": {
-  "score": [
-   "Vivace Music · Public Domain",
-   "",
-   "https://vivace-music.org/sheets/la-donna-e-mobile-rigoletto-verdi-piano.html",
-   "https://vivace-music.org/pdfs/la-donna-e-mobile-rigoletto-verdi-piano.pdf"
-  ],
-  "recording": [
-   "a8-vZJNY10k",
-   "Warner Classics"
-  ]
- },
- "verdi-brindisi": {
-  "score": [
-   "Vivace Music · Public Domain",
-   "",
-   "https://vivace-music.org/sheets/brindisi-libiamo-ne-lieti-calici-verdi-piano.html",
-   "https://vivace-music.org/pdfs/brindisi-libiamo-ne-lieti-calici-verdi-piano.pdf"
-  ],
-  "recording": [
-   "SXc9o5wT0ig",
-   "Luciano Pavarotti - Topic"
-  ]
- },
- "verdi-aida-triumphal-march": {
-  "score": [
-   "BitMidi public domain piano sequence",
-   "Public domain",
-   "https://bitmidi.com/marcia-trionfale-da-aida-mid"
-  ]
- },
- "verdi-traviata-intro": {
-  "score": [
-   "Mutopia Project · Public Domain",
-   "",
-   "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/VerdiG/Traviata_01",
-   "https://www.mutopiaproject.org/ftp/VerdiG/Traviata_01/Traviata_01-let.pdf"
-  ]
- }
+  "verdi-la-donna-e-mobile": {
+    "score": [
+      "Vivace Music · Public Domain",
+      "",
+      "https://vivace-music.org/sheets/la-donna-e-mobile-rigoletto-verdi-piano.html",
+      "https://vivace-music.org/pdfs/la-donna-e-mobile-rigoletto-verdi-piano.pdf"
+    ],
+    "recording": [
+      "a8-vZJNY10k",
+      "Warner Classics"
+    ]
+  },
+  "verdi-brindisi": {
+    "score": [
+      "Vivace Music · Public Domain",
+      "",
+      "https://vivace-music.org/sheets/brindisi-libiamo-ne-lieti-calici-verdi-piano.html",
+      "https://vivace-music.org/pdfs/brindisi-libiamo-ne-lieti-calici-verdi-piano.pdf"
+    ],
+    "recording": [
+      "SXc9o5wT0ig",
+      "Luciano Pavarotti - Topic"
+    ]
+  },
+  "verdi-aida-triumphal-march": {
+    "score": [
+      "BitMidi public domain piano sequence",
+      "Public domain",
+      "https://bitmidi.com/marcia-trionfale-da-aida-mid"
+    ],
+    "recording": [
+      "5vs-CbYPaTM",
+      "FreeSheetPianoMusic"
+    ]
+  },
+  "verdi-traviata-intro": {
+    "score": [
+      "Mutopia Project · Public Domain",
+      "",
+      "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/VerdiG/Traviata_01",
+      "https://www.mutopiaproject.org/ftp/VerdiG/Traviata_01/Traviata_01-let.pdf"
+    ],
+    "recording": [
+      "by_UKyOpyxU",
+      "Metropolitan Opera Orchestra"
+    ]
+  }
 }

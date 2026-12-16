@@ -1,47 +1,59 @@
 {
- "bartok-romanian-folk-dances-sz-56": {
-  "score": [
-   "Adapted from PDMX (Long et al.), record 32835 · publicdomain",
-   "",
-   "https://imslp.org/wiki/Romanian_Folk_Dances,_Sz.56_(Bart%C3%B3k,_B%C3%A9la)"
-  ],
-  "recording": [
-   "wM_VPZII2RU",
-   "Zoltán Thurzó"
-  ]
- },
- "bartok-mikrokosmos-sz-107": {
-  "score": [
-   "Note events adapted from PDMX, Long et al. · score record 5723169 · cc-zero (https://creativecommons.org/publicdomain/zero/1.0/)",
-   "",
-   "https://imslp.org/wiki/Mikrokosmos,_Sz.107_(Bart%C3%B3k,_B%C3%A9la)"
-  ],
-  "recording": [
-   "NlDQ9qDdfaQ",
-   "Albumleaf Piano"
-  ]
- },
- "bartok-evening-in-the-village": {
-  "score": [
-   "Vivace Music · Public Domain",
-   "Public domain",
-   "https://vivace-music.org/sheets/evening-in-the-village-10-easy-pieces-bartok-piano.html",
-   "https://vivace-music.org/pdfs/evening-in-the-village-10-easy-pieces-bartok-piano.pdf"
-  ]
- },
- "bartok-bear-dance": {
-  "score": [
-   "BitMidi public domain piano sequence",
-   "Public domain",
-   "https://bitmidi.com/ten-easy-piano-pieces-bear-dance-mov-10-mid"
-  ]
- },
- "bartok-string-quartet-no-1": {
-  "score": [
-   "Vivace Music · Public Domain",
-   "Public domain",
-   "https://vivace-music.org/sheets/string-quartet-no-1-op-7-sz-40-bartok-chamber-ensemble.html",
-   "https://vivace-music.org/pdfs/string-quartet-no-1-op-7-sz-40-bartok-chamber-ensemble.pdf"
-  ]
- }
+  "bartok-romanian-folk-dances-sz-56": {
+    "score": [
+      "Adapted from PDMX (Long et al.), record 32835 · publicdomain",
+      "",
+      "https://imslp.org/wiki/Romanian_Folk_Dances,_Sz.56_(Bart%C3%B3k,_B%C3%A9la)"
+    ],
+    "recording": [
+      "wM_VPZII2RU",
+      "Zoltán Thurzó"
+    ]
+  },
+  "bartok-mikrokosmos-sz-107": {
+    "score": [
+      "Note events adapted from PDMX, Long et al. · score record 5723169 · cc-zero (https://creativecommons.org/publicdomain/zero/1.0/)",
+      "",
+      "https://imslp.org/wiki/Mikrokosmos,_Sz.107_(Bart%C3%B3k,_B%C3%A9la)"
+    ],
+    "recording": [
+      "NlDQ9qDdfaQ",
+      "Albumleaf Piano"
+    ]
+  },
+  "bartok-evening-in-the-village": {
+    "score": [
+      "Vivace Music · Public Domain",
+      "Public domain",
+      "https://vivace-music.org/sheets/evening-in-the-village-10-easy-pieces-bartok-piano.html",
+      "https://vivace-music.org/pdfs/evening-in-the-village-10-easy-pieces-bartok-piano.pdf"
+    ],
+    "recording": [
+      "TLzCC0yuLt8",
+      "Budapest Festival Orchestra"
+    ]
+  },
+  "bartok-bear-dance": {
+    "score": [
+      "BitMidi public domain piano sequence",
+      "Public domain",
+      "https://bitmidi.com/ten-easy-piano-pieces-bear-dance-mov-10-mid"
+    ],
+    "recording": [
+      "836NDuwe1s8",
+      "Chicago Symphony Orchestra"
+    ]
+  },
+  "bartok-string-quartet-no-1": {
+    "score": [
+      "Vivace Music · Public Domain",
+      "Public domain",
+      "https://vivace-music.org/sheets/string-quartet-no-1-op-7-sz-40-bartok-chamber-ensemble.html",
+      "https://vivace-music.org/pdfs/string-quartet-no-1-op-7-sz-40-bartok-chamber-ensemble.pdf"
+    ],
+    "recording": [
+      "iwM1jJpxU9A",
+      "Emerson String Quartet"
+    ]
+  }
 }

@@ -1,40 +1,48 @@
 {
- "gonzaga-atraente": {
-  "score": [
-   "Adapted from PDMX (Long et al.), record 155625 · cc-zero",
-   "",
-   "https://imslp.org/wiki/Atraente_(Gonzaga,_Chiquinha)"
-  ],
-  "recording": [
-   "o8rB0ofBYR8",
-   "Maria Teresa Madeira"
-  ]
- },
- "gonzaga-gaucho": {
-  "score": [
-   "Adapted from PDMX (Long et al.), record 4811901 · cc-zero",
-   "",
-   "https://imslp.org/wiki/Ga%C3%BAcho_(Gonzaga,_Chiquinha)"
-  ],
-  "recording": [
-   "ESY9TtIraBI",
-   "Stanislav Stanchev"
-  ]
- },
- "gonzaga-a-mulatinha": {
-  "score": [
-   "Vivace Music · Public Domain",
-   "Public domain",
-   "https://vivace-music.org/sheets/a-mulatinha-gonzaga-voice.html",
-   "https://vivace-music.org/pdfs/a-mulatinha-gonzaga-voice.pdf"
-  ]
- },
- "gonzaga-fado-das-tricanas": {
-  "score": [
-   "Vivace Music · Public Domain",
-   "Public domain",
-   "https://vivace-music.org/sheets/fado-das-tricanas-de-coimbra-gonzaga-voice.html",
-   "https://vivace-music.org/pdfs/fado-das-tricanas-de-coimbra-gonzaga-voice.pdf"
-  ]
- }
+  "gonzaga-atraente": {
+    "score": [
+      "Adapted from PDMX (Long et al.), record 155625 · cc-zero",
+      "",
+      "https://imslp.org/wiki/Atraente_(Gonzaga,_Chiquinha)"
+    ],
+    "recording": [
+      "o8rB0ofBYR8",
+      "Maria Teresa Madeira"
+    ]
+  },
+  "gonzaga-gaucho": {
+    "score": [
+      "Adapted from PDMX (Long et al.), record 4811901 · cc-zero",
+      "",
+      "https://imslp.org/wiki/Ga%C3%BAcho_(Gonzaga,_Chiquinha)"
+    ],
+    "recording": [
+      "ESY9TtIraBI",
+      "Stanislav Stanchev"
+    ]
+  },
+  "gonzaga-a-mulatinha": {
+    "score": [
+      "Vivace Music · Public Domain",
+      "Public domain",
+      "https://vivace-music.org/sheets/a-mulatinha-gonzaga-voice.html",
+      "https://vivace-music.org/pdfs/a-mulatinha-gonzaga-voice.pdf"
+    ],
+    "recording": [
+      "6PRFscZuGGw",
+      "Instituto Piano Brasileiro - IPB"
+    ]
+  },
+  "gonzaga-fado-das-tricanas": {
+    "score": [
+      "Vivace Music · Public Domain",
+      "Public domain",
+      "https://vivace-music.org/sheets/fado-das-tricanas-de-coimbra-gonzaga-voice.html",
+      "https://vivace-music.org/pdfs/fado-das-tricanas-de-coimbra-gonzaga-voice.pdf"
+    ],
+    "recording": [
+      "f5kl45oJfsA",
+      "Chiquinha Gonzaga"
+    ]
+  }
 }

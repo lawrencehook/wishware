@@ -1,869 +1,873 @@
 {
- "mozart-fantasia-in-c-minor-k-475": {
-  "score": [
-   "ASAP dataset · Foscarin et al. · CC BY-NC-SA 4.0",
-   "",
-   "https://github.com/fosfrancesco/asap-dataset/tree/master/Mozart/Fantasie_475"
-  ],
-  "recording": [
-   "rNClGDd-Sso",
-   "Mitsuko Uchida"
-  ]
- },
- "mozart-piano-sonatas": {
-  "score": [
-   "DCML · mozart_piano_sonatas · CC BY-NC-SA 4.0",
-   "",
-   "https://github.com/DCMLab/mozart_piano_sonatas"
-  ],
-  "recording": [
-   [
-    "VIMC2izrCi8",
-    "Christoph Eschenbach",
-    "Sonata in A major, K. 331",
-    0
-   ],
-   [
-    "VIMC2izrCi8",
-    "Christoph Eschenbach",
-    "Sonata in A major, K. 331",
-    666
-   ],
-   [
-    "VIMC2izrCi8",
-    "Christoph Eschenbach",
-    "Sonata in A major, K. 331",
-    1026
-   ]
-  ]
- },
- "mozart-variations-on-ah-vous-dirai-je-maman-k-265": {
-  "score": [
-   "Wikimedia Commons · Public domain",
-   "",
-   "https://imslp.org/wiki/Variations_on_%27Ah,_vous_dirai-je_maman%27,_K.265_(Mozart,_Wolfgang_Amadeus)"
-  ],
-  "recording": [
-   "yHRQ8nIAiqw",
-   "Rudolf Buchbinder"
-  ]
- },
- "mozart-sonata-k-545": {
-  "score": [
-   [
-    "Mutopia · Alejandro Sierra · CC BY-SA 3.0",
-    "",
-    "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/MozartWA/KV545/K545-1",
-    "https://www.mutopiaproject.org/ftp/MozartWA/KV545/K545-1/K545-1-a4.pdf"
-   ],
-   [
-    "Mutopia · Alejandro Sierra · CC BY-SA 3.0",
-    "",
-    "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/MozartWA/KV545/K545-2",
-    "https://www.mutopiaproject.org/ftp/MozartWA/KV545/K545-2/K545-2-a4.pdf"
-   ],
-   [
-    "Mutopia · Alejandro Sierra · CC BY-SA 3.0",
-    "",
-    "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/MozartWA/KV545/K545-3",
-    "https://www.mutopiaproject.org/ftp/MozartWA/KV545/K545-3/K545-3-a4.pdf"
-   ]
-  ],
-  "recording": [
-   [
-    "Zd09lzBtryg",
-    "Sviatoslav Richter",
-    "complete sonata",
-    0
-   ],
-   [
-    "Zd09lzBtryg",
-    "Sviatoslav Richter",
-    "complete sonata",
-    290
-   ],
-   [
-    "Zd09lzBtryg",
-    "Sviatoslav Richter",
-    "complete sonata",
-    672
-   ]
-  ]
- },
- "mozart-sonata-k-457": {
-  "score": [
-   [
-    "Mutopia · Will Oram · Public Domain",
-    "",
-    "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/MozartWA/KV457/sonata1",
-    "https://www.mutopiaproject.org/ftp/MozartWA/KV457/sonata1/sonata1-a4.pdf"
-   ],
-   [
-    "Mutopia · Will Oram · Public Domain",
-    "",
-    "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/MozartWA/KV457/sonata2",
-    "https://www.mutopiaproject.org/ftp/MozartWA/KV457/sonata2/sonata2-a4.pdf"
-   ],
-   [
-    "Mutopia · Will Oram · Public Domain",
-    "",
-    "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/MozartWA/KV457/sonata3",
-    "https://www.mutopiaproject.org/ftp/MozartWA/KV457/sonata3/sonata3-a4.pdf"
-   ]
-  ],
-  "recording": [
-   [
-    "hKHfRV19hw8",
-    "Mitsuko Uchida",
-    "complete sonata",
-    0
-   ],
-   [
-    "hKHfRV19hw8",
-    "Mitsuko Uchida",
-    "complete sonata",
-    318
-   ],
-   [
-    "hKHfRV19hw8",
-    "Mitsuko Uchida",
-    "complete sonata",
-    807
-   ]
-  ]
- },
- "mozart-sonata-k-332": {
-  "score": [
-   [
-    "ASAP dataset · Foscarin et al. · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/fosfrancesco/asap-dataset/tree/master/Mozart/Piano_Sonatas/12-1"
-   ],
-   [
-    "ASAP dataset · Foscarin et al. · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/fosfrancesco/asap-dataset/tree/master/Mozart/Piano_Sonatas/12-2"
-   ],
-   [
-    "ASAP dataset · Foscarin et al. · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/fosfrancesco/asap-dataset/tree/master/Mozart/Piano_Sonatas/12-3"
-   ]
-  ],
-  "recording": [
-   [
-    "RkCbGAWwZZg",
-    "Mitsuko Uchida",
-    "complete sonata",
-    0
-   ],
-   [
-    "RkCbGAWwZZg",
-    "Mitsuko Uchida",
-    "complete sonata",
-    413
-   ],
-   [
-    "RkCbGAWwZZg",
-    "Mitsuko Uchida",
-    "complete sonata",
-    714
-   ]
-  ]
- },
- "mozart-sonata-k-310": {
-  "score": [
-   [
-    "ASAP dataset · Foscarin et al. · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/fosfrancesco/asap-dataset/tree/master/Mozart/Piano_Sonatas/8-1"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ]
-  ],
-  "recording": [
-   [
-    "5TgHlfNnedk",
-    "Mitsuko Uchida",
-    "complete sonata",
-    0
-   ],
-   [
-    "5TgHlfNnedk",
-    "Mitsuko Uchida",
-    "complete sonata",
-    484
-   ],
-   [
-    "5TgHlfNnedk",
-    "Mitsuko Uchida",
-    "complete sonata",
-    1128
-   ]
-  ]
- },
- "mozart-sonata-k-309": {
-  "score": [
-   [
-    "Mutopia · Stelios Samelis · Public Domain",
-    "",
-    "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/MozartWA/KV309/KV309_1",
-    "https://www.mutopiaproject.org/ftp/MozartWA/KV309/KV309_1/KV309_1-a4.pdf"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ]
-  ],
-  "recording": [
-   [
-    "1yCGTrvxSVY",
-    "Mitsuko Uchida",
-    "complete sonata",
-    0
-   ],
-   [
-    "1yCGTrvxSVY",
-    "Mitsuko Uchida",
-    "complete sonata",
-    335
-   ],
-   [
-    "1yCGTrvxSVY",
-    "Mitsuko Uchida",
-    "complete sonata",
-    624
-   ]
-  ]
- },
- "mozart-fantasia-in-d-minor-k-397": {
-  "score": [
-   "Mutopia · Andrés Necochea · Public Domain",
-   "",
-   "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/MozartWA/KV397/Fantasia",
-   "https://www.mutopiaproject.org/ftp/MozartWA/KV397/Fantasia/Fantasia-a4.pdf"
-  ],
-  "recording": [
-   "eNOhBE20zsI",
-   "Mitsuko Uchida"
-  ]
- },
- "mozart-lacrimosa": {
-  "score": [
-   "janiyaaaaa · via PDMX and Vivace Music · CC0",
-   "",
-   "https://vivace-music.org/sheets/lacrimosa-requiem-mozart-piano.html",
-   "https://vivace-music.org/pdfs/lacrimosa-requiem-mozart-piano.pdf"
-  ],
-  "recording": [
-   "k1-TrAvp_xs",
-   "Rosa Music (channel)"
-  ]
- },
- "mozart-piano-concerto-no-21-andante": {
-  "score": [
-   "EBurbanov · via PDMX and Vivace Music · CC0",
-   "",
-   "https://vivace-music.org/sheets/piano-concerto-no-21-andante-elvira-madigan-mozart.html",
-   "https://vivace-music.org/pdfs/piano-concerto-no-21-andante-elvira-madigan-mozart.pdf"
-  ],
-  "recording": [
-   "df-eLzao63I",
-   "poloshia (channel)"
-  ]
- },
- "mozart-symphony-no-40-theme": {
-  "score": [
-   "Daansch · via PDMX and Vivace Music · CC0",
-   "",
-   "https://vivace-music.org/sheets/symphony-no-40-theme-mozart-piano.html",
-   "https://vivace-music.org/pdfs/symphony-no-40-theme-mozart-piano.pdf"
-  ]
- },
- "mozart-eine-kleine-nachtmusik": {
-  "score": [
-   "Mutopia · Anonymous · Public Domain",
-   "",
-   "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/MozartWA/KV525/eine-kleine-nachtmusik-mvt1"
-  ],
-  "recording": [
-   "oy2zDJPIgwc",
-   "AllClassicalMusic (channel)"
-  ]
- },
- "mozart-sonata-k-279": {
-  "score": [
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ]
-  ],
-  "recording": [
-   [
-    "9xS8hdr5ubo",
-    "Mitsuko Uchida",
-    "complete sonata",
-    0
-   ],
-   [
-    "9xS8hdr5ubo",
-    "Mitsuko Uchida",
-    "complete sonata",
-    290
-   ],
-   [
-    "9xS8hdr5ubo",
-    "Mitsuko Uchida",
-    "complete sonata",
-    634
-   ]
-  ]
- },
- "mozart-sonata-k-280": {
-  "score": [
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ]
-  ],
-  "recording": [
-   [
-    "fSVueoCUTQA",
-    "Mitsuko Uchida",
-    "complete sonata",
-    0
-   ],
-   [
-    "fSVueoCUTQA",
-    "Mitsuko Uchida",
-    "complete sonata",
-    253
-   ],
-   [
-    "fSVueoCUTQA",
-    "Mitsuko Uchida",
-    "complete sonata",
-    679
-   ]
-  ]
- },
- "mozart-sonata-k-281": {
-  "score": [
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ]
-  ],
-  "recording": [
-   [
-    "-7djCPtIM-U",
-    "Mitsuko Uchida",
-    "complete sonata",
-    0
-   ],
-   [
-    "-7djCPtIM-U",
-    "Mitsuko Uchida",
-    "complete sonata",
-    266
-   ],
-   [
-    "-7djCPtIM-U",
-    "Mitsuko Uchida",
-    "complete sonata",
-    560
-   ]
-  ]
- },
- "mozart-sonata-k-282": {
-  "score": [
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ]
-  ],
-  "recording": [
-   [
-    "j4w8eLZ8dHM",
-    "Mitsuko Uchida",
-    "complete sonata",
-    0
-   ],
-   [
-    "j4w8eLZ8dHM",
-    "Mitsuko Uchida",
-    "complete sonata",
-    351
-   ],
-   [
-    "j4w8eLZ8dHM",
-    "Mitsuko Uchida",
-    "complete sonata",
-    588
-   ]
-  ]
- },
- "mozart-sonata-k-283": {
-  "score": [
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ]
-  ],
-  "recording": [
-   [
-    "HLcSkRZ4-6w",
-    "Mitsuko Uchida",
-    "complete sonata",
-    0
-   ],
-   [
-    "HLcSkRZ4-6w",
-    "Mitsuko Uchida",
-    "complete sonata",
-    227
-   ],
-   [
-    "HLcSkRZ4-6w",
-    "Mitsuko Uchida",
-    "complete sonata",
-    603
-   ]
-  ]
- },
- "mozart-sonata-k-284": {
-  "score": [
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ]
-  ],
-  "recording": [
-   [
-    "qbmAfCklg5M",
-    "Mitsuko Uchida",
-    "complete sonata",
-    0
-   ],
-   [
-    "qbmAfCklg5M",
-    "Mitsuko Uchida",
-    "complete sonata",
-    291
-   ],
-   [
-    "qbmAfCklg5M",
-    "Mitsuko Uchida",
-    "complete sonata",
-    549
-   ],
-   [
-    "qbmAfCklg5M",
-    "Mitsuko Uchida",
-    "complete sonata",
-    549
-   ],
-   [
-    "qbmAfCklg5M",
-    "Mitsuko Uchida",
-    "complete sonata",
-    549
-   ],
-   [
-    "qbmAfCklg5M",
-    "Mitsuko Uchida",
-    "complete sonata",
-    549
-   ],
-   [
-    "qbmAfCklg5M",
-    "Mitsuko Uchida",
-    "complete sonata",
-    549
-   ],
-   [
-    "qbmAfCklg5M",
-    "Mitsuko Uchida",
-    "complete sonata",
-    549
-   ],
-   [
-    "qbmAfCklg5M",
-    "Mitsuko Uchida",
-    "complete sonata",
-    549
-   ],
-   [
-    "qbmAfCklg5M",
-    "Mitsuko Uchida",
-    "complete sonata",
-    549
-   ],
-   [
-    "qbmAfCklg5M",
-    "Mitsuko Uchida",
-    "complete sonata",
-    549
-   ],
-   [
-    "qbmAfCklg5M",
-    "Mitsuko Uchida",
-    "complete sonata",
-    549
-   ],
-   [
-    "qbmAfCklg5M",
-    "Mitsuko Uchida",
-    "complete sonata",
-    549
-   ],
-   [
-    "qbmAfCklg5M",
-    "Mitsuko Uchida",
-    "complete sonata",
-    549
-   ],
-   [
-    "qbmAfCklg5M",
-    "Mitsuko Uchida",
-    "complete sonata",
-    549
-   ]
-  ]
- },
- "mozart-sonata-k-311": {
-  "score": [
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ]
-  ],
-  "recording": [
-   [
-    "SZ5Jw6KNP3M",
-    "Mitsuko Uchida",
-    "complete sonata",
-    0
-   ],
-   [
-    "SZ5Jw6KNP3M",
-    "Mitsuko Uchida",
-    "complete sonata",
-    259
-   ],
-   [
-    "SZ5Jw6KNP3M",
-    "Mitsuko Uchida",
-    "complete sonata",
-    553
-   ]
-  ]
- },
- "mozart-sonata-k-330": {
-  "score": [
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ]
-  ],
-  "recording": [
-   [
-    "vV6F_QWp23o",
-    "Mitsuko Uchida",
-    "complete sonata",
-    0
-   ],
-   [
-    "vV6F_QWp23o",
-    "Mitsuko Uchida",
-    "complete sonata",
-    372
-   ],
-   [
-    "vV6F_QWp23o",
-    "Mitsuko Uchida",
-    "complete sonata",
-    758
-   ]
-  ]
- },
- "mozart-sonata-k-333": {
-  "score": [
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ]
-  ],
-  "recording": [
-   [
-    "6UeMTSHvGUA",
-    "Mitsuko Uchida",
-    "complete sonata",
-    0
-   ],
-   [
-    "6UeMTSHvGUA",
-    "Mitsuko Uchida",
-    "complete sonata",
-    418
-   ],
-   [
-    "6UeMTSHvGUA",
-    "Mitsuko Uchida",
-    "complete sonata",
-    865
-   ]
-  ]
- },
- "mozart-sonata-k-570": {
-  "score": [
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ]
-  ],
-  "recording": [
-   [
-    "Vdnj4pc4HWE",
-    "Mitsuko Uchida",
-    "complete sonata",
-    0
-   ],
-   [
-    "Vdnj4pc4HWE",
-    "Mitsuko Uchida",
-    "complete sonata",
-    343
-   ],
-   [
-    "Vdnj4pc4HWE",
-    "Mitsuko Uchida",
-    "complete sonata",
-    887
-   ]
-  ]
- },
- "mozart-sonata-k-576": {
-  "score": [
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ],
-   [
-    "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
-    "",
-    "https://github.com/craigsapp/mozart-piano-sonatas"
-   ]
-  ],
-  "recording": [
-   [
-    "uhvzbtgSmaA",
-    "Mitsuko Uchida",
-    "complete sonata",
-    0
-   ],
-   [
-    "uhvzbtgSmaA",
-    "Mitsuko Uchida",
-    "complete sonata",
-    306
-   ],
-   [
-    "uhvzbtgSmaA",
-    "Mitsuko Uchida",
-    "complete sonata",
-    624
-   ]
-  ]
- }
+  "mozart-fantasia-in-c-minor-k-475": {
+    "score": [
+      "ASAP dataset · Foscarin et al. · CC BY-NC-SA 4.0",
+      "",
+      "https://github.com/fosfrancesco/asap-dataset/tree/master/Mozart/Fantasie_475"
+    ],
+    "recording": [
+      "rNClGDd-Sso",
+      "Mitsuko Uchida"
+    ]
+  },
+  "mozart-piano-sonatas": {
+    "score": [
+      "DCML · mozart_piano_sonatas · CC BY-NC-SA 4.0",
+      "",
+      "https://github.com/DCMLab/mozart_piano_sonatas"
+    ],
+    "recording": [
+      [
+        "VIMC2izrCi8",
+        "Christoph Eschenbach",
+        "Sonata in A major, K. 331",
+        0
+      ],
+      [
+        "VIMC2izrCi8",
+        "Christoph Eschenbach",
+        "Sonata in A major, K. 331",
+        666
+      ],
+      [
+        "VIMC2izrCi8",
+        "Christoph Eschenbach",
+        "Sonata in A major, K. 331",
+        1026
+      ]
+    ]
+  },
+  "mozart-variations-on-ah-vous-dirai-je-maman-k-265": {
+    "score": [
+      "Wikimedia Commons · Public domain",
+      "",
+      "https://imslp.org/wiki/Variations_on_%27Ah,_vous_dirai-je_maman%27,_K.265_(Mozart,_Wolfgang_Amadeus)"
+    ],
+    "recording": [
+      "yHRQ8nIAiqw",
+      "Rudolf Buchbinder"
+    ]
+  },
+  "mozart-sonata-k-545": {
+    "score": [
+      [
+        "Mutopia · Alejandro Sierra · CC BY-SA 3.0",
+        "",
+        "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/MozartWA/KV545/K545-1",
+        "https://www.mutopiaproject.org/ftp/MozartWA/KV545/K545-1/K545-1-a4.pdf"
+      ],
+      [
+        "Mutopia · Alejandro Sierra · CC BY-SA 3.0",
+        "",
+        "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/MozartWA/KV545/K545-2",
+        "https://www.mutopiaproject.org/ftp/MozartWA/KV545/K545-2/K545-2-a4.pdf"
+      ],
+      [
+        "Mutopia · Alejandro Sierra · CC BY-SA 3.0",
+        "",
+        "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/MozartWA/KV545/K545-3",
+        "https://www.mutopiaproject.org/ftp/MozartWA/KV545/K545-3/K545-3-a4.pdf"
+      ]
+    ],
+    "recording": [
+      [
+        "Zd09lzBtryg",
+        "Sviatoslav Richter",
+        "complete sonata",
+        0
+      ],
+      [
+        "Zd09lzBtryg",
+        "Sviatoslav Richter",
+        "complete sonata",
+        290
+      ],
+      [
+        "Zd09lzBtryg",
+        "Sviatoslav Richter",
+        "complete sonata",
+        672
+      ]
+    ]
+  },
+  "mozart-sonata-k-457": {
+    "score": [
+      [
+        "Mutopia · Will Oram · Public Domain",
+        "",
+        "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/MozartWA/KV457/sonata1",
+        "https://www.mutopiaproject.org/ftp/MozartWA/KV457/sonata1/sonata1-a4.pdf"
+      ],
+      [
+        "Mutopia · Will Oram · Public Domain",
+        "",
+        "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/MozartWA/KV457/sonata2",
+        "https://www.mutopiaproject.org/ftp/MozartWA/KV457/sonata2/sonata2-a4.pdf"
+      ],
+      [
+        "Mutopia · Will Oram · Public Domain",
+        "",
+        "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/MozartWA/KV457/sonata3",
+        "https://www.mutopiaproject.org/ftp/MozartWA/KV457/sonata3/sonata3-a4.pdf"
+      ]
+    ],
+    "recording": [
+      [
+        "hKHfRV19hw8",
+        "Mitsuko Uchida",
+        "complete sonata",
+        0
+      ],
+      [
+        "hKHfRV19hw8",
+        "Mitsuko Uchida",
+        "complete sonata",
+        318
+      ],
+      [
+        "hKHfRV19hw8",
+        "Mitsuko Uchida",
+        "complete sonata",
+        807
+      ]
+    ]
+  },
+  "mozart-sonata-k-332": {
+    "score": [
+      [
+        "ASAP dataset · Foscarin et al. · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/fosfrancesco/asap-dataset/tree/master/Mozart/Piano_Sonatas/12-1"
+      ],
+      [
+        "ASAP dataset · Foscarin et al. · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/fosfrancesco/asap-dataset/tree/master/Mozart/Piano_Sonatas/12-2"
+      ],
+      [
+        "ASAP dataset · Foscarin et al. · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/fosfrancesco/asap-dataset/tree/master/Mozart/Piano_Sonatas/12-3"
+      ]
+    ],
+    "recording": [
+      [
+        "RkCbGAWwZZg",
+        "Mitsuko Uchida",
+        "complete sonata",
+        0
+      ],
+      [
+        "RkCbGAWwZZg",
+        "Mitsuko Uchida",
+        "complete sonata",
+        413
+      ],
+      [
+        "RkCbGAWwZZg",
+        "Mitsuko Uchida",
+        "complete sonata",
+        714
+      ]
+    ]
+  },
+  "mozart-sonata-k-310": {
+    "score": [
+      [
+        "ASAP dataset · Foscarin et al. · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/fosfrancesco/asap-dataset/tree/master/Mozart/Piano_Sonatas/8-1"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ]
+    ],
+    "recording": [
+      [
+        "5TgHlfNnedk",
+        "Mitsuko Uchida",
+        "complete sonata",
+        0
+      ],
+      [
+        "5TgHlfNnedk",
+        "Mitsuko Uchida",
+        "complete sonata",
+        484
+      ],
+      [
+        "5TgHlfNnedk",
+        "Mitsuko Uchida",
+        "complete sonata",
+        1128
+      ]
+    ]
+  },
+  "mozart-sonata-k-309": {
+    "score": [
+      [
+        "Mutopia · Stelios Samelis · Public Domain",
+        "",
+        "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/MozartWA/KV309/KV309_1",
+        "https://www.mutopiaproject.org/ftp/MozartWA/KV309/KV309_1/KV309_1-a4.pdf"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ]
+    ],
+    "recording": [
+      [
+        "1yCGTrvxSVY",
+        "Mitsuko Uchida",
+        "complete sonata",
+        0
+      ],
+      [
+        "1yCGTrvxSVY",
+        "Mitsuko Uchida",
+        "complete sonata",
+        335
+      ],
+      [
+        "1yCGTrvxSVY",
+        "Mitsuko Uchida",
+        "complete sonata",
+        624
+      ]
+    ]
+  },
+  "mozart-fantasia-in-d-minor-k-397": {
+    "score": [
+      "Mutopia · Andrés Necochea · Public Domain",
+      "",
+      "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/MozartWA/KV397/Fantasia",
+      "https://www.mutopiaproject.org/ftp/MozartWA/KV397/Fantasia/Fantasia-a4.pdf"
+    ],
+    "recording": [
+      "eNOhBE20zsI",
+      "Mitsuko Uchida"
+    ]
+  },
+  "mozart-lacrimosa": {
+    "score": [
+      "janiyaaaaa · via PDMX and Vivace Music · CC0",
+      "",
+      "https://vivace-music.org/sheets/lacrimosa-requiem-mozart-piano.html",
+      "https://vivace-music.org/pdfs/lacrimosa-requiem-mozart-piano.pdf"
+    ],
+    "recording": [
+      "k1-TrAvp_xs",
+      "Rosa Music (channel)"
+    ]
+  },
+  "mozart-piano-concerto-no-21-andante": {
+    "score": [
+      "EBurbanov · via PDMX and Vivace Music · CC0",
+      "",
+      "https://vivace-music.org/sheets/piano-concerto-no-21-andante-elvira-madigan-mozart.html",
+      "https://vivace-music.org/pdfs/piano-concerto-no-21-andante-elvira-madigan-mozart.pdf"
+    ],
+    "recording": [
+      "df-eLzao63I",
+      "poloshia (channel)"
+    ]
+  },
+  "mozart-symphony-no-40-theme": {
+    "score": [
+      "Daansch · via PDMX and Vivace Music · CC0",
+      "",
+      "https://vivace-music.org/sheets/symphony-no-40-theme-mozart-piano.html",
+      "https://vivace-music.org/pdfs/symphony-no-40-theme-mozart-piano.pdf"
+    ],
+    "recording": [
+      "r2-asx8cY0s",
+      "Wiener Philharmoniker"
+    ]
+  },
+  "mozart-eine-kleine-nachtmusik": {
+    "score": [
+      "Mutopia · Anonymous · Public Domain",
+      "",
+      "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/MozartWA/KV525/eine-kleine-nachtmusik-mvt1"
+    ],
+    "recording": [
+      "oy2zDJPIgwc",
+      "AllClassicalMusic (channel)"
+    ]
+  },
+  "mozart-sonata-k-279": {
+    "score": [
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ]
+    ],
+    "recording": [
+      [
+        "9xS8hdr5ubo",
+        "Mitsuko Uchida",
+        "complete sonata",
+        0
+      ],
+      [
+        "9xS8hdr5ubo",
+        "Mitsuko Uchida",
+        "complete sonata",
+        290
+      ],
+      [
+        "9xS8hdr5ubo",
+        "Mitsuko Uchida",
+        "complete sonata",
+        634
+      ]
+    ]
+  },
+  "mozart-sonata-k-280": {
+    "score": [
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ]
+    ],
+    "recording": [
+      [
+        "fSVueoCUTQA",
+        "Mitsuko Uchida",
+        "complete sonata",
+        0
+      ],
+      [
+        "fSVueoCUTQA",
+        "Mitsuko Uchida",
+        "complete sonata",
+        253
+      ],
+      [
+        "fSVueoCUTQA",
+        "Mitsuko Uchida",
+        "complete sonata",
+        679
+      ]
+    ]
+  },
+  "mozart-sonata-k-281": {
+    "score": [
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ]
+    ],
+    "recording": [
+      [
+        "-7djCPtIM-U",
+        "Mitsuko Uchida",
+        "complete sonata",
+        0
+      ],
+      [
+        "-7djCPtIM-U",
+        "Mitsuko Uchida",
+        "complete sonata",
+        266
+      ],
+      [
+        "-7djCPtIM-U",
+        "Mitsuko Uchida",
+        "complete sonata",
+        560
+      ]
+    ]
+  },
+  "mozart-sonata-k-282": {
+    "score": [
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ]
+    ],
+    "recording": [
+      [
+        "j4w8eLZ8dHM",
+        "Mitsuko Uchida",
+        "complete sonata",
+        0
+      ],
+      [
+        "j4w8eLZ8dHM",
+        "Mitsuko Uchida",
+        "complete sonata",
+        351
+      ],
+      [
+        "j4w8eLZ8dHM",
+        "Mitsuko Uchida",
+        "complete sonata",
+        588
+      ]
+    ]
+  },
+  "mozart-sonata-k-283": {
+    "score": [
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ]
+    ],
+    "recording": [
+      [
+        "HLcSkRZ4-6w",
+        "Mitsuko Uchida",
+        "complete sonata",
+        0
+      ],
+      [
+        "HLcSkRZ4-6w",
+        "Mitsuko Uchida",
+        "complete sonata",
+        227
+      ],
+      [
+        "HLcSkRZ4-6w",
+        "Mitsuko Uchida",
+        "complete sonata",
+        603
+      ]
+    ]
+  },
+  "mozart-sonata-k-284": {
+    "score": [
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ]
+    ],
+    "recording": [
+      [
+        "qbmAfCklg5M",
+        "Mitsuko Uchida",
+        "complete sonata",
+        0
+      ],
+      [
+        "qbmAfCklg5M",
+        "Mitsuko Uchida",
+        "complete sonata",
+        291
+      ],
+      [
+        "qbmAfCklg5M",
+        "Mitsuko Uchida",
+        "complete sonata",
+        549
+      ],
+      [
+        "qbmAfCklg5M",
+        "Mitsuko Uchida",
+        "complete sonata",
+        549
+      ],
+      [
+        "qbmAfCklg5M",
+        "Mitsuko Uchida",
+        "complete sonata",
+        549
+      ],
+      [
+        "qbmAfCklg5M",
+        "Mitsuko Uchida",
+        "complete sonata",
+        549
+      ],
+      [
+        "qbmAfCklg5M",
+        "Mitsuko Uchida",
+        "complete sonata",
+        549
+      ],
+      [
+        "qbmAfCklg5M",
+        "Mitsuko Uchida",
+        "complete sonata",
+        549
+      ],
+      [
+        "qbmAfCklg5M",
+        "Mitsuko Uchida",
+        "complete sonata",
+        549
+      ],
+      [
+        "qbmAfCklg5M",
+        "Mitsuko Uchida",
+        "complete sonata",
+        549
+      ],
+      [
+        "qbmAfCklg5M",
+        "Mitsuko Uchida",
+        "complete sonata",
+        549
+      ],
+      [
+        "qbmAfCklg5M",
+        "Mitsuko Uchida",
+        "complete sonata",
+        549
+      ],
+      [
+        "qbmAfCklg5M",
+        "Mitsuko Uchida",
+        "complete sonata",
+        549
+      ],
+      [
+        "qbmAfCklg5M",
+        "Mitsuko Uchida",
+        "complete sonata",
+        549
+      ],
+      [
+        "qbmAfCklg5M",
+        "Mitsuko Uchida",
+        "complete sonata",
+        549
+      ]
+    ]
+  },
+  "mozart-sonata-k-311": {
+    "score": [
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ]
+    ],
+    "recording": [
+      [
+        "SZ5Jw6KNP3M",
+        "Mitsuko Uchida",
+        "complete sonata",
+        0
+      ],
+      [
+        "SZ5Jw6KNP3M",
+        "Mitsuko Uchida",
+        "complete sonata",
+        259
+      ],
+      [
+        "SZ5Jw6KNP3M",
+        "Mitsuko Uchida",
+        "complete sonata",
+        553
+      ]
+    ]
+  },
+  "mozart-sonata-k-330": {
+    "score": [
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ]
+    ],
+    "recording": [
+      [
+        "vV6F_QWp23o",
+        "Mitsuko Uchida",
+        "complete sonata",
+        0
+      ],
+      [
+        "vV6F_QWp23o",
+        "Mitsuko Uchida",
+        "complete sonata",
+        372
+      ],
+      [
+        "vV6F_QWp23o",
+        "Mitsuko Uchida",
+        "complete sonata",
+        758
+      ]
+    ]
+  },
+  "mozart-sonata-k-333": {
+    "score": [
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ]
+    ],
+    "recording": [
+      [
+        "6UeMTSHvGUA",
+        "Mitsuko Uchida",
+        "complete sonata",
+        0
+      ],
+      [
+        "6UeMTSHvGUA",
+        "Mitsuko Uchida",
+        "complete sonata",
+        418
+      ],
+      [
+        "6UeMTSHvGUA",
+        "Mitsuko Uchida",
+        "complete sonata",
+        865
+      ]
+    ]
+  },
+  "mozart-sonata-k-570": {
+    "score": [
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ]
+    ],
+    "recording": [
+      [
+        "Vdnj4pc4HWE",
+        "Mitsuko Uchida",
+        "complete sonata",
+        0
+      ],
+      [
+        "Vdnj4pc4HWE",
+        "Mitsuko Uchida",
+        "complete sonata",
+        343
+      ],
+      [
+        "Vdnj4pc4HWE",
+        "Mitsuko Uchida",
+        "complete sonata",
+        887
+      ]
+    ]
+  },
+  "mozart-sonata-k-576": {
+    "score": [
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ],
+      [
+        "Craig Stuart Sapp · mozart-piano-sonatas · CC BY-NC-SA 4.0",
+        "",
+        "https://github.com/craigsapp/mozart-piano-sonatas"
+      ]
+    ],
+    "recording": [
+      [
+        "uhvzbtgSmaA",
+        "Mitsuko Uchida",
+        "complete sonata",
+        0
+      ],
+      [
+        "uhvzbtgSmaA",
+        "Mitsuko Uchida",
+        "complete sonata",
+        306
+      ],
+      [
+        "uhvzbtgSmaA",
+        "Mitsuko Uchida",
+        "complete sonata",
+        624
+      ]
+    ]
+  }
 }

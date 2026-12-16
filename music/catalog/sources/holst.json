@@ -1,34 +1,38 @@
 {
- "holst-in-the-bleak-midwinter": {
-  "score": [
-   "Isaac Watts · via PDMX and Vivace Music · Public Domain",
-   "",
-   "https://vivace-music.org/sheets/in-the-bleak-midwinter-holst-piano.html",
-   "https://vivace-music.org/pdfs/in-the-bleak-midwinter-holst-piano.pdf"
-  ]
- },
- "holst-i-vow-to-thee-my-country": {
-  "score": [
-   "Mutopia · Peter Chubb · Public Domain",
-   "",
-   "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/HolstGT/Thaxted",
-   "https://www.mutopiaproject.org/ftp/HolstGT/Thaxted/Thaxted-a4.pdf"
-  ],
-  "recording": [
-   "bvouc8Qs_MI",
-   "Brit Brit (channel)"
-  ]
- },
- "holst-jupiter": {
-  "score": [
-   "dewque · via PDMX and Vivace Music · Public Domain",
-   "",
-   "https://vivace-music.org/sheets/jupiter-the-bringer-of-jollity-holst-piano.html",
-   "https://vivace-music.org/pdfs/jupiter-the-bringer-of-jollity-holst-piano.pdf"
-  ],
-  "recording": [
-   "FTGpL1JPzIc",
-   "London Symphony Orchestra · Sir Antonio Pappano"
-  ]
- }
+  "holst-in-the-bleak-midwinter": {
+    "score": [
+      "Isaac Watts · via PDMX and Vivace Music · Public Domain",
+      "",
+      "https://vivace-music.org/sheets/in-the-bleak-midwinter-holst-piano.html",
+      "https://vivace-music.org/pdfs/in-the-bleak-midwinter-holst-piano.pdf"
+    ],
+    "recording": [
+      "s1gWdoGxPRE",
+      "Gustav Holst"
+    ]
+  },
+  "holst-i-vow-to-thee-my-country": {
+    "score": [
+      "Mutopia · Peter Chubb · Public Domain",
+      "",
+      "https://github.com/MutopiaProject/MutopiaProject/tree/master/ftp/HolstGT/Thaxted",
+      "https://www.mutopiaproject.org/ftp/HolstGT/Thaxted/Thaxted-a4.pdf"
+    ],
+    "recording": [
+      "bvouc8Qs_MI",
+      "Brit Brit (channel)"
+    ]
+  },
+  "holst-jupiter": {
+    "score": [
+      "dewque · via PDMX and Vivace Music · Public Domain",
+      "",
+      "https://vivace-music.org/sheets/jupiter-the-bringer-of-jollity-holst-piano.html",
+      "https://vivace-music.org/pdfs/jupiter-the-bringer-of-jollity-holst-piano.pdf"
+    ],
+    "recording": [
+      "FTGpL1JPzIc",
+      "London Symphony Orchestra · Sir Antonio Pappano"
+    ]
+  }
 }
