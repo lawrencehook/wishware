@@ -618,28 +618,17 @@ def align_piece(piece_dir, movement_index, audio_path, plot_path=None, wf_plot_p
     guide_sec = np.interp(ev_synth_s, ts_p, tr_p)
     global_spb = max(0.15, float(guide_sec[-1] - guide_sec[0]) / max(1.0, total_beats))
 
-    # 5ms Viterbi grid: scale half-width with tempo (±300ms for fast pieces, up to ±700ms for slow pedaled pieces)
-    # CRITICAL: always use exact t_wf / t_r10 sample-accurate timestamps (at 44.1kHz, 5ms hop rounds to 220 samples = 4.9887ms,
-    # which otherwise drifts by +2.27 ms/sec = +340ms by 2.5 minutes!).
+    # 5ms Viterbi grid: always use exact t_wf / t_r10 sample-accurate timestamps
+    # (at 44.1kHz, 5ms hop rounds to 220 samples = 4.9887ms, which otherwise drifts +2.27 ms/sec!).
     actual_hop_wf = float(t_wf[1] - t_wf[0]) if Twf > 1 else hop_wf
     t_wf0 = float(t_wf[0]) if Twf > 0 else 0.0
     actual_hop10 = float(t_r10[1] - t_r10[0]) if T10 > 1 else hop10
     t_r10_0 = float(t_r10[0]) if T10 > 0 else 0.0
 
-    HALF_W = int(np.clip(round(0.75 * global_spb / actual_hop_wf), 60, 140))
-    OFFSETS = np.arange(-HALF_W, HALF_W + 1)
-    K, G = len(events), len(OFFSETS)
-    guide_wf_idx = np.clip(np.round((guide_sec - t_wf0) / actual_hop_wf).astype(int), 0, Twf - 36)
-    # Ensure beat 0's search window always spans [max(0, t_mus_start - 0.08s) .. t_mus_start + 0.52s]
-    # so immediate-start recordings (e.g. t=0.05s) and short pickups lock onto the true first attack.
-    if events[0]["beat"] <= 0.01 and guide_sec[0] > t_mus_start + 0.22:
-        guide_wf_idx[0] = int(np.clip(round((t_mus_start + 0.22 - t_wf0) / actual_hop_wf), 0, Twf - 36))
-
     # Prefix sums of 10ms 60-semitone pitch-gram for fast window means
     P_cs = np.concatenate([np.zeros((N_PITCH, 1), dtype=np.float64), np.cumsum(P_r10.astype(np.float64), axis=1)], axis=1)
 
     def mean_p60(wf_idx_arr, a_ms, b_ms):
-        # Convert 5ms waveform indices to exact 10ms pitch-gram indices via sample-accurate t_wf
         t_cand = t_wf[np.clip(wf_idx_arr, 0, Twf - 1)]
         base10 = np.round((t_cand - t_r10_0) / actual_hop10).astype(int)
         i0 = np.clip(base10 + int(round(a_ms / (actual_hop10 * 1000.0))), 0, T10)
@@ -648,117 +637,214 @@ def align_piece(piece_dir, movement_index, audio_path, plot_path=None, wf_plot_p
         m = (P_cs[:, i1] - P_cs[:, i0]) / w[None, :]
         return m / (np.linalg.norm(m, axis=0, keepdims=True) + 1e-8)
 
-    # Local max helper over ±5..10ms on 5ms waveform onset envelopes
     def peak_wf(arr, idx_arr, lo=-1, hi=1):
         out = np.zeros(len(idx_arr), dtype=np.float64)
         for d in range(lo, hi + 1):
             out = np.maximum(out, arr[np.clip(idx_arr + d, 0, Twf - 1)])
         return out
 
-    # Acoustic weighting: piano leans stronger on crisp HF/broadband waveform strikes; bowed strings lean stronger on 60-st pitch edges + bass envelope
+    # Acoustic weighting: piano leans stronger on crisp HF/broadband waveform strikes; bowed strings/vocal lean stronger on 60-st pitch edges
     w_wf = 1.25 if is_piano else 0.75
     w_pitch = 1.05 if is_piano else 1.45
-    sigma_prior = max(0.28, 0.55 * global_spb)
 
-    scores = np.zeros((K, G), dtype=np.float64)
-    for k, ev in enumerate(events):
-        cand = np.clip(guide_wf_idx[k] + OFFSETS, 0, Twf - 34)
-        prior = -0.18 * ((OFFSETS * actual_hop_wf) / sigma_prior) ** 2
+    # Estimate typical note-entry spacing to prevent Stage 3 from cycle-skipping across fast arpeggios/triplets
+    raw_note_dts = np.diff(np.interp([beat_to_sec(b) for b in raw_starts], ts_p, tr_p))
+    med_note_dt = float(np.median(raw_note_dts[raw_note_dts > 0.04])) if np.any(raw_note_dts > 0.04) else global_spb
 
-        wf_b = peak_wf(osf_b, cand, -1, 1)
-        wf_hf = peak_wf(osf_hf, cand, -1, 1)
-        wf_lo = peak_wf(osf_lo, cand, -1, 2)
-        wf_onset = 0.50 * wf_b + 0.50 * wf_hf + (0.45 * wf_lo if ev["has_bass"] else 0.0)
+    def run_viterbi_stage3(g_sec, half_w_sec, prior_weight=0.22):
+        half_w = int(np.clip(round(half_w_sec / actual_hop_wf), 28, 72))
+        offsets = np.arange(-half_w, half_w + 1)
+        K_ev, G_ev = len(events), len(offsets)
+        g_wf_idx = np.clip(np.round((g_sec - t_wf0) / actual_hop_wf).astype(int), 0, Twf - 36)
+        if events[0]["beat"] <= 0.01 and g_sec[0] > t_mus_start + 0.22:
+            g_wf_idx[0] = int(np.clip(round((t_mus_start + 0.22 - t_wf0) / actual_hop_wf), 0, Twf - 36))
 
-        if ev["etype"] == "entry_from_rest":
-            pre_db = np.array([
-                float(np.mean(env_wf_db[max(0, j - 30) : j - 5])) if j >= 6 else -42.0
-                for j in cand
-            ])
-            post_db = np.array([np.mean(env_wf_db[j + 3 : min(Twf, j + 30)]) for j in cand])
-            rise = np.clip((post_db - pre_db) / 14.0, -1.0, 2.5)
-            at_edge = -1.0 * np.maximum(0.0, (pre_db - (post_db - 8.0)) / 7.0)
-            p_post = ev["v_next"] @ mean_p60(cand, 20, 160)
-            if k == 0:
-                # Beat 0 must start out of silence/quiet breath, never mid-note after music is already loud
-                mid_note_pen = -2.2 * np.maximum(0.0, (pre_db + 26.0) / 8.0)
-                scores[k] = 2.0 * rise + 1.4 * at_edge + mid_note_pen + 1.35 * p_post + 1.10 * wf_onset + 0.25 * prior
+        sigma_p = max(0.22, min(0.40, half_w_sec * 0.90))
+        sc = np.zeros((K_ev, G_ev), dtype=np.float64)
+        for k, ev in enumerate(events):
+            cand = np.clip(g_wf_idx[k] + offsets, 0, Twf - 34)
+            prior = -prior_weight * ((offsets * actual_hop_wf) / sigma_p) ** 2
+
+            wf_b = peak_wf(osf_b, cand, -1, 1)
+            wf_hf = peak_wf(osf_hf, cand, -1, 1)
+            wf_lo = peak_wf(osf_lo, cand, -1, 2)
+            wf_onset = 0.50 * wf_b + 0.50 * wf_hf + (0.45 * wf_lo if ev["has_bass"] else 0.0)
+
+            if ev["etype"] == "entry_from_rest":
+                pre_db = np.array([
+                    float(np.mean(env_wf_db[max(0, j - 30) : j - 5])) if j >= 6 else -42.0
+                    for j in cand
+                ])
+                post_db = np.array([np.mean(env_wf_db[j + 3 : min(Twf, j + 30)]) for j in cand])
+                rise = np.clip((post_db - pre_db) / 14.0, -1.0, 2.5)
+                at_edge = -1.0 * np.maximum(0.0, (pre_db - (post_db - 8.0)) / 7.0)
+                p_post = ev["v_next"] @ mean_p60(cand, 20, 160)
+                if k == 0:
+                    mid_note_pen = -2.2 * np.maximum(0.0, (pre_db + 26.0) / 8.0)
+                    sc[k] = 2.0 * rise + 1.4 * at_edge + mid_note_pen + 1.35 * p_post + 1.10 * wf_onset + 0.25 * prior
+                else:
+                    sc[k] = 1.75 * rise + at_edge + 1.15 * p_post + 0.75 * wf_onset + prior
+
+            elif ev["etype"] == "cut_to_rest":
+                pre_db = np.array([np.mean(env_wf_db[max(0, j - 30) : max(1, j - 4)]) for j in cand])
+                post_db = np.array([np.mean(env_wf_db[j + 6 : min(Twf, j + 34)]) for j in cand])
+                drop = np.clip((pre_db - post_db) / 14.0, -1.0, 2.0)
+                sc[k] = 1.3 * drop + 0.7 * (ev["v_prev"] @ mean_p60(cand, -150, -20)) + prior
+
+            elif ev["etype"] == "pitch_change":
+                mp_pre = mean_p60(cand, -110, -15)
+                mp_post = mean_p60(cand, 15, 120)
+                edge_c = ((ev["v_prev"] @ mp_pre) - (ev["v_next"] @ mp_pre)) + ((ev["v_next"] @ mp_post) - (ev["v_prev"] @ mp_post))
+                ent_jump = np.zeros(G_ev, dtype=np.float64)
+                if ev["ent_idx"]:
+                    for idx_p in ev["ent_idx"]:
+                        ent_jump += mp_post[idx_p] - mp_pre[idx_p]
+                    ent_jump /= len(ev["ent_idx"])
+                sc[k] = w_pitch * (1.15 * edge_c + 1.10 * ent_jump + 0.45 * ((ev["v_prev"] @ mp_pre) + (ev["v_next"] @ mp_post))) + w_wf * wf_onset + prior
+
+            elif ev["etype"] == "onset_accent":
+                mp_pre = mean_p60(cand, -90, -15)
+                mp_post = mean_p60(cand, 15, 110)
+                ent_jump = np.zeros(G_ev, dtype=np.float64)
+                if ev["ent_idx"]:
+                    for idx_p in ev["ent_idx"]:
+                        ent_jump += mp_post[idx_p] - mp_pre[idx_p]
+                    ent_jump /= len(ev["ent_idx"])
+                sc[k] = (w_wf * 1.15) * wf_onset + w_pitch * (0.95 * ent_jump + 0.55 * (ev["v_next"] @ mp_post)) + prior
+
             else:
-                scores[k] = 1.75 * rise + at_edge + 1.15 * p_post + 0.75 * wf_onset + prior
+                sc[k] = (w_wf * 0.65) * wf_onset + 1.2 * prior
 
-        elif ev["etype"] == "cut_to_rest":
-            pre_db = np.array([np.mean(env_wf_db[max(0, j - 30) : max(1, j - 4)]) for j in cand])
-            post_db = np.array([np.mean(env_wf_db[j + 6 : min(Twf, j + 34)]) for j in cand])
-            drop = np.clip((pre_db - post_db) / 14.0, -1.0, 2.0)
-            scores[k] = 1.3 * drop + 0.7 * (ev["v_prev"] @ mean_p60(cand, -150, -20)) + prior
+        # Responsive ±2-beat local tempo + Cauchy/Huber rubato transition penalty:
+        # penalizes small sawtooth jitter cleanly while allowing genuine ritardandi and pauses!
+        V = np.full((K_ev, G_ev), -1e12, dtype=np.float64)
+        BP = np.zeros((K_ev, G_ev), dtype=np.int32)
+        V[0] = sc[0]
+        c_huber = 0.36
+        for k in range(1, K_ev):
+            b_prev, b_cur = events[k - 1]["beat"], events[k]["beat"]
+            db = b_cur - b_prev
+            raw_dt = max(0.03, g_sec[k] - g_sec[k - 1])
+            is_rest = events[k - 1]["c_next"] == 0
+            is_pickup_start = (k == 1 and events[0]["beat"] <= 0.01 and db <= 1.0)
+            nom_dt = max(0.03, db * global_spb)
+            b_mid = 0.5 * (b_prev + b_cur)
+            b_w0 = max(0.0, b_mid - 2.0)
+            b_w1 = min(total_beats, b_mid + 2.0)
+            if b_w1 - b_w0 >= 0.5:
+                t_w0 = float(np.interp(b_w0, ev_beats, g_sec))
+                t_w1 = float(np.interp(b_w1, ev_beats, g_sec))
+                local_spb = float(np.clip((t_w1 - t_w0) / (b_w1 - b_w0), global_spb * 0.35, global_spb * 2.60))
+            else:
+                local_spb = global_spb
+            smooth_dt = max(0.03, db * local_spb)
+            # On percussive keyboards (piano/harpsichord), Stage 2 DTW can wobble on pedaled chords so ±2-beat
+            # smoothed tempo is much cleaner; on bowed strings / vocal polyphony, Stage 2's pitch-gram DTW tracks
+            # slow expressive swells more accurately, so blend 50/50 with raw_dt.
+            is_rubato_jump = (raw_dt > smooth_dt * 1.55) or (raw_dt < smooth_dt * 0.62) or is_rest
+            if is_rest:
+                exp_dt = raw_dt
+            elif is_pickup_start:
+                exp_dt = nom_dt
+            elif is_rubato_jump:
+                exp_dt = 0.65 * raw_dt + 0.35 * smooth_dt
+            elif is_piano:
+                exp_dt = smooth_dt
+            else:
+                exp_dt = 0.55 * raw_dt + 0.45 * smooth_dt
+            t_prev = t_wf[np.clip(g_wf_idx[k - 1] + offsets, 0, Twf - 1)]
+            t_cur = t_wf[np.clip(g_wf_idx[k] + offsets, 0, Twf - 1)]
+            dt = t_cur[None, :] - t_prev[:, None]
+            min_dt = max(0.020 * db, exp_dt * (0.32 if (is_rubato_jump or is_pickup_start) else 0.50))
+            max_dt = max(exp_dt * (2.8 if (is_rubato_jump or is_pickup_start) else 2.15), exp_dt + (0.60 if (is_rubato_jump or is_pickup_start) else 0.32))
+            valid = (dt >= min_dt) & (dt <= max_dt)
+            ratio = np.clip(dt / max(0.03, exp_dt), 0.28, 3.8)
+            w_sm = 0.55 if (is_pickup_start or is_rest) else (1.15 if is_rubato_jump else (2.1 if db <= 1.0 else 1.5))
+            lr = np.log(ratio)
+            # Cauchy-Huber: quadratic near 0, logarithmic saturation on big musical ritardandi
+            trans = np.where(valid, -w_sm * (c_huber ** 2) * np.log1p((lr / c_huber) ** 2), -1e9)
+            cand_v = V[k - 1][:, None] + trans
+            best_p = np.argmax(cand_v, axis=0)
+            V[k] = cand_v[best_p, np.arange(G_ev)] + sc[k]
+            BP[k] = best_p
 
-        elif ev["etype"] == "pitch_change":
-            mp_pre = mean_p60(cand, -110, -15)
-            mp_post = mean_p60(cand, 15, 120)
-            edge_c = ((ev["v_prev"] @ mp_pre) - (ev["v_next"] @ mp_pre)) + ((ev["v_next"] @ mp_post) - (ev["v_prev"] @ mp_post))
-            ent_jump = np.zeros(G, dtype=np.float64)
-            if ev["ent_idx"]:
-                for idx_p in ev["ent_idx"]:
-                    ent_jump += mp_post[idx_p] - mp_pre[idx_p]
-                ent_jump /= len(ev["ent_idx"])
-            scores[k] = w_pitch * (1.15 * edge_c + 1.10 * ent_jump + 0.45 * ((ev["v_prev"] @ mp_pre) + (ev["v_next"] @ mp_post))) + w_wf * wf_onset + prior
+        best_g = np.zeros(K_ev, dtype=np.int32)
+        best_g[K_ev - 1] = int(np.argmax(V[K_ev - 1]))
+        for k in range(K_ev - 2, -1, -1):
+            best_g[k] = BP[k + 1, best_g[k + 1]]
+        return t_wf[np.clip(g_wf_idx + offsets[best_g], 0, Twf - 1)]
 
-        elif ev["etype"] == "onset_accent":
-            mp_pre = mean_p60(cand, -90, -15)
-            mp_post = mean_p60(cand, 15, 110)
-            ent_jump = np.zeros(G, dtype=np.float64)
-            if ev["ent_idx"]:
-                for idx_p in ev["ent_idx"]:
-                    ent_jump += mp_post[idx_p] - mp_pre[idx_p]
-                ent_jump /= len(ev["ent_idx"])
-            scores[k] = (w_wf * 1.15) * wf_onset + w_pitch * (0.95 * ent_jump + 0.55 * (ev["v_next"] @ mp_post)) + prior
+    # Pass 1: Bounded Stage 3 search window (prevents arpeggio cycle-skipping on WTC1 / Moonlight / Pathetique!)
+    half_w_pass1 = float(np.clip(min(0.32, max(0.18, 0.78 * med_note_dt)), 0.18, 0.34))
+    snapped_sec = run_viterbi_stage3(guide_sec, half_w_pass1, prior_weight=0.22)
 
-        else:
-            scores[k] = (w_wf * 0.65) * wf_onset + 1.2 * prior
+    # Stage 4: Closed-Loop 2D Polyphonic Pitch-Entry Lag Polish!
+    # Reuses already-computed 10ms 60-semitone pitch-gram P_r10 to detect & fix any local 200-450ms
+    # Stage 2 ritardando/pause pockets (e.g. Chopin transitions, Vivaldi pauses) in 5-second windows.
+    idx10 = np.arange(T10)
+    pre0, pre1 = np.clip(idx10 - 6, 0, T10), np.clip(idx10 - 1, 0, T10)
+    post0, post1 = np.clip(idx10 + 2, 0, T10), np.clip(idx10 + 8, 0, T10)
+    pre_m = (P_cs[:, pre1] - P_cs[:, pre0]) / np.maximum(1, pre1 - pre0)[None, :]
+    post_m = (P_cs[:, post1] - P_cs[:, post0]) / np.maximum(1, post1 - post0)[None, :]
+    A_rise10 = np.maximum(0.0, post_m - pre_m).astype(np.float32)
+    A_rise10 = np.maximum(0.0, A_rise10 - 0.50 * np.percentile(A_rise10, 60, axis=0, keepdims=True)).astype(np.float32)
 
-    # Compute locally smoothed tempo (over ±4 beats) so Stage 3 follows genuine rubato
-    # without copying single-beat DTW jitter from Stage 2 into the transition prior.
-    V = np.full((K, G), -1e12, dtype=np.float64)
-    BP = np.zeros((K, G), dtype=np.int32)
-    V[0] = scores[0]
-    for k in range(1, K):
-        b_prev, b_cur = events[k - 1]["beat"], events[k]["beat"]
-        db = b_cur - b_prev
-        raw_dt = max(0.03, guide_sec[k] - guide_sec[k - 1])
-        is_rest = events[k - 1]["c_next"] == 0
-        is_pickup_start = (k == 1 and events[0]["beat"] <= 0.01 and db <= 1.0)
-        nom_dt = max(0.03, db * global_spb)
-        b_mid = 0.5 * (b_prev + b_cur)
-        b_w0 = max(0.0, b_mid - 4.0)
-        b_w1 = min(total_beats, b_mid + 4.0)
-        if b_w1 - b_w0 >= 1.0:
-            t_w0 = float(np.interp(beat_to_sec(b_w0), ts_p, tr_p))
-            t_w1 = float(np.interp(beat_to_sec(b_w1), ts_p, tr_p))
-            local_spb = float(np.clip((t_w1 - t_w0) / (b_w1 - b_w0), global_spb * 0.45, global_spb * 2.20))
-        else:
-            local_spb = global_spb
-        smooth_dt = max(0.03, db * local_spb)
-        is_fermata = (raw_dt > smooth_dt * 2.15) or is_rest
-        exp_dt = raw_dt if is_fermata else (nom_dt if is_pickup_start else smooth_dt)
-        t_prev = t_wf[np.clip(guide_wf_idx[k - 1] + OFFSETS, 0, Twf - 1)]
-        t_cur = t_wf[np.clip(guide_wf_idx[k] + OFFSETS, 0, Twf - 1)]
-        dt = t_cur[None, :] - t_prev[:, None]
-        min_dt = max(0.020 * db, exp_dt * (0.35 if (is_fermata or is_pickup_start) else 0.55))
-        max_dt = max(exp_dt * (2.6 if (is_fermata or is_pickup_start) else 1.85), exp_dt + (0.55 if (is_fermata or is_pickup_start) else 0.25))
-        valid = (dt >= min_dt) & (dt <= max_dt)
-        ratio = np.clip(dt / max(0.03, exp_dt), 0.30, 3.5)
-        w_sm = 0.60 if (is_pickup_start or is_fermata) else (2.4 if db <= 1.0 else 1.6)
-        trans = np.where(valid, -w_sm * (np.log(ratio) ** 2), -1e9)
-        cand_v = V[k - 1][:, None] + trans
-        best_p = np.argmax(cand_v, axis=0)
-        V[k] = cand_v[best_p, np.arange(G)] + scores[k]
-        BP[k] = best_p
+    S_ent10 = np.zeros((N_PITCH, T10), dtype=np.float32)
+    kern_r = np.arange(-2, 3)
+    kern_w = np.exp(-0.5 * (kern_r / 1.2) ** 2).astype(np.float32)
+    for b0, _, p in bn:
+        tr = float(np.interp(b0, ev_beats, snapped_sec))
+        c0 = int(round((tr - t_r10_0) / actual_hop10))
+        if c0 < 0 or c0 >= T10:
+            continue
+        for off, w in ((0, 1.0), (12, 0.20)):
+            pi = p + off - MIDI_LO
+            if 0 <= pi < N_PITCH:
+                for dr, kw in zip(kern_r, kern_w):
+                    jj = c0 + dr
+                    if 0 <= jj < T10:
+                        S_ent10[pi, jj] += w * kw
 
-    best_g = np.zeros(K, dtype=np.int32)
-    best_g[K - 1] = int(np.argmax(V[K - 1]))
-    for k in range(K - 2, -1, -1):
-        best_g[k] = BP[k + 1, best_g[k + 1]]
-    snapped_sec = t_wf[np.clip(guide_wf_idx + OFFSETS[best_g], 0, Twf - 1)]
+    WIN10, STEP10, MLAG10 = 500, 250, 44  # 5.0s window, 2.5s step, ±440ms
+    LAGS10 = np.arange(-MLAG10, MLAG10 + 1)
+    i_s10 = max(MLAG10, int(round((snapped_sec[0] - t_r10_0) / actual_hop10)))
+    i_e10 = min(T10 - MLAG10 - 1, int(round((snapped_sec[-1] - t_r10_0) / actual_hop10)))
+    if i_e10 - i_s10 >= WIN10:
+        w_centers, w_shifts = [], []
+        for ws in range(i_s10, i_e10 - WIN10 + 1, STEP10):
+            we = ws + WIN10
+            Se = S_ent10[:, ws:we]
+            sn = float(np.linalg.norm(Se))
+            if sn < 1e-4:
+                continue
+            cs = np.zeros(len(LAGS10), dtype=np.float64)
+            for li, lg in enumerate(LAGS10):
+                Ar = A_rise10[:, ws + lg : we + lg]
+                cs[li] = float(np.sum(Se * Ar)) / (sn * (float(np.linalg.norm(Ar)) + 1e-8))
+            bi = int(np.argmax(cs))
+            lift = float(cs[bi] - np.percentile(cs, 25))
+            gain = float(cs[bi] - cs[MLAG10])
+            lag_s = float(LAGS10[bi] * actual_hop10)
+            # Only apply local correction when pitch-entry correlation peak is unambiguous & beats lag=0 clearly
+            min_lift = 0.055 if is_piano else 0.080
+            min_gain = 0.018 if is_piano else 0.030
+            if lift >= min_lift and gain >= min_gain and abs(lag_s) >= 0.045:
+                w_shifts.append(lag_s)
+            else:
+                w_shifts.append(0.0)
+            w_centers.append((ws + 0.5 * WIN10) * actual_hop10 + t_r10_0)
+
+        if w_shifts and max(abs(x) for x in w_shifts) >= 0.05:
+            # Smooth lag curve slightly and apply monotonically to snapped_sec, then re-snap tightly (±180ms)!
+            wc = np.array(w_centers)
+            ws_arr = np.array(w_shifts)
+            ev_corr = np.interp(snapped_sec, wc, ws_arr, left=ws_arr[0], right=ws_arr[-1])
+            guide_refined = snapped_sec + ev_corr
+            # Guarantee strictly non-decreasing refined guide before Pass 2 snap
+            for k in range(1, len(guide_refined)):
+                if guide_refined[k] < guide_refined[k - 1] + 0.02:
+                    guide_refined[k] = guide_refined[k - 1] + 0.02
+            snapped_sec = run_viterbi_stage3(guide_refined, half_w_sec=0.18, prior_weight=0.30)
 
     # Measure final beat-level agreement on BOTH 12-bin chroma AND 60-semitone pitch-gram!
     b_eval = np.arange(0.0, total_beats, 1.0)
