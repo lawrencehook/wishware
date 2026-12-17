@@ -1036,20 +1036,52 @@ const audioModeBtns = audioModeWrap ? [...audioModeWrap.querySelectorAll('button
 const voiceTrayHint = document.querySelector('.voice-tray-hint');
 const origVoiceTrayHint = voiceTrayHint ? voiceTrayHint.textContent : '';
 
-function syncedNotice(playingNow = false) {
-    if (!syncedAudio) return '';
+function syncScoreMeta() {
+    if (!syncedAudio || typeof syncedAudio.syncScore !== 'number') return null;
+    const score = syncedAudio.syncScore;
+    const tier = score >= 65 ? 'tight' : score >= 50 ? 'good' : 'fair';
+    const label = score >= 65 ? 'Tight' : score >= 50 ? 'Good' : 'Fair';
+    const parts = [`Alignment SyncScore: ${score.toFixed(1)} / 100 (${label})`];
+    if (typeof syncedAudio.medLagMs === 'number') parts.push(`median lag ${syncedAudio.medLagMs} ms`);
+    if (typeof syncedAudio.hit50Pct === 'number') parts.push(`${syncedAudio.hit50Pct}% within 50 ms`);
+    return {
+        score,
+        tier,
+        text: `Sync ${Math.round(score)}`,
+        title: `${parts.join(' · ')}. Measured independently via 2D pitch-entry cross-correlation against the score.`,
+    };
+}
+
+function renderSyncedNotice(statusEl, playingNow = false) {
+    if (!statusEl) return;
+    if (!syncedAudio) { statusEl.textContent = ''; return; }
+    statusEl.replaceChildren();
     const prefix = playingNow ? 'Playing synced recording' : 'Synced recording';
-    return `${prefix} · ${syncedAudio.performer} — auto-aligned (best effort; switch to Synth for exact beat sync)`;
+    const note = document.createElement('span');
+    note.textContent = `${prefix} · ${syncedAudio.performer} — auto-aligned (best effort; switch to Synth for exact beat sync)`;
+    statusEl.append(note);
+    const meta = syncScoreMeta();
+    if (meta) {
+        const badge = document.createElement('span');
+        badge.className = `sync-badge tier-${meta.tier}`;
+        badge.title = meta.title;
+        badge.setAttribute('aria-label', meta.title);
+        const dot = document.createElement('i');
+        dot.setAttribute('aria-hidden', 'true');
+        badge.append(dot, document.createTextNode(meta.text));
+        statusEl.append(badge);
+    }
 }
 
 function updateAudioModeUI() {
     if (!audioModeWrap) return;
     audioModeWrap.hidden = !syncedAudio;
     if (!syncedAudio) return;
+    const meta = syncScoreMeta();
     audioModeBtns.forEach(btn => {
         const isRec = btn.dataset.mode === 'recording';
         btn.setAttribute('aria-pressed', String(btn.dataset.mode === audioMode));
-        if (isRec) btn.title = `Synced real recording · ${syncedAudio.performer} (${syncedAudio.license}) — best-effort auto-alignment`;
+        if (isRec) btn.title = `Synced real recording · ${syncedAudio.performer} (${syncedAudio.license})${meta ? ` · ${meta.text}/100` : ''} — best-effort auto-alignment`;
         else btn.title = 'Interactive browser synthesizer (exact beat sync, voice muting & instrument swapping)';
     });
     if (voiceTrayHint) {
@@ -1063,7 +1095,7 @@ function updateAudioModeUI() {
     }
     const statusEl = document.querySelector('#status');
     if (statusEl) {
-        if (audioMode === 'recording') statusEl.textContent = syncedNotice(running);
+        if (audioMode === 'recording') renderSyncedNotice(statusEl, running);
         else if (statusEl.textContent.includes('synced recording') || statusEl.textContent.includes('Synced recording')) statusEl.textContent = '';
     }
 }
@@ -1078,7 +1110,7 @@ async function setAudioMode(nextMode, statusNote = '') {
     updateAudioModeUI();
     const statusEl = document.querySelector('#status');
     if (statusEl && statusNote) statusEl.textContent = statusNote;
-    else if (statusEl && !wasRunning) statusEl.textContent = '';
+    else if (statusEl && !wasRunning && audioMode !== 'recording') statusEl.textContent = '';
     if (!wasRunning) { render(); return; }
     const id = ++playRequest;
     play.disabled = true;
@@ -1087,7 +1119,10 @@ async function setAudioMode(nextMode, statusNote = '') {
         if (audioMode === 'recording') await prepareSyncedAudio();
         else await prepareInstrument();
         if (id !== playRequest) return;
-        if (statusEl && !statusNote) statusEl.textContent = '';
+        if (statusEl && !statusNote) {
+            if (audioMode === 'recording') renderSyncedNotice(statusEl, true);
+            else statusEl.textContent = '';
+        }
     } catch (err) {
         console.error(err);
         if (id === playRequest && audioMode === 'recording') {
@@ -1135,7 +1170,7 @@ play.onclick = async () => {
         }
         if (id !== playRequest) return;
         if (statusEl && audioMode === 'recording') {
-            statusEl.textContent = syncedNotice(true);
+            renderSyncedNotice(statusEl, true);
         } else if (statusEl && !statusEl.textContent.includes('switched to Synth')) {
             statusEl.textContent = '';
         }
