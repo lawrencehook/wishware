@@ -392,6 +392,7 @@ module.exports = {
     'clementi-sonatina-in-c-op-36-no-1': 1797,
 
     // Antonín Dvořák (1841–1904)
+    'dvorak-string-quartet-no-12-op-96': 1893,
     'dvorak-8-humoresques-op-101': 1894,
     'dvorak-silhouettes-op-8': 1879,
 
