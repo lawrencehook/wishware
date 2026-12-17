@@ -1014,6 +1014,28 @@ module.exports = {
     ],
     'clementi-sonatina-in-c-op-36-no-1':
         'The opening piece of Clementi’s Six Progressive Sonatinas, Op. 36 (1797) — one of the most widely learned introductions to Classical sonata form in the entire piano repertoire.',
+    'dvorak-string-quartet-no-12-op-96': {
+        all: [
+            'Sketched in just three days during the summer of 1893 in Spillville, Iowa — a small Czech-speaking farming village where Dvořák spent his American vacation. Built on sunlit pentatonic melodies and crisp four-voice interplay, it is one of the most beloved string quartets ever written.',
+            'String Quartet No. 12 (Dvořák)',
+        ],
+        0: [
+            'Written in Spillville, Iowa in June 1893: over shimmering F-major violin tremolos, the viola launches straight into a buoyant pentatonic theme that Dvořák noted down “thank God, it went quickly.”',
+            'String Quartet No. 12 (Dvořák)',
+        ],
+        1: [
+            'The nostalgic D-minor heart of the “American” Quartet (1893): first the violin and then the cello sing a deeply poignant folk-like melody over gently pulsing inner strings, closing with a hushed solo cello whisper.',
+            'String Quartet No. 12 (Dvořák)',
+        ],
+        2: [
+            'A sparkling scherzo inspired by the scarlet tanager Dvořák heard singing in the Iowa woods — its chirping high-register violin motif darting across syncopated cross-rhythms and a darker minor-key trio.',
+            'String Quartet No. 12 (Dvořák)',
+        ],
+        3: [
+            'A joyful rondo finale pulsing with the chugging rhythm of an American steam locomotive (Dvořák was an avid trainspotter), pausing briefly for a hymn-like chorale inspired by the organ he played at St. Wenceslaus Church in Spillville.',
+            'String Quartet No. 12 (Dvořák)',
+        ],
+    },
     'dvorak-8-humoresques-op-101': [
         'Sketched in America and completed in Bohemia in 1894, the seventh of Dvořák’s Eight Humoresques became one of the best-loved melodies of the late nineteenth century.',
         'Humoresques (Dvořák)',

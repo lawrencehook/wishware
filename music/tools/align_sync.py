@@ -725,7 +725,7 @@ def align_piece(piece_dir, movement_index, audio_path, plot_path=None, wf_plot_p
             b_prev, b_cur = events[k - 1]["beat"], events[k]["beat"]
             db = b_cur - b_prev
             raw_dt = max(0.03, g_sec[k] - g_sec[k - 1])
-            is_rest = events[k - 1]["c_next"] == 0
+            is_rest = (events[k - 1]["c_next"] == 0) or bool(events[k].get("is_caesura"))
             is_pickup_start = (k == 1 and events[0]["beat"] <= 0.01 and db <= 1.0)
             nom_dt = max(0.03, db * global_spb)
             b_mid = 0.5 * (b_prev + b_cur)
@@ -773,6 +773,57 @@ def align_piece(piece_dir, movement_index, audio_path, plot_path=None, wf_plot_p
         for k in range(K_ev - 2, -1, -1):
             best_g[k] = BP[k + 1, best_g[k + 1]]
         return t_wf[np.clip(g_wf_idx + offsets[best_g], 0, Twf - 1)]
+
+    # Pre-Stage-3 Unwritten Caesura / Section-Pause Snap:
+    # When performers take a genuine silence/breath (>=280ms below -34 dB) between sections with no written rest
+    # (e.g. Scherzo Fine || Trio a tempo), Stage 2 DTW can drift into the dead air and place the new section's
+    # downbeat >1s early. Detect deep interior silence pockets, verify post-silence pitch match, and snap cleanly.
+    bar_beat_set = {round(b[0] * 4) / 4.0 for b in bars_pts}
+    sil_mask = env_wf_db <= -34.0
+    in_s, s0_i = False, 0
+    for fi in range(len(sil_mask)):
+        if sil_mask[fi] and not in_s:
+            in_s, s0_i = True, fi
+        elif (not sil_mask[fi] or fi == len(sil_mask) - 1) and in_s:
+            in_s = False
+            s1_i = fi if not sil_mask[fi] else fi + 1
+            t_s0, t_s1 = float(t_wf[s0_i]), float(t_wf[min(s1_i, Twf - 1)])
+            if (t_s1 - t_s0) < 0.28 or t_s0 < guide_sec[0] + 1.0 or t_s1 > guide_sec[-1] - 1.0:
+                continue
+            cands = [
+                k for k in range(1, len(events) - 1)
+                if events[k]["c_next"] > 0 and (t_s0 - 0.35) <= guide_sec[k] < (t_s1 - 0.08)
+            ]
+            if not cands:
+                continue
+            # Skip if the score already has a written rest spanning this pocket
+            if any(events[k - 1]["c_next"] == 0 for k in cands):
+                continue
+            p_post_sil = mean_p60(np.array([min(s1_i, Twf - 1)]), 20, 260)[:, 0]
+            p_pre_sil = mean_p60(np.array([max(0, s0_i - 1)]), -240, -20)[:, 0]
+            best_k, best_sc, best_post, best_pre = None, -1e9, 0.0, 0.0
+            for k in cands:
+                sp = float(events[k]["v_next"] @ p_post_sil)
+                sr_pre = float(events[k]["v_next"] @ p_pre_sil)
+                bar_bonus = 0.12 if (round(events[k]["beat"] * 4) / 4.0) in bar_beat_set else 0.0
+                score_k = sp - 0.55 * sr_pre + bar_bonus
+                if score_k > best_sc:
+                    best_k, best_sc, best_post, best_pre = k, score_k, sp, sr_pre
+            if best_k is not None and best_post >= 0.42 and best_post > best_pre + 0.06:
+                events[best_k]["etype"] = "entry_from_rest"
+                events[best_k]["is_caesura"] = True
+                # Find next well-locked event after the silence so intermediate beats interpolate smoothly
+                k_hi = best_k + 1
+                while k_hi < len(events) - 1:
+                    db_hi = ev_beats[k_hi] - ev_beats[best_k]
+                    if guide_sec[k_hi] >= t_s1 + max(0.35, db_hi * global_spb * 0.55):
+                        break
+                    k_hi += 1
+                b_lo, b_hi = ev_beats[best_k], ev_beats[k_hi]
+                t_hi = max(t_s1 + 0.15, float(guide_sec[k_hi]))
+                for kk in range(best_k, k_hi):
+                    frac = (ev_beats[kk] - b_lo) / max(1e-6, b_hi - b_lo)
+                    guide_sec[kk] = t_s1 + frac * (t_hi - t_s1)
 
     # Pass 1: Bounded Stage 3 search window (prevents arpeggio cycle-skipping on WTC1 / Moonlight / Pathetique!)
     half_w_pass1 = float(np.clip(min(0.32, max(0.18, 0.78 * med_note_dt)), 0.18, 0.34))

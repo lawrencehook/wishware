@@ -1,4 +1,29 @@
 {
+  "dvorak-string-quartet-no-12-op-96": {
+    "score": [
+      "OpenScore String Quartets corpus (sq8885439) · CC0",
+      "",
+      "https://github.com/OpenScore/StringQuartets"
+    ],
+    "recording": [
+      [
+        "4GcF_TiiCsc",
+        "Pavel Haas Quartet"
+      ],
+      [
+        "iRWIXmuwm60",
+        "Cleveland Quartet"
+      ],
+      [
+        "IVMElJ0CCSA",
+        "Pavel Haas Quartet"
+      ],
+      [
+        "Xl2P4a7kM2U",
+        "Emerson String Quartet"
+      ]
+    ]
+  },
   "dvorak-8-humoresques-op-101": {
     "score": [
       "Adapted from PDMX (Long et al.), record 5936751 · cc-zero",

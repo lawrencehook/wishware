@@ -4,16 +4,27 @@ module.exports = {
     years: '1841–1904',
     about:
         'Antonín Dvořák (1841–1904) was the foremost Czech composer of the Romantic era, weaving Bohemian and Moravian folk rhythms into Classical symphonic and chamber architecture. ' +
-        'Championing his work from Prague to Vienna, London and New York — where he directed the National Conservatory and wrote the “New World” Symphony — he also wrote warm, idiomatic keyboard miniatures including the Slavonic Dances, Silhouettes, Poetic Tone Pictures and the beloved Humoresque in G-flat major.',
+        'Championing his work from Prague to Vienna, London and New York — where he directed the National Conservatory and wrote the “New World” Symphony and the “American” String Quartet — he also wrote warm, idiomatic keyboard miniatures including the Slavonic Dances, Silhouettes, Poetic Tone Pictures and the beloved Humoresque in G-flat major.',
     wikipedia: 'https://en.wikipedia.org/wiki/Anton%C3%ADn_Dvo%C5%99%C3%A1k',
     sources: require('./sources/dvorak.json'),
     featured: [
+        ['dvorak-string-quartet-no-12-op-96', 0, 'String Quartet No. 12 “American” · F major', 'I. Allegro ma non troppo', 'Op. 96'],
+        ['dvorak-string-quartet-no-12-op-96', 1, 'String Quartet No. 12 “American” · D minor', 'II. Lento', 'Op. 96'],
         ['dvorak-8-humoresques-op-101', 0, 'Eight Humoresques, Op. 101 · G-flat major', 'Humoresque No. 7', 'Op. 101 No. 7'],
         ['dvorak-silhouettes-op-8', 0, 'Silhouettes, Op. 8 · C-sharp minor', 'Silhouette No. 1', 'Op. 8 No. 1'],
-        ['dvorak-silhouettes-op-8', 1, 'Silhouettes, Op. 8 · D-flat major', 'Silhouette No. 2', 'Op. 8 No. 2'],
-        ['dvorak-silhouettes-op-8', 11, 'Silhouettes, Op. 8 · C-sharp minor', 'Silhouette No. 12', 'Op. 8 No. 12'],
     ],
     sections: [
+        {
+            title: 'String Quartet No. 12 in F major, Op. 96 “American”',
+            count: '4 movements',
+            from: 'dvorak-string-quartet-no-12-op-96',
+            rows: [
+                ['I. Allegro ma non troppo', 'Op. 96 · F major'],
+                ['II. Lento', 'Op. 96 · D minor'],
+                ['III. Molto vivace', 'Op. 96 · F major'],
+                ['IV. Finale: Vivace ma non troppo', 'Op. 96 · F major'],
+            ],
+        },
         {
             title: 'Eight Humoresques, Op. 101',
             count: '1 of 8',
