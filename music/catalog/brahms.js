@@ -10,12 +10,19 @@ module.exports = {
     wikipedia: 'https://en.wikipedia.org/wiki/Johannes_Brahms',
     sources: require('./sources/brahms.json'),
     featured: [
+        ['brahms-symphony-no-3-poco-allegretto', 0, 'Symphony No. 3 · C minor · Full Orchestra', 'III. Poco allegretto', 'Op. 90'],
         ['brahms-hungarian-dance-no-5', 0, 'Hungarian Dances', 'Hungarian Dance No. 5', 'WoO 1 No. 5'],
         ['brahms-intermezzo-in-a-op-118-no-2', 0, 'Six Pieces, Op. 118 · A major', 'Intermezzo in A major', 'Op. 118 No. 2'],
         ['brahms-wiegenlied-op-49-no-4', 0, 'Five Songs, Op. 49 · Lullaby', 'Wiegenlied', 'Op. 49 No. 4'],
-        ['brahms-waltzes-op-39', 1, 'Sixteen Waltzes, Op. 39 · A-flat major', 'Waltz in A-flat major', 'Op. 39 No. 15'],
     ],
     sections: [
+        {
+            title: 'Symphony No. 3 in F major, Op. 90',
+            count: '1 of 4 movements',
+            rows: [
+                ['brahms-symphony-no-3-poco-allegretto', 'III. Poco allegretto', 'Op. 90 · C minor · full orchestra'],
+            ],
+        },
         {
             title: 'Six Pieces, Op. 118',
             count: '6 works',

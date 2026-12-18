@@ -41,6 +41,9 @@ main.directory{max-width:1220px;padding-top:clamp(22px,3.2vw,38px)}
 .sort-btn{background:none;border:0;padding:3px 0;color:var(--muted);font:12.5px/1 "Instrument Sans",system-ui,sans-serif;cursor:pointer;border-bottom:1.5px solid transparent;transition:color .14s,border-color .14s}
 .sort-btn:hover{color:var(--ink)}
 .sort-btn[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--gold);font-weight:500}
+.dir-rec-toggle{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--rule);border-radius:999px;padding:4px 10px;font:12px/1 "Instrument Sans",system-ui,sans-serif;color:var(--muted);cursor:pointer;transition:border-color .14s,color .14s,background .14s;white-space:nowrap}
+.dir-rec-toggle:hover{border-color:light-dark(#166a64,#7cd4c8);color:var(--ink)}
+.dir-rec-toggle[aria-pressed="true"]{border-color:light-dark(#166a64,#7cd4c8);background:light-dark(rgba(22,106,100,.1),rgba(124,212,200,.14));color:light-dark(#166a64,#7cd4c8);font-weight:500}
 
 /* Sticky columnar editorial header + aligned composer rows */
 .dir-cols,.comp-row{display:grid;grid-template-columns:82px minmax(260px,1fr) 174px 152px 64px 66px 76px;align-items:center;column-gap:22px;padding:0 10px}
@@ -136,9 +139,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
       <span id="audio-status" aria-live="polite">Click any preview to listen</span>
     </div>
     <div class="sort-group" role="group" aria-label="Sort composers">
+      <button type="button" class="dir-rec-toggle" id="rec-only-toggle" aria-pressed="false" title="Show only composers with synchronized real recordings">Recordings only</button>
       <span class="sort-label">Sort</span>
       <button type="button" class="sort-btn" data-sort="chrono" aria-pressed="true">Chronological</button>
       <button type="button" class="sort-btn" data-sort="works" aria-pressed="false">Most works</button>
+      <button type="button" class="sort-btn" data-sort="syncs" aria-pressed="false">Recordings</button>
       <button type="button" class="sort-btn" data-sort="alpha" aria-pressed="false">A–Z</button>
     </div>
   </div>
@@ -735,16 +740,18 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
         for (const b of document.querySelectorAll('.sort-btn')) {
             b.setAttribute('aria-pressed', String(b.dataset.sort === activeSort));
         }
+        if (recOnlyBtn) recOnlyBtn.setAttribute('aria-pressed', String(recOnly));
     }
 
     function renderList() {
         listEl.replaceChildren();
 
         const items = rowsData
-            .filter((r) => !activeEra || r.era === activeEra)
+            .filter((r) => (!activeEra || r.era === activeEra) && (!recOnly || r.syncs > 0))
             .slice()
             .sort((a, b) => {
                 if (activeSort === 'works') return b.works - a.works || a.orderIdx - b.orderIdx;
+                if (activeSort === 'syncs') return b.syncs - a.syncs || b.works - a.works || a.orderIdx - b.orderIdx;
                 if (activeSort === 'alpha') {
                     if (a.collection !== b.collection) return a.collection ? 1 : -1;
                     return a.name.localeCompare(b.name);
@@ -755,9 +762,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
         const countEl = document.getElementById('dir-subbar-count');
         if (countEl) {
             const wSum = items.reduce((s, r) => s + r.works, 0);
-            countEl.textContent = activeEra
-                ? `${items.length} ${items.length === 1 ? 'entry' : 'composers'} in ${activeEra} · ${wSum.toLocaleString()} works`
-                : `Showing all ${items.length} entries`;
+            const rSum = items.reduce((s, r) => s + r.syncs, 0);
+            if (recOnly) {
+                countEl.textContent = `${items.length} composers with synced recordings · ${rSum.toLocaleString()} recordings`;
+            } else {
+                countEl.textContent = activeEra
+                    ? `${items.length} ${items.length === 1 ? 'entry' : 'composers'} in ${activeEra} · ${wSum.toLocaleString()} works`
+                    : `Showing all ${items.length} entries`;
+            }
         }
 
         const frag = document.createDocumentFragment();
@@ -821,6 +833,18 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
         listEl.append(frag);
         syncPreviewButtons();
         requestAnimationFrame(redrawAllRolls);
+    }
+
+    const recOnlyBtn = document.getElementById('rec-only-toggle');
+    let recOnly = false;
+    if (recOnlyBtn) {
+        const compWithSyncs = rowsData.filter((r) => r.syncs > 0).length;
+        if (compWithSyncs > 0) recOnlyBtn.textContent = `Recordings (${compWithSyncs})`;
+        recOnlyBtn.addEventListener('click', () => {
+            recOnly = !recOnly;
+            syncControls();
+            renderList();
+        });
     }
 
     for (const btn of document.querySelectorAll('.sort-btn')) {

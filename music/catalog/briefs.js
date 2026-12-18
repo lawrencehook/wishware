@@ -102,6 +102,10 @@ module.exports = {
     ],
 
     // Brahms
+    'brahms-symphony-no-3-poco-allegretto': [
+        'Completed in Wiesbaden in the summer of 1883, the Third Symphony replaces a conventional scherzo with this wistful C-minor waltz. The cellos introduce its famous arching melody over rippling string triplets, passing it through woodwinds and a luminous solo horn before fading into quiet resignation.',
+        'Symphony No. 3 (Brahms)',
+    ],
     'brahms-intermezzo-in-a-op-118-no-2': [
         'From the Six Pieces, Op. 118 (1893), among the last music Brahms wrote for piano, and dedicated to Clara Schumann.',
         'Six Pieces for Piano, Op. 118 (Brahms)',
@@ -1302,10 +1306,38 @@ module.exports = {
         'The exotic, sweeping choral dances from Act II of Borodin’s unfinished opera Prince Igor (orchestrated after his death by Rimsky-Korsakov and Glazunov).',
         'Polovtsian Dances',
     ],
-    'borodin-string-quartet-no-2': [
-        'Written in 1881 and dedicated to Borodin’s wife Ekaterina on their twentieth anniversary, the Second String Quartet is celebrated for its glowing third-movement Nocturne.',
-        'String Quartet No. 2 (Borodin)',
-    ],
+    'mozart-string-quartet-no-19-k-465': {
+        all: [
+            'The last and most daring of the six quartets Mozart dedicated to Joseph Haydn (1785), nicknamed “Dissonance” for the eerie, chromatically clashing Adagio introduction that baffled early publishers — Haydn reportedly told Mozart’s father he was the greatest composer he knew.',
+            'String Quartet No. 19 (Mozart)',
+        ],
+        0: [
+            'Opens with twenty-two bars of dark, pulsing C-pedal mystery where A-flat, E-flat, and A-natural grind against one another before suddenly breaking into sunlit C-major Allegro.',
+            'String Quartet No. 19 (Mozart)',
+        ],
+        1: [
+            'A warm, operatic F-major Andante cantabile where first violin and cello trade tender, sighing dialogues.',
+            'String Quartet No. 19 (Mozart)',
+        ],
+        2: [
+            'A jaunty, crisp C-major Menuetto framing a stormy C-minor Trio with taut, syncopated accents.',
+            'String Quartet No. 19 (Mozart)',
+        ],
+        3: [
+            'A sparkling, high-velocity sonata-rondo finale bursting with Haydn-inspired wit and surprise chromatic detours.',
+            'String Quartet No. 19 (Mozart)',
+        ],
+    },
+    'borodin-string-quartet-no-2': {
+        all: [
+            'Written in 1881 and dedicated to Borodin’s wife Ekaterina on their twentieth anniversary, the Second String Quartet is one of the warmest chamber works of the Romantic era — crowned by its glowing third-movement Notturno.',
+            'String Quartet No. 2 (Borodin)',
+        ],
+        2: [
+            'Borodin’s beloved Notturno: the cello sings a sweeping, nocturnal A-major melody high in its tenor register before trading it with the first violin in an intimate, glowing canon (later adapted into the Broadway song “And This Is My Beloved”).',
+            'String Quartet No. 2 (Borodin)',
+        ],
+    },
     'bizet-carmen-habanera': [
         '“L’amour est un oiseau rebelle” — Carmen’s sultry Act I entrance aria (1875), built over a hypnotic chromatic descent and a Cuban habanera rhythm adapted from Sebastián Iradier.',
         'Habanera (aria)',

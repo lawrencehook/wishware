@@ -71,6 +71,7 @@ module.exports = {
     'haydn-emperor-hymn': 1797,
 
     // Wolfgang Amadeus Mozart (1756–1791)
+    'mozart-string-quartet-no-19-k-465': 1785,
     'mozart-sonata-k-279': 1774,
     'mozart-sonata-k-280': 1774,
     'mozart-sonata-k-281': 1774,
@@ -270,6 +271,7 @@ module.exports = {
     'liszt-annees-de-pelerinage-2': 1849,
 
     // Johannes Brahms (1833–1897)
+    'brahms-symphony-no-3-poco-allegretto': 1883,
     'brahms-piano-sonata-no-1': 1853,
     'brahms-ballade-op-10-no-1': 1854,
     'brahms-waltzes-op-39': 1865,

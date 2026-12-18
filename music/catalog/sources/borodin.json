@@ -13,14 +13,28 @@
  },
  "borodin-string-quartet-no-2": {
   "score": [
-   "Vivace Music · Public Domain",
+   "OpenScore String Quartets corpus (sq10675759) · CC0",
    "",
-   "https://vivace-music.org/sheets/string-quartet-no-2-borodin-chamber-ensemble.html",
-   "https://vivace-music.org/pdfs/string-quartet-no-2-borodin-chamber-ensemble.pdf"
+   "https://github.com/OpenScore/StringQuartets",
+   "https://github.com/OpenScore/StringQuartets/blob/main/scores/Borodin%2C_Alexander/String_Quartet_No.2/sq10675759.pdf"
   ],
   "recording": [
-   "2YAzUC6LzNk",
-   "olla-vogala"
+   [
+    "K3IMOCg7U6g",
+    "Emerson String Quartet"
+   ],
+   [
+    "LakAfVUY_WA",
+    "Emerson String Quartet"
+   ],
+   [
+    "T1aZdvRWEcc",
+    "Emerson String Quartet"
+   ],
+   [
+    "4LorwuAVVVE",
+    "Borodin Quartet"
+   ]
   ]
  }
 }
