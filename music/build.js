@@ -131,21 +131,47 @@ const composedYear = (folder, index) => {
     return null;
 };
 
-// Per-movement check for synced real-audio recordings in pieces/<folder>/sync.js.
+// Per-movement check for synced real-audio recordings & SyncScore in pieces/<folder>/sync.js.
 const syncMovementsCache = new Map();
-function hasSyncAudio(folder, index) {
+function syncAudioInfo(folder, index) {
     if (!syncMovementsCache.has(folder)) {
         const p = path.join(PIECES, folder, 'sync.js');
-        const set = new Set();
+        const map = new Map();
         if (fs.existsSync(p)) {
             const src = fs.readFileSync(p, 'utf8');
-            for (const m of src.matchAll(/score\.movements\[(\d+)\]\.syncedAudio\s*=/g)) {
-                set.add(Number(m[1]));
+            for (const line of src.split(/\r?\n/)) {
+                const m = line.match(/score\.movements\[(\d+)\]\.syncedAudio\s*=\s*(\{.*\})/);
+                if (!m) continue;
+                let score = null;
+                const sm = m[2].match(/"syncScore"\s*:\s*([0-9.]+)/);
+                if (sm) score = Math.round(Number(sm[1]));
+                map.set(Number(m[1]), score);
             }
         }
-        syncMovementsCache.set(folder, set);
+        syncMovementsCache.set(folder, map);
     }
-    return syncMovementsCache.get(folder).has(index) ? 1 : 0;
+    const map = syncMovementsCache.get(folder);
+    return map.has(index) ? { hasSync: 1, syncScore: map.get(index) } : { hasSync: 0, syncScore: null };
+}
+function hasSyncAudio(folder, index) {
+    return syncAudioInfo(folder, index).hasSync;
+}
+
+// Derive readable ensemble / instrumentation category directly from movement voice metadata.
+function classifyEnsemble(mov, folder) {
+    const v = mov?.voices;
+    const insts = (v?.instruments ?? []).map((x) => String(x).toLowerCase());
+    const names = (v?.names ?? []).map((x) => String(x));
+    const namesJoined = names.join(' | ');
+    if (!insts.length || insts.every((x) => x === 'piano' || x === 'harpsichord')) return 'Piano';
+    if (insts.every((x) => x === 'organ')) return 'Organ';
+    if (/\b(Woodwind|Winds|Brass|Timpani|Oboe|Clarinet|Bassoon|Horn|Trumpet|Trombone|Orchestra)\b/i.test(namesJoined)) return 'Orchestra';
+    if (folder.includes('overture') || folder.includes('symphony') || (insts.includes('flute') && insts.includes('violin') && insts.includes('cello'))) return 'Orchestra';
+    if (folder.includes('string-quartet') || (names.length === 4 && /Violin\s*I/i.test(names[0]) && /Violin\s*II/i.test(names[1]) && /Viola/i.test(names[2]) && /Cello|Violoncello/i.test(names[3]))) return 'String Quartet';
+    if (/\b(Soprano|Alto|Tenor|Bass|Cantus|Altus|Quintus|Sextus|Bassus|Cold Genius|Choir|Voice)\b/i.test(namesJoined)) return 'Choral & Vocal';
+    if (names.length === 2 && names[0] === 'Melody' && names[1] === 'Piano') return 'Choral & Vocal';
+    if (insts.some((x) => ['violin', 'soloviolin', 'viola', 'cello', 'contrabass', 'flute'].includes(x))) return 'Strings & Chamber';
+    return 'Piano';
 }
 
 const composers = {};
@@ -385,7 +411,8 @@ atlasComposers.forEach((comp, ci) => {
         const notes = movement(folder, m);
         const st = pieceStats(notes);
         const hasSheet = fs.existsSync(path.join(NOTATION, folder, m + '.js')) ? 1 : 0;
-        const hasSync = hasSyncAudio(folder, m);
+        const { hasSync, syncScore } = syncAudioInfo(folder, m);
+        const ensemble = classifyEnsemble(pieces.get(folder)[m], folder);
         const year = composedYear(folder, m);
         if (year !== null) {
             if (comp.birth != null && (year < comp.birth || year > comp.death)) {
@@ -407,8 +434,8 @@ atlasComposers.forEach((comp, ci) => {
             (m === 0 ? 5 : Math.max(0, 3 - m * 0.4)) +
             (hasSheet ? 3 : 0);
         popMeta.push({ idx: atlasPieces.length, explicitRank, fallbackScore });
-        // [composerIndex, heading, sub, folder, movementIndex, durSec, density, span, meanPitch, chromaticism, hasSheet, year, popRank, hasSync]
-        atlasPieces.push([ci, item.heading, item.sub, folder, m, st.dur, st.density, st.span, st.meanPitch, st.chromaticism, hasSheet, year, 0, hasSync]);
+        // [composerIndex, heading, sub, folder, movementIndex, durSec, density, span, meanPitch, chromaticism, hasSheet, year, popRank, hasSync, ensemble, syncScore]
+        atlasPieces.push([ci, item.heading, item.sub, folder, m, st.dur, st.density, st.span, st.meanPitch, st.chromaticism, hasSheet, year, 0, hasSync, ensemble, syncScore]);
         // Short 4-second audio preview snippet (first <=48 notes from initial onset) for offline-safe auditioning.
         const t0 = notes.length ? notes.reduce((min, n) => (n[0] < min ? n[0] : min), notes[0][0]) : 0;
         const snippet = [];

@@ -113,6 +113,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   <input id="filter-input" class="filter-input" type="search" placeholder="Filter by title, composer, opus, key…" aria-label="Filter works" autocomplete="off" spellcheck="false">
   <select id="sort-select" class="ctrl-select" aria-label="Sort works">
     <option value="popular">Most popular</option>
+    <option value="sync">Best sync score</option>
     <option value="least">Least popular</option>
     <option value="oldest">Oldest</option>
     <option value="newest">Newest</option>
@@ -133,6 +134,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   </select>
   <select id="composer-select" class="ctrl-select" aria-label="Filter by composer">
     <option value="">All composers</option>
+  </select>
+  <select id="ensemble-select" class="ctrl-select" aria-label="Filter by ensemble">
+    <option value="">All ensembles</option>
   </select>
   <button type="button" id="sheet-only" class="sheet-chip" aria-pressed="false">Sheet music</button>
   <button type="button" id="rec-only" class="sheet-chip rec-chip" aria-pressed="false">Recordings</button>
@@ -235,10 +239,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
             clock: formatClock(p[5]),
             hasSheet: !!p[10],
             hasSync: !!p[13],
+            ensemble: p[14] || 'Piano',
+            syncScore: typeof p[15] === 'number' ? p[15] : null,
             year,
             popRank,
             href: `piece.html?c=${comp.id}&p=${p[3]}&m=${p[4]}`,
-            searchText: norm(`${p[1]} ${p[2] || ''} ${comp.name} ${comp.short} ${comp.era} ${year ?? ''} ${p[3]}`),
+            searchText: norm(`${p[1]} ${p[2] || ''} ${comp.name} ${comp.short} ${comp.era} ${p[14] || ''} ${year ?? ''} ${p[3]}`),
         };
     });
 
@@ -259,6 +265,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     const sortSelect = document.getElementById('sort-select');
     const eraSelect = document.getElementById('era-select');
     const composerSelect = document.getElementById('composer-select');
+    const ensembleSelect = document.getElementById('ensemble-select');
     const sheetOnlyBtn = document.getElementById('sheet-only');
     const recOnlyBtn = document.getElementById('rec-only');
     const statusCountEl = document.getElementById('status-count');
@@ -276,10 +283,23 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         composerSelect.append(opt);
     }
 
+    const ENSEMBLE_ORDER = ['Piano', 'String Quartet', 'Orchestra', 'Strings & Chamber', 'Choral & Vocal', 'Organ'];
+    const ensCounts = new Map();
+    for (const w of items) ensCounts.set(w.ensemble, (ensCounts.get(w.ensemble) || 0) + 1);
+    for (const ens of ENSEMBLE_ORDER) {
+        const cnt = ensCounts.get(ens) || 0;
+        if (!cnt) continue;
+        const opt = document.createElement('option');
+        opt.value = ens;
+        opt.textContent = `${ens} (${cnt})`;
+        ensembleSelect.append(opt);
+    }
+
     const state = {
         sort: 'popular',
         era: '',
         composer: '',
+        ensemble: '',
         q: '',
         sheetOnly: false,
         recOnly: false,
@@ -796,6 +816,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         const out = items.filter((w) => {
             if (state.era && w.comp.era !== state.era) return false;
             if (state.composer && w.comp.id !== state.composer) return false;
+            if (state.ensemble && w.ensemble !== state.ensemble) return false;
             if (state.sheetOnly && !w.hasSheet) return false;
             if (state.recOnly && !w.hasSync) return false;
             for (let i = 0; i < toks.length; i++) {
@@ -805,6 +826,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         });
 
         switch (state.sort) {
+            case 'sync':
+                out.sort((a, b) => (b.hasSync - a.hasSync) || ((b.syncScore ?? -1) - (a.syncScore ?? -1)) || a.popRank - b.popRank);
+                break;
             case 'least':
                 out.sort((a, b) => b.popRank - a.popRank);
                 break;
@@ -840,6 +864,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         setOrDel('sort', state.sort, 'popular');
         setOrDel('era', state.era, '');
         setOrDel('composer', state.composer, '');
+        setOrDel('ensemble', state.ensemble, '');
         setOrDel('q', state.q.trim(), '');
         setOrDel('sheet', state.sheetOnly ? '1' : '', '');
         setOrDel('rec', state.recOnly ? '1' : '', '');
@@ -852,7 +877,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         recOnlyBtn.setAttribute('aria-pressed', String(state.recOnly));
 
         const filtered = getFilteredAndSorted();
-        const anyFilter = Boolean(state.era || state.composer || state.q.trim() || state.sheetOnly || state.recOnly || state.sort !== 'popular');
+        const anyFilter = Boolean(state.era || state.composer || state.ensemble || state.q.trim() || state.sheetOnly || state.recOnly || state.sort !== 'popular');
         resetBtn.hidden = !anyFilter;
 
         const shown = Math.min(state.limit, filtered.length);
@@ -908,8 +933,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
             if (w.hasSync) {
                 const rec = document.createElement('span');
                 rec.className = 'w-rec';
-                rec.textContent = 'Recording';
-                rec.title = 'Synchronized audio recording available';
+                rec.textContent = w.syncScore != null ? `Recording · ${w.syncScore}` : 'Recording';
+                rec.title = w.syncScore != null
+                    ? `Synchronized audio recording · Alignment SyncScore ${w.syncScore}/100`
+                    : 'Synchronized audio recording available';
                 compRow.append(rec);
             }
 
@@ -976,12 +1003,14 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     sortSelect.addEventListener('change', () => { state.sort = sortSelect.value; state.limit = PAGE_SIZE; render(); });
     eraSelect.addEventListener('change', () => { state.era = eraSelect.value; state.limit = PAGE_SIZE; render(); });
     composerSelect.addEventListener('change', () => { state.composer = composerSelect.value; state.limit = PAGE_SIZE; render(); });
+    ensembleSelect.addEventListener('change', () => { state.ensemble = ensembleSelect.value; state.limit = PAGE_SIZE; render(); });
     sheetOnlyBtn.addEventListener('click', () => { state.sheetOnly = !state.sheetOnly; state.limit = PAGE_SIZE; render(); });
     recOnlyBtn.addEventListener('click', () => { state.recOnly = !state.recOnly; state.limit = PAGE_SIZE; render(); });
     resetBtn.addEventListener('click', () => {
         state.sort = 'popular';
         state.era = '';
         state.composer = '';
+        state.ensemble = '';
         state.q = '';
         state.sheetOnly = false;
         state.recOnly = false;
@@ -989,6 +1018,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
         sortSelect.value = 'popular';
         eraSelect.value = '';
         composerSelect.value = '';
+        ensembleSelect.value = '';
         filterInput.value = '';
         render();
     });
@@ -1006,6 +1036,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     if (params.get('composer') && composers.some((c) => c.id === params.get('composer'))) {
         state.composer = params.get('composer');
         composerSelect.value = state.composer;
+    }
+    if (params.get('ensemble') && ENSEMBLE_ORDER.includes(params.get('ensemble'))) {
+        state.ensemble = params.get('ensemble');
+        ensembleSelect.value = state.ensemble;
     }
     if (params.get('q')) {
         state.q = params.get('q');

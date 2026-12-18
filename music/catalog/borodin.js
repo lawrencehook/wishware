@@ -7,35 +7,48 @@ module.exports = {
     sources: require('./sources/borodin.json'),
     featured: [
         [
-                "borodin-polovtsian-dances",
-                0,
-                "Prince Igor · A major",
-                "Polovtsian Dances",
-                "piano arrangement"
+            "borodin-string-quartet-no-2",
+            2,
+            "String Quartet No. 2 · A major",
+            "III. Notturno: Andante",
+            "string quartet"
         ],
         [
-                "borodin-string-quartet-no-2",
-                0,
-                "Chamber · D major",
-                "String Quartet No. 2",
-                "complete string quartet"
+            "borodin-string-quartet-no-2",
+            0,
+            "String Quartet No. 2 · D major",
+            "I. Allegro moderato",
+            "string quartet"
+        ],
+        [
+            "borodin-polovtsian-dances",
+            0,
+            "Prince Igor · A major",
+            "Polovtsian Dances",
+            "piano arrangement"
         ]
-],
+    ],
     sections: [
         {
-                "title": "Chamber and stage works",
-                "rows": [
-                        [
-                                "borodin-string-quartet-no-2",
-                                "String Quartet No. 2 in D major (complete)",
-                                "four movements · string quartet"
-                        ],
-                        [
-                                "borodin-polovtsian-dances",
-                                "Prince Igor: Polovtsian Dances",
-                                "Act II · piano arrangement"
-                        ]
+            "title": "String Quartet No. 2 in D major",
+            "count": "4 movements",
+            "from": "borodin-string-quartet-no-2",
+            "rows": [
+                ["I. Allegro moderato", "D major · string quartet"],
+                ["II. Scherzo: Allegro", "F major · string quartet"],
+                ["III. Notturno: Andante", "A major · string quartet"],
+                ["IV. Finale: Andante – Vivace", "D major · string quartet"]
+            ]
+        },
+        {
+            "title": "Stage works",
+            "rows": [
+                [
+                    "borodin-polovtsian-dances",
+                    "Prince Igor: Polovtsian Dances",
+                    "Act II · piano arrangement"
                 ]
+            ]
         }
-],
+    ],
 };

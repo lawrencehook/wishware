@@ -36,12 +36,24 @@ module.exports = {
     ],
     sections: [
         {
-            title: 'Ensemble, organ and cello',
+            title: 'Ensemble and organ',
             rows: [
                 ['bach-brandenburg-concerto-no-5', 'Brandenburg Concerto No. 5 · I. Allegro', 'BWV 1050 · D major'],
                 ['bach-toccata-and-fugue-bwv-565', 'Toccata and Fugue in D minor', 'BWV 565 · organ'],
                 ['bach-air-bwv-1068', 'Air', 'BWV 1068 · Orchestral Suite No. 3 in D major'],
-                ['bach-cello-suite-no-1', 'Prelude', 'BWV 1007 · Cello Suite No. 1 in G major'],
+            ],
+        },
+        {
+            title: 'Cello Suite No. 1 in G major, BWV 1007',
+            count: '6 movements',
+            from: 'bach-cello-suite-no-1',
+            rows: [
+                ['Prelude', 'BWV 1007 No. 1 · G major · solo cello'],
+                ['Allemande', 'BWV 1007 No. 2'],
+                ['Courante', 'BWV 1007 No. 3'],
+                ['Sarabande', 'BWV 1007 No. 4'],
+                ['Menuets I & II', 'BWV 1007 No. 5'],
+                ['Gigue', 'BWV 1007 No. 6'],
             ],
         },
         {

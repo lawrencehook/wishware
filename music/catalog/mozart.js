@@ -10,6 +10,7 @@ module.exports = {
     wikipedia: 'https://en.wikipedia.org/wiki/Wolfgang_Amadeus_Mozart',
     sources: require('./sources/mozart.json'),
     featured: [
+        ['mozart-string-quartet-no-19-k-465', 0, 'String Quartet No. 19 “Dissonance” · C major', 'I. Adagio – Allegro', 'K. 465'],
         ['mozart-piano-sonatas', 2, 'Piano Sonata No. 11 · A major', 'Rondo alla turca', 'K. 331'],
         ['mozart-eine-kleine-nachtmusik', 0, 'Serenade No. 13 · G major', 'Eine kleine Nachtmusik: I. Allegro', 'K. 525 · string quartet, played on piano'],
         ['mozart-lacrimosa', 0, 'Requiem', 'Lacrimosa', 'Requiem, K. 626'],
@@ -17,9 +18,19 @@ module.exports = {
         ['mozart-variations-on-ah-vous-dirai-je-maman-k-265', 0, 'Variations · C major', '“Ah, vous dirai-je, Maman”', 'K. 265'],
         ['mozart-fantasia-in-d-minor-k-397', 0, 'Fantasia · D minor', 'Fantasia in D minor', 'K. 397'],
         ['mozart-sonata-k-310', 0, 'Piano Sonata No. 8 · A minor', 'Sonata in A minor', 'K. 310 · I'],
-        ['mozart-fantasia-in-c-minor-k-475', 0, 'Fantasia · C minor', 'Fantasia in C minor', 'K. 475'],
     ],
     sections: [
+        {
+            title: 'String Quartet No. 19 in C major, K. 465 “Dissonance”',
+            count: '4 movements',
+            from: 'mozart-string-quartet-no-19-k-465',
+            rows: [
+                ['I. Adagio – Allegro', 'K. 465 · C major'],
+                ['II. Andante cantabile', 'K. 465 · F major'],
+                ['III. Menuetto: Allegro', 'K. 465 · C major'],
+                ['IV. Allegro molto', 'K. 465 · C major'],
+            ],
+        },
         {
             title: 'Piano Sonata No. 1 in C major, K. 279',
             count: '3 movements',
