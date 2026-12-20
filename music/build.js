@@ -121,6 +121,15 @@ function brief(folder, index) {
     return { brief: entry };
 }
 
+// Notable film, game, TV, animation and pop-culture appearances, where catalog/media.js has them.
+const MEDIA = fs.existsSync(path.join(HERE, 'catalog', 'media.js')) ? require('./catalog/media.js') : {};
+for (const folder of Object.keys(MEDIA)) if (!fs.existsSync(path.join(PIECES, folder))) throw new Error('media.js: no piece ' + folder);
+function mediaRefs(folder, index) {
+    const raw = MEDIA[folder];
+    const list = Array.isArray(raw) ? raw : raw?.[index] ?? raw?.all;
+    return Array.isArray(list) && list.length ? { media: list } : {};
+}
+
 // Composition years, where catalog/years.js has them.
 const YEARS = require('./catalog/years.js');
 for (const folder of Object.keys(YEARS)) if (!fs.existsSync(path.join(PIECES, folder))) throw new Error('years.js: no piece ' + folder);
@@ -196,7 +205,7 @@ for (const [id, entry] of Object.entries(catalogEntries)) {
         const notes = movement(folder, index);
         const sheet = fs.existsSync(path.join(HERE, 'notation', folder, index + '.js')) ? 1 : 0;
         const sync = hasSyncAudio(folder, index);
-        return { notes, time: clock(notes), href: link(folder, index), heading, sub, sheet, ...(sync && { sync }), ...brief(folder, index), ...credits(entry.sources[folder], index), portrait: piecePortrait(notes, onsets) };
+        return { notes, time: clock(notes), href: link(folder, index), heading, sub, sheet, ...(sync && { sync }), ...brief(folder, index), ...mediaRefs(folder, index), ...credits(entry.sources[folder], index), portrait: piecePortrait(notes, onsets) };
     };
     composers[id] = () => ({
         name: entry.name,
