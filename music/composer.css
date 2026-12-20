@@ -32,8 +32,9 @@ nav{display:flex;align-items:center;flex-wrap:wrap;gap:clamp(8px,3vw,24px);margi
 .directory .feature h3{font-size:clamp(22px,2.2vw,28px)}
 .topbar{position:sticky;top:0;z-index:40;display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,440px) minmax(120px,1fr);align-items:center;gap:12px;margin:0;min-height:56px;padding:0 max(12px,env(safe-area-inset-right)) 0 clamp(14px,3vw,24px);background:light-dark(rgba(234,239,239,.94),rgba(11,16,18,.94));backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
 .topbar .back{justify-self:start;font-size:14px;color:var(--gold);text-decoration:underline;text-underline-offset:5px;white-space:nowrap}
-.topbar-links{display:flex;align-items:center;flex-wrap:wrap;gap:6px clamp(10px,1.8vw,20px);font-size:14px;color:var(--muted);margin:0}
-.topbar-links a[aria-current],.topbar-links a:hover{color:var(--gold)}
+.topbar-links{display:flex;align-items:center;flex-wrap:wrap;gap:6px clamp(10px,1.8vw,20px);font-size:14px;color:var(--ink);margin:0}
+.topbar-links a.nav-muted{color:var(--muted);opacity:.65}
+.topbar-links a[aria-current],.topbar-links a:hover{color:var(--gold);opacity:1}
 .topbar-search{width:100%;min-width:0}
 .topbar-end{min-width:108px}
 @media(max-width:1040px){.topbar-nav{grid-template-columns:auto minmax(180px,440px) 106px}.topbar-links{font-size:13px;gap:6px 12px}}
