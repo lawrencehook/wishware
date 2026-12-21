@@ -64,3 +64,11 @@ summary{cursor:pointer;color:var(--green)}
 .issues{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr))}
 .issues article{border-top:var(--line);padding-top:20px}
 .issues em{font-size:18px}
+#visitCounts{color:var(--green);font-size:14px}
+.visitTable{overflow-x:auto;border:var(--line);border-radius:6px;background:#0c2130}
+.visitTable table{width:100%;font:14px/1.35 system-ui;font-variant-numeric:tabular-nums;border-collapse:collapse;white-space:nowrap;text-align:right}
+.visitTable :is(td,th){padding:8px 10px;border-bottom:var(--line)}
+.visitTable thead th{color:var(--gold);background:#142d3b}
+.visitTable th:first-child{text-align:left;position:sticky;left:0;background:#142d3b}
+.visitTable tr:last-child td{border:0}
+.visitTable tbody tr:nth-child(even){background:#112834}

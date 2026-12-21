@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vault lighting · The Hollow Bell</title>
+<link rel="stylesheet" href="lighting.css?v=2">
+<script defer src="vault-lighting.js"></script><script defer src="lighting.js?v=2"></script>
+</head><body>
+<header><a href="overview.html" target="_top">← Overview</a><span>The Hollow Bell</span><a href="design/concepts.html">Contact sheets ↗</a></header>
+<main>
+<aside>
+<div class="intro"><div><span>LIGHTING STUDY</span><h1>Vault lighting</h1></div>
+<button id="art" aria-label="Enlarge Bellwick wallpaper"><img src="assets/bellwick.png" alt="Bellwick at sunset, a green portal flanked by lanterns"><b>Bellwick wallpaper ↗</b></button></div>
+<p class="question">Which light feels like Bellwick and still lets you read a threat at a glance?</p>
+<div class="sets"><a id="swapSet" href="?study=stone">Stonework ↗</a><a id="nextSet" href="?study=bows">Bows ↗</a></div>
+<nav id="views" aria-label="Dungeon scene"></nav>
+<div class="scenePicker">
+    <button id="previous" aria-label="Previous scene">←</button>
+    <select id="scene" aria-label="Dungeon scene"></select>
+    <button id="next" aria-label="Next scene">→</button>
+</div>
+<a id="restore" hidden></a>
+<p id="state" role="status">Preparing a frozen gameplay view…</p>
+<button id="retry" hidden>Try this view again</button>
+<p class="help">Select a still to compare at full size. Play opens the same view with a temporary Ranger. Share the L number and scene in chat.</p>
+</aside>
+<section id="sheet" aria-label="Game lighting contact sheet"></section>
+</main>
+<template id="tile">
+<article><button class="still" disabled><canvas width="1080" height="720"></canvas><span>Preparing scene…</span></button>
+<div class="legend"><b></b><h2></h2><div class="swatches" aria-hidden="true"></div><a>Play ↗</a></div></article>
+</template>
+<dialog id="zoom" aria-labelledby="title">
+<div class="bar"><h2 id="title"></h2><button id="close" autofocus>Close ×</button></div>
+<canvas width="1080" height="720" id="full"></canvas>
+<img id="painting" src="assets/bellwick.png" alt="Bellwick sunset wallpaper" hidden>
+<div class="bar"><nav aria-label="Lighting comparison" id="pick"></nav><a id="play">Play this view ↗</a></div>
+<p id="detail"></p>
+</dialog>
+</body></html>

@@ -1,9 +1,69 @@
 (()=>{
+    if (new URLSearchParams(location.search).get('view')==='losses')return;
     const labels={stairsChime:'Allow Chime at the silent bell only',stairsSweep:'Allow Sweep at the thorn knot only',stairsBoth:'Locked gear, Chime at the bell only',normal:'Adaptive workshop choices',legacy:'Original build preferences',both:'Balanced, first relic, no Chime',locked:'Keep Balanced and the first relic',arrows:'Sweep and Chime only',melee:'No Sweep',magic:'No Chime',starter:'No shop, skills or equipped relics',shop:'Free services still available',weapon:'Keep Balanced',longbow:'Trade speed for interrupts',quickdraw:'Trade impact for speed',fan:'Keep single arrows',damage:'No paid damage ranks',health:'Other purchases disabled',vitality:'Skip max HP purchases',skills:'Leave skill points unspent',relic:'Collect loot, leave slot empty',rescue:'Shop only after the first death'};
     const trial=(rule,seed=0)=>'campaign-trials.html?build=population&rule='+rule+'&seed='+seed;
     const gear={balanced:'Balanced',quick:'Quickdraw',heavy:'Longbow',piercing:'Piercing',
         none:'no relic',ember:'Ember mantle',thorn:'Briar clasp',lens:'Keeper’s lens'};
     const pad=n=>String(n).padStart(2,'0');
+    // The workshop rule measures the price and opportunity cost of buying
+    // Multishot. Here every pilot owns it, and only its firing mode varies.
+    const modes=Object.keys(CampaignPilot.arrowModes);
+    const runModes=document.getElementById('arrow-run'),status=document.getElementById('arrow-status');
+    let batch;
+    function showModes(data){
+        const clip=data?.adaptive?.clip;
+        const replay=clip?' · Seed '+pad(clip.seed):'';
+        document.getElementById('arrow-rows').innerHTML=modes.map(mode=>{
+            const r=data?.[mode];
+            const count=v=>v.toLocaleString('en-US');
+            const fields=r?[r.wins,r.clean,r.deaths,r.single,r.spread].map(count):Array(5).fill('—');
+            const watch=trial(mode,clip?.seed)+(clip?'&speed=2&at='+clip.at:'');
+            return '<tr class="'+(mode==='adaptive'?'switching':'')+'"><td>'+CampaignPilot.arrowModes[mode]+'</td>'+
+                fields.map(v=>'<td>'+v+'</td>').join('')+'<td><a href="'+watch+'">▶ Watch'+replay+'</a></td></tr>';
+        }).join('');
+        const pairs=document.getElementById('arrow-pairs');
+        if(!data){pairs.textContent='Run all three modes to compare matched outcomes.';return}
+        const switched=[...data.adaptive.outcomes];
+        pairs.textContent=['single','spread'].map(k=>{
+            const other=data[k].outcomes;
+            const gained=switched.filter((r,i)=>r==='2'&&other[i]!=='2').length;
+            const lost=switched.filter((r,i)=>r!=='2'&&other[i]==='2').length;
+            return 'Against '+k+' only, switching gained '+gained+' deathless clears and lost '+lost+'.';
+        }).join(' ');
+    }
+    function stopModes(message){
+        batch?.workers.forEach(w=>w.terminate());
+        batch=null;runModes.textContent='Run 3 × 100';status.textContent=message;
+    }
+    function runComparison(){
+        if(batch)return stopModes('Stopped · Previous results kept');
+        const current=batch={workers:[],count:0,results:{}};
+        runModes.textContent='Stop';status.textContent='Running · 0 / 300';
+        const fail=()=>{if(current===batch)stopModes('Could not finish · Retry')};
+        try{
+            for(const rule of modes){
+                const rows=[],worker=new Worker('campaign-worker.js');
+                current.workers.push(worker);
+                worker.onerror=fail;
+                worker.onmessage=({data})=>{
+                    if(batch!==current)return;
+                    if(data.seed!==rows.length)return fail();
+                    rows.push(data);
+                    current.count++;
+                    if(rows.length===100)current.results[rule]=CampaignPilot.summarizeArrowMode(rows);
+                    if(current.count===300){
+                        showModes(current.results);
+                        stopModes('Complete · 100 per mode');
+                    }else if(current.count%5===0)status.textContent='Running · '+current.count+' / 300';
+                };
+                worker.postMessage({build:'population',goal:15,start:0,rule});
+            }
+        }catch{fail()}
+    }
+    showModes(window.arrowModeResults);
+    if(window.arrowModeResults)status.textContent='Saved · 100 per mode';
+    runModes.onclick=runComparison;
+    window.addEventListener('pagehide',()=>{if(batch)stopModes('Stopped')});
     function match(rule,{seed,player,floor,normal,limited,timeout,blocked}){
         function watch(key,visit,outcome){
             const url=trial(key,seed)+'&player='+player+'&speed=2&at='+Math.max(0,(visit.trial??visit.at)-3);
@@ -45,7 +105,7 @@
         const r=window.decisionResults[rule];
         if(!r)return '<tr><td>'+title+'</td><td colspan="9">Running trials…</td></tr>';
         const top=peak(r.first);
-        return '<tr><td><a href="'+trial(rule)+'">'+title+' ↗</a><small>'+labels[rule]+(r.blocked?' · '+r.blocked+' blocked at stairs':'')+'</small></td>'+
+        return '<tr'+(rule==='fan'?' id="skip-multishot"':'')+'><td><a href="'+trial(rule)+'">'+title+' ↗</a><small>'+labels[rule]+(r.blocked?' · '+r.blocked+' blocked at stairs':'')+'</small></td>'+
             r.milestones.map(n=>'<td class="rate" style="--p:'+n+'%">'+n+'</td>').join('')+
             '<td>'+r.clean+'</td><td>'+r.deaths+'</td><td>'+r.spent.toLocaleString('en-US')+'</td><td>'+
             (top?'Floor '+top[0]+' · '+top[1]:'—')+'</td><td><a href="'+trial(rule,r.seed)+'&at='+r.at+'&speed=2">▶ '+String(r.seed).padStart(2,'0')+'</a></td></tr>';

@@ -26,7 +26,7 @@ function setup() {
             kind, targets: [],
             connect(other) { this.targets.push(other); return other; },
             disconnect() { this.disconnected = true; },
-            start(time) { this.startAt = time; },
+            start(time,offset,duration) { this.startAt = time; this.offset=offset; if(duration)this.stopAt=time+duration; },
             stop(time) { this.stopAt = time; }
         };
         for (const name of ['gain', 'delayTime', 'frequency', 'Q', 'pan']) n[name] = parameter();
@@ -93,6 +93,23 @@ test('fountain fades with distance and the dungeon switches to a lower, slower s
     assert.ok(score.speed > beatSeconds);
     const underground = [...score.active].find(s => s.startAt > ctx.currentTime);
     assert.ok(underground.frequency.events[0].value < firstPitch);
+});
+
+test('the square falls quiet until the pump is installed, including out-of-order projects', () => {
+    const {ctx,score} = setup();
+    score.start(0);
+    function listen(found,works) {
+        ctx.advance(.25);
+        score.update({...village,heritage:{found,works}}, fountain, 0);
+        return last(score.water);
+    }
+    assert.equal(listen(0,[]),0);
+    assert.equal(listen(1,[]),0);
+    assert.equal(listen(3,[2]),0);
+    assert.ok(last(score.wind)>0);
+    const mill = listen(3,[3,1]), cistern = listen(3,[2,0]);
+    assert.ok(mill>0&&cistern>mill);
+    assert.equal(listen(0,[]),0);
 });
 
 test('pausing stops scheduled voices, silences the bed, and keeps menu cues and resumption available', () => {
@@ -265,13 +282,204 @@ test('area threats sound once per cast and the Sentinel never doubles its charge
     const run={depth:10,enemies:[{model:35,tier:'sentinel',chargePhase:'windup',x:2,z:0}]};
     const tick=()=>{ctx.advance(.125);score.update(run,{x:0,z:0},0)};
     score.start(10);
-    const kinds=['Briars','Fault','Undertow','Pyre','Soulfire','Kiln','Embers'];
+    const kinds=['Briars','Fault','Undertow','Pyre','Soulfire','Kiln','Embers','Refrain'];
     for(const kind of kinds){
-        run.fire={kind,hint:kind==='Embers'?undefined:kind,fromX:4,fromZ:0};
+        run.fire={kind,hint:['Embers','Refrain'].includes(kind)?undefined:kind,fromX:4,fromZ:0};
         tick();tick();
     }
     assert.deepEqual(calls,kinds.map(k=>[k,1]));
     assert.ok(score.active.size<=48);
     score.pause();ctx.advance(.25);
     assert.equal(score.active.size,0);
+});
+
+test('warning focus briefly lowers room sound and movement, preserving sliders and clearing on pause',()=>{
+    const {ctx,score}=setup();
+    score.start(1);
+    score.cue('Fault');
+    const levels=bus=>bus.gain.events.slice(-2).map(e=>e.value);
+    assert.deepEqual(levels(score.background),[.46,1]);
+    assert.deepEqual(levels(score.movement),[.34,1]);
+    assert.ok(score.bed.targets.includes(score.background) && score.wet.targets.includes(score.background));
+    assert.ok(score.alerts.targets.includes(score.effects));
+    assert.deepEqual([score.music,score.ambient,score.effects].map(b=>last(b.gain)),[.5,.6,.7]);
+    const initial=score.protectedUntil;
+    ctx.advance(.23);
+    score.cue('Kiln');
+    assert.ok(score.protectedUntil>initial);
+    assert.equal(score.background.gain.events.filter(e=>e.time>ctx.currentTime).length,1);
+    score.pause();
+    assert.equal(score.protectedUntil,0);
+    assert.equal(last(score.movement.gain),1);
+    assert.equal(score.background.gain.events.some(e=>e.time>ctx.currentTime),false);
+    score.start(1);score.mix(true,.5,.6,0);
+    score.cue('guardian');
+    assert.equal(score.protectedUntil,0,'muted effects must leave music and ambience alone');
+    score.mix(true,.5,.6,.7);score.focusWarnings=false;
+    score.cue('sentinel');
+    assert.equal(score.protectedUntil,0,'the unattenuated comparison leaves the bed alone');
+});
+
+test('an area warning waits for its whole rhythm to fit under the voice ceiling',()=>{
+    const {ctx,score}=setup();
+    const run={depth:1,enemies:[],fire:{kind:'Briars',hint:'Sweep',fromX:-3,fromZ:0}};
+    score.start(1);
+    for(let i=0;i<47;i++)score.sound(220,160,.012,.2);
+    score.update(run,{x:0,z:0},0);
+    assert.equal(score.groundWarning,null);
+    assert.equal(score.protectedUntil,0);
+    ctx.advance(.3);
+    score.update(run,{x:0,z:0},0);
+    assert.equal(score.groundWarning,run.fire);
+    const alerts=[...score.active].filter(source=>score.voices.get(source).bus===score.alerts);
+    assert.equal(alerts.length,6,'all three snaps need both layers');
+    assert.ok(score.protectedUntil>ctx.currentTime);
+});
+
+test('Fissure and Volley pan once at launch and only repeat for nearby live pulses',()=>{
+    for(const kind of ['Fissure','Volley']){
+        const {ctx,score}=setup(),calls=[],cue=score.cue.bind(score);
+        const run={depth:1,enemies:[],time:0,clearLine:()=>true};
+        const p={x:0,z:0};
+        const tick=()=>{ctx.advance(.125);score.update(run,p,0)};
+        score.cue=(k,pan)=>{calls.push([k,pan]);cue(k,pan)};
+        score.start(1);
+        const field=run.fire={kind,initial:true,next:1.15,fromX:8,fromZ:0,x:0,z:0,dx:0,dz:-1,radius:1.12,length:7,pulses:3};
+        tick();tick();
+        assert.deepEqual(calls,[[kind,1]]);
+        p.x=1.9;field.initial=false;field.next=2;field.pulses=2;
+        run.time=1.36;tick();assert.equal(calls.length,1);
+        run.time=1.5;tick();tick();
+        const sound=kind==='Fissure'?'stoneTick':'arrowTick';
+        assert.deepEqual(calls.at(-1),[sound,-1]);
+        assert.equal(calls.length,2);
+        field.pulses=1;field.next=2.85;run.time=2.55;
+        p.x=6;tick();assert.equal(calls.length,2);
+        p.x=-1.7;run.clearLine=()=>false;tick();assert.equal(calls.length,2);
+        run.clearLine=()=>true;tick();tick();
+        assert.equal(calls.length,3);assert.deepEqual(calls.at(-1),[sound,1]);
+        run.fire=null;tick();assert.equal(calls.length,3);
+        score.pause();ctx.advance(1);assert.equal(score.active.size,0);
+    }
+});
+
+test('Embers launch at the caster, then crackle at the live circle only within reach of its next pulse',()=>{
+    const {ctx,score}=setup(),calls=[],cue=score.cue.bind(score);
+    const p={x:0,z:0},run={depth:2,enemies:[],time:0,clearLine:()=>true};
+    const field=run.fire={kind:'Embers',initial:true,next:1.15,fromX:-10,fromZ:0,x:0,z:0,radius:1.65,pulses:3};
+    const tick=()=>{ctx.advance(.125);score.update(run,p,0)};
+    score.cue=(k,pan)=>{calls.push([k,pan]);cue(k,pan)};
+    score.start(2);
+    tick();tick();
+    assert.deepEqual(calls,[['Embers',-1]]);
+    field.initial=false;field.next=2;field.pulses=2;
+    run.time=1.43;tick();assert.equal(calls.length,1);
+    p.x=-3.3;p.z=-3.3;run.time=1.48;tick();assert.equal(calls.length,1,'round radius, even diagonally');
+    p.x=-3;p.z=0;run.clearLine=()=>false;run.time=1.6;tick();assert.equal(calls.length,1);
+    run.clearLine=()=>true;run.time=1.72;tick();
+    assert.deepEqual(calls.at(-1),['emberTick',1],'circle is right, caster is left');
+    const sparks=[...score.active].filter(s=>score.voices.get(s).bus===score.alerts);
+    assert.equal(sparks.length,2);
+    assert.equal(sparks[0].kind,'noise');
+    assert.ok(sparks[0].startAt>ctx.currentTime+.03,'keep the hook onset clear');
+    assert.ok(sparks[0].stopAt<sparks[1].startAt);
+    assert.ok(sparks[1].stopAt<ctx.currentTime+.17);
+    assert.ok(Math.abs(score.protectedUntil-ctx.currentTime-.24)<1e-6);
+    tick();assert.equal(calls.length,2);
+    score.pause();ctx.advance(.4);
+    field.pulses=1;field.next=2.85;run.time=2.34;p.x=2;
+    score.start(2);tick();tick();
+    assert.equal(calls.length,3);assert.deepEqual(calls.at(-1),['emberTick',-1],'no second launch after pause');
+    field.next=3.7;run.time=3.3;run.fire=null;tick();assert.equal(calls.length,3,'chime cancels pending pulse');
+    score.pause();ctx.advance(.4);assert.equal(score.active.size,0);
+});
+
+test('the two Ember sparks fit together under the voice limit or wait for a free pair',()=>{
+    const {ctx,score}=setup();
+    const field={kind:'Embers',initial:false,next:2,pulses:1,radius:1.65,x:2,z:0};
+    const run={depth:2,time:1.49,enemies:[],fire:field,clearLine:()=>true};
+    score.start(2);
+    for(let i=0;i<47;i++)score.sound(220,160,.012,.16);
+    score.update(run,{x:0,z:0},0);
+    assert.equal(score.pulseDue,null);assert.equal(score.protectedUntil,0);
+    ctx.advance(.2);run.time=1.69;score.update(run,{x:0,z:0},0);
+    assert.equal(score.pulseDue,2);
+    assert.equal([...score.active].filter(s=>score.voices.get(s).bus===score.alerts).length,2);
+});
+
+test('flask and thread recordings share one file, alternate independently and release under an alert',async t=>{
+    const {ctx,score,nodes}=setup();
+    const recorded={duration:2.88};
+    let requests=0;
+    t.mock.method(global,'fetch',async url=>{
+        assert.equal(url,'assets/provisions.wav');
+        requests++;
+        return {ok:true,arrayBuffer:async()=>new ArrayBuffer(4)};
+    });
+    ctx.decodeAudioData=async()=>recorded;
+    score.start(3);
+    score.mix(true,.5,.6,0);
+    score.prepareProvisions();
+    score.cue('flask');
+    assert.equal(score.active.size,0);
+    assert.equal(requests,0);
+    score.mix(true,.5,.6,.7);
+    score.prepareProvisions();
+    score.prepareProvisions();
+    await score.loadingSupplies;
+    assert.equal(score.provisions,recorded);
+    assert.equal(requests,1);
+    for(const name of ['flask','thread','thread','flask','flask'])score.cue(name);
+    const clips=nodes.filter(n=>n.buffer===recorded);
+    assert.deepEqual(clips.map(n=>n.offset),[0,1.44,2.16,.72,0]);
+    assert.equal(score.active.size,5);
+    assert.ok(clips.every(n=>n.targets[0].targets.includes(score.movement)));
+    score.protectWarning(.38);
+    assert.ok(score.protectedUntil>.37);
+    score.pause();
+    ctx.advance(.12);
+    assert.ok(clips.every(n=>n.disconnected));
+    assert.equal(score.active.size,0);
+});
+
+test('a missing recording falls back immediately without a delayed effect or blocking later playback',async t=>{
+    const {score,ctx}=setup();
+    const sound={duration:2.88};
+    ctx.decodeAudioData=async()=>sound;
+    let attempts=0;
+    t.mock.method(global,'fetch',async()=>({ok:++attempts>1,arrayBuffer:async()=>new ArrayBuffer(1)}));
+    score.cue('thread');
+    assert.equal(score.active.size,1);
+    await score.loadingSupplies;
+    ctx.advance(.6);
+    assert.equal(score.active.size,0);
+    score.prepareProvisions();
+    await score.loadingSupplies;
+    assert.equal(score.provisions,sound);
+    assert.equal(score.active.size,0);
+    assert.equal(attempts,2);
+});
+
+test('the four source cuts have headroom, matching energy and clean end samples',()=>{
+    const wave=require('node:fs').readFileSync(require.resolve('../assets/provisions.wav'));
+    assert.equal(wave.toString('ascii',0,4),'RIFF');
+    assert.equal(wave.readUInt16LE(20),1);
+    assert.equal(wave.readUInt16LE(22),1);
+    assert.equal(wave.readUInt32LE(24),24000);
+    assert.equal(wave.readUInt16LE(34),16);
+    const duration=.72*24000;
+    assert.equal(wave.length,44+2*4*duration);
+    for(let i=0;i<4;i++){
+        const start=44+2*i*duration;
+        let peak=0,power=0;
+        for(let j=0;j<duration;j++){
+            const y=wave.readInt16LE(start+2*j)/32768;
+            peak=Math.max(peak,Math.abs(y));
+            power+=y*y;
+        }
+        assert.ok(peak<.97&&peak>.3);
+        assert.ok(Math.abs(Math.sqrt(power/duration)-.108)<.005);
+        assert.equal(wave.readInt16LE(start),0);
+        assert.equal(wave.readInt16LE(start+2*(duration-1)),0);
+    }
 });

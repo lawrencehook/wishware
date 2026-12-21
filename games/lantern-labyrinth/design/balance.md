@@ -29,6 +29,25 @@ The Bell Chapel introduces a Cinder Moth. Its violet ring stays where the player
 
 Paired enemies can flank the player in Pillar Hall, the Miners’ Quarters and Deep Vein. The gold ward in the hall and the cistern breaks on the first body shot. A headshot, Sweep or Chime bypasses it. Sealed chests pay 50% extra and draw a pair of ambushers, including a caster from floor 2. Watch whether players check the exits before opening their next sealed chest.
 
+### Floor 1 · Twin Moons
+
+[Watch the east lookout at 55 s](../?opening=1&pilot=ranger&trial=72#playtest). Its scarab now guards the bend. The southern chest has a different defense. The scarab marks a fixed lane across the lid for three strikes. The first gives 1.15 s of warning. [Step aside and claim from the flank at 44 s](../?opening=1&pilot=ranger&mission=detour&target=guarded&trial=9#playtest) or [reflect with Chime at 41 s](../?opening=1&pilot=ranger&mission=detour&target=guarded&trial=145#playtest).
+
+Each cell counts clears before → after replacing the chest guard's opening charge with the lane. Both runs kept the new east post. Each cohort used 100 matched seeds and 120 s to claim the guarded chest, a second chest and the far stairs. The mixed trials used the campaign's four playstyles.
+
+| Pilot | 0–99 | 100–199 | 200–299 | 300–399 |
+| --- | ---: | ---: | ---: | ---: |
+| Bow only, no guardian | 5 → 0 | 5 → 0 | 1 → 0 | 5 → 0 |
+| Bow only, guardian | 0 → 0 | 2 → 0 | 1 → 0 | 0 → 0 |
+| Fixed Ranger | 100 → 100 | 100 → 100 | 100 → 100 | 98 → 98 |
+| Mixed players | 98 → 96 | 96 → 95 | 95 → 96 | 96 → 98 |
+
+The chest guard left the direct route unchanged. Six bow-only runs reached both unguarded chests by walking straight through a patrolling scarab’s lane. By the third strike each was 0.48 m past the end.
+
+The patrol now marks the approach up to one tile closer to itself. The warning stays fixed through all three strikes, even if the scarab dies. [Watch the bow-only run at 20 s](../?opening=1&pilot=spam&mission=detour&target=nearest&trial=145#playtest) and [the Ranger’s sidestep at 16 s](../?opening=1&pilot=ranger&trial=145#playtest). Step to either side, retreat or reflect with Chime if it’s ready.
+
+Across six successive 100-seed cohorts starting at 0, bow-only clears via the two unguarded chests fell from 0, 2, 2, 1, 1 and 0 to zero in each. Without the guardian, both 100–199 and 200–299 fell from 2 to zero. On the direct route, each Ranger and mixed player in 0–199 finished with the same outcome, damage and time as before.
+
 ## Crowded rooms
 
 A damaging hit grants 450 milliseconds of protection against all other enemy attacks. On endless floors a single otherwise lethal hit from full health leaves 1 HP. A player who already took damage can still die on the next hit.

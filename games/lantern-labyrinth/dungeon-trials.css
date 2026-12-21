@@ -59,3 +59,25 @@ footer{padding:5px 1px}
 #timeline i{position:absolute;top:0;bottom:0;background:#477dab}
 #timeline .long{background:var(--gold)}
 @media(max-width:720px){#pace:not([hidden]){grid-template-columns:1fr;padding:10px;gap:4px}#routeMap{max-width:180px;margin:auto;width:100%}}
+:is(#detours,#sight){background:#102735;border:1px solid #335568;border-radius:7px;padding:7px 10px;margin:5px 0 10px}
+:is(#detours,#sight) summary{color:var(--mint);cursor:pointer}
+:is(#detours,#sight) summary strong{color:var(--gold);margin-right:10px}
+:is(#detours,#sight) select{background:#132e3a;color:inherit;font:inherit;border:1px solid #496975;border-radius:4px;padding:4px 8px}
+:is(#detours,#sight) .title{margin-top:8px}
+:is(#detours,#sight) footer{padding:6px 0 1px}
+:is(#detours,#sight) .miss{color:var(--rose)}
+#detours tbody td:nth-child(5){background:#184442;font-weight:bold}
+:is(#detours,#sight) tbody tr:nth-child(even){background:#0e1f2b}
+@media(max-width:710px){
+ :is(#detours,#sight) th{white-space:normal}
+ :is(#detours,#sight) th:first-child{position:sticky;left:0;min-width:110px;background:#192e3d}
+ :is(#detours,#sight) table{min-width:510px}
+ :is(#detours,#sight) .tools{margin-left:0}
+}
+
+#sight .sightIntro{margin:5px 0 9px;color:#cfe0df}
+#sight .reference>*{border-top:1px solid #4c6f79}
+#sight td:nth-child(3),#sight td:nth-child(4){font-weight:bold;background:#13393e}
+#sight tbody tr:hover{background:#1b3b4a}
+#sight footer{max-width:145ch;line-height:1.5}
+#sight table{min-width:784px}

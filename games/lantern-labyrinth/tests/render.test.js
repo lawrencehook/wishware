@@ -143,7 +143,9 @@ test('volley meshes share resources and are reused across shots', () => {
         const meshes = () => world.children.filter(o=>o.name==='Flying arrow');
         const [first,second] = meshes();
         assert.equal(first.children[0].geometry,second.children[0].geometry);
-        assert.equal(first.children[1].material,second.children[1].material);
+        assert.equal(first.children.length,1,'one draw for the whole shaft, feathers and head');
+        assert.equal(first.children[0].material,second.children[0].material);
+        assert.ok(first.children[0].geometry.index.count/3<64);
         combat.arrows = [];
         api.syncCombat();
         assert.ok(meshes().every(o=>!o.visible));

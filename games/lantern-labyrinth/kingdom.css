@@ -1,0 +1,99 @@
+main{max-width:1020px;padding-top:18px}
+.banner{padding:24px 28px;border:1px solid #495358;border-radius:10px;background:linear-gradient(90deg,#0b1b29fa,#091726cb 43%,#0c162119 84%),url(assets/bellwick.png) 75% 58%/cover}
+small{font-size:11px;font-weight:650;letter-spacing:.15em;text-transform:uppercase;color:var(--mint)}
+h1{font-size:clamp(28px,4vw,43px);margin:6px 0}
+p{margin:0;line-height:1.55}
+.banner p{font-size:14px;color:#f7ede1;text-shadow:0 1px 4px #091822}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid #33505e;border-radius:6px;background:#102332;padding:9px 14px}
+button:hover:not(:disabled){border-color:var(--gold);background:#223844}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#route{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:12px 0}
+#route button{text-align:left;display:flex;align-items:center;gap:10px;padding:9px;color:#b8cbd4}
+#route b{font:20px Georgia;color:var(--gold)}
+#route button[aria-current]{color:white;background:#224449;border-color:#78cbbd}
+#route .chosen:after{content:"✓";margin-left:auto;color:var(--mint)}
+section{background:#10202e;border:1px solid #2c4351;border-radius:10px;overflow:hidden}
+.scene{padding:20px 32px;display:flex;align-items:center;gap:36px;border-bottom:1px solid var(--line);background:linear-gradient(100deg,#153c41,#10202e 65%)}
+.seal{flex:0 0 142px;color:var(--gold);filter:drop-shadow(0 0 8px #f2c8774d)}
+.seal svg{display:block;width:100%}
+h2{font-size:clamp(24px,3vw,31px);margin:5px 0 10px;outline:none}
+#story{font:18px/1.48 Georgia;color:#ebebdf;max-width:66ch}
+#decision{padding:18px 26px}
+#options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+#options button{text-align:left;padding:13px 16px;background:#142d3b}
+#options [aria-pressed=true]{border-color:var(--mint);background:#1c3d42}
+#options b{display:block;font:18px Georgia;color:var(--gold);margin-bottom:5px}
+#options span{color:#bcd1da;line-height:1.5}
+#impact:not(:empty){border-top:1px solid #325455;background:#19373d;color:#b8efe2;padding:14px 26px;font-size:15px}
+.actions{display:flex;align-items:center;gap:16px;margin:12px 0 22px;color:#97b3c3}
+#next{margin-left:auto;color:#0b1a23;background:var(--gold);border-color:var(--gold);font-weight:650}
+#next:hover:not(:disabled){background:#ffedc8}
+#next:disabled{cursor:default;opacity:.42}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;color:var(--mint)}
+details p{margin-top:10px;max-width:76ch}
+details b{color:var(--gold)}
+@media(max-width:720px){
+    main{padding-top:8px}
+    .banner,.scene,#decision,#impact:not(:empty){padding:14px}
+    .banner{background-position:48% 58%}
+    .scene{display:block}
+    .seal{float:right;width:70px;margin:0 0 4px 10px}
+    #story{font-size:16px}
+    #route{gap:4px;margin:8px 0}
+    #route button{flex-flow:column;gap:4px;padding:7px 0;font-size:11px}
+    #route .chosen:after{display:none}
+    #route .chosen b{color:var(--mint)}
+    #options{grid-template-columns:1fr;gap:7px}
+    #options button{padding:9px 12px}
+    .actions{gap:8px}
+    .actions button{padding:8px 10px}
+    #count{font-size:11px}
+}
+
+#crossing{scroll-margin-top:12px}
+#threshold{margin:14px 0;background:#0a1d28}
+#threshold .river{background:linear-gradient(90deg,#0a1926fa,#102333eb 48%,#151b2422 95%),url(assets/bellwick.png) 78% 52%/cover;padding:21px 28px}
+#threshold .river p{font:17px/1.42 Georgia,serif;color:#ffeccc;max-width:56ch}
+#threshold .river h2{font-size:34px;margin:4px 0}
+#threshold .keepsakes{padding:13px 28px 18px}
+#threshold h3{font:20px Georgia;margin:8px 0 10px}
+#threshold p{margin:6px 0;max-width:70ch}
+.planLine{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;color:#9fb8c5;font-size:13px}
+.planLine button{padding:6px 10px}
+#districtPlans{border:0;padding-top:4px}
+#districtVotes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
+#districtVotes label{display:grid;gap:5px;font-size:13px;color:var(--gold)}
+#districtVotes select{width:100%;padding:7px;color:var(--text,#f7eee2);background:#102332;border:1px solid #467276;border-radius:5px;font:inherit}
+#districtVotes select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#playStory{gap:12px}
+#playStory span{margin-right:auto}
+#visitWell{color:var(--gold);border:1px solid #ae8d56;border-radius:5px;padding:8px 11px}
+#keepsakes{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#keepsakes button{font:14px/1.2 Georgia,serif;text-align:left;padding:9px 11px}
+#threshold button[aria-pressed=true]{background:#153f41;color:#a7f3df;border-color:var(--mint)}
+#threshold blockquote{font:italic 20px/1.4 Georgia,serif;margin:15px 0 12px;color:#ffdda0;border-left:2px solid var(--gold);padding:0 0 0 14px}
+#threshold .paths{display:flex;gap:8px;margin:14px 0}
+.paths button{min-width:148px;color:#ffdf9f;border-color:#bf945c;font-weight:650}
+#destination{padding:15px 20px;margin:0 0 14px;border:1px solid #325453;border-radius:5px;background:linear-gradient(115deg,#193b3b,#0b252e)}
+#destination h2{font-size:22px;margin:0;color:#f8da9e}
+#destination p{margin:6px 0 0;font:17px/1.35 Georgia,serif}
+#threshold[data-side=cross] #destination{background:linear-gradient(120deg,#33304a,#172b43);border-color:#635e82}
+#threshold[data-side=cross] #lastLine{color:#dfdcf9}
+#lastLine{color:#a8edd8}
+@media(max-width:700px){
+    #threshold .keepsakes,#threshold .river{padding:13px}
+    #threshold .river{background:linear-gradient(90deg,#0b1929f5,#122135bf),url(assets/bellwick.png) center/cover}
+    #threshold .river p,#destination p{font-size:16px}
+    #keepsakes{grid-template-columns:1fr 1fr}
+    #keepsakes button{padding:6px 8px;min-height:42px}
+    .paths button{min-width:0;flex:1 1 42%;padding:9px}
+    .actions{flex-wrap:wrap}
+    #readEnding{font-size:13px}
+    #threshold blockquote{font-size:18px}
+    #districtVotes{grid-template-columns:1fr;gap:5px}
+    #districtVotes label{grid-template-columns:55px 1fr;align-items:center}
+    #districtVotes select,#playStory a{min-height:44px}
+    #playStory{gap:5px}
+    #playStory a{display:flex;align-items:center}
+}

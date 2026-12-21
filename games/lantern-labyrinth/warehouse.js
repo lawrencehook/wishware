@@ -42,6 +42,13 @@
         const z=62-(i%13)*4.55;
         return Array.from({length:5},(_,j)=>[(C+[0,-15,15][bank]+(j-2)*2.76)/CELL,z/CELL]);
     });
+    // Approach each obstacle course from the south. The target lane
+    // points along the west wall so no exhibit blocks a practice shot.
+    const stations={
+        jump:{x:platforms[0].x,z:platforms[0].z+4.2,pitch:-.12},
+        slalom:{x:64,z:pylons[0].z+4.2,pitch:-.12},
+        range:{x:C-18.5-2*6.95,z:12.3,pitch:.027}
+    };
     function map() {
         const grid=Array.from({length:SIZE},(_,z)=>Array.from({length:SIZE},(_,x)=>
             +(x===0 || z===0 || x===SIZE-1 || z===SIZE-1)));
@@ -54,22 +61,46 @@
     }
     function plan(ctx,maze,unit,mini) {
         const at=n=>unit*(n/CELL+.5);
-        for(const b of obstacles){
-            ctx.fillStyle=b.x<C?'#97f8d4':'#ffa988';
-            ctx.fillRect(at(b.x-b.w/2),at(b.z-b.d/2),b.w*unit/CELL,b.d*unit/CELL);
+        const dot=(x,z,r,ink)=>{
+            ctx.fillStyle=ink;
+            ctx.beginPath();ctx.arc(at(x),at(z),unit*r,0,Math.PI*2);ctx.fill();
+        };
+        const strip=(x,z,w,h,ink)=>{
+            ctx.fillStyle=ink;
+            ctx.fillRect(at(x-w/2),at(z-h/2),w*unit/CELL,h*unit/CELL);
+        };
+        // Match the enamel in the hall. Each horizontal group is one
+        // family. The short east aisle stops two rows before its neighbours.
+        strip(C,C,WIDTH,WIDTH,'#172a3d');
+        for(const x of [C-15,C,C+15]){
+            const first=x>C?16.5:7.4;
+            strip(x,(first+62)/2,14.0,65.9-first,'#213b4a');
+            for(const s of [-1,1])strip(x+6.94*s,(first+62)/2,.14,65.9-first,'#5c7f81');
         }
-        for (const row of maze.displays) for (const [i,[x,z]] of row.entries()) {
-            ctx.fillStyle='#'+badge[i].toString(16);
-            ctx.beginPath();ctx.arc(at(x*CELL),at(z*CELL),unit*.32,0,Math.PI*2);ctx.fill();
-            if(mini)continue;
-            ctx.fillStyle='#182439';
-            ctx.font='bold 14px Georgia, serif';
-            ctx.textAlign='center';ctx.textBaseline='middle';
-            ctx.fillText(['I','II','III','IV','V'][i],at(x*CELL),at(z*CELL));
+        for(const side of [-1,1])for(let n=0;n<3;n++){
+            const x=C+side*(18.5+n*6.95);
+            dot(x,3.9,.53,'#ffc670');dot(x,3.9,.38,'#772e45');dot(x,3.9,.2,'#ffeca7');
+        }
+        for(const b of obstacles){
+            const west=b.x<C;
+            strip(b.x,b.z,b.w,b.d,west?'#65cfba':'#ef866f');
+            strip(b.x,b.z-b.d*.38,b.w,b.d*.2,west?'#acf5c8':'#ffd6a1');
+        }
+        ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.font='bold 15px Georgia, serif';
+        for (const row of maze.displays) {
+            strip(row[2][0]*CELL,row[0][1]*CELL,13.7,3.33,'#101e32');
+            for (const [i,[x,z]] of row.entries()) {
+                dot(x*CELL,z*CELL,.365,'#'+badge[i].toString(16));
+                if(mini)continue;
+                ctx.fillStyle='#0d1424';
+                ctx.fillText(['I','II','III','IV','V'][i],at(x*CELL),at(z*CELL));
+            }
         }
         if(mini)return;
-        ctx.fillStyle='#fff1cf';ctx.font='bold 17px Georgia, serif';
-        for(const [text,x,z] of [['Target wall',C,6],['Specimen aisles',C,65],['Jump course',9.6,56],['Slalom',64,56],['Bellwick',C,69]]) {
+        ctx.fillStyle='#ffdfab';ctx.font='bold 21px Georgia, serif';
+        for(const [text,x,z] of [['Targets',C,3.9],['Jump',9.6,56],['Slalom',64.5,56],
+                ['Bellwick',C,69],['West',C-15,66.5],['East',C+15,66.5]]) {
             ctx.fillText(text,at(x),at(z));
         }
     }
@@ -419,7 +450,7 @@
         fittings.finish();light.finish();finishSigns();
         return walls;
     }
-    const api={map,plan,build,entrance,support,canStand,solid};
+    const api={map,plan,build,entrance,support,canStand,solid,stations};
     if(typeof module!=='undefined' && module.exports)module.exports=api;
     else root.Warehouse=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

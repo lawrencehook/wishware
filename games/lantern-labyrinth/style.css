@@ -41,9 +41,15 @@ p { margin:0 0 20px; color:#cfdbdb }
     background:linear-gradient(110deg,#e2b36f,#ffe2a3 50%,#e5b773); color:#221c19; padding:13px 22px;
     font-weight:650; border:1px solid #ffe4ad; box-shadow:inset 0 0 0 3px #ecc383,inset 0 0 0 4px #815e3480,0 5px 14px #0004
 }
-#play { width:min(100%,284px); letter-spacing:.035em; font:600 19px Georgia,serif; padding:16px 14px; border-radius:1px;
+#play { position:relative; width:min(100%,284px); letter-spacing:.035em; font:600 19px Georgia,serif; padding:16px 33px; border-radius:1px;
     clip-path:polygon(0 9px,9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px)) }
-#play::before,#play::after { content:'✦'; font-size:14px; color:#845d2e; vertical-align:2px; padding:0 16px }
+/* Keep the stars decorative, including in the button's accessible name. */
+#play::before,#play::after {
+    content:'';position:absolute;top:calc(50% - 6px);width:12px;height:12px;background:#845d2e;
+    clip-path:polygon(50% 0,66% 34%,100% 50%,66% 66%,50% 100%,34% 66%,0 50%,34% 34%)
+}
+#play::before{left:15px}#play::after{right:15px}
+#play:focus-visible{box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 6px #09483c}
 #checkpointChoices button::after { content:'→'; float:right }
 #play:hover,#checkpointChoices button:hover,#closeMap:hover { background:#ffe3ab; transform:translateY(-1px) }
 .actions { margin-bottom:22px }
@@ -72,7 +78,11 @@ kbd { display:inline-block; min-width:48px; text-align:center; color:var(--gold)
 .shop-items button { text-align:left; font-size:14px }
 #shopCoins,.gold { color:var(--gold) }
 #mapPanel .panel { width:min(100%,580px); text-align:center }
-#journal { font:italic 17px/1.45 Georgia,serif; color:var(--gold) }
+#journalGoal { margin-bottom:5px }
+#journalHint { font-size:15px; color:var(--teal); margin:0 }
+#journalStory { font:italic 17px/1.45 Georgia,serif; color:var(--gold); margin:14px 0 }
+#journalStory:empty { display:none }
+#journalNext { margin:0 0 8px; font-size:14px }
 #exploredMap { width:100%; max-height:48vh; object-fit:contain; background:#0b1922 }
 #mapPanel canvas+p { font-size:13px; margin:10px 0 18px }
 /* Keep the sight line clear between the compass and the status bars. */
@@ -107,7 +117,7 @@ kbd { display:inline-block; min-width:48px; text-align:center; color:var(--gold)
 .crosshair { pointer-events:none; top:50%; width:5px; height:5px; transform:translate(-50%,-50%); border-radius:50%; background:#fff8dc; box-shadow:0 0 0 1px #18242d,0 0 4px black }
 .crosshair.hit { box-shadow:0 0 0 3px #ff905c }
 .crosshair.hit.headshot { background:var(--teal); box-shadow:0 0 8px var(--teal) }
-.target-info { top:calc(50% + 22px) }
+.target-info { top:calc(50% + clamp(36px,13vh,115px)); max-width:96vw; overflow:hidden; text-overflow:ellipsis }
 .hurt-frame { position:fixed; inset:0; box-shadow:inset 0 0 65px #ae3828; opacity:0; pointer-events:none }
 .touch-controls,.touch-help { display:none }
 @media(max-width:780px) {
@@ -160,6 +170,8 @@ kbd { display:inline-block; min-width:48px; text-align:center; color:var(--gold)
 .mapBody { display:grid; grid-template-columns:1fr 1.15fr; gap:26px; margin:20px 0 }
 .projectPane { text-align:left }
 .projectPane h2 { font:25px Georgia,serif; margin:0 0 16px }
+#journalVillage small { display:block; font:13px/1.5 system-ui,sans-serif; color:var(--gold) }
+#projects h3 { grid-column:1/-1; margin:12px 0 6px; font:600 14px system-ui,sans-serif }
 #projects div { padding:9px 0; border-top:var(--line); color:#abbec4 }
 #projects small { display:block }
 #projects .done { color:var(--teal) }
@@ -191,11 +203,13 @@ kbd { display:inline-block; min-width:48px; text-align:center; color:var(--gold)
 #relicRack p { font-size:13px; margin:0 12px 10px }
 #relicChoices { margin:6px; grid-template-columns:1fr }
 #relicChoices button { text-align:left }
-#relicStatus { color:var(--teal); font-size:14px; margin:10px auto }
+#relicStatus { color:var(--teal); font-size:14px; line-height:1.45; text-wrap:balance; max-width:76ch; margin:10px auto }
 #shopTitle { margin-bottom:8px }
 #shop .purse { margin-bottom:12px; font-size:14px }
 #shopCoins { font-weight:700 }
 #serviceInfo { font:17px/1.45 Georgia,serif; color:#d6e5e4; max-width:30em; margin:0 auto 20px }
+#serviceInfo button { display:block; margin:7px auto 0; color:var(--teal); font:600 14px/1.25 system-ui,sans-serif; min-height:44px }
+:is(#wares,#relicChoices) button:focus { outline:2px solid var(--teal); outline-offset:2px; scroll-margin:6px }
 #shop[data-service=bowyer] #wares { grid-template-columns:1fr 1fr }
 :is(#wares,#relicChoices) button { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:12px; border-color:#58727880; background:#0c1829; text-wrap:balance }
 :is(#wares,#relicChoices) button.equipped { border-color:#80e6c7; background:#1b3c40; opacity:1 }
@@ -217,6 +231,10 @@ kbd { display:inline-block; min-width:48px; text-align:center; color:var(--gold)
 .meter { height:8px; background:#030d18; outline:1px solid #fff2; border-radius:0; transform:skewX(-18deg); margin:7px 1px 8px }
 .meter.thin { height:4px; margin-bottom:1px }
 #hpFill { background:linear-gradient(90deg,#b24443,#fe805f 80%,#ffc08b) }
+#hpReserve {
+    position:absolute; inset:0; transform-origin:left;
+    background:repeating-linear-gradient(115deg,#91e7c7 0 3px,#215651 3px 6px)
+}
 .gold i { background:#b57129; box-shadow:0 0 0 1px #d6914d; border-color:#ffcf71 }
 .objective { max-width:min(450px,calc(100vw - 320px)) }
 #goal { font-size:22px }
@@ -224,8 +242,9 @@ kbd { display:inline-block; min-width:48px; text-align:center; color:var(--gold)
 #revelation:not(:empty) { background:linear-gradient(90deg,transparent,#091425e5 7% 93%,transparent); padding:10px 25px; color:#ffedce }
 .travel { background:linear-gradient(110deg,#111f32f5,#0b182ceb); border-color:#dbb274ba; border-radius:2px; padding:10px 22px; box-shadow:0 3px 16px #0004; font-size:15px; letter-spacing:.02em }
 .travel:hover { color:#ffedc5 }
+.travel:disabled { opacity:1; color:#c8dbdc; border-color:#67888a; background:#0d202fec; box-shadow:none }
 #targetInfo:not(:empty) { background:#0b1423bf; border-radius:3px; padding:3px 10px }
-#chestTrail[aria-pressed=true],#trailToggle[aria-pressed=true],#homeTrail[aria-pressed=true] { background:#184241; color:#9ce7d0; border-color:#71c9ba }
+.trailButtons [aria-pressed=true] { background:#184241; color:#9ce7d0; border-color:#71c9ba }
 @media(max-width:780px) {
     .compass { width:86px; height:86px; left:12px }
     .objective { max-width:calc(100vw - 190px) }
@@ -267,7 +286,7 @@ kbd { display:inline-block; min-width:48px; text-align:center; color:var(--gold)
 #damageDirection { position:fixed; top:50%; left:50%; width:clamp(118px,23vmin,218px); aspect-ratio:1; z-index:3; pointer-events:none }
 #damageDirection::before { content:''; position:absolute; top:0; left:31%; width:38%; height:16px; background:linear-gradient(#ffe6ad 0%,#ff724f 42%,#e73423 75%); clip-path:polygon(0 100%,50% 0,100% 100%,50% 65%) }
 #damageDirection::after { content:''; position:absolute; inset:4%; border-top:3px solid #ff7759; border-radius:50%; mask-image:linear-gradient(black, transparent 22%) }
-#favorAlert { position:fixed; bottom:157px; left:20px; padding:7px 12px; background:var(--glass); border-left:2px solid var(--gold); color:var(--gold); font-size:13px; pointer-events:none }
+#favorAlert { position:fixed; white-space:pre-line; max-width:min(360px,calc(100vw - 40px)); bottom:157px; left:20px; padding:7px 12px; background:var(--glass); border-left:2px solid var(--gold); color:var(--gold); font-size:13px; pointer-events:none }
 #favorTalk:not([hidden]),#favorJournal:not([hidden]) { margin:12px 0 16px; padding:12px 14px; background:#142c35; border:1px solid #80c8b540; font-size:14px; color:#d8e9e1 }
 #favorTalk strong,#favorJournal strong { display:block; font-size:15px; color:var(--teal); margin-bottom:4px }
 #nameplates span.ready::before { content:'!'; font:bold 16px Georgia; color:var(--gold); vertical-align:baseline }
@@ -281,12 +300,16 @@ kbd { display:inline-block; min-width:48px; text-align:center; color:var(--gold)
 #mapPanel .panel { display:flex; flex-direction:column; max-height:100% }
 #mapPanel #closeMap { align-self:center }
 .mapBody { overflow-y:auto; padding:6px; margin:14px 0; scrollbar-color:#698590 #101c2f }
-@media(max-height:520px) {
+@media(max-height:650px) {
     #mapPanel { padding:4px }
     #mapPanel .eyebrow { display:none }
     #mapTitle { font-size:22px }
     #mapPanel .panel { padding:12px }
     .mapBody { margin:5px 0 }
+    #mapPanel #exploredMap { max-height:40vh }
+    #mapPanel .trailButtons button { flex:1 1 26%; line-height:1.2; padding:7px 4px }
+    #mapPanel .projectPane h2 { font-size:21px }
+    #journalStory { font-size:15px }
 }
 @media(max-height:740px) {
     #dialogue { padding-bottom:12px }
@@ -314,6 +337,9 @@ kbd { display:inline-block; min-width:48px; text-align:center; color:var(--gold)
 #artsBar { position:fixed; bottom:68px; right:18px; z-index:3 }
 #artsBar button { color:var(--gold); font-size:13px; padding:9px; min-width:96px; touch-action:none }
 #artsBar #pulse { color:var(--teal); border-color:#8fe8ce9c }
+#artsBar #useProvision { color:#b4c4cb; white-space:nowrap; order:-1 }
+#artsBar #useProvision.readySupply { color:#b6ffe9; border-color:#8fe8ce; background:#123c38f5 }
+#artsBar #useProvision.urgentSupply { color:#102f2e; font-weight:700; background:#a4f0d4; box-shadow:0 0 0 2px #102f2e }
 @media(max-width:800px) {
     #paths { grid-template-columns:1fr; gap:10px }
     #paths button { min-height:58px; margin-top:10px }
@@ -345,3 +371,432 @@ kbd { display:inline-block; min-width:48px; text-align:center; color:var(--gold)
 #pilotPanel select{background:#163746;color:white}
 .spectating :is(#openArts,#travel,#spray,#jump,#touchControls,#lookHint,#artsBar,#actionHint){display:none!important}
 .spectating:has(#menu:not(.hidden)) #pilotPanel,.spectating:has(#mapPanel:not(.hidden)) #pilotPanel{display:none}
+
+/* A player-requested inscription remains readable on the narrow HUD. */
+@media(max-width:620px),(max-height:500px){
+    #revelation.inscription:not(:empty) {
+        display:block; width:min(78vw,380px); margin:6px 0 0 50%; transform:translateX(-50%);
+        font-size:14px; line-height:1.3; border-radius:4px; padding:7px 10px; background:#091425f5
+    }
+}
+.benchmark #pilotPanel,.benchmark #actionHint,.benchmark #touchControls,.benchmark #lookHint{display:none!important}
+
+/* Combat actions also signal range by shape when colors or audio are unavailable. */
+#artsBar .inRange::before{content:"◆";font-size:.72em;display:inline-block;margin-right:.32em;vertical-align:.1em}
+#artsBar button{font-variant-numeric:tabular-nums}
+#threatCue{max-width:96vw;text-align:center}
+@media(pointer:coarse){
+    :root{--thumb:max(10px,env(safe-area-inset-bottom));--side:max(10px,env(safe-area-inset-left))}
+    .mapActions button,.spray,.pause,#artsBar button,.travel,.touch-controls button{touch-action:none;user-select:none;-webkit-user-select:none;min-height:42px;line-height:1.15}
+    .pause,.spray{right:max(10px,env(safe-area-inset-right));min-width:46px;padding:7px}
+    .spray{top:calc(var(--edge) + 47px)}
+    .mapActions{left:var(--side);gap:4px}
+    .mapActions button{padding:6px 8px}
+    .touch-controls{bottom:var(--thumb);left:var(--side);right:max(12px,env(safe-area-inset-right))}
+    .touch-controls:has(#fire[hidden]) .jump{right:4px}
+    #fire{width:78px;height:78px;border:2px solid #f3cd88b0;background:#172a39d9;color:#ffdf9e;font-weight:600}
+    #fire:active{background:#69461ce0}
+    .jump{right:88px;width:54px;height:54px;font-size:13px}
+    #artsBar{right:max(10px,env(safe-area-inset-right));bottom:calc(var(--thumb) + 90px);gap:5px}
+    #artsBar button{min-width:91px;padding:5px 7px;font-size:13px}
+    #switchShot{color:var(--paper)!important}
+    .travel{max-width:min(45vw,390px);white-space:normal;text-wrap:balance;bottom:calc(var(--thumb) + 32px)}
+    .vitals{bottom:calc(var(--thumb) + 107px);left:var(--side)}
+    #favorAlert{max-width:calc(100vw - 130px);bottom:calc(var(--thumb) + 256px)}
+    #controls .bindings{display:none}
+    #controls .bindings+p{display:none}
+    #controls .touch-help{margin-top:6px}
+    #frameStats{bottom:2px!important;right:2px!important;font-size:10px!important}
+}
+@media(max-width:620px) and (min-height:501px){
+    .objective{left:99px;transform:none;text-align:center;width:calc(100vw - 170px);max-width:none}
+    .minimap,.compass{width:74px;height:74px;left:13px}
+    #location{display:block;text-wrap:balance;line-height:1.2}
+    @media(max-width:400px) {
+        #location{letter-spacing:.07em}
+        #location::before,#location::after{content:none}
+    }
+    #goal{font-size:16px;line-height:1.23}
+    #step{line-height:1.27;margin-top:3px}
+    .mapActions{top:calc(var(--edge) + 85px);flex-direction:column;max-width:84px}
+    #revelation.inscription:not(:empty){position:relative;left:0;transform:none;width:calc(100vw - 112px);margin:8px 0 0}
+}
+@media(max-width:620px) and (pointer:coarse) and (min-height:501px){
+    .travel{bottom:calc(var(--thumb) + 194px);left:var(--side);transform:none;max-width:calc(100vw - 126px);font-size:13px}
+    .mapActions button{font-size:13px;width:76px;min-height:40px;padding:5px}
+    .vitals{padding:6px 9px}
+    #favorAlert{left:var(--side);bottom:calc(var(--thumb) + 253px)}
+    #artsBar{max-width:101px}
+    #xpGain{bottom:auto;top:-32px}
+}
+@media(max-height:500px){
+    .minimap,.compass{width:66px;height:66px;left:13px}
+    .objective{transform:none;left:98px;width:calc(100vw - 330px);max-width:none}
+    #goal{font-size:16px;line-height:1.2}
+    #location{font-size:10px}
+    #step{font-size:12px;line-height:1.2}
+    .mapActions{top:calc(var(--edge) + 75px);flex-direction:column;left:10px;gap:3px}
+    .mapActions button{font-size:12px;padding:3px 4px;max-width:84px}
+    .vitals{left:auto;bottom:auto;top:var(--edge);right:70px;width:148px;padding:3px 6px}
+    #revelation.inscription:not(:empty){margin:5px 0 0;width:100%;transform:none;padding:5px;line-height:1.15;font-size:13px}
+    #favorAlert{font-size:12px;max-width:38vw;right:14px;top:97px;bottom:auto}
+    .travel{left:45%;max-width:calc(100vw - 370px);white-space:normal;bottom:18px;font-size:13px}
+    .tips{display:none}
+}
+@media(max-height:500px) and (pointer:coarse){
+    .mapActions button{width:78px;min-height:37px}
+    #artsBar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:177px;gap:4px}
+    #artsBar button{min-width:0;min-height:40px;font-size:12px;padding:4px}
+    /* Keep the spread toggle over Chime when a flask is consumed. */
+    #artsBar #pulse,#artsBar #switchShot{grid-column:2}
+    #artsBar #sweep{grid-column:1}
+    #favorAlert{right:194px;top:auto;bottom:calc(var(--thumb) + 64px)}
+    .travel{bottom:calc(var(--thumb) + 16px)}
+}
+@media(max-height:365px) and (pointer:coarse){
+    :root{--edge:12px}
+    .mapActions{top:82px}
+    .mapActions button{min-height:33px}
+    .joystick{width:82px;height:82px}
+    .stick{left:18px;top:18px}
+    #artsBar{bottom:calc(var(--thumb) + 83px)}
+    #artsBar button{min-height:37px}
+    .vitals{width:126px}
+    .objective{width:calc(100vw - 297px)}
+    #favorAlert{max-width:36vw}
+}
+
+/* The journal's close view uses the existing fog mask. */
+#mapScale:not([hidden]){display:flex;gap:4px;justify-content:center;margin:0 0 5px}
+#mapScale button{min-width:102px;padding:6px 10px;font-size:13px}
+#mapScale [aria-pressed=true]{background:#1a4944;color:#abffe3;border-color:#76c8b8}
+#mapScale [aria-pressed=true]::before{content:"✓ ";font-weight:bold}
+.trailButtons{display:flex;justify-content:center;gap:5px;flex-wrap:wrap}
+.trailButtons button{font-size:13px;padding:8px 11px}
+#mapPanel .trailButtons:has(#mapJog:not([hidden])) button {flex:1 1 40%;min-height:44px}
+#mapPanel .chartPane{min-width:0}
+#mapPanel #exploredMap{display:block}
+#mapPanel canvas+p{margin:6px 0 9px}
+@media(max-width:680px){
+    #mapTitle{font-size:clamp(19px,5.9vw,27px);margin-bottom:3px}
+    #mapPanel .panel{padding:15px 11px}
+    #mapPanel .eyebrow{display:none}
+    .mapBody{padding:3px 4px;margin:6px 0 11px}
+    .trailButtons button{flex:1 1 26%;padding:6px;font-size:13px;line-height:1.15;min-height:40px}
+    #mapScale button{min-height:38px}
+    #mapPanel #exploredMap{max-height:min(38vh,360px)}
+    #mapPanel canvas+p{font-size:12px}
+    #arts{padding:8px}
+    #arts .panel{padding:18px 13px 12px}
+    .artActions{position:sticky;bottom:0;padding:7px 4px;z-index:1;background:#101e30;border-top:1px solid #856e48}
+    #closeArts{color:var(--ink)}
+    #paths{margin:8px 0}
+    #points{margin-bottom:10px}
+}
+@media(max-width:620px) and (min-height:501px){
+    #revelation.inscription:not(:empty){margin-top:0;position:absolute;top:max(95px,calc(100% + 8px))}
+}
+@media(max-height:500px){
+    #mapPanel #exploredMap{max-height:44vh}
+    #mapPanel .eyebrow{display:none}
+    #mapPanel .panel{padding:8px}
+    #mapPanel .mapBody{display:grid;grid-template-columns:1fr 1.1fr;gap:8px}
+    #mapPanel .projectPane{grid-row:auto}
+    #mapPanel #closeMap{padding:6px 20px}
+    .artActions{position:sticky;bottom:0;background:#101e30;padding:7px 4px}
+    #arts{padding:8px}
+}
+
+/* Keep the player arrow and route buttons together while reading a long journal. */
+@media(min-width:681px) and (min-height:531px) {
+    #mapPanel .panel:has(#mapScale:not([hidden])) {height:min(880px,100%)}
+    #mapPanel .mapBody:has(#mapScale:not([hidden])) {container-type:size;flex:1}
+    #mapPanel .chartPane:has(#mapScale:not([hidden])) {
+        position:sticky;top:0;align-self:start;display:flex;flex-direction:column;height:100cqh
+    }
+    #mapPanel .chartPane:has(#mapScale:not([hidden])) #exploredMap {min-height:135px;flex:0 1 auto}
+    #mapPanel .trailButtons:has(#mapJog:not([hidden])) button {flex:1 1 0;min-width:0;padding:5px 3px}
+}
+@media(pointer:coarse){
+    #mapScale button,#journalVillage {min-height:44px}
+    .trailButtons button {-webkit-tap-highlight-color:#ffe6ab22}
+}
+
+/* Plan a checkpoint purchase while keeping the original single-rank offers. */
+#trainingOrder[hidden]{display:none}
+#shop:has(#trainingOrder[open]) #serviceInfo{display:none}
+#trainingOrder{margin:0 0 12px;text-align:left;background:#0a1926;border:1px solid #8cd2c452;border-radius:7px}
+#trainingOrder summary{color:var(--teal);padding:11px 14px;cursor:pointer}
+#trainingOrder summary::before{content:'▸'}
+#trainingOrder[open] summary::before{content:'▾'}
+#trainingOrder summary small{display:inline;color:#b3ccca;margin-left:6px;font-size:13px}
+#trainingOrder[open]~#wares{display:none}
+#orderRanks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:2px 14px 14px}
+#orderRanks section{min-width:0}
+#orderRanks section>div,.orderTotal{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#orderRanks section>div:first-child{color:#fff1d9}
+#orderRanks output{font:bold 18px Georgia,serif;color:var(--gold)}
+#orderRanks small{font-size:12px;color:#d8e7eb}
+#orderRanks input{flex:1;min-width:0;accent-color:var(--teal);cursor:pointer;min-height:34px}
+#orderRanks .rankChange{margin:4px 0}
+#orderRanks button{font-size:19px;min-width:40px;min-height:40px;padding:2px 9px}
+.orderTotal{flex-wrap:wrap;border-top:1px solid #33475a;padding:10px 14px;color:var(--gold);font-size:14px}
+.orderTotal #orderBudget{flex:auto}
+.orderTotal button{padding:9px 13px}
+#orderBuy:not(:disabled){background:#eab578;color:#201d25;font-weight:700}
+#orderReceipt{font-size:14px;color:var(--teal);margin:10px auto}
+@media(max-width:600px){
+    #orderRanks{grid-template-columns:minmax(0,1fr);gap:12px}
+    #orderBudget{width:100%}
+    #trainingOrder summary small{display:none}
+    #orderRanks button{min-height:44px;min-width:44px}
+}
+@media(max-height:650px){
+    #shop:has(#trainingOrder[open]){padding:8px}
+    #shop:has(#trainingOrder[open]) .panel{padding:12px}
+    #shop:has(#trainingOrder[open]) #shopTitle{font-size:26px}
+    #shop:has(#trainingOrder[open]) #shopEmblem{display:none}
+    #shop:has(#trainingOrder[open]) .purse{margin:0 0 5px}
+    #shop:has(#trainingOrder[open]) #relicRack:not([open]){margin-bottom:5px}
+}
+@media(max-height:445px) and (min-width:601px){
+    #shop:has(#trainingOrder[open]) #shopTitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    #shop:has(#trainingOrder[open]) #relicRack:not([open]) summary{padding-block:5px}
+    #shop:has(#trainingOrder[open]) .orderTotal{padding:7px 14px}
+}
+@media(pointer:fine) and (min-width:761px) and (max-width:1040px) and (min-height:501px){
+    .travel{max-width:calc(100vw - 490px);white-space:normal;text-wrap:balance;padding:7px 12px;font-size:13px}
+}
+
+/* At a fresh landing the return is secondary until the Ranger sets out. */
+.travel.arrival{
+    color:#c3d8df;border-color:#617686;background:#0d1c2ce0;box-shadow:none;font-weight:500;white-space:pre-line
+}
+.travel.arrival:is(:focus-visible,:hover){color:#ffe2ac;background:#1e3547;border-color:#edc079}
+@media(pointer:fine) and (min-width:781px) and (min-height:545px){
+    .travel.arrival{left:20px;bottom:122px;transform:none;font-size:13px;padding:6px 11px}
+}
+/* A pinned stop can add an extra line. Keep it above Return on short displays. */
+@media(min-width:681px) and (min-height:651px) and (max-height:850px){
+    #mapPanel:has(.townStops) .eyebrow{display:none}
+    #mapPanel:has(.townStops) #mapTitle{font-size:27px;margin:0}
+    #mapPanel:has(.townStops) .mapBody{margin:7px 0}
+}
+@media(min-width:681px) and (min-height:501px){
+    #mapPanel .chartPane:has(.townStops){display:flex;flex-direction:column;max-height:calc(100vh - 217px)}
+    #mapPanel .chartPane:has(.townStops) #exploredMap{min-height:161px;flex:0 1 auto}
+    #mapPanel .chartPane .townStops{flex:none}
+}
+@media(max-width:680px) and (min-height:501px) and (max-height:641px){
+    #mapPanel .chartPane:has(.townStops) #exploredMap{max-height:clamp(160px,100vh - 378px,38vh)}
+}
+@media(min-width:622px) and (max-height:500px){
+    #mapPanel .mapBody:has(.townStops){grid-template-columns:1fr 1.6fr}
+    #mapPanel .chartPane:has(.townStops){display:grid;grid-template-columns:1fr 1.21fr;grid-template-rows:auto 1fr;gap:7px}
+    #mapPanel .chartPane .townStops{grid-area:1/2/3/3;align-self:start;padding-top:0;margin-top:0;border:none}
+}
+/* Show the last hit's Mastery gain above the arrival offer. */
+@media(max-width:620px) and (pointer:coarse) and (min-height:501px){
+    #combatHud:has(~ .travel.arrival) #xpGain:not(:empty){top:auto;bottom:calc(100% + 87px);padding:4px 8px;white-space:normal}
+}
+@media(pointer:fine) and (min-width:781px) and (min-height:545px){
+    #combatHud:has(~ .travel.arrival) #xpGain:not(:empty){bottom:calc(100% + 60px)}
+}
+
+/* Freeze the live 3D view until the player has seen the attack and kit. */
+#menu.takeScene{padding:12px;align-items:flex-end;background:linear-gradient(0deg,#041222bf,transparent 40%);backdrop-filter:none}
+#menu.takeScene .panel{width:min(690px,100%);margin:auto auto 1vh;background:#091928f2;border:1px solid #96794e;border-radius:8px;display:grid;grid-template-columns:1fr auto;gap:4px 14px;padding:13px 16px;text-align:left}
+#menu.takeScene .panel>:is(.sigil,.back,.warehouse-link,details),#menu.takeScene .fireflies{display:none}
+.takeScene #menuTitle{font:22px/1.15 Georgia,serif;letter-spacing:0;margin:0;color:#ffe3b6}
+.takeScene #menuCopy,.takeScene #testMode{grid-column:1;margin:0;font:13px/1.35 system-ui;max-width:none;color:#e4edee}
+.takeScene #testMode{font-size:12px;color:#b6cad8}
+.takeScene #testMode a{white-space:nowrap;color:#93dcd6}
+.takeScene .actions{grid-column:2;grid-row:1/4;align-self:center;margin:0}
+.takeScene #play{min-width:165px;padding-block:11px}
+@media(max-width:650px){
+    #menu.takeScene .panel{display:flex;flex-direction:column;text-align:center;padding:10px 8px}
+    .takeScene #menuTitle{font-size:19px}
+    .takeScene .actions{margin-top:4px}
+}
+#menu.drillScene .panel{width:min(760px,100%)}
+.drillScene #drillControl{grid-column:1;grid-row:3;margin:3px 0;color:#f4d099;font-size:14px}
+.drillScene #testMode{grid-row:4}
+.drillScene .actions{grid-row:1/5}
+.drillScene #play{min-width:144px}
+.drillScene #drillOptions:not([hidden]){grid-area:5/1/6/3;display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;padding-top:5px;border-top:1px solid #829d9d44}
+#drillOptions button,#drillOptions a{font:14px/1.25 system-ui;padding:9px 12px}
+#drillOptions a{color:var(--teal)}
+.wonDrill #menuTitle{color:#94efd7}
+.lostDrill #menuTitle{color:#ffbc9e}
+@media(max-width:625px){
+    .drillScene #testMode{order:4}
+    .drillScene #drillOptions{order:5}
+    .drillScene #drillOptions:not([hidden]){gap:2px}
+    #drillOptions button,#drillOptions a{padding:9px 6px;font-size:13px}
+}
+@media(max-height:475px) and (min-width:626px){
+    #menu.drillScene .panel{padding:7px 12px;margin-bottom:0;gap:2px 12px}
+    .drillScene #menuTitle{font-size:19px}
+    .drillScene #menuCopy{font-size:12px}
+    .drillScene #drillControl{margin:0;font-size:13px}
+}
+
+#villagePanel.villageCopy #villageKicker::before{content:"Practice copy · ";color:var(--gold)}
+
+/* A short combat record shares the return screen. Keep the village action
+   first in the tab order even when a separate practice run is available. */
+#menu.fallScene { background:linear-gradient(100deg,#07111ff7,#071726d9 44%,#10243742),url('assets/bellwick.png') 73% center / cover }
+#menu.fallScene .panel { width:min(100%,480px); text-wrap:pretty }
+#menu.fallScene :is(.sigil,.back,.warehouse-link:not([href="overview.html"])),#menu.fallScene:has(#testMode a[href="overview.html"]) .warehouse-link { display:none }
+.fallScene #menuTitle { font-size:clamp(42px,5vw,65px); margin-bottom:18px }
+.fallScene #menuCopy { max-width:28em; margin:0 auto 14px; font:15px/1.4 system-ui,sans-serif; color:#dfdfd6; text-wrap:balance }
+.fallScene #testMode { margin-bottom:14px; letter-spacing:.015em; line-height:1.5; text-wrap:balance }
+.fallScene #testMode a { white-space:nowrap }
+#lastHits { padding:0; margin:0; list-style:none; font:14px/1.3 system-ui,sans-serif; font-variant-numeric:tabular-nums; border-block:1px solid #e2bb7752 }
+#lastHits li { display:grid; grid-template-columns:4.2em 1fr 7.6em 5em; text-align:left; align-items:center; padding:7px; background:#0b1724d9; gap:4px }
+#lastHits li+li { border-top:1px solid #79959640 }
+#lastHits li:last-child { background:#39252be8; color:#fff1db }
+#lastHits span:nth-child(1),#lastHits span:nth-child(3) { color:#b3c8cc; font-size:.92em }
+#lastHits li:last-child span:first-child { color:#ffc492 }
+#lastHits span:last-child { text-align:right; color:#ffb4a0 }
+#counterMove { margin:12px auto; font:19px/1.35 Georgia,serif; color:#ffdfa0; text-wrap:balance }
+#tryCounter:not([hidden]) { display:block; padding:12px; margin:auto; width:fit-content; color:var(--teal); font-weight:bold }
+.fallScene .actions { margin-bottom:9px }
+.fallScene:has(details[open]) #fall { display:none }
+@media(max-width:830px) {
+    #menu.fallScene { padding:20px 12px; justify-content:center; align-items:safe center; background-image:linear-gradient(#081829b3,#050f1ee3),url('assets/bellwick.png') }
+    #menu.fallScene .panel { margin:auto }
+}
+@media(max-width:510px) {
+    #lastHits li { grid-template-columns:4em 1fr 5em; padding:6px; gap:0 3px }
+    #lastHits span:nth-child(3) { grid-column:2 }
+    #lastHits span:last-child { grid-area:1/3/3 }
+    #counterMove { font-size:17px }
+    .fallScene #menuCopy { font-size:14px }
+}
+@media(max-width:510px) and (max-height:640px) {
+    #menu.fallScene { padding-block:8px }
+    .fallScene #menuTitle { font-size:36px; margin-bottom:9px }
+    #lastHits li { padding-block:4px }
+    .fallScene #menuCopy, .fallScene #testMode { margin-bottom:8px }
+}
+@media(min-width:665px) and (max-height:540px) {
+    #menu.fallScene { padding:12px 3vw; background-image:linear-gradient(#061322b8,#061322eb),url('assets/bellwick.png') }
+    #menu.fallScene:not(:has(details[open])) .panel { width:min(100%,900px); margin:auto; display:grid; grid-template-columns:4fr 3fr; align-items:center; column-gap:20px }
+    .fallScene #fall { grid-row:1/7; grid-column:1 }
+    .fallScene #menuTitle { margin-bottom:6px; font-size:32px }
+    .fallScene #play { padding:10px 20px }
+    .fallScene #lastHits { font-size:13px }
+    .fallScene .actions { margin-bottom:0 }
+    .fallScene #menuCopy,.fallScene #testMode { margin-bottom:6px }
+}
+
+/* Keep the three current choices visible together, even on a narrow phone. */
+#artsTip { color:#c5dfed; font-size:14px; line-height:1.35; text-wrap:balance; margin:10px auto 4px }
+#toggleRanks { display:none }
+#paths .currentRank:disabled:not(.learned) { opacity:.87 }
+#paths>div>small { min-height:2.7em; text-wrap:balance }
+#paths button small { text-wrap:balance }
+#markWorkshop { font-size:14px; padding:8px 12px; color:var(--teal) }
+@media(max-width:800px),(max-height:540px) {
+    #toggleRanks { display:inline-block; min-height:40px; padding:6px 12px; font-size:14px }
+    #paths:not(.allRanks) button:not(.currentRank),#paths:not(.allRanks) button:before { display:none }
+    #paths>div>small { min-height:0 }
+    #arts.menu { padding:8px }
+    #arts .panel { padding:14px 12px 8px }
+    #artsTitle { font-size:26px; margin:3px 0 }
+    #points,#relicStatus,#artsTip,#respecNote { margin:7px auto; font-size:13px; line-height:1.35 }
+    #paths { margin:8px 0; gap:8px }
+    #paths button { min-height:60px; padding:6px; font-size:17px; margin-top:10px }
+    #paths small { margin:3px 0 0; line-height:1.25 }
+    #paths h2 { font-size:21px; margin:0 }
+    #paths>div { padding:8px }
+    #paths:not(.allRanks) button { margin-top:0 }
+    .artActions button { font-size:15px; min-height:42px; padding:8px 12px }
+}
+@media(max-width:800px) and (min-height:501px),(max-width:513px) {
+    #paths:not(.allRanks)>div { display:grid; grid-template-columns:minmax(92px,34%) 1fr; column-gap:8px; text-align:left; padding:7px 0 6px 7px }
+    #paths:not(.allRanks) h2 { align-self:end; grid-area:1/1 }
+    #paths:not(.allRanks)>div>small { align-self:start; grid-area:2/1 }
+    #paths:not(.allRanks) button { grid-area:1/2/3/3; height:100% }
+}
+@media(max-height:500px) and (min-width:514px) {
+    #arts .panel { padding:8px 10px 5px }
+    #arts .eyebrow { display:none }
+    #artsTitle { font-size:22px; display:inline; margin-right:12px }
+    #points { display:inline }
+    #paths { grid-template-columns:repeat(3,1fr) }
+    #paths>div { padding:5px }
+    #paths>div>small { min-height:2.6em }
+    #paths:not(.allRanks)>div { display:grid; grid-template-rows:auto auto 1fr }
+    #paths button { min-height:52px }
+}
+@media(max-height:660px) {
+    #arts .eyebrow { display:none }
+    #paths { gap:4px }
+    #points,#relicStatus,#artsTip,#respecNote { margin:4px auto }
+    #arts #toggleRanks,#arts #markWorkshop { min-height:36px; padding:5px 8px }
+}
+/* Keep the sight, small targets and the reward readout clear. A blocked
+   door needs a reason but no longer needs a full-size touch target. */
+@media(pointer:coarse) and (max-width:620px) and (min-height:501px) {
+    #favorAlert,.travel:disabled {
+        bottom:auto;left:auto;right:max(10px,env(safe-area-inset-right));
+        max-width:min(330px,calc(100vw - 110px));font-size:12px;padding:6px 9px
+    }
+    #favorAlert { top:calc(var(--edge) + 101px) }
+    .travel:disabled { top:calc(var(--edge) + 160px);min-height:0 }
+}
+@media(pointer:coarse) and (max-width:620px) and (min-height:560px) and (max-height:748px) {
+    #targetInfo:not(:empty) {
+        top:min(63vh,calc(100vh - var(--thumb) - 260px));font-size:12px;line-height:1.1;padding:2px 6px
+    }
+}
+@media(max-width:360px) and (max-height:620px) {
+    #arts .panel { padding:7px 9px 4px }
+    #arts #paths:not(.allRanks)>div { padding-block:4px }
+    #artsTip,#respecNote { margin:3px auto }
+    #arts .artActions { padding:4px }
+}
+@media(min-width:801px) and (min-height:541px) and (max-height:935px) {
+    #arts.menu { padding:10px }
+    #arts .panel { padding:14px 18px }
+    #arts .eyebrow { display:none }
+    #artsTitle { font-size:32px; line-height:1.15; margin:0 }
+    #points,#relicStatus,#respecNote,#artsTip { margin:6px auto }
+    #paths { margin:12px 0 }
+    #paths>div { padding:8px }
+    #paths>div>small { min-height:1.35em }
+    #paths button { min-height:76px; margin-top:10px; padding:6px }
+    #paths button+button:before { height:10px }
+}
+@media(min-width:801px) and (min-height:541px) and (max-height:680px) {
+    #arts .panel { padding:9px 14px }
+    #artsTitle { font-size:24px; display:inline-block; margin-right:10px }
+    #points { display:inline-block }
+    #paths { margin:7px 0 }
+    #paths button { min-height:54px; padding:4px; font-size:16px }
+    #paths h2 { font-size:20px; margin:1px 0 }
+    #paths small { margin:2px 0 }
+    #relicStatus { margin-top:0 }
+}
+@media(max-height:500px) and (min-width:514px) {
+    #arts .panel { display:grid; grid-template-columns:auto 1fr auto; gap:4px 8px; align-items:center }
+    #artsTitle,#arts #points,#arts #respecNote,#arts #relicStatus,#arts #artsTip,#arts #paths { margin:0 }
+    #arts #toggleRanks { grid-area:1/3 }
+    #arts #points { grid-area:1/2 }
+    #arts #relicStatus { grid-column:1/-1 }
+    #arts #relicStatus:has(+ #markWorkshop:not([hidden])) { grid-column:1/3 }
+    #arts #paths,#arts #artsTip,#arts #respecNote,#arts .artActions { grid-column:1/-1 }
+    #arts #paths { align-self:stretch }
+    #arts #paths>div { align-self:stretch; padding:4px }
+    #arts #paths button { height:auto; margin-bottom:0 }
+    #arts .artActions { padding:4px }
+}
+@media(max-height:365px) and (min-width:514px) {
+    #arts.menu { padding:2px 6px }
+    #arts .panel { padding:4px 8px }
+    #arts #artsTitle,#arts #paths h2 { font-size:18px }
+    #arts #paths button { font-size:16px; padding:3px }
+    #arts #paths small,#arts #points,#arts #relicStatus,#arts #artsTip,#arts #respecNote { font-size:12px }
+}

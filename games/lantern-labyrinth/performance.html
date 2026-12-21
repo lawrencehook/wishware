@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frame timing · The Hollow Bell</title>
+<link rel="stylesheet" href="performance.css">
+<script defer src="frame-probe.js"></script><script defer src="performance.js"></script>
+</head><body>
+<header><a href="overview.html" target="_top">← Overview</a><span>THE HOLLOW BELL</span><a href="roadmap.html?view=priorities#frame">Priorities ↗</a></header>
+<main>
+<div class="bar"><div><h1>Frame timing</h1><p id="browser"></p></div>
+<div class="bar"><button data-run="market">Inn &amp; market</button><button data-run="patrol">Den patrol</button><button data-run="both">Run both</button><button id="cancel" hidden>Stop</button></div>
+</div>
+<div class="stage">
+<section id="screen" aria-label="Current test"><div id="intro">
+<h2>What makes a frame hitch?</h2>
+<p>Walk past the inn in a rebuilt Bellwick. Then follow the Ranger into a den fight. Each route measures 100 frames in your browser.</p>
+<p>Keep this tab visible. Tests use temporary characters and leave your save alone.</p>
+</div></section>
+<aside>
+<div class="bar"><h2 id="scene">Two fixed routes</h2><span id="count"></span></div>
+<progress id="progress" max="100" value="0"></progress>
+<p id="status" role="status">Choose a route or run both in sequence.</p>
+<div id="trace"></div>
+<dl id="details"></dl>
+</aside>
+</div>
+<div class="bar"><h2>Runs this visit</h2><button id="download" disabled>Download frame times ↓</button></div>
+<div class="scroll"><table>
+<thead><tr><th>Route</th><th>Pixels</th><th>Graphics</th><th>FPS</th><th>Median</th><th>p95</th><th>Worst</th><th>Over 50 ms</th><th>Update p95</th><th>Draw p95</th><th>Calls</th><th>Triangles</th></tr></thead>
+<tbody id="runs"><tr><td colspan="12">Completed runs will appear here. Times are in milliseconds.</td></tr></tbody>
+</table></div>
+<details><summary>How to compare results</summary>
+<p>Both routes warm up for 12 frames, then record 100 intervals between animation frames. The 95th fastest interval is p95. A high p95 despite a good median points to occasional stalls. Bars over 50 ms are gold. Select a completed row to inspect it.</p>
+<p>Bellwick follows a fixed path to the inn and back, with all five inventions built. The den uses floor 3, Ranger seed 0 and four simulation steps per frame. Keeping steps fixed makes the scene repeatable even on slower devices. Use these tests to measure frame pacing.</p>
+<p>Update covers simulation, HUD and scene preparation. Draw covers the renderer call, including any wait for the graphics driver. It cannot isolate GPU time. Calls and triangles are averages per frame. Compare runs at the same pixel size and graphics setting. Repeating a route can benefit from cached shaders.</p>
+</details>
+</main>
+</body></html>

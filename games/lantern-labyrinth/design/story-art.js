@@ -6,7 +6,16 @@
         const ink = '#071721', dark = '#102936', jade = '#28736f', gold = '#f4bb63', sun = '#fff2bc';
         const paint = key => 'url(#' + id + key + ')';
         const row = (n, draw) => Array.from({ length: n }, (_, i) => draw(i)).join('');
-        const shape = (d, color = ink) => '<path fill="' + color + '" d="' + d + '"/>';
+        // A tiled 7 px pattern could blank a whole raster tile in Chromium
+        // at small sizes. Clip a single hatched stroke to the same silhouettes.
+        const cuts = Symbol('hatching');
+        let plate = 0;
+        const shape = (d, color = ink) => {
+            if (color !== cuts) return '<path fill="' + color + '" d="' + d + '"/>';
+            const clip = id + 'plate' + (++plate);
+            return '<clipPath id="'+clip+'"><path d="'+d+'"/></clipPath>'+
+                '<use href="#'+id+'hatch" clip-path="url(#'+clip+')"/>';
+        };
         const line = (d, color = gold, w = 2) => '<path fill="none" stroke="' + color + '" stroke-width="' + w + '" d="' + d + '"/>';
         const dot = (x,y,r,c) => '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
         const place = (x,y,k,s) => '<g transform="translate('+x+' '+y+') scale('+k+')">'+s+'</g>';
@@ -14,8 +23,8 @@
         const sky = [['#30506b','#ffcb84'],['#518a8f','#ffde9e'],['#1b4354','#61cabe'],['#0b1e34','#ef8751'],['#59a2a3','#ffdd90'],['#102547','#916058']][index];
         const defs = '<defs><linearGradient id="'+id+'sky" x2="0" y2="1"><stop stop-color="'+sky[0]+'"/><stop offset="1" stop-color="'+sky[1]+'"/></linearGradient>'+
             '<radialGradient id="'+id+'halo"><stop stop-color="#ffed96"/><stop offset=".23" stop-color="#ffae3f" stop-opacity=".67"/><stop offset="1" stop-color="#f76e21" stop-opacity="0"/></radialGradient>'+
-            '<pattern id="'+id+'cuts" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7L7 0" stroke="#fff8d5" stroke-width=".75" opacity=".2"/></pattern></defs>';
-        const cuts = paint('cuts');
+            '<path id="'+id+'hatch" stroke="#fff8d5" stroke-width=".75" opacity=".2" fill="none" d="'+
+            row(182,i=>'M'+(i*7-644)+' 336l518 -518')+'"/></defs>';
         const lights = index === 5;
         function lantern(x,y,k=1) {
             return place(x,y,k,glow(0,0,59)+shape('M-13 -12L0 -22 13 -12 10 14 0 21 -10 14Z',dark)+

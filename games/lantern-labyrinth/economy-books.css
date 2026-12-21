@@ -1,0 +1,20 @@
+#enterprise-books{min-width:0;border:1px solid var(--edge);border-radius:10px;padding:12px 15px;background:#10232e}
+#enterprise-books .accounts,#enterprise-books .reinvest{display:grid;gap:7px;margin-top:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#enterprise-books section{background:#0c1c26;padding:9px 12px}
+#enterprise-books h3{font-size:12px;color:var(--muted);margin:0 0 4px;font-weight:550}
+#enterprise-books dl{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:6px;margin:0;align-items:baseline;row-gap:3px}
+#enterprise-books dd{font-variant-numeric:tabular-nums;margin:0;text-align:right}
+#enterprise-books dt:first-of-type,#enterprise-books dd:first-of-type{font-family:Georgia,serif;font-size:19px;color:#ffefcf}
+#enterprise-books dd:first-of-type{font:600 16px system-ui;font-variant-numeric:tabular-nums}
+#enterprise-books [data-amount=profit]{color:var(--mint)}
+#enterprise-books .reinvest{grid-template-columns:repeat(2,minmax(0,1fr))}
+#enterprise-books button{display:flex;text-align:left;gap:4px 8px;align-items:baseline;flex-wrap:wrap;padding:8px 12px}
+#enterprise-books button:disabled{opacity:1;background:#112731;color:#b8cbd2;border-color:var(--edge)}
+#enterprise-books button strong{color:var(--gold);font-size:12px;font-weight:550;margin-left:auto}
+#enterprise-books button.funded strong{color:var(--mint)}
+#enterprise-books button span{flex-basis:100%;font-size:12px;color:#bcd2d9}
+#enterprise-books .account-note{margin-bottom:0}
+@media(max-width:740px){
+    #enterprise-books .accounts,#enterprise-books .reinvest{grid-template-columns:1fr}
+    #enterprise-books button strong{margin:0}
+}

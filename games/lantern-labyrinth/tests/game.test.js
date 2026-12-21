@@ -453,17 +453,23 @@ test('Mastery advances the opening goal, survives travel and defeat, and resets 
     try {
         api.start(); api.openShop('waygate'); api.fastTravel(1);
         const run = api.state.combat;
-        assert.match(label('step'), /wanderer/i);
+        assert.match(label('goal'), /brass pump/i);
+        assert.match(label('step'), /chest.*guardian/i);
         let now = window.performance.now();
         for (let i = 0; i < 3; i++) {
             const enemy = run.spawn('wanderer', run.maze.start);
             run.hurtEnemy(enemy, 100);
             game.tick(now += 40);
-            if (i === 0) assert.match(label('step'), /level 2/);
+            if (i === 0) {
+                assert.match(label('step'), /H for a trail/);
+                assert.equal(label('xp'), '35 / 100 XP');
+            }
         }
         assert.equal(label('level'), 'Mastery 2');
         assert.match(label('xpGain'), /\+3 base damage/);
-        assert.match(label('goal'), /floor 2/);
+        press(game, 'KeyM');
+        assert.match(label('journal'), /floor 2/);
+        press(game, 'Escape');
         api.travel(); assert.equal(api.state.depth, 0);
         assert.equal(api.state.combat.archeryXP, 105);
         api.openShop('waygate'); api.fastTravel(1);
@@ -563,8 +569,9 @@ test('the square is lit once on floor 2, retaining injury, project progress and 
         assert.equal(api.state.combat.maxHealth, 110);
         assert.equal(api.state.combat.health, 82);
         assert.match(doc.getElementById('revelation').textContent, /\+10 max health/);
-        assert.match(doc.getElementById('goal').textContent, /Rowan.*floor 5/i);
+        assert.match(doc.getElementById('goal').textContent, /copper screw/i);
         press(game, 'KeyM');
+        assert.match(doc.getElementById('journal').textContent, /Rowan.*floor 5/i);
         assert.match(doc.querySelector('#projects .done').textContent, /Floor 2\b/);
         assert.match(doc.querySelector('#projects .current').textContent, /Floor 5\b/);
         press(game, 'Escape'); press(game, 'KeyF');
@@ -728,7 +735,8 @@ test('Kit pays once after reloading a completed request, even if the player neve
             run.hurtEnemy(run.spawn('wanderer', run.maze.start), 100);
             game.tick(now += 40);
         }
-        assert.match(window.document.getElementById('step').textContent, /Trail home/);
+        assert.match(window.document.getElementById('favorAlert').textContent, /Talk to Kit.*8 coins/);
+        assert.match(window.document.getElementById('step').textContent, /chest.*guardian/);
         const saved = JSON.parse(window.localStorage.getItem('dungeon-progress-v1'));
         const fresh = openGame({ town:true, saved });
         try {

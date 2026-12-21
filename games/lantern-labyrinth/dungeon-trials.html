@@ -4,7 +4,7 @@
 <title>Dungeon trials · The Hollow Bell</title>
 <link rel="stylesheet" href="dungeon-trials.css">
 <script defer src="design/layouts.js"></script><script defer src="plan-geometry.js"></script>
-<script defer src="maze.js"></script><script defer src="campaign-floor.js"></script><script defer src="dungeon-checkpoint.js"></script><script defer src="dungeon-trials.js"></script>
+<script defer src="maze.js"></script><script defer src="campaign-floor.js"></script><script defer src="dungeon-checkpoint.js"></script><script defer src="dungeon-sight.js"></script><script defer src="sight-results.js"></script><script defer src="detour-results.js"></script><script defer src="dungeon-trials.js"></script>
 </head><body>
 <header><div class="row"><a href="overview.html" target="_top">← Overview</a><h1>Dungeon trials</h1>
 <nav><a href="opening.html">Opening</a><a href="ranger-studio.html">Ranger Studio</a><a href="matchups.html">Matchups</a><a href="jumps.html">Jump to…</a></nav></div></header>
@@ -18,6 +18,51 @@
 <table><thead><tr><th>Floor</th><th>Paired seeds</th><th>Cleared · Δ pp</th><th title="Active Ranger clear rate minus arrow spam clear rate in percentage points">Gain</th><th>Deaths</th><th>Timed out</th><th title="Reached an unsealed exit with no damage taken">Flawless</th><th title="Average damage before the first kill">Early hurt</th><th>Damage taken · Δ</th><th>Kills</th><th>Shots</th><th>Time</th></tr></thead><tbody id="rows"></tbody></table>
 </section>
 <footer>Both pilots follow a direct route, skip loot and can aim in any direction with line of sight. Reaching the unsealed exit alive counts as a clear. Averages include failed attempts.</footer>
+<details id="sight" hidden>
+    <summary><strong>Floors 1–3 · What can the Ranger see?</strong> <span id="viewScore"></span></summary>
+    <div class="row title">
+        <h2>Does the Ranger survive when it has to turn?</h2>
+        <div class="tools">
+            <label>Watch <select id="viewSeed"><option value="">Matched example per floor</option></select></label>
+            <a href="reports.html#sight">Check results ↗</a>
+        </div>
+    </div>
+    <p class="sightIntro">The reference can aim in any direction. The other three use keyboard turn speeds and hold an arrow until the bow lines up.
+        Wide and portrait also limit which targets the Ranger can see. A warning or hit can prompt a turn.</p>
+    <div class="scroll">
+      <table aria-label="Camera and turning comparison">
+        <thead><tr><th scope="col">Floor · View</th><th scope="col">Watch</th><th>Cleared</th><th>Untouched</th><th>Damage</th>
+            <th>Time</th><th>Timed out</th><th>Turning</th><th>Bow held</th><th>Peak turn</th>
+            <th title="Runs targeting at least one body outside a 16 by 9 view">Off screen</th><th>Arrows</th></tr></thead>
+        <tbody id="viewRows"></tbody>
+      </table>
+    </div>
+    <footer>100 matched seeds per row · Guardian present · Same equipment, route, counters and timing.
+        Off screen counts runs that target a body beyond a 16:9 view before the camera turns. Turning measures time lining up a target. Bow held counts extra time waiting to release.
+        Times, arrows and damage are averages across all attempts. Peak turn is the fastest horizontal camera movement over a single simulation step.
+        View angles stay fixed in replays, even if your window is a different shape. These trials model camera limits only.</footer>
+</details>
+<details id="detours">
+    <summary><strong>Floor 1 · Two-chest routes</strong> <span id="detourScore"></span></summary>
+    <div class="row title">
+        <h2>Does stopping for treasure change who makes it out?</h2>
+        <div class="tools">
+            <a id="detourBank" href="?bank=check#detours">Check seeds 100–199 ↗</a>
+            <label>Seed <select id="detourSeed"></select></label>
+            <a id="toggleDetour" href="?boss=off#detours">Remove guardian ↗</a>
+        </div>
+    </div>
+    <div class="scroll">
+        <table aria-label="Two-chest routes to the far stairs">
+            <thead><tr><th scope="col">First chest · Pilot</th><th scope="col">Watch</th>
+                <th scope="col">First chest</th><th scope="col">Both</th><th scope="col">Cleared</th>
+                <th scope="col">Died</th><th scope="col">Timed out</th><th scope="col">Mean time</th>
+            </tr></thead>
+            <tbody id="detourRows"></tbody>
+        </table>
+    </div>
+    <footer>Saved trials · 100 per row. The second set uses different seeds to check how well changes generalize. After its first chest, the pilot takes the closest remaining treasure and heads to the far stairs. One 120-second clock covers all three legs. Loot, health and enemies carry over. Select a clear or death count for an example.</footer>
+</details>
 <div class="row title"><h2 id="name"></h2><span id="status" role="status"></span><div class="key"><b class="clear">✓</b> Clear <b class="dead">×</b> Defeat <b class="timeout">◷</b> Timeout</div></div>
 <section id="trials" aria-label="Replay pairs"></section>
 <section id="inspect" aria-live="polite">Waiting for the first pair…</section>

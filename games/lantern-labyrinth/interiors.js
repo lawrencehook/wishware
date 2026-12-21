@@ -32,7 +32,8 @@
         return map;
     }
 
-    function furnish(T, world, map, town, cell) {
+    function furnish(T, world, map, town, cell, clock) {
+        const inn = typeof module === 'object' && module.exports ? require('./inn.js') : root.BellwickInn;
         const paper = wallpaper(T);
         const material = new T.MeshStandardMaterial({
             map: paper, vertexColors: true, roughness: 0.93, flatShading: true, emissive: 0x130905
@@ -43,6 +44,10 @@
         const p = new T.Vector3(), color = new T.Color(), spin = new T.Euler();
         for (const building of map.buildings) {
             const { id, height } = building;
+            if (id === 'inn' && inn) {
+                inn.build(T, world, building, town, cell, clock);
+                continue;
+            }
             const [fabric, plaster] = palette[id];
             const cx = building.x * cell, cz = building.z * cell;
             const w = building.width * cell / 2, d = building.length * cell / 2;
