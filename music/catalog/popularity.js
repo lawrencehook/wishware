@@ -241,6 +241,7 @@ const COMPOSER_VIEWS = {
     scarlatti: 79105,
     rameau: 72073,
     albeniz: 55412,
+    mosolov: 62000,
     boulanger: 53637,
     clementi: 43935,
     couperin: 38181,
