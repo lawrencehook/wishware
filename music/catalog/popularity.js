@@ -240,6 +240,7 @@ const COMPOSER_VIEWS = {
     'cpe-bach': 89122,
     scarlatti: 79105,
     rameau: 72073,
+    abing: 75000,
     albeniz: 55412,
     mosolov: 62000,
     boulanger: 53637,
