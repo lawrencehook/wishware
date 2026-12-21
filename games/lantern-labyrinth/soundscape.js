@@ -10,24 +10,91 @@
         [38,0,57,0,65,0,64,0], [34,0,53,0,62,0,0,0],
         [31,0,50,0,57,58,0,0], [33,0,52,0,61,0,57,0]
     ];
+    // Admit a whole warning or retry while its source is still winding up.
+    // Half of a two-hit cue can give the opposite timing information.
+    const warningParts = {
+        Refrain:6, Briars:6, Soulfire:3, Pyre:3, Fault:4, Undertow:4, Embers:5, Kiln:3,
+        cinder:2, sentinel:2, guardian:3, Fissure:4, Volley:3, stoneTick:2, arrowTick:2, emberTick:2
+    };
+    // The two consumables share a 135 KiB mono file. A closed or muted
+    // game needs no download. See the source notes in assets/provisions.md.
+    const satchels=new WeakMap();
+    const takes=Object.freeze({
+        flask:[0,.72],thread:[1.44,2.16]
+    });
     class Soundscape {
-        constructor(ctx) {
+        static loadProvisions(ctx){
+            if(!satchels.has(ctx)){
+                const load=fetch('assets/provisions.wav').then(r=>{
+                    if(!r.ok)throw Error('Provision audio unavailable');
+                    return r.arrayBuffer();
+                }).then(data=>ctx.decodeAudioData(data)).then(buffer=>{
+                    if(!(buffer.duration>=2.879))throw Error('Incomplete provision audio');
+                    return buffer;
+                }).catch(e=>{
+                    satchels.delete(ctx);
+                    throw e;
+                });
+                satchels.set(ctx,load);
+            }
+            return satchels.get(ctx);
+        }
+        static provisionOffset(pack,index){
+            return takes[pack][index%2];
+        }
+        prepareProvisions(){
+            if(!this.effectsEnabled||this.provisions||this.loadingSupplies||typeof fetch!=='function')return;
+            this.loadingSupplies=Soundscape.loadProvisions(this.ctx)
+                .then(buffer=>{this.provisions=buffer},()=>{})
+                .finally(()=>{this.loadingSupplies=null});
+        }
+        provision(pack){
+            // One quiet voice, ducked under attacks. Never play a late
+            // gulp after the player has already moved to another room.
+            if(!this.effectsEnabled||this.active.size>=42)return;
+            if(!this.provisions){
+                this.prepareProvisions();
+                const f=pack==='flask'?587:330;
+                this.sound(f,f*.99,.038,.32,0,0,this.movement);
+                return;
+            }
+            const {ctx}=this,at=ctx.currentTime;
+            const src=ctx.createBufferSource(),gain=ctx.createGain();
+            const offset=Soundscape.provisionOffset(pack,this.supplyTurn[pack]++);
+            src.buffer=this.provisions;
+            gain.gain.value=pack==='flask'?.32:.27;
+            src.connect(gain);gain.connect(this.movement);
+            this.track(src,gain,this.movement,[src,gain],at+.73);
+            src.start(at,offset,.72);
+        }
+        track(src,gain,bus,nodes,end){
+            this.active.add(src);
+            this.voices.set(src,{bus,volume:gain.gain,end});
+            src.onended=()=>{this.active.delete(src);nodes.forEach(node=>node.disconnect())};
+        }
+        constructor(ctx, output = ctx.destination) {
             this.ctx = ctx;
             const bus = (target, level) => {
                 const node = ctx.createGain();
                 node.gain.value = level; node.connect(target); return node;
             };
-            this.master = bus(ctx.destination, 0.82);
+            this.master = bus(output, 0.82);
             this.effects = bus(this.master, 0.85);
             this.alerts = bus(this.effects, 1);
-            this.bed = bus(this.master, 0);
+            this.movement = bus(this.effects, 1);
+            // Automation lives downstream from the user's sliders. The
+            // first tap of an imminent attack stays at its original level.
+            this.background = bus(this.master, 1);
+            this.bed = bus(this.background, 0);
+            this.protectedUntil = 0;
+            this.focusWarnings = true;
             this.music = bus(this.bed, 0.55);
             this.ambient = bus(this.bed, 0.7);
             this.echo = ctx.createDelay(1);
             this.echo.delayTime.value = 0.31;
             const bounce = bus(this.echo, 0.21);
             this.echo.connect(bounce);
-            this.wet = bus(this.master, 0);
+            this.wet = bus(this.background, 0);
             this.echo.connect(this.wet);
             this.effects.connect(this.echo);
             this.bed.connect(this.echo);
@@ -35,6 +102,7 @@
             this.active = new Set();
             this.voices = new WeakMap();
             this.warning = new WeakSet();
+            this.supplyTurn={flask:0,thread:0};
             this.noise = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate);
             const samples = this.noise.getChannelData(0);
             for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
@@ -55,8 +123,37 @@
         mix(enabled, music, ambient, effects) {
             const now = this.ctx.currentTime;
             this.enabled = enabled;
+            this.effectsEnabled = enabled && effects>0;
+            if (!this.effectsEnabled) this.resetFocus();
             for (const [bus, value] of [[this.master, enabled ? 0.82 : 0], [this.music,music], [this.ambient,ambient], [this.effects,effects]]) {
                 bus.gain.setTargetAtTime(value, now, 0.02);
+            }
+        }
+        protectWarning(duration = .45) {
+            if (!this.playing || !this.effectsEnabled || !this.focusWarnings) return;
+            const now = this.ctx.currentTime, until = now+duration;
+            if (until < this.protectedUntil+.04) return;
+            this.protectedUntil = until;
+            for (const node of [this.background,this.movement]) {
+                const gain = node.gain;
+                // Retarget smoothly if a second tell interrupts the release.
+                if (gain.cancelAndHoldAtTime) gain.cancelAndHoldAtTime(now);
+                else {
+                    const held = gain.value;
+                    gain.cancelScheduledValues(now);
+                    gain.setValueAtTime(held,now);
+                }
+                gain.setTargetAtTime(node===this.background ? .46 : .34,now,.012);
+                gain.setTargetAtTime(1,until,.13);
+            }
+        }
+        resetFocus() {
+            if (!this.protectedUntil) return;
+            this.protectedUntil = 0;
+            const now = this.ctx.currentTime;
+            for (const node of [this.background,this.movement]) {
+                node.gain.cancelScheduledValues(now);
+                node.gain.setTargetAtTime(1,now,.025);
             }
         }
         releaseVoices(areaOnly) {
@@ -79,6 +176,7 @@
             }
         }
         pause() {
+            this.resetFocus();
             this.bed.gain.cancelScheduledValues(this.ctx.currentTime);
             this.playing = false;
             this.bed.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05);
@@ -88,11 +186,12 @@
         start(depth) {
             this.bed.gain.cancelScheduledValues(this.ctx.currentTime);
             if (depth !== this.depth || !this.playing) {
+                this.resetFocus();
                 this.releaseVoices(true);
                 // Pausing cuts a warning short, but its attack clock is frozen.
                 // Reannounce any live windup once when the player returns.
                 this.warning = new WeakSet();
-                this.groundWarning = null;
+                this.groundWarning = null; this.pulseDue = null;
                 this.transpose = depth ? [0,-2,3,5,-5][(depth-1)%5] : 0;
                 this.speed = depth ? [0.57,0.62,0.49,0.59,0.65][(depth-1)%5] : 0.39;
                 if (depth !== this.depth) this.beat = 0;
@@ -130,9 +229,7 @@
                 stereo.pan.value = Math.max(-1, Math.min(1, pan));
                 gain.connect(stereo); stereo.connect(bus);
             } else gain.connect(bus);
-            this.active.add(src);
-            this.voices.set(src, { bus, volume: gain.gain, end: at + duration + 0.01 });
-            src.onended = () => { this.active.delete(src); nodes.forEach(node => node.disconnect()); };
+            this.track(src,gain,bus,nodes,at+duration+.01);
             if (hz) src.start(at); else src.start(at, Math.random() * 2);
             src.stop(at + duration + 0.01);
         }
@@ -142,14 +239,20 @@
             const wood = ['wood','barracks','mine'].includes(surface), wet = surface === 'cistern';
             const soft = surface === 'lane', metal = surface === 'foundry';
             const pitch = (wood ? 164 : soft ? 88 : 118)*(0.8+Math.random()*0.36);
-            const level = (soft ? 0.62 : 0.88)*(0.7+Math.random()*0.42);
+            const level = (soft ? 0.62 : 0.88)*(0.7+Math.random()*0.42)*
+                (this.ctx.currentTime<this.protectedUntil ? .42 : 1);
             const texture = (wet ? 2200 : wood ? 510 : metal ? 1560 : soft ? 1340 : 840)*(0.68+Math.random()*0.64);
             this.sound(pitch,pitch*0.43,0.028*level,wood ? 0.19 : 0.095,0,pan);
             this.sound(null,texture,0.069*level,0.09+Math.random()*0.095,0.012,pan);
             if (wet || Math.random()<0.52) this.sound(null,texture*1.6,0.033*level,0.16,0.045+Math.random()*0.08,pan);
             if (metal || wood) this.sound(pitch*3,pitch*2.97,0.009,0.26,0.024,pan);
         }
-        cue(kind, pan=0) {
+        cue(kind, pan=0, phrase, replyPan=pan) {
+            if (!this.enabled) return;
+            if (warningParts[kind]) {
+                if (this.active.size + warningParts[kind] > 48) return;
+                this.protectWarning(kind.endsWith('Tick') ? .24 : kind==='Kiln'||kind==='cinder' ? .65 : .45);
+            }
             const play = (...args) => this.sound(...args);
             const chord = (notes, spacing, amp) => notes.forEach((n,i) => {
                 const f = pitch(n);
@@ -157,6 +260,40 @@
                 play(f*2.01,f*2,amp*0.25,0.27,i*spacing,pan);
             });
             switch (kind) {
+                case 'flask':
+                case 'thread': return this.provision(kind);
+                case 'kingfisher': {
+                    // Short rising ticks lead into the whistle. The
+                    // third note comes from the fledgling's own perch.
+                    // Leave room for entire attack cues, even mid-flight.
+                    // The movement bus also ducks notes scheduled ahead of
+                    // a warning, and lets a room change cut the echo short.
+                    if (!this.effectsEnabled || this.active.size>32 || this.ctx.currentTime<this.protectedUntil) return;
+                    const bus=this.movement;
+                    const tweet=(f,t,side,amp)=>{
+                        play(null,3900,.015*amp,.052,t,side,bus);
+                        play(f*.67,f*1.12,.018*amp,.119,t,side,bus,.017);
+                        play(f,f*.749,.023*amp,.156,t+.055,side,bus,.008);
+                    };
+                    if(phrase==='lift'){
+                        play(null,820,.126,.359,0,pan,bus);
+                        play(238,149,.038,.287,.02,pan,bus,.025,'triangle');
+                        play(1115,1098,.027,.412,.586,pan,bus);
+                        tweet(2330,1.065,pan,.94);
+                        // Pip's two notes carry down the pipe from the
+                        // well. They sound in the open on the return trip.
+                        play(1860,1940,.008,.187,1.41,pan,bus,.017);
+                        play(2185,1840,.007,.196,1.627,pan,bus,.021);
+                    }else if(phrase==='duet'){
+                        tweet(1885,0,pan,.76);
+                        tweet(2160,.212,pan,.72);
+                        tweet(2460,.563,replyPan,.92);
+                    }else if(phrase==='reply'){
+                        tweet(2475,0,pan,.98);
+                        tweet(1963,.192,pan,.74);
+                    }else tweet(2410,0,pan,.74);
+                    break;
+                }
                 case 'gate': chord([67,79,67,79],0.19,0.055); break;
                 case 'snapRoots':
                     play(null,1700,.074,.09,0,-.34);
@@ -180,6 +317,16 @@
                 case 'fall': chord([57,53,50,45],0.25,0.06); break;
                 case 'door': play(null,230,0.26,0.28); play(186,85,0.049,0.42,0.035,pan,this.effects,0.06,'triangle'); play(null,480,0.15,0.17,0.31); break;
                 case 'foot': this.footstep(this.depth?'stone':'lane',pan); break;
+                case 'raiseMirror':
+                    play(null,830,.105,.13,0,-.28,this.movement);
+                    play(141,244,.032,.16,.017,-.24,this.movement,.012,'triangle');
+                    break;
+                case 'deflect':
+                    // Brass rim, then a higher glass partial just before the bow releases.
+                    play(null,2710,.12,.09,0,-.18);
+                    play(794,769,.041,.29,.003,-.18);
+                    play(1723,1710,.019,.38,.009,.13);
+                    break;
                 case 'ward': play(null,3200,0.12,0.18); chord([91,86,79],0.037,0.034); break;
                 case 'sweep': {
                     const f = 800+Math.random()*430;
@@ -193,6 +340,15 @@
                 // A small vocabulary tied to the counter, across every floor.
                 // Dry snaps signal Sweep, rising glass calls for Chime, and
                 // two pitched stone fractures identify a Longbow interrupt.
+                case 'Refrain':
+                    // A low bronze doublet. Its upper partial is the very
+                    // same E as the small answering bell in the village.
+                    for(const [start,f] of [[0,330],[.16,247]]){
+                        play(f,f*.994,.068,.72,start,pan,this.alerts,.006);
+                        play(659,655,.037,.44,start,pan,this.alerts,.004);
+                        play(f*2.73,f*2.716,.024,.27,start,pan,this.alerts,.006);
+                    }
+                    break;
                 case 'Briars':
                     for(const delay of [0,.061,.177]){
                         play(null,2600-delay*7200,.14,.09,delay,pan,this.alerts);
@@ -210,6 +366,36 @@
                         play(f,f*.49,.079,.41,delay,pan,this.alerts,.008,'triangle');
                         play(null,delay?610:940,.2,.33,delay,pan,this.alerts);
                     }
+                    break;
+                // A stone seam comes apart underfoot. The last dry crack
+                // returns shortly before each strike that is still pending.
+                case 'Fissure': {
+                    const slip=740+Math.random()*120;
+                    play(null,slip,.18,.39,0,pan,this.alerts,.025);
+                    play(128,63,.092,.48,.025,pan,this.alerts,.016,'triangle');
+                    play(null,1590,.105,.18,.09,pan,this.alerts);
+                    play(null,slip*.44,.135,.27,.16,pan,this.alerts);
+                    break;
+                }
+                case 'Volley':
+                    play(null,3310,.105,.31,0,pan,this.alerts,.03);
+                    play(null,1900,.135,.36,.052,pan,this.alerts,.085);
+                    play(1000+Math.random()*200,340,.033,.29,.04,pan,this.alerts,.017);
+                    break;
+                case 'stoneTick':
+                    play(null,1170+Math.random()*210,.11,.095,0,pan,this.alerts);
+                    play(null,530,.13,.14,.033,pan,this.alerts);
+                    break;
+                case 'arrowTick':
+                    play(null,3180+Math.random()*310,.082,.17,0,pan,this.alerts,.06);
+                    play(null,1500,.12,.13,.046,pan,this.alerts,.02);
+                    break;
+                case 'emberTick':
+                    // Two sparks spit from the coals. Keep them short and
+                    // above the hunter's cord and the lookout's whistle.
+                    // Leave the first 34 ms clear for the hook's snap.
+                    play(null,3650+Math.random()*410,.171,.034,.034,pan,this.alerts,.002);
+                    play(null,4760+Math.random()*620,.139,.058,.081,pan,this.alerts,.003);
                     break;
                 case 'Embers':
                     for(const delay of [0,.12,.17,.41])play(null,1900+delay*3800,.14,.075,delay,pan,this.alerts,.003);
@@ -235,20 +421,41 @@
             if (now >= this.nextMix) {
                 this.nextMix = now + 0.1;
                 const wind = underground ? 0.026 : 0.072 + 0.026*Math.sin(now*0.49);
-                const water = underground ? 0 : 0.062 * Math.max(0, 1 - Math.hypot(player.x - 18.56, player.z - 20.48) / 10);
+                // While the well is dry, only the street wind should be
+                // audible. A found pump still needs to be commissioned.
+                const works = run.heritage?.works;
+                const flow = !works || works.includes(0) ? .062 : works.includes(1) ? .044 : 0;
+                const water = underground || !flow ? 0 : flow * Math.max(0, 1 - Math.hypot(player.x - 18.56, player.z - 20.48) / 10);
                 const rumble = underground ? 0.17 + 0.04*Math.sin(now*0.68) : 0;
                 if (wind !== this.lastWind) this.wind.setTargetAtTime(wind, now, 0.55);
                 if (water !== this.lastWater) this.water.setTargetAtTime(water, now, 0.25);
                 if (rumble !== this.lastRumble) this.rumble.setTargetAtTime(rumble, now, 0.5);
                 this.lastWind = wind; this.lastWater = water; this.lastRumble = rumble;
                 const field = run.fire;
-                if (field && field !== this.groundWarning && (field.hint || field.kind==='Undertow' || field.kind==='Pyre' || field.kind==='Embers')) {
+                const lane=field?.length && (field.kind==='Fissure'||field.kind==='Volley');
+                const coals=field?.kind==='Embers' && field.initial===false;
+                if (field && !coals && field !== this.groundWarning && (lane ? field.initial :
+                    field.hint || field.kind==='Refrain' || field.kind==='Undertow' || field.kind==='Pyre' || field.kind==='Embers')) {
                     const dx=field.fromX-player.x,dz=field.fromZ-player.z;
                     const distance=Math.hypot(dx,dz);
                     if(distance<27){
                         const before=this.active.size;
                         this.cue(field.kind,(dx*Math.cos(yaw)-dz*Math.sin(yaw))/Math.max(1,distance));
                         if(this.active.size>before)this.groundWarning=field;
+                    }
+                }
+                // Read live combat time. Dispelling a field, pausing, or
+                // leaving it never leaves an alarm scheduled in Web Audio.
+                if((lane||coals) && !field.initial && field.pulses>0 && field.next>run.time &&
+                    field.next-run.time<=.56 && (this.groundWarning!==field||this.pulseDue!==field.next)) {
+                    const x=player.x-field.x,z=player.z-field.z;
+                    const along=lane?Math.max(-field.length,Math.min(field.length,x*field.dx+z*field.dz)):0;
+                    const dx=lane?along*field.dx-x:-x,dz=lane?along*field.dz-z:-z,distance=Math.hypot(dx,dz);
+                    if(distance<=field.radius+2.4 && run.clearLine(field,player)) {
+                        const before=this.active.size;
+                        this.cue(coals?'emberTick':field.kind==='Fissure'?'stoneTick':'arrowTick',
+                            (dx*Math.cos(yaw)-dz*Math.sin(yaw))/Math.max(1,distance));
+                        if(this.active.size>before){this.groundWarning=field;this.pulseDue=field.next}
                     }
                 }
                 for (const enemy of run.enemies) {

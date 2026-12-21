@@ -19,6 +19,20 @@
             guard.encounter='reserve';
         };
         if(run.intro){
+            // A free scarab crosses the shelf on its way off watch.
+            // Leave the bridges intact and frame both animals from the
+            // stairs. The lookout can still be shot down the right lane.
+            const shift=rovers.find(e=>e.tier==='sentinel'&&!e.crossing);
+            const scout=run.enemies[0];
+            if(shift&&scout.tier==='wanderer'){
+                scout.x+=CELL*.65;
+                shift.x=7.17*CELL;
+                shift.z=40.36*CELL;
+                shift.patrol=[6,40];
+                shift.path=[shift.patrol];
+                shift.think=2;
+                shift.heading=Math.atan2(1.17,.36);
+            }
             // The lookout walks out onto the exposed span. The scarab
             // stays on the inside bend, out of detection range during the call.
             const lookout=at(29,32),scarab=at(29,30);
@@ -26,6 +40,19 @@
             station('junction',29,32,lookout,scarab);
             lookout.x=27*CELL;
         }else if(run.depth===2&&run.maze.layoutId==='layout-02'){
+            // At the first spring the sentry takes the front of the pair.
+            // Keep the original pair and both of its clear standing places.
+            const spring=run.maze.rooms.find(r=>r.kind==='cistern');
+            const keeper=spring&&run.enemies.find(e=>e.watch&&e.tier==='wanderer'&&
+                spring.cells.some(([x,z])=>x===e.patrol[0]&&z===e.patrol[1]));
+            const sentry=keeper&&run.enemies.find(e=>e.id===keeper.partner&&e.tier!=='wanderer');
+            if(sentry){
+                const approach={x:12*CELL,z:22*CELL};
+                const gap=e=>Math.hypot(e.x-approach.x,e.z-approach.z);
+                if(gap(sentry)>gap(keeper))for(const key of ['patrol','x','z','heading','postHeading']){
+                    [keeper[key],sentry[key]]=[sentry[key],keeper[key]];
+                }
+            }
             const moth=at(38,26),guard=rovers.find(e=>e.patrol.join(',')==='39,29')||rovers.find(e=>e.tier==='hunter')||rovers[0];
             if(!moth||!guard)return;
             station('alcove',38,26,moth,guard);
@@ -40,9 +67,10 @@
             const priority=e=>e.patrol.join(',')==='21,37'||e.patrol.join(',')==='23,42'?0:e.tier==='wanderer'?1:2;
             const [replacement,guard]=rovers.sort((a,b)=>priority(a)-priority(b));
             const mate=run.enemies.find(e=>e.id===pup.partner);
+            // Clear each slot in place so the actor keeps its movement fields.
             for(const key of ['patrol','x','z','heading','postHeading','posted','partner','watch','flank']){
                 replacement[key]=pup[key];
-                delete pup[key];
+                pup[key]=undefined;
             }
             if(mate)mate.partner=replacement.id;
             station('spiral',21,38,pup,guard);

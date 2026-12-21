@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bellwick economy · The Hollow Bell</title>
+<link rel="stylesheet" href="economy.css?v=3"><link rel="stylesheet" href="economy-books.css">
+<script defer src="economy.js?v=2"></script><script defer src="economy-study.js?v=2"></script>
+<script defer src="economy-village.js"></script><script defer src="economy-books.js"></script>
+<script defer src="lab-view.js"></script><script defer src="economy-room.js?v=3"></script><script defer src="economy-lab.js?v=2"></script></head>
+<body><header><a href="overview.html" target="_top">← Overview</a><span>THE HOLLOW BELL</span><a href="kingdom.html">The Forgotten Kingdom ↗</a></header>
+<main>
+<div class="bar"><h1>Bellwick <em>Economy lab</em></h1>
+<div class="controls"><label>Seed <select id="seed"></select></label><button id="reset">Restart</button><button id="advance">+1 day</button><button id="month">+30 days</button>
+<select id="speed" aria-label="Days per second"><option value="1">1 day/s</option><option value="4">4 days/s</option><option value="12">12 days/s</option><option value="30">30 days/s</option></select><button id="play" class="mint">Pause</button></div></div>
+<nav class="controls studies" aria-label="Fresh experiments">
+<a href="economy.html">Sandbox</a><a href="?study=road#experiment">Trade road</a><a href="?study=owner#enterprise-books">Reinvest in a kiln</a>
+<a href="?study=room">The spare room</a><a href="?study=dry">Dry season · Reserve</a><a href="?study=dry-road">Dry season · Road</a><a href="#experiment">Paired trials ↓</a><a href="#method">Method ↓</a></nav>
+<section id="stress" class="panel" hidden>
+<div class="bar"><h2>Four rainless weeks</h2><div id="periods" class="controls" aria-label="Days to compare"></div>
+<div class="controls" id="climate" aria-label="Weather for both villages"><button aria-pressed="true">Dry weeks</button><button aria-pressed="false">Usual weather</button></div></div>
+<div class="stress-grid">
+<div><p id="question"></p>
+<p id="stress-status" role="status"></p><p id="finding"></p>
+<div id="watch" class="controls"></div>
+<div class="controls"><button id="stress-test">Run 100 pairs</button><button hidden id="stress-csv">Study CSV ↓</button><a href="#results" hidden id="long-run">Long run ↓</a></div></div>
+<div id="comparison" hidden><div class="scroll"><table><thead><tr><th>100 paired seeds</th><th>Plan</th><th>Reference</th><th>Δ dry</th><th>Δ usual</th><th>Extra Δ</th></tr></thead><tbody id="effects"></tbody></table></div>
+<p>Δ compares plan with reference. Extra Δ subtracts the usual-weather effect from the dry-weather effect. Homes short counts household-days with too little bread. Percentages change in points. Differences use unrounded values.</p></div>
+</div></section>
+<div id="metrics" aria-label="Select a historical series"></div>
+<div class="grid">
+<section class="scene"><canvas id="town" aria-label="Bellwick growing with its population and projects"></canvas>
+<div class="day"><b id="day"></b> · <span id="role"></span><span id="weather"></span></div>
+<div class="caption" id="caption"></div></section>
+<section class="panel projects"><div class="bar"><h2>Village projects</h2><strong id="funds"></strong></div>
+<div id="actions"></div>
+<div class="bar policy"><label for="tax">Output tax</label><input type="range" min="0" max="30" step="1" value="10" id="tax"><output for="tax">10%</output><button id="undo">Undo last</button></div>
+<p id="advice"></p></section>
+<div id="enterprise-books" class="wide"></div>
+<section class="panel history"><div class="bar"><h2><label for="series">Trend</label> <select id="series"></select></h2><span class="key">Your village <i id="refLabel">No projects</i></span></div>
+<svg id="chart" viewBox="0 0 690 146" role="img" aria-label="Daily trend against the same seed"></svg>
+<div class="bar"><span id="diagnosis"></span><button id="csv">Daily CSV ↓</button></div></section>
+<section class="panel"><div class="bar"><h2>Village ledger</h2><span id="capacity"></span></div>
+<div id="events"></div></section>
+<section class="panel"><div class="bar"><h2>Market</h2><span id="trade"></span></div>
+<div class="scroll"><table><thead><tr><th>Good</th><th>Shops</th><th>Jobs</th><th>Made</th><th>Demand</th><th>Used</th><th>Imports</th><th>Exports</th><th>Stock</th><th>Price</th></tr></thead><tbody id="goods"></tbody></table></div>
+<p>Daily quantities in sacks, loaves, bundles or bolts. Price in gold per unit.</p></section>
+<section class="panel" id="experiment"><div class="bar"><h2>Paired trials</h2><button class="mint" id="test">Run 100 pairs</button></div>
+<p id="plan"></p><p id="reference"></p>
+<div class="controls"><button id="pin">Pin plan as reference</button><button id="clear">Clear reference</button></div>
+<p id="status" role="status"></p></section>
+<section class="panel wide" hidden id="results"><div class="bar"><h2 id="results-title">Trial results</h2><button id="download">100 pairs CSV ↓</button></div>
+<div class="scroll"><table><thead><tr><th>Measure</th><th>Plan</th><th>Reference</th><th>Difference</th><th>10th–90th percentile Δ</th><th>Higher / lower</th></tr></thead><tbody id="pairs"></tbody></table></div>
+<p id="summary"></p><div class="controls" id="inspect"></div></section></div>
+<details id="method"><summary>How to measure a change · Model assumptions</summary>
+<p>Both villages trade, hire and build on their own. Try irrigation, pin your plan, add the loom and test again to isolate its effect. Restart clears your plan and keeps your reference. Switching seeds replays the same decisions. Opening another experiment starts fresh.</p>
+<p>Each test covers seeds 0–99 through day 180 or 30 days beyond your last decision, whichever comes later. The villages share weather and outside demand. A decision on day 42 acts before day 43 begins. If funds or a council seat are missing, the decision is skipped and the pair stays in the study. The ranges show how responses vary across seeds.</p>
+<p>In the dry season, each seed runs four ways. Your plan and its reference share four forced dry weeks on days 71–98 with the weather factor at 43%. Both also run with the usual weather draws, which can include dry weeks. Preparation and recovery each span 28 days. Choices after day 125 only affect the long run. The two presets compare a reserve or trade road with the same bakery alone.</p>
+<p>Homes short measures the share of household-days left short of bread after purchases and relief. An arriving household starts eating next day. Loaves per shift divide a wage by that morning’s bread price. The table averages each seed equally. Percentage differences are in percentage points.</p>
+<p>Real GDP counts local production at fixed prices less intermediate inputs. Output, wages, profits, employment, happiness, bread stocks and household shortfalls use the final 30 days in long runs. Population, public treasury, personal cash and total dividends use the last day. Shortage days and skipped decisions cover the whole run.</p>
+<p>Enterprise purchases and reinvestments draw on personal gold. Taxes fund the council’s treasury. The road example compares a day 30 road with irrigation, a loom and a bakery alone. The kiln example reinvests the owner’s savings on day 70. This sandbox runs independently of your campaign. Playback lasts up to 365 days.</p></details>
+</main></body></html>

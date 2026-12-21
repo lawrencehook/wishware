@@ -77,6 +77,60 @@ test('direct walk, rig reuse, loadout and campaign isolation',()=>{
         assert.deepEqual(game.errors,[]);
     }finally{game.dom.window.close()}
 });
+test('the warehouse map can visit a pad, both courses, the shooting lane, the roster and loadout',()=>{
+    const game=openGame({warehouse:true,saved:{version:1,coins:55,highestDepth:15}});
+    try{
+        const {api,window:w}=game,doc=w.document,el=id=>doc.getElementById(id);
+        const save=w.localStorage.getItem(key);
+        const {maze,combat}=api.state;
+        press(game,'KeyW');press(game,'KeyW','keyup');
+        press(game,'KeyM');
+        assert.equal(el('mapTitle').textContent,'Warehouse');
+        assert.equal(el('journalVillage').hidden,true);
+        assert.ok(el('trailToggle').classList.contains('hidden'));
+        assert.ok(el('mapScale').hidden);
+        const canvas=el('exploredMap');
+        canvas.getBoundingClientRect=()=>({left:37,top:10,width:400,height:400});
+        const point=([x,z])=>({clientX:37+(x+.5)*400/maze.size,clientY:10+(z+.5)*400/maze.size});
+        for(const [row,pads] of maze.displays.entries())for(const [col,pad] of pads.entries()){
+            canvas.onpointermove({...point(pad),pointerType:'mouse'});
+            assert.equal(el('padVisit').querySelector('strong').textContent,combat.enemies[5*row+col].name);
+        }
+        // Arrows follow the physical aisles. East has two fewer rows.
+        const button=el('padVisit');
+        assert.equal(doc.activeElement,button);
+        const step=(key,row,col)=>{
+            button.dispatchEvent(new w.KeyboardEvent('keydown',{code:key,bubbles:true,cancelable:true}));
+            assert.equal(button.querySelector('strong').textContent,combat.enemies[row*5+col].name);
+            assert.equal(api.state.phase,'map');
+        };
+        step('ArrowRight',23,0);step('ArrowLeft',36,4);
+        step('ArrowUp',26,4);step('ArrowDown',36,4);
+        // The east aisle has only 11 rows. Clicking beyond it is inert.
+        const pad=maze.displays[36][4];
+        canvas.onclick(point([pad[0],pad[1]-1.5]));
+        assert.equal(api.state.phase,'map');
+        canvas.onclick(point(pad));
+        assert.equal(api.state.phase,'playing');
+        assert.equal(api.position.x,pad[0]*3.2);
+        assert.equal(api.position.z,pad[1]*3.2+3.25);
+        for(const [name,p] of Object.entries(w.Warehouse.stations)){
+            press(game,'KeyM');
+            doc.querySelector('[data-stop="'+name+'"]').click();
+            assert.equal(api.state.phase,'playing');
+            assert.ok(combat.canStand(p.x,p.z,.32));
+            assert.deepEqual([api.position.x,api.position.z],[p.x,p.z]);
+        }
+        press(game,'KeyM');press(game,'KeyP');
+        assert.equal(api.state.phase,'bench');
+        assert.ok(el('mapPanel').classList.contains('hidden'));
+        press(game,'Escape');press(game,'KeyM');el('padRoster').click();
+        assert.equal(api.state.phase,'roster');
+        assert.ok(el('mapPanel').classList.contains('hidden'));
+        assert.equal(w.localStorage.getItem(key),save);
+        assert.deepEqual(game.errors,[]);
+    }finally{game.dom.window.close()}
+});
 test('only the selected opponent attacks; jump course and abilities still work',()=>{
     const game=openGame({warehouse:true});
     try{

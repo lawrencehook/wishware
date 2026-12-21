@@ -1,0 +1,67 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {openGame,THREE:T}=require('./harness');
+
+test('contact shade stays on the floor through leaps, fades with distance and uploads only active quads',t=>{
+    const game=openGame({town:true,opening:1});
+    t.after(()=>game.window.close());
+    const world=new T.Group();
+    const batch=game.window.FieldModels.footprints(world,[{movement:'Grounded'},{movement:'Aerial'}]);
+    const [mesh]=world.children;
+    const {geometry:g,material:m}=mesh,points=g.attributes.position,colors=g.attributes.color;
+    assert.equal(mesh.userData.disposableTexture,m.map);
+    assert.equal(m.depthWrite,false);
+    assert.ok(mesh.renderOrder<2);
+    assert.equal(m.map.image.data[3],0);
+    assert.ok(m.map.image.data[(32*64+32)*4+3]>245);
+    const e={model:1,x:2,z:3,radius:.5,height:1.8,health:35};
+    batch.add(e,9);
+    batch.add({...e,model:2},9);
+    batch.add({...e,attackLift:.9},9);
+    batch.add(e,600);
+    batch.add(e,625);
+    batch.add({...e,health:0},0);
+    batch.flush();
+    assert.equal(g.drawRange.count,4*6);
+    assert.equal(points.updateRange.count,4*12);
+    assert.equal(colors.updateRange.count,4*16);
+    const opacity=i=>colors.array[i*16+3];
+    assert.ok(opacity(0)>opacity(1)&&opacity(0)>opacity(2)&&opacity(2)>opacity(3));
+    assert.ok(points.getX(0)>points.getX(8));
+    for(let i=0;i<16;i++)assert.ok(Math.abs(points.getY(i)-.024)<1e-7);
+    // The front face has to be visible from a Ranger looking down.
+    const tri=new T.Triangle(...[0,1,2].map(i=>new T.Vector3().fromBufferAttribute(points,g.index.getX(i))));
+    assert.ok(tri.getNormal(new T.Vector3()).y>.999);
+    batch.flush();
+    assert.equal(mesh.visible,false);
+    assert.equal(g.drawRange.count,0);
+    for(let i=0;i<100;i++)batch.add(e,0);
+    batch.flush();
+    assert.equal(mesh.visible,true);
+    assert.equal(g.drawRange.count,g.index.count);
+    assert.equal(world.children.length,1);
+    assert.deepEqual(game.errors,[]);
+});
+
+test('the real dungeon batches near enemies and light graphics can opt out and back in',t=>{
+    const game=openGame({town:true,query:'?opening=1&moment=guardian#playtest'});
+    t.after(()=>game.window.close());
+    const {api,window:w}=game;
+    api.syncCombat();
+    const {world}=api.state;
+    const shadows=()=>world.children.filter(o=>o.name==='Vault · creature shadows');
+    const [mesh]=shadows();
+    assert.equal(shadows().length,1);
+    assert.ok(mesh.visible&&mesh.geometry.drawRange.count>0);
+    const setting=w.document.getElementById('lightGraphics');
+    setting.checked=true;
+    api.syncCombat();
+    assert.equal(mesh.visible,false);
+    setting.checked=false;
+    api.syncCombat();
+    assert.equal(shadows().length,1);
+    assert.equal(shadows()[0],mesh);
+    assert.ok(mesh.visible);
+    assert.deepEqual(game.errors,[]);
+});

@@ -16,7 +16,195 @@ function native(h,index){
             arm.rotation.y=side*Math.sin(t*(index===1||index===3?5:2))*(index===1||index===3?.54:.14);
     });
 }
+// The guardian is a cast bell suspended under a yoke. Six bronze tags
+// echo the lights over the stairs. As it grows, it trades its travelling
+// hood for cheek guards, tuning forks, then a rose window from the belfry.
+function keeper(h,r){
+    const {THREE:T,ball,eye,group,ring,tube,metal,glow,surface,animate}=h;
+    const {sin,cos,PI}=Math;
+    const smooth=T.MathUtils.smoothstep;
+    const bronze=metal(0xe89547),brass=metal(0xffd776),shadow=metal(0x542643);
+    const jewel=[,,0xff9034,0xf990fb,0x6ff5fb,0xffeb67][r],light=glow(jewel);
+    const enamel=[,,0x9d3041,0x593389,0x195b70,0x733563][r];
+    const yoke=group(),helm=group(0,.944,0,yoke),pendulum=group(0,-.55,0,yoke);
+    yoke.name='Belfry';
+    helm.name='Mask';
+    pendulum.name='Clapper';
+    // Turn a profile in alternating bands of hammered metal and enamel.
+    // Bake the fluting and rubbed shoulders directly into the same surface.
+    function lathe(profile,parent,flutes=8){
+        const n=h.field?24:72;
+        const geometry=new T.LatheGeometry(profile.map(([y,radius])=>new T.Vector2(radius,y)),n);
+        const {position}=geometry.attributes;
+        const color=new Float32Array(position.count*3);
+        const swatches=profile.map(row=>new T.Color(row[2]).convertSRGBToLinear());
+        for(let k=0;k<=n;k++){
+            const a=k*2*PI/n;
+            for(let i=0;i<profile.length;i++){
+                const j=k*profile.length+i;
+                const d=cos(flutes*a);
+                const rib=1+(profile[i][3]||0)*d;
+                position.setX(j,position.getX(j)*rib);
+                position.setZ(j,position.getZ(j)*rib);
+                const value=.97+.15*d+.06*cos(a*17+i*2)+.07*sin(a*7-2*i);
+                const c=swatches[i];
+                color[3*j]=c.r*value;
+                color[3*j+1]=c.g*value;
+                color[3*j+2]=c.b*(.38+.66*value);
+            }
+        }
+        geometry.computeVertexNormals();
+        geometry.setAttribute('color',new T.BufferAttribute(color,3));
+        const part=new T.Mesh(geometry,new T.MeshStandardMaterial({vertexColors:true,metalness:.36,roughness:.38}));
+        parent.add(part);
+        return surface(part,'metal');
+    }
+    function drop(g,x,y,z,w,l,tint){
+        const cut=new T.Mesh(new T.OctahedronGeometry(1),new T.MeshStandardMaterial({
+            color:new T.Color(tint).convertSRGBToLinear(),roughness:.35,metalness:.23
+        }));
+        cut.position.set(x,y,z);
+        cut.scale.set(w,l,w*.65);
+        g.add(cut);
+        return cut;
+    }
+    // The warm inner lip is visible from underneath when the clapper swings.
+    lathe([[-1.05,.09,0x2f122d],[-1.105,.756,0x7d313b],[-1.08,.831,0xf99c45],
+        [-1.015,.851,0xffdd79],[-.968,.842,0xd97632],[-.941,.777,0x502236],
+        [-.878,.729,0x3e203d],[-.854,.715,0xffc464],[-.786,.694,0xb45638],
+        [-.749,.661,0x361831],[-.704,.657,enamel,.038],[-.23,.536,enamel,.05],
+        [.061,.494,0x34203a,.03],[.118,.49,0xf99842],[.155,.522,0xffdf78],
+        [.205,.508,0x843943],[.369,.391,0x402041],[.381,0,0x2e1a35]],yoke,6);
+    for(let k=0;k<6;k++){
+        const tag=group(0,0,0,yoke);
+        tag.rotation.y=k*PI/3;
+        drop(tag,0,-.331,.598,.115,.32,0xc76b38);
+        drop(tag,0,-.307,.648,.073,.161,jewel);
+        drop(tag,0,-.81,.715,.065,.058,0xffcb71);
+    }
+    surface(ball(0,-.555,0,.085,.53,.089,bronze,pendulum),'metal');
+    surface(ball(0,-.746,0,.212,.245,.212,brass,pendulum),'metal');
+    ball(0,-.769,.163,.079,.099,.056,light,pendulum);
+    // A deeply recessed mask keeps the optics legible in torchlight.
+    surface(ball(0,-.123,0,.49,.472,.453,metal(ink),helm),'shell');
+    lathe([[-.36,.15,0x331534],[-.17,.43,0x76353d],[-.125,.423,0xffcd6d],
+        [-.083,.39,0xcd773d],[-.05,.31,0x51233a]],group(0,.457,0,yoke));
+    const crown=lathe([[.106,.38,0x421e39],[.124,.658,0x46203b],[.162,.677,0xffd15d],
+        [.22,.566,0xd77830],[.296,.452,0x844339,.037],[.339,.401,0xcf673b],
+        [.408,.24,0xffd677],[.428,.225,0x8c3f33],[.439,.09,0xd89844],[.43,0,0x67263a]],helm);
+    crown.name='Cowl';
+    drop(helm,0,.153,.643,.086,.149,0xffcb6d);
+    drop(helm,0,.158,.685,.056,.085,jewel);
+    for(const s of sides){
+        const mask=group(s*.22,-.034,.403,helm);
+        mask.rotation.y=s*.23;
+        const rim=ring(0,0,.039,.171,.026,bronze,mask);
+        rim.scale.y=1.055;
+        eye(.001*s,0,.045,.146,mask);
+        const fin=drop(helm,s*.451,-.105,.192,.128,.298,0xf5ac50);
+        fin.rotation.z=-s*.23;
+        fin.rotation.y=s*.3;
+    }
+    if(r<4)ring(0,.439,0,.102,.033,brass,helm);
+    if(r===3){
+        for(const s of sides){
+            const plate=drop(helm,s*.554,.085,.067,.184,.541,0x773a87);
+            plate.rotation.z=-s*.45;
+            drop(helm,s*.59,.159,.197,.047,.313,jewel).rotation.z=-s*.45;
+        }
+    }
+    const forks=[];
+    let halo;
+    if(r===4)for(const s of sides){
+        const fork=group(.98*s,.25,-.23,yoke);
+        fork.name='Tuning fork';
+        forks.push({fork,s});
+        fork.rotation.z=-s*.36;
+        tube([[-.185,1.11,0],[-.176,.24,0],[0,.04,0],[.176,.24,0],[.185,1.11,0]],.054,brass,fork);
+        drop(fork,0,.811,0,.092,.276,jewel);
+        drop(fork,0,-.073,0,.118,.341,0x24758d);
+    }
+    if(r===5){
+        halo=group(0,.38,-.65,yoke);
+        halo.name='Rose window';
+        ring(0,0,0,1.155,.059,brass,halo);
+        ring(0,0,0,.89,.036,bronze,halo);
+        for(let i=0;i<12;i++){
+            const spoke=group(0,0,0,halo);
+            spoke.rotation.z=i*PI/6;
+            const pane=ring(0,.747,0,.185,.019,brass,spoke);
+            pane.scale.y=2.13;
+            drop(spoke,0,.91,0,.11,.214,i%2?0xcb4151:jewel);
+        }
+    }
+    const arms=[];
+    for(const s of sides){
+        const arm=group(.507*s,.203,0,yoke);
+        arm.name=s<0?'West striker':'East striker';
+        const cuff=group(.118*s,-.538,0,arm);
+        surface(ball(.075*s,-.208,0,.176,.343,.192,shadow,arm),'shell');
+        surface(ball(.035*s,.032,0,.235,.19,.287,bronze,arm),'metal');
+        drop(arm,.076*s,.044,.28,.067,.122,jewel);
+        lathe([[-.14,.04,0x5e2542],[-.132,.206,0xd3753a],[-.066,.226,0xffc861],
+            [-.012,.217,0x6d3040],[.16,.169,enamel],[.2,.195,0xffc967],[.23,.146,0xac5637]],cuff);
+        surface(ball(0,-.195,.034,.189,.173,.197,brass,cuff),'metal');
+        if(r>=3){
+            const guard=drop(cuff,0,-.024,.226,.254,r===3?.522:.347,0xaa513b);
+            guard.rotation.z=s*.12;
+            drop(cuff,0,-.028,.333,.145,r===3?.333:.25,enamel);
+            drop(cuff,0,.001,.421,.056,.143,jewel);
+        }
+        arms.push({s,arm,cuff});
+    }
+    animate((t,action,phase,m)=>{
+        const walking=action==='locomotion',wind=action==='cast',release=action==='release';
+        const turn=walking?m?.turn||0:0,side=walking?m?.side||0:0;
+        const forward=walking?m?.forward||0:0;
+        const step=walking?sin((m?.phase||0)*2*PI):0;
+        const knock=action==='hit'?sin(PI*phase):0;
+        const settle=action==='knockout'?smooth(phase,0,.94):0;
+        const wake=wind?smooth(phase,0,.68):release?1-smooth(phase,0,.64):0;
+        const shot=wind?smooth(phase,.79,1):release?1-smooth(phase,.25,.9):0;
+        const word=m?.word;
+        // Wide raised hands send an echo to the marked spot. The pair
+        // fold inward to guard and spread low to send a wave along a lane.
+        const echo=word==='echo',guard=word==='guard',low=word==='wave';
+        const cross=word==='cross',outer=word==='outer',refrain=word==='Refrain';
+        // A pair of raised strikers for fire, hooked arms to pull a tide,
+        // a furnace held close to the chest, thorns spreading at the hem
+        // and a downward blow for a fault. Each ends on the first pulse.
+        const flame=word==='Soulfire',vine=word==='Briars',kiln=word==='Kiln';
+        const tremor=word==='Fault',tide=word==='Undertow';
+        const flare=wind?.16+.84*wake:release?wake:0;
+        const lift=refrain?1.48:flame?2.69:vine?.88:kiln?.15:tremor?1.94:tide?1.31:
+            echo?2.19:guard?.39:low?.58:outer?1.22:1.69;
+        const strike=Math.max(0,lift*flare-(low||guard||vine||tide?.28:tremor?1.94:1.18)*shot);
+        const tilt=refrain?.84:kiln?1.23:tremor?.64:vine?.15:tide?1.38:guard?1.62:low?.91:echo?.08:.24;
+        for(const {fork,s} of forks){
+            fork.rotation.z=-s*(.36+(low?.51:.17)*flare-.15*shot);
+            fork.rotation.x=-.086*cos(t*1.8+s)+.24*flare;
+        }
+        if(halo){
+            halo.rotation.z=.06*sin(t*.74)+flare*(outer?.64:.19);
+            halo.scale.setScalar(1+(outer?.21:.046)*flare-.05*shot);
+        }
+        const weight=.027*sin(t*2.1)+.038*Math.abs(step);
+        const lean=.024*sin(t*1.9)+step*.085;
+        yoke.position.y=weight+(flame?.12:vine?-.217:-.107)*wake+(tremor?-.164:.144)*shot-.83*settle;
+        yoke.rotation.set(.17*forward-.16*knock-.11*shot,.142*turn,lean+.19*side-.76*settle);
+        helm.rotation.set(.037*cos(1.34*t)+.153*wake-.161*shot-.22*knock,
+            .142*sin(t*.77)*(1-wake)+.29*turn,-lean*.84-.17*side);
+        pendulum.rotation.set(.45*forward+.19*sin(t*2.9),0,.19*sin(t*2.36)-.35*side+1.11*wake-1.87*shot);
+        for(const {s,arm,cuff} of arms){
+            const swing=refrain?.6*shot:cross?(s===1?.47:-1.13)*flare:vine?s*.21*flare:tide?-.76*shot:0;
+            arm.rotation.set(-.19-.073*sin(2*t+s)-.46*forward*step*s-.42*knock-.38*shot-tilt*flare,
+                s*(.131+(kiln?-.72:tide?.63:guard?-.55:.23)*flare),s*(.195+.18*step+.12*cos(t*2.6+s)+strike+swing));
+            cuff.rotation.set(-.038+.14*cos(2.6*t+s)+(kiln?1.18:tide?-.98:guard?1.55:-.32)*flare,.07*s,-s*.14*flare);
+        }
+    });
+}
 function next(h,r,index) {
+    if(index===4)return keeper(h,r);
     const {ball,cone,ring,tube,group,metal,glow,animate,eye}=h;
     const brass=metal(gold), lit=glow([0x77fff1,0xffad43,0x85ebfc,0xff8dfa,0xff6837][index]);
     const shell=[0x167c79,0xc24520,0x4e4794,0x7531ac,0x8b1e3a][index];
@@ -222,11 +410,10 @@ function next(h,r,index) {
             }
         });
     } else {
-        const bell=index===4;
         cone(0,-.36,0,.79,.36,1.42,metal(shell));
         hoop(-1.04,.8);hoop(.21,.42);
         ball(0,.65,0,.49,.53,.46,ink);
-        cone(0,1.06,0,.625,.25,.43,bell?brass:shell);
+        cone(0,1.06,0,.625,.25,.43,shell);
         hoop(.86,.625);
         for(const s of sides){
             ball(.16*s,.64,.422,.06,.104,.055,lit);
@@ -240,20 +427,13 @@ function next(h,r,index) {
             g.rotation.y=a;
             tube([[0,.13,.4],[0,-.52,.635],[0,-1,.796]],.022,brass,g);
             ball(0,-.76,.737,.057,.115,.056,lit,g);
-            if(!bell)cone(0,-1.1,.64,.018,.18,.54,shell,g);
+            cone(0,-1.1,.64,.018,.18,.54,shell,g);
         }
-        if(bell){
-            const clapper=group(0,-.75,0);
-            ball(0,-.5,0,.203,.25,.2,brass,clapper);
-            animate(t=>clapper.rotation.z=.47*Math.sin(3*t));
-            ring(0,1.36,0,.19,.065,brass);
-        }else{
-            tube([[.81,-1.34,.37],[.81,.5,.39],[1.1,.63,.36],[1.35,.48,.4]],.043,brass);
-            const lamp=group(1.32,.49,.4);
-            ball(0,-.35,0,.145,.228,.145,lit,lamp);
-            for (const y of [-.15,-.55]) cone(0,y,0,.21,.116,.124,brass,lamp);
-            animate(t=>lamp.rotation.z=.3*Math.sin(t*2.7));
-        }
+        tube([[.81,-1.34,.37],[.81,.5,.39],[1.1,.63,.36],[1.35,.48,.4]],.043,brass);
+        const lamp=group(1.32,.49,.4);
+        ball(0,-.35,0,.145,.228,.145,lit,lamp);
+        for (const y of [-.15,-.55]) cone(0,y,0,.21,.116,.124,brass,lamp);
+        animate(t=>lamp.rotation.z=.3*Math.sin(t*2.7));
     }
     // Each family grows a different organ or relic as its behavior changes.
     if(index===0 && r>=3){
@@ -302,27 +482,6 @@ function next(h,r,index) {
                 cone(.46*Math.cos(a),1.3,.46*Math.sin(a),.114,.114,.32,brass);
             }
             ball(0,1.35,0,.21,.35,.21,lit);
-        }
-    }
-    if(index===4 && r>=3){
-        for(const s of sides){
-            ball(.54*s,.28,0,.355,.26,.322,metal(0xb46a30));
-            cone(.64*s,.52,0,.147,0,.41,brass).rotation.z=-s*.45;
-            const gauntlet=group(.77*s,-.29,.35);
-            ball(0,0,0,.29,.47,.17,metal(0x53213e),gauntlet);
-            ring(0,0,.16,.257,.035,brass,gauntlet).scale.y=1.61;
-            ball(0,0,.18,.081,.19,.062,lit,gauntlet);
-            if(r>=4){
-                const chime=group(s*1.12,.46,-.16);
-                ring(0,0,0,.14,.035,brass,chime);
-                cone(0,-.31,0,.237,.102,.388,brass,chime);
-                ball(0,-.56,0,.076,.104,.076,lit,chime);
-                animate(t=>chime.rotation.z=s*.31*Math.sin(t*4));
-            }
-        }
-        if(r===5)for(let i=-2;i<=2;i++) {
-            const h=.75-.16*Math.abs(i);
-            cone(i*.21,1.2+h*.5,0,.141,.012,h,brass).rotation.z=-i*.23;
         }
     }
     if(index===3 && r>=3){

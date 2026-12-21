@@ -6,7 +6,7 @@
 <script defer src="design/layouts.js"></script>
 <script defer src="plan-geometry.js"></script>
 <script defer src="maze.js"></script>
-<script defer src="campaign-floor.js"></script>
+<script defer src="campaign-floor.js"></script><script defer src="deep-routes.js"></script>
 <script defer src="patterns.js"></script>
 <script defer src="combat-rules.js"></script>
 <script defer src="arts.js"></script>
@@ -15,28 +15,43 @@
 <script defer src="requests.js"></script>
 <script defer src="encounters.js"></script><script defer src="ecology.js"></script><script defer src="combat.js"></script>
 <script defer src="dungeon-pilot.js"></script>
-<script defer src="campaign-pilot.js"></script>
-<script defer src="campaign-watch.js"></script><script defer src="campaign-trials.js"></script></head>
+<script defer src="economy.js"></script><script defer src="heritage-economy.js"></script>
+<script defer src="village-ledger.js"></script><script defer src="campaign-supply.js"></script>
+<script defer src="campaign-pilot.js"></script><script defer src="campaign-entry.js"></script><script defer src="campaign-replay.js"></script>
+<script defer src="supply-results.js"></script><script defer src="supply-view.js"></script>
+<script defer src="deep-results.js"></script><script defer src="deep-table.js"></script>
+<script defer src="campaign-watch.js"></script><script defer src="lab-view.js"></script><script defer src="campaign-trials.js"></script></head>
 <body>
+<div class="trialTop">
 <header><a href="overview.html" target="_top">← Overview</a><h1>Campaign trials</h1>
-<nav><a href="decisions.html">Decision tests</a><a href="dungeon-trials.html">Dungeon trials</a><a href="ranger-studio.html">Ranger Studio</a><a href="progression.html">Progression</a><a href="./">Play ↗</a></nav></header>
-<main>
+<button type="button" id="setup" aria-expanded="true" aria-controls="moreLinks choices milestones workLog">Focus map</button>
+<nav id="moreLinks"><a href="jumps.html#drills">Field drills</a><a href="#supplies">Village choices ↓</a><a href="#deep">Floors 15–30 ↓</a><a href="decisions.html">Decision tests</a><a href="decisions.html?view=losses">Losses by floor</a><a href="dungeon-trials.html">Dungeon trials</a><a href="ranger-studio.html">Ranger Studio</a><a href="progression.html">Progression</a><a href="./">Play ↗</a></nav></header>
 <div class="controls">
-<label>Goal <select id="goal"><option value="15">Refuge · 15</option><option value="10">Market · 10</option><option value="5">Rowan · 5</option><option value="2">Lanterns · 2</option></select></label>
+<div id="choices">
+<label>Goal <select id="goal"><option value="15">Refuge · 15</option><option value="31">Clear floor 30</option><option value="10">Market · 10</option><option value="5">Rowan · 5</option><option value="2">Lanterns · 2</option></select></label>
 <label>Pilot <select id="build"><option value="population">Population · 100</option><option value="balanced">Balanced</option><option value="archery">Archery</option><option value="melee">Melee</option><option value="magic">Magic</option></select></label>
 <label>Rule <select id="rule"></select></label>
+<label id="purchases" hidden><input type="checkbox" id="freeze"> Stop spending at 15</label>
 <label id="profiles">Player <select id="player"><option value="">Rotate per map</option></select></label>
 <label>Seed <select id="seed"></select></label>
-<button id="restart">↻ Restart</button><button id="pause">Pause</button>
+</div>
+<button id="restart">↻ Restart</button><button id="rewind" hidden title="Replay this clip from its start">↻ Clip</button><button id="pause">Pause</button>
 <label>Speed <select id="speed"><option value="1" >1×</option><option value="2" >2×</option><option value="4" >4×</option><option value="8" selected>8×</option><option value="16" >16×</option><option value="32" >32×</option></select></label>
 <span id="time"></span>
 </div>
+</div>
+<main>
+<div id="runContext"></div>
 <div id="milestones"></div>
+<nav id="routePair" hidden aria-label="Compare matched expeditions"></nav>
+<section id="settlement" aria-label="Bellwick during this expedition" hidden>
+<div id="townReadout"></div><nav id="workLog" aria-label="Replay a council vote"></nav>
+</section>
 <section class="watch">
 <article class="scene">
-<div class="row"><h2 id="location"></h2><strong id="state"></strong></div>
+<div class="row"><h2 id="location"></h2><strong id="state"></strong><nav class="playHere"><span id="hpNow"></span><a id="tryFloor" hidden target="_blank" rel="noopener"></a><a id="takeHere" hidden target="_blank" rel="noopener" title="Pause and open this moment in a temporary run. Same threats and equipment. All controls are available.">Take over ↗</a></nav></div>
 <canvas width="960" height="540" aria-label="Live overhead view of the expedition"></canvas>
-<div class="row legend"><span>▲ Ranger</span><span>● Enemy</span><span>◆ Loot</span><span>◎ Exit</span><span>▰ Danger</span><span id="action"></span></div>
+<div class="row legend"><span>▲ Ranger</span><span>◆ Loot</span><span>◎ Exit</span><span>▰ Danger</span><span>● Roamer</span><span>⬟ Sentinel</span><span>▼ Hunter</span><span>✦ Caster</span><span>♛ Guardian</span><span id="action"></span></div>
 </article>
 <aside>
 <article><div class="row"><h2>Ranger</h2><b id="health"></b></div><div class="track"><i id="hp"></i></div>
@@ -48,5 +63,41 @@
 <div id="report">Run a batch to compare outcomes. Select any completed seed to watch its journey.</div>
 <div id="outcomes"></div>
 </section>
-<footer>Population pairs 100 synthetic players with 100 maps, 25 per discipline. Pick a named build to replay the fixed Ranger. Each seed starts fresh. Expeditions use dungeon combat at 30 ticks per second. Village stops are summarized. The goal counts on arrival at its floor. Campaign trials leave your save untouched.</footer>
+<details id="supplies" class="study">
+<summary>Village choices <span id="routeFinding"></span></summary>
+<div id="supplyNotes">
+    <p>Follow 100 Rangers to floor 15 on the same maps. Pick a route for a typical clip or a <b>Fewer</b> or <b>More</b> count to compare both runs.</p>
+    <a hidden id="firstPair"></a>
+    <a href="voices.html#supplies">Audition supplies ↗</a>
+    <a href="heritage-trials.html">Five votes ↗</a>
+</div>
+<div class="sheet" tabindex="0" role="region" aria-label="Six matched village routes">
+<table aria-describedby="supplyMethod">
+    <thead><tr><th scope="col">Route · Watch</th><th scope="col">Clear</th><th scope="col">Clean</th><th scope="col">Deaths²</th><th scope="col">Mean time</th><th scope="col">Against</th><th scope="col">Fewer¹</th><th scope="col">More¹</th><th scope="col">Uses²</th><th scope="col">Coins²</th><th scope="col">All built</th><th scope="col">Residents</th><th scope="col">At work</th><th scope="col">GDP/day</th><th scope="col">Short days</th></tr></thead>
+    <tbody id="supplyRows"></tbody>
+</table>
+</div>
+<p id="supplyFinding"></p>
+<p id="supplyMethod">Clean counts clears without a death. ¹ Fewer and More count Rangers whose death toll changed against the named route. ² Totals include deaths, supplies used and coins spent on refills. Town columns show completed five-project towns, mean residents, employment and output at the last vote, and mean days short of food across all months. Each village stop takes about one second here. Only the pump vote differs between flask routes, using the same market history. Paired clips line up at the first supply use or second departure. Death counts cover the whole campaign.</p>
+</details>
+<details id="deep" class="study">
+<summary>Beyond the refuge <span id="deepHeadline">Compare upgrades on floors 15–30</span></summary>
+<div id="deepNotes">
+<p id="deepIntro"></p>
+<p id="deepFinding"></p>
+<nav><a href="./?workshop=15#playtest">Try seed 16’s workshop ↗</a><a href="opening.html#deep-routes">See the three routes ↗</a><a href="reports.html">Check data ↗</a></nav>
+</div>
+<div class="sheet" tabindex="0" role="region" aria-label="Campaign outcomes by floor">
+<table aria-describedby="deepIntro deepMethod">
+<thead><tr><th rowspan="2" scope="col">Floor</th>
+<th scope="colgroup" colspan="4">Cleared · retries included</th><th scope="colgroup" colspan="3">First try won</th>
+<th scope="colgroup" colspan="3">Regular · first try</th><th scope="colgroup" colspan="2">Checkpoint</th>
+<th scope="colgroup" colspan="2">Watch a defeat</th></tr>
+<tr><th>Regular</th><th>No buys</th><th>Gap</th><th>Losses¹</th><th>Regular</th><th>No buys</th><th>Untouched²</th>
+<th>Kit · bow / HP</th><th>Hurt</th><th>Time</th><th>Ranks</th><th>Spent</th><th>Regular</th><th>No buys</th></tr></thead>
+<tbody id="deepBody"></tbody></table></div>
+<p id="deepMethod">Choose a clear count to watch. Play opens that Ranger’s first fight on a fresh copy of the floor, including entry health. Progress stays separate. Counts are out of 100 starters. Wins on the first try use only Rangers who fought on that floor. Some return to town on arrival and never make it back. ¹ Deaths across all attempts, regular / no buys. ² Regular Rangers who took no damage on their first try. Damage and time are averages. Bow rank, maximum HP, ranks bought and coins spent are medians. Checkpoint costs cover purchases before the first attempt.</p>
+<p id="deepLimits">The fixed Ranger aims precisely, sees in every direction and shops automatically. These runs omit construction and optional provisions.</p>
+</details>
+<footer>Population pairs 100 synthetic players with 100 maps, 25 per discipline. Pick a named build to replay the fixed Ranger. Each seed starts fresh. Expeditions use dungeon combat at 30 ticks per second. Village stops are summarized. Goals count on arrival. Clearing floor 30 requires reaching floor 31. Play floor starts at the stairs with fresh enemies. Take over pauses the simulation and opens the current fight in a new tab. Your controls are unrestricted. Select a village rule to vote and supply the Ranger. Those votes and supplies transfer to play. Earlier floors remain separate. Campaign trials leave your save untouched.</footer>
 </main></body></html>

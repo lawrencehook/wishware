@@ -1,0 +1,74 @@
+:root{color-scheme:dark;--ink:#f6e9c8;--quiet:#a6bdc2;--line:#2a4950;--jade:#71ecd5;--amber:#ffcd76;background:#08161d;color:var(--ink);font:15px/1.4 system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 40% 30%,#16384070,transparent 72%)}
+header,main{width:min(1150px,96%,max(840px,calc((100svh - 270px)*1.83)));margin:auto}
+header,.mast,.bar,.rangers,footer,.objective,.rangers section>div,#touch{display:flex;align-items:center;gap:12px}
+header,.bar,.rangers{justify-content:space-between}
+header{padding:11px 0;border-bottom:1px solid var(--line);font-size:.85rem}
+header span,#chapter{font-weight:700;letter-spacing:.13em;font-size:.75rem}
+header span,footer,.control{color:var(--quiet)}
+a{color:var(--jade);text-decoration:none}
+a:hover{text-decoration:underline}
+h1{font:600 clamp(24px,2.6vw,32px)/1.1 Georgia,serif;margin:0 auto 0 0;letter-spacing:-.03em}
+button{font:inherit;font-size:.85rem;font-weight:650;color:#c0d4d8;background:#102630;border:1px solid #31555e;border-radius:6px;padding:.5em .84em;cursor:pointer;touch-action:manipulation}
+button:hover{background:#1e424a;color:white}
+button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+button[aria-pressed=true],#again{color:#092021;border-color:var(--jade);background:var(--jade)}
+.mast{padding:12px 0;flex-wrap:wrap;gap:8px}
+#modes,#partner{display:flex;gap:4px}
+.bar,.rangers{background:#112932f0;padding:9px 14px;border:1px solid var(--line);border-radius:10px 10px 0 0}
+.bar>div:last-child{display:flex;gap:5px}
+#chapter{color:var(--amber);text-transform:uppercase;white-space:nowrap}
+#task{font-weight:550}
+.board{position:relative;height:clamp(314px,calc(100svh - 275px),695px);isolation:isolate;background:#0b1c23}
+canvas{display:block;width:100%;height:100%}
+#curtain{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:12px;background:radial-gradient(#04161cf7,#03161cbe 44%,#0c1c2140)}
+#result{font:600 clamp(26px,4vw,44px) Georgia,serif;letter-spacing:-.03em;color:var(--amber)}
+#detail{font-size:1.06rem}
+#again{font-size:1rem;margin-top:6px}
+.rangers{align-items:stretch;gap:0;border-radius:0 0 10px 10px;padding:0}
+.rangers section{padding:11px 16px;flex:1}
+.rangers section+section{border-left:1px solid var(--line)}
+.rangers section>div{gap:6px}
+.rangers strong,.health{color:var(--team);white-space:nowrap}
+i{background:var(--team);color:#071d20;border-radius:50%;font:800 13px/21px system-ui,sans-serif;width:21px;text-align:center}
+.jade{--team:var(--jade)}
+.amber{--team:var(--amber)}
+.control{font-size:.82rem;font-weight:600;margin-left:auto}
+.hint{margin:3px 0 0;font-size:.95rem}
+#notice{margin:4px auto;color:var(--amber)}
+footer{font-size:.78rem;flex-wrap:wrap;gap:4px 12px;padding:11px 0 16px}
+footer strong{color:var(--jade)}
+footer span:last-child{margin-left:auto}
+#touch{display:none;justify-content:space-around;user-select:none;color:var(--quiet);padding:9px}
+#pad,#use{display:grid;place-items:center;background:#17323c;border:1px solid #3f5f64;border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none}
+#pad{width:94px;height:94px;background:radial-gradient(#194451 52%,#0d212c)}
+#pad i{width:37px;height:37px;border-radius:50%;background:#7bcabb}
+#use{height:66px;width:66px;font-size:1rem;color:var(--ink)}
+#use:active{background:#286160}
+@media(pointer:coarse){#touch{display:flex}.board{height:clamp(304px,calc(100svh - 390px),600px)}}
+@media(max-width:760px){
+  :root{font-size:14px}
+  header{padding:6px 0}
+  .mast{padding:8px 0}
+  #modes,#partner{order:3;width:100%}
+  #modes button,#partner button{flex:1;white-space:nowrap}
+  button{padding:7px 8px}
+  .objective{flex-wrap:wrap;gap:3px}
+  .bar,.rangers section{padding:8px}
+  .bar{gap:4px}
+  .bar button{padding:7px}
+  #task{font-size:.9rem;width:100%}
+  .rangers section>div{flex-wrap:wrap;gap:2px 5px}
+  .control{width:100%;min-height:1.4em}
+  .board{height:clamp(296px,calc(100svh - 344px),485px)}
+  footer span:last-child{margin-left:0}
+  @media(pointer:coarse){.board{height:clamp(276px,calc(100svh - 415px),454px)}}
+}
+@media(max-height:610px) and (min-width:761px){
+  header{padding:4px 0}
+  .mast{padding:6px 0}
+  .bar,.rangers section{padding:5px 10px}
+  .board{height:clamp(255px,calc(100svh - 187px),434px)}
+}

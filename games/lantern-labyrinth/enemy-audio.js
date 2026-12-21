@@ -7,6 +7,7 @@
         sentinel: { pitch: 0.75, range: 22, stride: 1.15, volume: 0.2 },
         guardian: { pitch: 0.6, range: 26, stride: 1.4, volume: 0.24 }
     };
+    const denMouse=(enemy,run)=>enemy.model===4&&enemy.pack&&run.depth===8;
     // Little acoustic models, baked into short reusable mono buffers. Impulse
     // spacing and resonance describe what moves, from horn to wire to water.
     // Each row gives body resonances, stride, then windup and gait gestures.
@@ -29,6 +30,20 @@
         gather:[440,1300,2860],feed:[720,1370,2410],flutter:[320,610,1940],
         stalk:[230,580,1020],scuff:[140,472,910],drop:[350,790,2100]
     };
+    // The young hunter and moth already have a wingbeat. Only interrupt
+    // it for these particular attacks. A counter to a loose arrow has no
+    // chain member, whereas the second of a pair explicitly ends the chain.
+    const windups={
+        hook:[527,1220,2550],returnHook:[790,1620,2860],wingfold:[323,889,2180],
+        lookout:[866,1420,2460]
+    };
+    const windupRange=24,lookoutReach=22;
+    function windup(e){
+        const t=e.tell;
+        if(!t)return e.model===33&&e.signal>0&&!e.called?'lookout':undefined;
+        if(e.model===34&&t.counter&&t.word==='dart'&&t.lane)return t.chain===false?'returnHook':'hook';
+        if(e.model===1&&t.word==='dive')return 'wingfold';
+    }
     function bake(context, body, gesture, length) {
         const rate = Math.min(16000, context.sampleRate);
         const buffer = context.createBuffer(1,Math.ceil(length*rate),rate);
@@ -74,6 +89,39 @@
         }};
         const off=gesture.endsWith('1');
         switch(gesture){
+            case 'lookout':
+                // A soft inhalation, then two clear ascending notes. Keep
+                // the signal distinct from a Wanderer's sling attack.
+                puff(0,.084,.19,.004,.46);
+                call(.012,.211,849,1314,.45,.05);
+                call(.195,.278,1289,1960,.55,.067);
+                puff(.244,.18,.13,.003,.61);
+                break;
+            case 'hook':
+                // The hook catches, then the tight cord bends upwards.
+                puff(0,.027,.74,.016,.36);
+                puff(.021,.239,.42,.005,.52);
+                call(.013,.347,443,1270,.43,.117);
+                call(.038,.305,924,2540,.16,.086);
+                puff(.296,.021,.6,.027,.24);
+                break;
+            case 'returnHook':
+                // A much shorter descending double snap marks a new aim.
+                for(const [at,f] of [[0,1570],[.139,1830]]){
+                    puff(at,.027,.84,.012,.34);
+                    call(at+.004,.147,f,598,.53,.23);
+                    call(at+.008,.114,f*1.48,943,.176,.17);
+                }
+                puff(.202,.123,.36,.006,.27);
+                break;
+            case 'wingfold':
+                // Papery edges tuck in, with one low, hollow clap.
+                puff(0,.039,.72,.006,.47);
+                puff(.02,.104,.75,.003,.82);
+                puff(.104,.049,1,.017,.32);
+                call(.11,.211,516,179,.47,.32);
+                puff(.169,.265,.62,.005,.56);
+                break;
             case 'gather0':case 'gather1':
                 // Fibres snap a moment after the dry scrape.
                 puff(0,off?.108:.17,.52,.003,.7);
@@ -130,7 +178,8 @@
     // Build the bank off the render thread when possible. The first sound can
     // still be made on demand if workers are blocked or haven't finished yet.
     const script=root.document?.currentScript?.src;
-    if(typeof DedicatedWorkerGlobalScope!=='undefined'&&root instanceof DedicatedWorkerGlobalScope&&root.location.search==='?foley'){
+    if(typeof DedicatedWorkerGlobalScope!=='undefined'&&root instanceof DedicatedWorkerGlobalScope&&
+        root.location.search.split('&',1)[0]==='?foley'){
         const context={sampleRate:16000,createBuffer(_,length){
             const data=new Float32Array(length);
             return {getChannelData:()=>data};
@@ -145,6 +194,10 @@
             const key=name+suffix,data=bake(context,body,key,.27).getChannelData(0);
             root.postMessage({key,data},[data.buffer]);
         }
+        for(const [key,body] of Object.entries(windups)){
+            const data=bake(context,body,key,.52).getChannelData(0);
+            root.postMessage({key,data},[data.buffer]);
+        }
         const data=bake(context,habits.flutter,'flush',.52).getChannelData(0);
         root.postMessage({key:'flush',data},[data.buffer]);
         root.close();
@@ -154,7 +207,10 @@
         if(!script||!root.Worker||context.sampleRate<16000)return;
         try{
             const url=new URL(script);
-            url.search='?foley';
+            // Keep the worker and the main thread on the same sound bank
+            // when a returning player picks up a new game script.
+            const version=url.searchParams.get('v');
+            url.search=version?'?foley&v='+encodeURIComponent(version):'?foley';
             const worker=new root.Worker(url);
             worker.onmessage=({data:{key,data}})=>{
                 if(cache.has(key))return;
@@ -168,24 +224,28 @@
 
     class EnemyAudio {
         static hasVoice(model){return !!anatomy[model]}
-        preview(model,rank,event,low=false){
+        preview(model,rank,event,low=false,pan=0,clip){
             if(!EnemyAudio.hasVoice(model)||this.voices.size>=3)return;
-            const enemy={model,rank,x:0,z:0,tier:'wanderer',tell:{low}};
-            this.call(enemy,enemy,0,{clearLine:()=>true},event);
+            const enemy={model,rank,x:pan,z:0,tier:'wanderer',tell:{low}};
+            this.call(enemy,{x:0,z:0},0,{clearLine:()=>true},event,clip);
         }
-        async loadRecordings(){
+        async loadRecordings(decoded){
             if(!root.MonsterRecordings)return false;
             if(this.recordings)return true;
             try{
-                this.recordings=await root.MonsterRecordings.load(this.context);
+                this.recordings=decoded || await root.MonsterRecordings.load(this.context);
                 return true;
             }catch{
                 // The cached synthesized palette remains available offline.
                 return false;
             }
         }
-        constructor(context, output = context.destination, previewOnly = false) {
+        constructor(context, output = context.destination, previewOnly = false, score) {
             this.output = output;
+            this.score = score;
+            this.alertGap = 0;
+            // Hearing survives a pause or a mute, even though the voices stop.
+            this.heard=new WeakMap();
             this.context = context; this.voices = new Set(); this.steps = new Map(); this.tick = 0; this.gap = 0;
             // Different heel impacts and trailing scrapes avoid an obvious repeating sample.
             this.samples = {};
@@ -226,10 +286,11 @@
         }
         silence() {
             for (const voice of this.voices) voice.stop();
-            this.steps.clear(); this.gap = 0; this.frogs?.stop();
+            this.steps.clear(); this.gap = this.alertGap = 0; this.frogs?.stop();
         }
         update(dt, run, player, yaw) {
             this.gap = Math.max(0, this.gap - dt);
+            this.alertGap = Math.max(0, this.alertGap - dt);
             const tick = ++this.tick;
             let nearest = null, nearestDistance = Infinity, alert, priority=0, quiet;
             const site=run.encounterSite;
@@ -240,21 +301,37 @@
                 if (!step) { step = { x: enemy.x, z: enemy.z, walked: Math.random() * spec.stride * 0.5 }; this.steps.set(enemy.id, step); }
                 step.tick = tick;
                 if (enemy.model === 6 && root.FrogAudio) {
+                    if (!this.frogs && distance < spec.range+5) {
+                        // Decode on approach, before the first short windup.
+                        this.frogs = root.FrogAudio.create(this.context,this.score?.alerts || this.output);
+                        this.frogs.unlock?.();
+                    }
                     // Sample only the start of a new tell. Never synthesize footfalls
                     // for frogs that move because their lily pad was pushed.
                     if (enemy.tell && enemy.tell !== step.tell && distance < spec.range) {
-                        this.frogs ??= root.FrogAudio.create(this.context, this.output);
                         const word = enemy.tell.word;
                         const cue = word === 'choir' ? 'choir' : word === 'tongue' ? 'tongue' :
                             ['ripple','outer','left','right'].includes(word) ? 'splash' : 'croak';
                         const pan = ((enemy.x-player.x)*Math.cos(yaw)-(enemy.z-player.z)*Math.sin(yaw))/Math.max(1,distance);
                         const gain = (1-distance/spec.range)*(run.clearLine(player,enemy) ? .65 : .25);
+                        if (this.frogs.status!=='unavailable') this.score?.protectWarning();
                         this.frogs.play(cue, enemy.rank, gain, pan);
                     }
                     step.tell = enemy.tell;
                     continue;
                 }
-                const profile=anatomy[enemy.model];
+                const profile=anatomy[enemy.model],accent=windup(enemy);
+                // Let the most audible living witness answer once at the start
+                // of the five-second search. Consume simultaneous edges, even
+                // under a louder attack or outside earshot, to avoid echoes.
+                if(denMouse(enemy,run)&&enemy.listenUntil>run.time&&this.heard.get(enemy)!==enemy.listenUntil){
+                    this.heard.set(enemy,enemy.listenUntil);
+                    if(enemy.listenUntil-run.time>4.75&&distance<spec.range&&!this.alertGap){
+                        const audible=(1-distance/spec.range)*(run.clearLine(player,enemy)?1:.5);
+                        const score=.8+.2*audible;
+                        if(score>priority){priority=score;alert={enemy,event:'pack'}}
+                    }
+                }
                 // Read the same alarm edges that move the reserves. The bridge
                 // lookout already has its rising whistle below.
                 const fleeing=enemy.encounter==='spiral'&&site?.warning;
@@ -263,20 +340,38 @@
                     priority=3-distance/spec.range;alert={enemy,event:'flush'};
                 }
                 step.flush=flush;
-                if(profile){
+                if(profile||accent){
                     // Identify new windups by identity, including chained beats
                     // with no intervening idle frame. Do not repeat on every hit.
-                    const tell=fleeing?'nest':enemy.signal>0&&!enemy.called?'rally':enemy.chargePhase==='windup'?'charge':enemy.tell;
-                    const rush=enemy.chargePhase==='rush'||enemy.dash;
-                    const hurt=step.health>enemy.health && !(step.cooldown>0);
-                    const event=tell&&tell!==step.tell?'warn':rush&&!step.rush?'rush':hurt?'hurt':null;
+                    const tell=fleeing?'nest':enemy.signal>0&&!enemy.called&&!enemy.tell?'rally':enemy.chargePhase==='windup'?'charge':enemy.tell;
+                    const rush=profile&&(enemy.chargePhase==='rush'||enemy.dash);
+                    const hurt=profile&&step.health>enemy.health && !(step.cooldown>0);
+                    // A hook reaches the 18 m limit of an ordinary hunter
+                    // step. Keep the attack audible across its whole lane.
+                    const range=accent==='lookout'?lookoutReach:accent?windupRange:spec.range;
+                    const audible=accent==='lookout'?distance<=range:distance<range;
+                    // Let a second simultaneous windup follow the first by
+                    // a beat. Cancel on interrupt, departure or expiry so a
+                    // suppressed warning can never fire after the attack.
+                    const fresh = tell && tell!==step.tell;
+                    if (!tell || !audible) step.pending = 0;
+                    // A glance around cover can restart the alarm for one
+                    // frame. Never double an already sounding whistle.
+                    else if (fresh) step.pending = accent==='lookout'&&step.whistleUntil>this.context.currentTime?0:.24;
+                    else step.pending = Math.max(0,(step.pending||0)-dt);
+                    const warn = step.pending>0 && (fresh || this.alertGap===0);
+                    const event=warn?'warn':rush&&!step.rush?'rush':hurt?'hurt':null;
                     step.tell=tell;step.rush=rush;step.health=enemy.health;
                     step.cooldown=Math.max(0,(step.cooldown||0)-dt);
-                    if(event&&distance<spec.range){
-                        const score=(event==='warn'?3:event==='rush'?2:1)-distance/spec.range;
+                    if(event&&(event==='warn'?audible:distance<spec.range)){
+                        const attack = event==='warn' && tell!=='rally' && tell!=='nest';
+                        const score=(attack?5:event==='warn'?3:event==='rush'?2:1)-distance/range;
                         if(score>priority){priority=score;alert={enemy,event}}
                         if(event==='hurt')step.cooldown=.43;
                     }
+                }else if(step.tell){
+                    step.tell=null;
+                    step.pending=0;
                 }
                 const activity=enemy.habitat?.activity;
                 if(activity!==step.activity){
@@ -297,17 +392,34 @@
             }
             for (const id of this.steps.keys()) if (this.steps.get(id).tick !== tick) this.steps.delete(id);
             for (const voice of this.voices) {
-                if (!this.steps.has(voice.enemy.id)) voice.stop();
+                if (voice.fade && voice.tell!==this.steps.get(voice.enemy.id)?.tell) voice.fade();
+                else if (!this.steps.has(voice.enemy.id)) voice.stop();
                 else voice.position(player, yaw, run);
             }
             if(alert){
                 // Attack cues take precedence over movement without increasing
                 // the existing three-voice limit, even in the warehouse.
                 if(this.voices.size>=3&&(alert.event==='warn'||alert.event==='flush')){
-                    for(const voice of this.voices)if(voice.event!=='warn'&&voice.event!=='flush'){voice.stop();break}
+                    // Prefer an old footfall, then a resolved attack. A new
+                    // danger must clearly outrank a still-useful warning.
+                    let victim, cost=priority;
+                    for(const voice of this.voices){
+                        const over=voice.tell && voice.tell!==this.steps.get(voice.enemy.id)?.tell;
+                        const value=over ? .4 : (voice.priority || 0)+.25;
+                        if(value<cost){cost=value;victim=voice}
+                    }
+                    victim?.stop();
                 }
                 if(this.voices.size<3){
-                    this.call(alert.enemy,player,yaw,run,alert.event);
+                    const voice=this.call(alert.enemy,player,yaw,run,alert.event);
+                    voice.priority=priority;
+                    if(alert.event==='warn'){
+                        const step=this.steps.get(alert.enemy.id);
+                        voice.tell=step.tell;
+                        if(step.tell==='rally')step.whistleUntil=this.context.currentTime+.5;
+                        step.pending=0;
+                        this.alertGap=.065;
+                    }
                     this.gap=Math.max(this.gap,.12);
                 }
             }
@@ -325,16 +437,22 @@
             this.steps.get(nearest.id).walked = Math.random() * VOICES[nearest.tier].stride * 0.2;
             this.gap = 0.18;
         }
-        call(enemy, player, yaw, run, event='move') {
+        call(enemy, player, yaw, run, event='move', clip) {
             const context = this.context, spec = VOICES[enemy.tier], filter = context.createBiquadFilter(), gain = context.createGain();
             const panner = context.createStereoPanner ? context.createStereoPanner() : context.createGain();
             const source = context.createBufferSource();
             const pool = this.samples[enemy.tier];
             const profile=anatomy[enemy.model];
-            const major=event==='warn',ambient=habits[event],flush=event==='flush';
+            const major=event==='warn',ambient=habits[event],flush=event==='flush',yip=event==='pack';
+            const wick=major && run.depth===14 && enemy.model===4 && enemy.rank===3 && enemy.pack && enemy.tell?.wickCall;
+            const accent=major&&windup(enemy);
             const bank=this.recordings&&this.takes.get(enemy.model);
             let excerpt;
-            if(ambient||flush){
+            if(accent){
+                if(!this.foley.has(accent))this.foley.set(accent,bake(context,windups[accent],accent,.52));
+                source.buffer=this.foley.get(accent);
+                source.playbackRate.value=.965+.07*Math.random();
+            }else if(ambient||flush){
                 const step=this.steps.get(enemy.id);
                 const accents=step?(step.accents??={}):{};
                 const accent=accents[event]==null?Math.round(Math.random()):1-accents[event];
@@ -344,41 +462,71 @@
                 source.buffer=this.foley.get(key);
                 source.playbackRate.value=.89+.22*Math.random();
             }else if(bank&&event!=='hurt'){
-                // Alternate the two call takes. Vary the third, physical
-                // gesture with speed and mass without adding another voice.
-                excerpt=bank.clips[major?bank.next:2];
-                if(major)bank.next=1-bank.next;
+                // The young den uses A2 for a search and A1 for attacks.
+                // A wick call also uses A2 without moving the rotation.
+                const den=denMouse(enemy,run);
+                excerpt=clip || bank.clips[wick||yip?1:major?(den?0:bank.next):2];
+                if(major&&!clip&&!den&&!wick)bank.next=1-bank.next;
                 source.buffer=this.recordings;
                 const pitch=1.1-.05*(Math.max(1,Math.min(5,enemy.rank||1))-1);
                 source.playbackRate.value=pitch*(event==='rush'?.78:enemy.tell?.low?.93:1)*(.955+.09*Math.random());
             }else if(profile){
-                const key=profile[major?2:3];
-                if(!this.foley.has(key))this.foley.set(key,bake(context,profile[0],key,major?0.52:0.27));
+                const key=profile[major||yip?2:3];
+                if(!this.foley.has(key))this.foley.set(key,bake(context,profile[0],key,major||yip?0.52:0.27));
                 source.buffer=this.foley.get(key);
                 const rank=Math.max(1,Math.min(5,enemy.rank||1));
-                const rate=event==='hurt'?1.55:event==='rush'?0.7:enemy.tell?.low?0.87:1;
+                const rate=event==='hurt'?1.55:event==='rush'?0.7:yip?.76:enemy.tell?.low?0.87:1;
                 source.playbackRate.value=rate*(1.08-.045*(rank-1))*(.945+.11*Math.random());
             }else{
                 source.buffer = pool[Math.floor(Math.random() * pool.length)];
                 source.playbackRate.value = spec.pitch * (0.88 + Math.random() * 0.24);
             }
-            const level=ambient?.084:flush?.25:profile?({warn:.31,rush:.23,hurt:.10,move:.112})[event]:spec.volume;
-            const variation = 0.8 + Math.random() * 0.2;
+            // One yip, two shapes. A low rising call hands off to a higher,
+            // falling answer. Bend the same recording (or offline squeak)
+            // in its existing voice so the answering side stays clear.
+            if(wick){
+                const rate=source.playbackRate,reply=enemy.tell.wickReply;
+                const pitch=rate.value;
+                rate.setValueAtTime(pitch*(reply?1.26:.81),context.currentTime);
+                rate.exponentialRampToValueAtTime(pitch*(reply?.99:1.06),context.currentTime+.36);
+            }
+            const whistle=accent==='lookout';
+            const level=ambient?.084:flush?.25:whistle?.24:accent?.37:profile?({warn:.31,rush:.23,hurt:.10,move:.112,pack:.24})[event]:spec.volume;
+            // A lookout can signal across the full opening bridge. Start
+            // only inside that reach, with a soft tail as the ranger leaves.
+            const range=ambient?12:whistle?lookoutReach+7:accent?windupRange:spec.range;
+            // Alternate the weight of the two strides on a recorded gait.
+            const step = profile && event==='move' && this.steps.get(enemy.id);
+            const light = step && (step.light = !step.light);
+            if (step) source.playbackRate.value *= light ? 1.045 : .955;
+            const variation = (light ? .84 : 1)*(0.8 + Math.random() * 0.2);
             filter.type = 'lowpass'; filter.Q.value = 0.5;
-            source.connect(filter); filter.connect(gain); gain.connect(panner); panner.connect(this.output);
+            // Calls for help yield to a strike even after playback starts.
+            const warning=(major&&!whistle)||flush;
+            if (warning) this.score?.protectWarning(wick ? .68 : undefined);
+            const bus=warning ? this.score?.alerts : this.score?.movement;
+            source.connect(filter); filter.connect(gain); gain.connect(panner); panner.connect(bus || this.output);
             let stopped = false, lastVolume, lastClear, lastPan;
             const voice = {
                 enemy, event,
                 position: (listener, heading, dungeon) => {
                     const dx = enemy.x - listener.x, dz = enemy.z - listener.z, distance = Math.hypot(dx, dz);
-                    const clear = dungeon.clearLine(listener, enemy), attenuation = Math.max(0, 1 - distance / (ambient?12:spec.range));
+                    const clear = dungeon.clearLine(listener, enemy), attenuation = Math.max(0, 1 - distance / range);
                     const volume = level * variation * attenuation * (clear ? 1 : 0.5);
-                    if (volume !== lastVolume) gain.gain.setTargetAtTime(volume, context.currentTime, 0.025);
-                    if (clear !== lastClear) filter.frequency.setTargetAtTime(clear ? (profile||ambient||flush?4400:1600) : 450, context.currentTime, 0.025);
+                    if (volume !== lastVolume) gain.gain.setTargetAtTime(volume, context.currentTime,
+                        warning && lastVolume===undefined ? .006 : .025);
+                    // Localize the initial transient immediately. Slew only
+                    // subsequent changes as the listener turns or finds cover.
+                    if (clear !== lastClear) {
+                        const hz=clear ? (profile||ambient||flush||accent?4400:1600) : 450;
+                        if(lastClear===undefined)filter.frequency.value=hz;
+                        else filter.frequency.setTargetAtTime(hz,context.currentTime,.025);
+                    }
                     lastVolume = volume; lastClear = clear;
                     if (panner.pan) {
                         const pan = Math.max(-1, Math.min(1, (dx * Math.cos(heading) - dz * Math.sin(heading)) / Math.max(1, distance)));
-                        if (pan !== lastPan) panner.pan.setTargetAtTime(pan, context.currentTime, 0.025);
+                        if(lastPan===undefined)panner.pan.value=pan;
+                        else if(pan!==lastPan)panner.pan.setTargetAtTime(pan,context.currentTime,.025);
                         lastPan = pan;
                     }
                 },
@@ -388,10 +536,19 @@
                     source.disconnect(); filter.disconnect(); gain.disconnect(); panner.disconnect(); this.voices.delete(voice);
                 }
             };
+            // Cancel an interrupted singer without chopping through a
+            // nonzero sample. The short tail still counts against the cap.
+            if(wick)voice.fade=()=>{
+                if(voice.ending)return;
+                voice.ending=true;
+                gain.gain.setTargetAtTime(0,context.currentTime,.002);
+                source.stop(context.currentTime+.014);
+            };
             gain.gain.value = 0; voice.position(player, yaw, run); this.voices.add(voice);
             source.onended = voice.stop;
             if(excerpt)source.start(0,excerpt.offset,excerpt.duration);
             else source.start();
+            return voice;
         }
     }
     if (typeof module !== 'undefined' && module.exports) module.exports = { EnemyAudio, VOICES };

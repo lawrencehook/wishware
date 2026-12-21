@@ -21,16 +21,47 @@ tr:hover{background:#193646}.rate{background:linear-gradient(90deg,#22524f var(-
 #moments{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:6px;margin-bottom:10px}
 #moments a,#moments span{padding:6px 9px;background:#0b1924;border-left:2px solid #36625f;font-size:12px}
 #moments b{display:block;color:var(--mint)}
+#arrow-study{padding:10px 12px;margin:8px 0 12px}
+#arrow-study .row{padding:0}
+#arrow-study p{max-width:none;margin:5px 0;font-size:12px}
+#arrow-study th,#arrow-study td{padding:5px 8px}
+#arrow-study .switching{background:#143934}
+#arrow-status{color:var(--dim);font-size:12px}
+#arrow-study .row button{padding:3px 8px}
 </style>
-<script defer src="campaign-pilot.js"></script><script defer src="decision-results.js"></script><script defer src="decision-moments.js"></script><script defer src="decisions.js"></script>
+<link rel="stylesheet" href="decision-losses.css">
+<script defer src="campaign-pilot.js"></script><script defer src="decision-results.js"></script><script defer src="decision-moments.js"></script><script defer src="decisions.js"></script><script defer src="decision-map.js"></script>
 </head><body>
 <header><a href="overview.html" target="_top">← Overview</a><h1>Decision tests</h1>
-<nav><a href="campaign-trials.html">Campaign trials</a><a href="glossary.html">Game terms</a><a href="progression.html">Progression</a></nav></header>
-<main>
+<nav><a id="viewLosses" href="decisions.html?view=losses">Losses by floor</a><a href="campaign-trials.html">Campaign trials</a><a href="glossary.html">Game terms</a><a href="progression.html">Progression</a></nav></header>
+<main id="lossLab" hidden>
+<section class="lossIntro">
+<h2>Where does the Ranger fall?</h2>
+<p>100 campaigns per rule. A cell counts players who fell on their first attempt at that floor. Zero means nobody fell on their first try. A dash means nobody tried the floor.</p>
+</section>
+<div id="lossFocus" aria-live="polite" aria-atomic="true"></div>
+<div class="lossTable">
+<table aria-label="Players who fell on their first attempt at each floor" aria-describedby="lossLegend">
+<thead id="lossHead"></thead><tbody id="lossCells"></tbody>
+</table>
+</div>
+<footer id="lossLegend">Select a cell or use the arrow keys. <b>Gate</b> marks a required action the rule forbids. Deaths include retries. Turning back without starting a floor doesn’t count as an attempt. Replays follow the recorded rule. Take over with that Ranger’s equipment and your own controls.</footer>
+</main>
+<main id="decisionSummary">
 <h2>Which choices get the Ranger through?</h2>
 <p>100 synthetic players · 25 per build · Same player and starting map in each comparison · Up to 12 departures. Each floor column counts arrivals. Select a rule to run it or watch an example from that group.</p>
 <p><b>Hard gates</b> · F2 requires Sweep to cut the thorn knot. F3 requires Chime to wake the silent bell. The stairs-only runs allow that cast at the exit to isolate combat performance.</p>
 <p id="ceiling"></p>
+<article id="arrow-study">
+<div class="row"><h2>When should the Ranger switch arrows?</h2><span id="arrow-status" role="status"></span><button id="arrow-run" type="button">Run 3 × 100</button></div>
+<p>Each mode gets the same 100 players and maps, with free rank 1 Multishot on floor 2. The pilot uses a fan up close or when an alerted foe is beside the target. A side arrow can turn up to 20° at release. Otherwise the pilot uses one full-power arrow. <a href="./?opening=3&amp;trial=54&amp;moment=fan&amp;kit=1&amp;multi=1&amp;bow=balanced#playtest">Try Multishot ↗</a></p>
+<div class="scroll">
+<table aria-label="Arrow mode comparison"><thead><tr><th>Mode</th><th>Floor 15</th><th>Deathless</th><th>Deaths</th><th>Single volleys</th><th>Spread volleys</th><th>Replay</th></tr></thead>
+<tbody id="arrow-rows"></tbody></table>
+</div>
+<p id="arrow-pairs"></p>
+<p>Volley counts start when Multishot unlocks. Replays share a seed and start just before the adaptive pilot’s first switch. The <a href="#skip-multishot">Skip Multishot</a> rule below tests spending at the workshop.</p>
+</article>
 <h2>Watch a gate open or a counter land</h2>
 <p>Players who used the action at least once, out of those who reached the floor with all choices available. Each replay starts about three seconds before the action.</p>
 <div id="moments"></div>

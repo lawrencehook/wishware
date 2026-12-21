@@ -1,0 +1,212 @@
+/* The notebook shares the field journal's type and materials. */
+#villagePanel .panel{width:min(100%,740px);padding:20px 26px;font-size:14px}
+#villagePanel .councilBar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#villagePanel .eyebrow{margin:0}
+#villagePanel button{padding:7px 12px;font-size:13px}
+#villagePanel p{margin:5px 0 10px}
+#villagePanel small,#findTabs small{font:12px system-ui;color:#adc5ca}
+#findTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:14px 0}
+#findTabs button{display:grid;gap:2px;justify-items:start}
+#findTabs span{font-weight:600}
+#keepsakes{color:#afcfd0;font-size:13px;margin:-6px 0 12px}
+#keepsakes>div:first-child,#keepsakeDetails>div:last-child{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#keepsakes>div:first-child:before{content:'Keepsakes';font:15px Georgia,serif;color:var(--gold)}
+#keepsakes>div:first-child button{padding:6px 10px;border-color:#85cec45e;color:var(--teal)}
+#keepsakes button[aria-expanded=true]{background:#27514e}
+#keepsakeDetails:not(:empty){background:#0a1926;border-left:2px solid var(--teal);margin-top:6px;padding:9px 13px 11px}
+#keepsakeDetails p{font:17px/1.34 Georgia,serif;color:#ffecc8;margin-top:0}
+#keepsakeDetails div:last-child{justify-content:space-between;margin-top:7px}
+#keepsakeDetails div:last-child:empty{display:none}
+#keepChoice,#visitKeepsake{color:var(--gold)}
+@media(pointer:coarse){#keepsakes button{min-height:44px}}
+@media(max-width:420px){#keepsakes>div:first-child:before{width:100%}}
+#findTabs .new small,#openVillage.found{color:var(--gold)}
+#openVillage.found{border-color:var(--gold);background:#372f21}
+#villagePanel button[aria-pressed=true]{background:#204744;border-color:var(--teal);color:#bdffe7}
+#findContent:focus{outline:none}
+.findHeader{display:flex;align-items:center;gap:18px}
+.findHeader svg{width:84px;flex:none;fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.findHeader circle{stroke-opacity:.4}
+#findTitle{font-size:28px;margin:4px 0;color:#ffedca}
+#villagePanel .councilQuestion{font:19px Georgia;color:#ffe4ad;margin:12px 0}
+.findOptions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:7px 0 0}
+.findOptions button{text-align:left}
+.findOptions span{display:block;color:#c5d6da;line-height:1.4;margin-top:4px}
+#villagePanel .ledgerNote,#villageNotice{color:var(--teal);font-size:13px;margin-top:12px}
+#villageNotice:empty{margin:0}
+#villageDesk,#previewChoice{margin-top:12px}
+#villageDesk{padding-top:10px;border-top:var(--line)}
+#villagePanel #commission{background:#ebc887;color:#1f2530;font-weight:700}
+#villagePanel #commission:hover{background:#ffe3b8}
+.findStats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:8px 0}
+.findStats div{padding:5px 8px;background:#06131c77;border-radius:4px}
+.findStats b{font:21px Georgia;color:var(--teal);display:block}
+.homeMemory{border-left:2px solid var(--gold);margin:10px 0;padding:7px 14px;background:#07111c77}
+#villagePanel .homeMemory p{margin:4px 0;color:var(--paper);font:17px/1.4 Georgia}
+#monthResult>div{display:flex;gap:6px 24px;flex-wrap:wrap;margin:6px 0}
+#monthResult b{display:block;color:var(--teal);font:17px/1.4 Georgia,serif;font-variant-numeric:tabular-nums}
+#monthResult .gain{color:#a6f7d3}
+#monthResult .loss{color:#ffb89a}
+#monthResult>small{line-height:1.4}
+#villageDesk>details:first-child{margin-bottom:8px}
+@media(max-width:500px){#monthResult>div{column-gap:14px}#monthResult b{font-size:15px}}
+#journalVillage{margin:10px 0 0;padding:6px 12px;color:var(--teal)}
+.townStops{container-type:inline-size;text-align:left;border-top:var(--line);padding-top:8px;margin-top:10px;font:13px/1.35 system-ui}
+.townStops strong{font:18px Georgia,serif;color:#ffe5b3}
+.townStops>span{display:block;color:#bfd4da;margin:3px 0 7px}
+.townStops>div{display:flex;gap:5px;flex-wrap:wrap}
+#villagePanel .townStops button,.townStops button{flex:1 1 80px;padding:5px;font-size:13px;min-height:46px;line-height:1.28;font-weight:600;overflow-wrap:anywhere}
+.townStops button span{display:block;font-size:12px;font-weight:400;color:#c3d5dd}
+.townStops button[data-stop=bowyer]{flex-basis:112px}
+.townStops button[data-stop=waygate]{border-color:#75d6bf;color:#99edd9}
+#villagePanel .townStops button[aria-pressed=true],.townStops button[aria-pressed=true]{color:#ffd2bb;border-color:#ffa480;background:#432e30}
+@container(max-width:373px){.townStops button{min-width:42%}}
+#artsBar #useProvision{color:#ffe9b6}
+#artsBar #useProvision[hidden],.spectating #openVillage,.spectating #journalVillage{display:none}
+@media(max-width:1050px){.mapActions{flex-wrap:wrap;max-width:185px}.mapActions button{padding:6px 8px}}
+@media(max-width:640px){
+ #villagePanel{padding:6px}
+ #villagePanel .panel{padding:14px;font-size:13px}
+ #villagePanel #findTabs small{font-size:10px;white-space:normal;overflow-wrap:anywhere}
+ #findTabs .new{border-color:var(--gold)}
+ #findTabs{gap:3px}
+ #villagePanel #findTabs button{padding:6px 2px;font-size:11px;justify-items:center}
+ #findTitle{font-size:23px}
+ .findHeader svg{display:none}
+ #villagePanel .councilQuestion{font-size:17px}
+ #villagePanel button{font-size:12px;padding:6px 8px}
+ .findStats div{padding:4px}
+ .findStats b{font-size:17px}
+ #villagePanel .findStats small{font-size:10px}
+ .mapActions{max-width:120px}
+}
+@media(max-width:420px){.findOptions{grid-template-columns:1fr}.findStats{grid-template-columns:repeat(3,1fr)}}
+@media(max-height:530px){.mapActions{max-width:180px}.mapActions button{font-size:11px}.findHeader svg{display:none}}
+
+#saveConflict:not([hidden]){display:flex;align-items:center;justify-content:center;gap:8px;background:#312620;color:#ffefc8;border:1px solid #c89559;position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:max-content;max-width:94vw;padding:6px 10px;border-radius:8px;font-size:13px;z-index:80}
+#saveConflict button{color:#fff4cc;font-size:12px;padding:6px 9px}
+#villagePanel .refills{display:block;margin:0 0 8px;color:#d4deda}
+#villagePanel #findJog{margin-left:8px;border-color:var(--teal);color:var(--teal)}
+#villagePanel #findForward{border-color:var(--gold);color:var(--gold);margin:0 4px 5px 0}
+#pilotHome:not([hidden]){display:inline-flex;margin-top:6px;color:#0c2630;background:#95e6d2;border-color:#95e6d2;font-weight:bold;padding:6px 12px;font-size:14px}
+@media(max-width:960px) and (min-height:531px){.spectating .vitals{bottom:146px}}
+@media(max-width:720px){#pilotPanel{font-size:12px;width:max-content;max-width:94vw;bottom:8px;padding:6px 10px}}
+#findTabs.districts { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.surveyStrip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:0;margin:10px 0;list-style:none}
+.surveyStrip li{padding:8px 2px;border:1px solid #526174;border-radius:5px;background:#091825;text-align:center;font-weight:600}
+.surveyStrip li[aria-current]{outline:2px solid var(--gold)}
+.surveyStrip small{display:block;margin-top:2px}
+#villagePanel .surveyStrip .collected,#villagePanel .surveyStrip .collected small{background:#1b423f;color:#95f1d1;border-color:#569c8f}
+@media(max-width:440px){#villagePanel .surveyStrip small{font-size:10px}}
+#villagePanel .forecastDelta{font-size:13px;color:#d2ebd9;line-height:1.45;margin-top:8px}
+@media(max-width:600px){.findStats{grid-template-columns:repeat(3,1fr)}}
+
+/* Two plans share a date, a waiting column and the same unit on each row. */
+#villagePanel .funding{font-size:13px;color:#dccbaa}
+.councilPlans{grid-template-columns:repeat(2,minmax(0,1fr))}
+#villagePanel .councilPlans button{display:flex;flex-direction:column;align-items:start;min-width:0;overflow-wrap:anywhere;-webkit-tap-highlight-color:#85f5df18}
+.councilPlans b{color:var(--gold);font-size:1.1em}
+.councilPlans [aria-pressed=true] b{color:var(--teal)}
+.councilPlans .planVoice{font:15px/1.23 Georgia,serif;color:#ffedcf;margin:4px 0 6px}
+.councilPlans .planVoice strong{font:600 12px system-ui;color:var(--teal)}
+.councilPlans .planEffect{margin-top:auto;line-height:1.32}
+.councilPlans .ferryForecast{color:var(--teal);line-height:1.3;margin-top:4px}
+.councilTable{width:100%;table-layout:fixed;border-collapse:collapse;text-align:center;font:13px/1.3 system-ui;font-variant-numeric:tabular-nums;background:#081725ad}
+.councilTable caption{text-align:right;font-size:12px;color:#b6cbd0;padding-bottom:5px}
+.councilTable caption b{float:left;color:#f3e5c7}
+.councilTable th,.councilTable td{padding:3px 5px}
+.councilTable th:first-child{width:31%;text-align:left}
+.councilTable tr>:nth-child(2){width:17%;color:#afc3c9}
+.councilTable tr>:nth-child(n+3){border-left:1px solid #a6bacc1e}
+.councilTable thead{background:#1e3444;color:var(--gold)}
+.councilTable tbody th{font-weight:400;color:#c0d2d6}
+.councilTable tbody tr+tr{border-top:1px solid #a6bacc15}
+.councilTable td span{display:inline-block;font-size:.9em;margin-left:2px;padding:0 4px;border-radius:3px}
+.councilTable .gain{color:#a6f7d3;background:#317e6a52}
+.councilTable .loss{color:#ffbd9e;background:#a148382e}
+#previewChoice[data-pick="0"] tr>:nth-child(3),#previewChoice[data-pick="1"] tr>:nth-child(4){background:#347d6e52}
+#villagePanel .provisionNote{display:block;color:#d5e7e4;margin-top:6px}
+#villagePanel .closingStock{display:block;margin-top:5px;line-height:1.25}
+#villagePanel .householdScore summary{font-size:12px;color:#a8e6d4}
+#villagePanel .householdScore[open]{margin-bottom:5px}
+#villagePanel .householdScore[open] small{display:block;color:#c8d9dc}
+#reviewPlan{margin-top:8px;color:var(--teal);font-size:13px;scroll-margin-block:10px}
+#reviewPlan .councilBar b{color:var(--gold)}
+#villagePanel summary{margin:0;padding:5px 0;font-size:13px}
+#villagePanel summary::before{content:'▸'}
+#villagePanel [open]>summary::before{content:'▾'}
+@media(max-width:640px){
+ #villagePanel .panel>.councilBar{flex-wrap:nowrap}
+ #villageKicker.eyebrow{letter-spacing:.1em}
+ #villageKicker.eyebrow::before,#villageKicker.eyebrow::after{display:none}
+ #closeVillage{flex:none}
+ #findTabs{margin:9px 0}
+ #villagePanel .councilQuestion{margin:8px 0}
+ #villagePanel .funding{font-size:12px}
+ .councilPlans{gap:5px}
+ .councilPlans .planVoice{font-size:14px;margin:3px 0 5px}
+ .councilPlans .planVoice strong{font-size:11px}
+ .councilTable{font-size:12px}
+ .councilTable th,.councilTable td{padding:3px 1px}
+ .councilTable td span{margin-left:0;padding:0 1px}
+ #reviewPlan .councilBar{gap:4px}
+}
+@media(max-width:365px){
+ .councilTable,.councilTable caption{font-size:11px}
+ .councilTable th:first-child{width:28%}
+ #villagePanel .householdScore summary{font-size:11px}
+}
+
+/* Late ferry. Every strip of the river picture is a real button. */
+#villagePanel #ferryVisit{color:#ffe1a2;border-color:#c19353}
+#villagePanel #ferrySheet{width:min(100%,680px);padding:0;background:#102133}
+#ferrySheet .ferryInset{padding:15px 21px}
+#ferryClose{float:right;margin:0 0 6px 10px}
+#ferryTitle{margin:3px 0 6px;color:#ffe1a6;font-size:32px}
+#villagePanel #ferrySheet p{line-height:1.35;margin:4px 0}
+#villagePanel #ferryTerms{margin-bottom:0;color:#a9efe0}
+#ferryMap{position:relative;background:#0d192b;border-block:1px solid #7fb0b439}
+#ferryMap svg{display:block;position:absolute;width:100%;top:0;left:0;pointer-events:none}
+#ferryMap [data-lamp],#ferryMap .quayDay{opacity:0}
+#ferryMap .lit,#ferrySheet.sunrise .quayDay{opacity:1}
+#ferrySheet:not(.sunrise) .quayReply,#ferrySheet.sunrise .quayMoon{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ #ferryMap [data-lamp]{transition:opacity .21s ease-out}
+ #ferryMap .quayDay,#ferryMap .quayMoon{transition:opacity .65s ease-in}
+}
+#ferryJobs{display:grid;position:relative;grid-template-columns:repeat(5,minmax(0,1fr))}
+#villagePanel #ferryJobs button{background:transparent;border:0;border-radius:0;display:flex;align-items:stretch;flex-direction:column;
+    text-align:center;padding:0 0 8px;white-space:normal;gap:2px;color:#d0e3e8;min-width:0;line-height:1.23}
+#villagePanel #ferryJobs button:disabled{opacity:1;cursor:default}
+#villagePanel #ferryJobs button:enabled:hover{background:#fcd98516}
+#villagePanel #ferryJobs button:focus-visible{z-index:1;outline:2px solid #fff6ca;outline-offset:-3px}
+#villagePanel #ferryJobs em{width:100%;aspect-ratio:136 / 224;display:flex;justify-content:center;align-items:end;margin:0 0 4px;
+    font:600 13px/2 system-ui;color:#cee9eb;background:linear-gradient(transparent 75%,#0b182ce6);border-bottom:2px solid #3a5a69}
+#villagePanel #ferryJobs [aria-pressed=true] em{color:#ffe6a1;border-color:#efb958}
+#villagePanel #ferryJobs [aria-pressed=true] strong{color:#ffdf92}
+#villagePanel #ferryJobs [aria-pressed=true]{background:linear-gradient(transparent 65%,#8c622336)}
+#ferryJobs strong{font-weight:650}
+#ferryJobs span{font-size:12px}
+#ferryRota:not([hidden]),#ferrySheet footer{display:flex;gap:14px;justify-content:space-between;align-items:center}
+#ferryUpdate{min-height:70px}
+#ferryCount{color:#96e2d2}
+#villagePanel #ferrySend,#villagePanel #ferryVisitLights{color:#1a2532;background:#f4cd87;font-weight:650;min-height:42px;flex:none}
+#villagePanel #ferrySend:disabled{background:#264153;color:#b1c8ce;opacity:.9}
+#ferryDawn h2{font:23px Georgia,serif;margin:0 0 6px;color:#ffda8f}
+#ferryAgain,#ferryVisitLights{margin-top:7px;min-height:42px}
+#ferrySheet footer{padding-top:9px;margin-top:10px;border-top:1px solid #70929552}
+#ferryBack{flex:none}
+@media(max-width:540px){
+ #ferrySheet .ferryInset{padding:11px 12px}
+ #ferryTitle{font-size:25px}
+ #villagePanel #ferryJobs em{font-size:11px}
+ #villagePanel #ferryJobs button{font-size:12px}
+ #ferryJobs span{font-size:11px}
+ #ferryRota:not([hidden]),#ferrySheet footer{gap:7px}
+ #ferryUpdate{min-height:86px}
+ #ferrySheet footer{margin-top:4px}
+}
+@media(pointer:coarse){
+ #villagePanel button,#villagePanel summary{min-height:44px}
+ #villagePanel summary{display:flex;align-items:center;width:100%}
+}

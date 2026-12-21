@@ -28,7 +28,7 @@ function open(t,page='overview.html'){
 }
 test('overview follows the saved lineup, campaign and seeded league without recording feedback',t=>{
     const {doc}=open(t);
-    assert.match(doc.querySelector('#village').textContent,/2 \/ 4 projects/);
+    assert.match(doc.querySelector('#village').textContent,/2 \/ 4 floor rewards/);
     assert.match(doc.querySelector('#dungeon').textContent,/Deepest floor 5/);
     assert.equal(doc.querySelectorAll('#work .totals a').length,5);
     assert.equal(doc.querySelector('table, .portrait, script[src="arena-sim.js"]'),null);
@@ -83,4 +83,25 @@ test('Overview reaches every game page and each links back to the top-level boar
         page.window.close();
     }
     home.window.close();
+});
+
+test('the Overview distinguishes a fresh example from the actual funded village across tab changes',t=>{
+    const {doc,w}=open(t),get=()=>doc.querySelector('#village .info');
+    const key=w.DungeonProgress.KEY;
+    const update=()=>{
+        const before=w.localStorage.getItem(key);
+        w.dispatchEvent(new w.StorageEvent('storage',{key}));
+        assert.equal(w.localStorage.getItem(key),before);
+    };
+    w.localStorage.removeItem(key);update();
+    assert.match(get().textContent,/Example town/);
+    assert.equal(get().querySelector('a[href*="tour=mine"]'),null);
+    const state=w.DistrictBook.preview(3,'10001','001');
+    const record={...state,works:[1,4,2,6,9],room:'family',roomAt:1};
+    w.localStorage.setItem(key,JSON.stringify({version:1,highestDepth:30,heritage:record}));
+    update();
+    const town=w.VillageLedger.settle(record);
+    assert.ok(get().querySelector('a[href="./?tour=mine#playtest"]'));
+    assert.ok(get().textContent.includes('8 / 8 built · '+town.population+' residents · '+town.gdp.toFixed(1)+' GDP/day'));
+    assert.doesNotMatch(get().textContent,/Example town/);
 });

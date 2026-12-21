@@ -82,6 +82,7 @@
     function perform(hero, kind, origin, yaw) {
         const magic = kind === 'pulse', art = profile(hero,kind);
         if (!hero.depth || hero.health <= 0 || hero[kind + 'Wait'] > 0 || hero.actionWait > 0) return false;
+        if (magic && hero.mirror) return hero.mirror.raise(hero,origin,yaw);
         const counter = art.riposte && hero.riposte > 0;
         const base = Rules.power(kind,hero.archeryBonus,hero.bowLevel,counter);
         let hit = false;

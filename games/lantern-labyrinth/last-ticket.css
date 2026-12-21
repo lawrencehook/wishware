@@ -1,0 +1,87 @@
+/* The council book stays closed while the two visions are in the well. */
+#villagePanel #ticketVisit { color:var(--gold); border-color:#c79157; margin-top:6px; }
+#villagePanel #ticketSheet {
+    padding:6px;
+    background:linear-gradient(130deg,#142d39,#101b30 78%);
+}
+#ticketSheet header {
+    padding:17px 22px;
+    background:linear-gradient(90deg,#061423fc,#0d1f2dca 53%,#111d331a),
+               url(assets/bellwick.png) 74% 54% / cover;
+    text-shadow:0 1px 4px #060e18;
+    border-bottom:1px dashed #f9d18293;
+}
+#villagePanel #ticketSheet header small {
+    color:var(--gold);
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    font-size:11px;
+    font-weight:650;
+}
+#ticketTitle { margin:4px 0 9px; font-size:35px; }
+#ticketClose { float:right; margin:0 0 6px 8px; }
+#villagePanel #ticketOrigin { max-width:51ch; margin:0; font:17px/1.4 Georgia,serif; color:#fff0d3; }
+.ticketPage { padding:9px 22px 17px; }
+#ticketSheet h2 { font:20px/1.21 Georgia,serif; margin:12px 0 8px; color:#ffdda6; }
+#ticketStamps { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:6px; }
+#villagePanel #ticketStamps button {
+    display:grid;
+    justify-items:center;
+    gap:3px;
+    padding:5px 1px;
+    color:#d9e5e1;
+    font-size:12px;
+    line-height:1.3;
+    overflow-wrap:anywhere;
+}
+#ticketStamps svg { width:29px; fill:none; stroke:var(--gold); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; }
+#villagePanel #ticketStamps button[aria-checked=true] {
+    color:var(--teal);
+    border-color:currentColor;
+    background:#1a4548;
+}
+#ticketStamps [aria-checked=true] svg { stroke:currentColor; }
+#ticketEcho {
+    border-left:2px solid #e5bc6f;
+    color:#ffe1a9;
+    font:italic 19px/1.35 Georgia,serif;
+    padding-left:14px;
+    margin:14px 0 10px;
+}
+#villagePanel #ticketPromise { color:#f3eddf; }
+#villagePanel #ticketGuide { display:block; color:#b4cbd4; }
+#ticketPaths { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:7px; }
+#villagePanel #ticketPaths button { color:#ffddac; font-weight:600; min-height:44px; }
+#villagePanel #ticketPaths [aria-pressed=true] { color:var(--teal); }
+#ticketFuture {
+    margin:12px 0;
+    background:linear-gradient(110deg,#1d4543,#102731);
+    padding:12px 17px;
+    border-radius:4px;
+    font:17px/1.34 Georgia,serif;
+}
+#ticketSheet[data-path=cross] #ticketFuture { background:linear-gradient(110deg,#413552,#1b2b48); }
+#ticketFuture h2 { margin:0; }
+#villagePanel #ticketFuture p { margin:5px 0 0; color:#fff1dd; }
+#villagePanel #ticketFuture #ticketLast { color:#b2efdc; }
+#villagePanel #ticketSheet[data-path=cross] #ticketLast { color:#e2dcff; }
+#villagePanel #ticketContinue { background:#f3ce8d; color:#1d2130; font-weight:650; scroll-margin-block-end:14px; }
+#villagePanel #ticketContinue:hover { background:#ffddab; }
+@media(max-width:710px){
+    #ticketSheet header { padding:13px; background-position:58% 54%; }
+    #ticketSheet button { -webkit-tap-highlight-color:#fceab020; }
+    #ticketTitle { font-size:27px; }
+    #villagePanel #ticketOrigin { font-size:16px; }
+    .ticketPage { padding:6px 11px 12px; }
+    #ticketStamps { grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
+    #ticketStamps svg { width:22px; }
+    #ticketEcho { font-size:17px; margin-top:11px; padding-left:10px; }
+    #ticketFuture { padding:10px 12px; font-size:16px; }
+}
+@media(max-width:380px){
+    #ticketSheet header { box-shadow:inset 0 0 0 16rem #05102340; }
+    #villagePanel #ticketSheet header small { font-size:10px; letter-spacing:.07em; }
+    #ticketTitle { font-size:24px; }
+    #villagePanel #ticketStamps button { font-size:11px; }
+    #ticketSheet h2 { font-size:18px; }
+}

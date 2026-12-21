@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Village decisions · The Hollow Bell</title>
+<link rel="stylesheet" href="lab.css"><link rel="stylesheet" href="heritage-trials.css">
+<script defer src="kingdom-story.js"></script>
+<script defer src="heritage-economy.js"></script>
+<script defer src="heritage-trials.js"></script>
+<script defer src="homecoming-results.js"></script>
+<script defer src="homecoming-view.js"></script>
+</head>
+<body>
+<header><b>The Hollow Bell</b><nav><a href="overview.html" target="_top">← Overview</a>
+<a href="kingdom.html">The Forgotten Kingdom</a><a href="economy.html">Economy lab</a>
+<a href="./">Play ↗</a></nav></header>
+<main>
+<div class="line">
+    <h1>Village decisions</h1>
+    <div class="tools">
+        <label>Horizon <select id="horizon"><option value="150" selected>Campaign · 150 days</option><optgroup label="All projects on day zero"><option value="30">30 days</option><option value="90">90 days</option><option value="180">180 days</option><option value="365">365 days</option></optgroup></select></label>
+        <a id="visit" class="visit">Visit this village ↗</a>
+    </div>
+</div>
+<details id="return-trip">
+    <summary><b>First expedition</b><span id="returnScore">100 paired routes</span>Compare the trips ↗</summary>
+    <div class="line">
+        <h2>Can the Ranger bring the pump home?</h2>
+        <div class="tools"><label id="paceLabel" hidden>Return <select id="returnPace"><option value="walk">Walk</option><option value="jog">Jog when clear</option></select></label><label>Seed <select id="returnSeed"></select></label><a href="./?opening=1&amp;moment=treasure#playtest">Try the chest ↗</a><a href="dungeon-trials.html#detours">Try two chests ↗</a></div>
+    </div>
+    <p>100 fresh starts per row on floor 1, capped at 180 seconds. Watch a seed or choose an outcome for an example. If the Ranger recovers the pump, take over in Bellwick and choose a project.</p>
+    <div class="scroll">
+        <table aria-label="First discovery and return by route">
+            <thead><tr><th scope="col">Destination · Pilot</th><th scope="col">Watch</th><th scope="col">Home alive</th>
+                <th scope="col">Fell with pump</th><th scope="col">Fell before find</th><th scope="col">Timeout</th>
+                <th scope="col">Mean time</th><th scope="col">Damage</th><th scope="col">On return</th></tr></thead>
+            <tbody id="returnRows"></tbody>
+        </table>
+    </div>
+    <p>Time and damage average all attempts. Return damage averages trips with a find. Death costs a quarter of your coins. A recovered pump survives. The dash means nobody found the pump.</p>
+    <div id="returnTiming" hidden></div>
+    <p id="paceChanges" hidden></p>
+    <p id="returnValue"></p>
+</details>
+<div class="line"><h2>Choose what to build</h2><span>Each expedition pays for one project. Test a different plan at any time.</span></div>
+<section id="choices" aria-label="Plan by discovery"></section>
+<div class="line">
+    <h2>What if you switched one decision?</h2>
+    <div class="tools"><span id="status" role="status"></span><button id="download" disabled>500 pairs CSV ↓</button></div>
+</div>
+<p>Each row switches one project. Values show the mean change across 100 matched villages. <span id="timing"></span> Game previews use campaign seed 1.</p>
+<div id="comparison" hidden>
+    <div class="scroll">
+        <table aria-label="Change relative to the chosen plan">
+            <thead id="columns"></thead><tbody id="outcomes"></tbody>
+        </table>
+    </div>
+    <section id="campaign" hidden>
+        <div class="line"><h2 id="change"></h2><span>100 pairs · Your plan → switch · Equal values shown once</span></div>
+        <div class="scroll">
+            <table aria-label="Monthly averages for the selected switch">
+                <thead><tr><th scope="col">Floor · Days</th><th scope="col" class="project">New project</th>
+                    <th scope="col">Shortage days this month</th><th scope="col">Shortage days to date</th>
+                    <th scope="col">Residents</th><th scope="col">GDP / day</th><th scope="col">Treasury</th><th scope="col" id="monthlyMetric"></th>
+                </tr></thead>
+                <tbody id="months"></tbody>
+            </table>
+        </div>
+    </section>
+    <section class="inspect">
+        <article>
+            <div class="line"><h2 id="turn"></h2><a id="alternate">Visit alternative ↗</a></div>
+            <div id="reasons"></div>
+            <div class="tools"><label>Compare <select id="metric"></select></label><strong id="range"></strong></div>
+            <p id="means"></p>
+            <svg id="distribution" viewBox="0 0 600 98" role="img" aria-label="Differences in 100 villages, sorted from lowest to highest"></svg>
+            <div id="counts"></div>
+        </article>
+        <article>
+            <div class="line"><h2>Inspect a pair</h2><div class="tools"><button id="typical">Near median</button><button id="previewseed">Preview seed</button><label>Seed <select id="seed"></select></label></div></div>
+            <table aria-label="Selected seed values"><thead><tr><th>Measure</th><th>Your plan</th><th>Switch</th><th>Change</th></tr></thead><tbody id="detail"></tbody></table>
+        </article>
+    </section>
+</div>
+<details>
+    <summary>How the trials work</summary>
+    <p>Campaign trials add the discoveries in floor order, 30 days apart. Seed 1 matches the temporary village preview. Other horizons apply all five projects at once. Each pair starts with twelve residents and shares weather, foreign demand and opportunities for new arrivals. Trials never read or change your save.</p>
+    <p>Population, treasury and refill costs use the final day. A spring flask uses local bread prices. Return thread uses cloth prices. Both show what the ranger would pay in coins once the free supply credits run out.</p>
+    <p>Shortage days count days with unmet bread demand across the whole run. The village journal shows only the latest month. Irrigated terraces spend up to 5 gold a day on unsold loaves for families who cannot afford them. All other measures use the last 30 days. Daily GDP uses fixed prices and deducts intermediate inputs. Output per shift divides the period’s GDP by shifts worked. Bread and cloth show local unit prices in gold.</p>
+    <p>The range marks the 10th and 90th percentiles of paired differences. Near median selects a real seed close to the middle of the distribution. These are simulated villages and the results depend on the model’s assumptions.</p>
+</details>
+</main></body></html>

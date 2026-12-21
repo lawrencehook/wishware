@@ -17,6 +17,8 @@ test('equipment follows actual exposure, effective aim and compatible attacks',(
     const close=equipmentPlan(hero,brawler,'normal',clean);
     assert.equal(close.fan,true);
     assert.equal(close.relic,'thorn');
+    assert.deepEqual(equipmentPlan(hero,brawler,'stairsSweep',clean),close);
+    assert.deepEqual(equipmentPlan(hero,brawler,'stairsChime',clean),close);
     assert.equal(equipmentPlan(hero,brawler,'normal',{...clean,fire:27}).relic,'ember');
     assert.equal(equipmentPlan(hero,brawler,'melee',clean).fan,false);
     assert.equal(equipmentPlan(hero,brawler,'melee',clean).relic,'ember');

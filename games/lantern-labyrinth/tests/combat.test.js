@@ -251,15 +251,19 @@ test('a surviving enemy staggers on hit, cannot move or attack, then recovers', 
 test('headshots deal twice body damage and cannot bypass a closed door', () => {
     function fire(height, blocked = false) {
         const run = arena(), enemy = run.spawn('sentinel', [3, 2]);
+        // Face the shooter. The paired eyes sit at .63 of the field
+        // scarab's height, with its feelers extending into the old air shot.
+        enemy.heading = Math.PI / 2;
         if (blocked) run.maze.grid.blocked = new Set(['2,2']);
         run.shoot({ x: 3.2, y: height * enemy.height, z: 6.4 }, { x: 1, y: 0, z: 0 });
         run.updateArrows(0.3);
         return { damage: enemy.maxHealth - enemy.health, events: run.drainEvents() };
     }
-    const body = fire(0.45), head = fire(0.85);
+    const body = fire(0.45), head = fire(0.63);
     assert.equal(body.damage, 25); assert.equal(head.damage, 50);
     assert.ok(head.events.some(e => e.type === 'hit' && e.headshot));
-    assert.equal(fire(0.85, true).damage, 0);
+    assert.equal(fire(0.63, true).damage, 0);
+    assert.equal(fire(0.85).damage, 0);
 });
 
 test('sentinel telegraphs a fixed-direction charge, can be dodged, and stops at walls', () => {

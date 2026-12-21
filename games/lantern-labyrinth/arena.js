@@ -52,7 +52,9 @@ function start(ids,seed,kind='Tournament',rotate=false,split=0,trial=null,build=
 }
 function play(next){
     heard=0;match=next;
-    state=match.trial?ArenaSim.trial(match.ids,match.seed,true,match.trial.factor,match.trial.windup):ArenaSim.create(match.ids,match.seed,true,match.split||0,match.build?.id);
+    state=match.trial?.rim?ArenaSim.rimTrial(match.ids[1],match.seed):
+        match.trial?ArenaSim.trial(match.ids,match.seed,true,match.trial.factor,match.trial.windup):
+        ArenaSim.create(match.ids,match.seed,true,match.split||0,match.build?.id);
     debt=hold=0;
     paused=false;
     $('pause').textContent='Pause';
@@ -135,7 +137,7 @@ function advance(){
         else if(mode==='Primary 5v5')roster=primarySides();
         else roster=randomSides(roster.length);
     }
-    start(roster,randomSeed(),mode,rotating,state.split,null,match.build);
+    start(roster,randomSeed(),mode,rotating,state.split,match.trial?.rim?match.trial:null,match.build);
 }
 function tick(now){
     const elapsed=Math.min(.15,(now-last)/1000);
@@ -319,7 +321,8 @@ const isSample=seed=>Number.isInteger(seed)&&seed>=19&&seed<119;
 const kit=query.get('matchup')&&RangerBuilds.resolve(query.get('build'));
 if(kit&&all.includes(form)&&isSample(sampleSeed)){
     $('loop').checked=false;
-    start([ArenaSim.heroId,form],sampleSeed,'Matchup',false,1,null,kit);
+    const rim=kit.id==='baseline'&&query.get('start')==='rim';
+    start([ArenaSim.heroId,form],sampleSeed,rim?'Rim duel':'Matchup',false,1,rim?{rim:true}:null,kit);
 }
 else if(duel){
     $('loop').checked=false;

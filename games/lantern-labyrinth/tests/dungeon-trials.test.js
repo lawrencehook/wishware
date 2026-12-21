@@ -92,3 +92,35 @@ test('boss-free board replays the same mode and omits incomparable checkpoint de
         assert.doesNotMatch(w.document.querySelector('thead').textContent,/Δ/);
     }finally{w.close()}
 });
+
+test('each two-chest snapshot exposes a matched trial and replayable outcomes for both guardian settings',t=>{
+    for (const query of ['','?boss=off','?bank=check','?boss=off&bank=check']) {
+        const {window:w}=new JSDOM(read('dungeon-trials.html'),{
+            url:'http://localhost/dungeon-trials.html'+query+'#detours',runScripts:'outside-only'
+        });
+        t.after(()=>w.close());
+        w.Worker=class {postMessage(){}};
+        const d=w.document,off=query.includes('boss=off'),check=query.includes('bank=check');
+        for(const s of d.scripts)w.eval(read(s.getAttribute('src')));
+        assert.equal(d.querySelector('#detours').open,true);
+        const select=d.querySelector('#detourSeed');
+        assert.equal(select.options.length,100);
+        select.value=check?'149':'49';select.dispatchEvent(new w.Event('change'));
+        const rows=d.querySelectorAll('#detourRows tr');
+        assert.equal(rows.length,4);
+        const data=w.detourResults.filter(s=>s.noBoss===off).map(r=>check?r.check:r);
+        for(const [i,row] of rows.entries()){
+            const r=data[i],a=row.cells[1].querySelector('a');
+            assert.equal(+row.cells[4].textContent.split(' ')[0],r.clear);
+            assert.equal(new URL(a.href).searchParams.get('trial'),check?'149':'49');
+            for(const link of row.querySelectorAll('a')){
+                const url=new URL(link.href),q=url.searchParams;
+                assert.equal(q.get('mission'),'detour');
+                assert.equal(q.get('boss'),off?'off':null);
+                assert.equal(q.get('pilot'),r.policy);
+                assert.equal(q.get('target'),r.target);
+                assert.equal(url.hash,'#playtest');
+            }
+        }
+    }
+});

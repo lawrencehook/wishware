@@ -35,3 +35,28 @@ test('All drawn floors connect arrival, encounter sites and descent with clearan
         }
     }
 });
+
+for(const [mode,target,noBoss,seed] of [['spam','nearest',true,0],['ranger','guarded',false,0],['spam','nearest',false,145]]) {
+    test('two chest spectator matches legal F result for '+mode+' via '+target+' '+seed,t=>{
+        const expected=require('../design/detour-report').run(mode,seed,{target,noBoss});
+        const suffix=noBoss?'&boss=off':'';
+        const g=openGame({town:true,query:'?opening=1&mission=detour&pilot='+mode+'&target='+target+'&trial='+seed+suffix+'#playtest'});
+        t.after(()=>g.window.close());
+        const d=g.window.document;
+        d.getElementById('pilotRate').value='8';
+        let now=g.window.performance.now();
+        for(let i=0;i<320&&g.api.state.phase==='playing';i++)g.tick(now+=50);
+        const {phase,combat}=g.api.state;
+        assert.equal(phase,'finished');
+        assert.ok(Math.abs(combat.time-expected.seconds)<.006);
+        assert.equal(combat.health,expected.hp);
+        assert.equal(combat.coins,expected.coins);
+        assert.equal(combat.seals,expected.pickups.length);
+        assert.equal(combat.archeryXP,expected.xp);
+        assert.ok(d.getElementById('pilotStats').textContent.endsWith(expected.damage+' damage taken'));
+        assert.ok(d.getElementById('pilotTrials').href.endsWith(noBoss?'?boss=off#detours':seed>=100?'?bank=check#detours':'.html#detours'));
+        assert.ok(d.getElementById('pilotHome').hidden);
+        assert.equal(g.window.localStorage.getItem('dungeon-progress-v1'),null);
+        assert.deepEqual(g.errors,[]);
+    });
+}

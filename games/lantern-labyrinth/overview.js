@@ -5,22 +5,35 @@ const preview=(url,title,body=title)=>'<a href="'+url+'" data-preview title="'+t
 const art=(id,index,title,url)=>{
     $(id).innerHTML='<a class="art" href="'+url+'">'+storyArt(index)+'<h3>'+title+' <span>↗</span></h3></a><div class="info"></div>';
 };
-art('village',0,'Bellwick village','design/index.html#village');
+art('village',0,'Bellwick village','kingdom.html');
 art('dungeon',3,'Dungeon','opening.html#compare');
 art('combat',2,'Combat','arena.html');
 function campaign(){
-    let depth=0;
-    try{depth=DungeonProgress.read(localStorage).highestDepth||0}catch{}
+    let saved={};
+    try{saved=DungeonProgress.read(localStorage)}catch{}
+    const depth=saved.highestDepth||0, record=DungeonProgress.heritage(saved.heritage,depth);
     const stage=Campaign.status(depth);
-    $('village').lastChild.innerHTML='<b>'+stage.projects+' / '+stage.total+' projects</b><span>'+stage.goal+'</span>'+
-        '<div class="track">'+Campaign.projects.map((p,i)=>'<i class="'+(i<stage.projects?'lit':'')+'" title="Floor '+p.floor+' · '+p.name+'"></i>').join('')+'</div>';
+    const survey=DistrictBook.task(record,0,depth);
+    const goal=VillageLedger.pending(record)>=0?'H · Put a discovery to work':survey?.goal||
+        (depth<=1&&!record.found?'Find the brass pump on floor 1':stage.goal);
+    const works=VillageLedger.count(record);
+    const town=works ? VillageLedger.settle(record) : null;
+    const progress=depth>=15&&town ? works+' / 8 built · '+town.population+' residents · '+town.gdp.toFixed(1)+' GDP/day':
+        stage.projects+' / '+stage.total+' floor rewards · '+record.works.length+' / 5 works';
+    const tour=record.found
+        ? '<a href="./?tour=mine#playtest" title="Try changes in a temporary copy of your save">Try my plans</a>'
+        : '<a href="./?homecoming=5&amp;built=01011#playtest">Example town</a>';
+    const finale=record.council?.length===3?'?plan='+VillageLedger.sites(record).join(''):'';
+    $('village').lastChild.innerHTML='<b>'+progress+'</b><span>'+goal+'</span>'+
+        '<div class="links"><a href="./?opening=1&amp;moment=treasure#playtest">Claim pump</a>'+tour+'<a href="kingdom.html'+finale+'#crossing">Endings</a><a href="design/#test">Timings</a></div>';
     const next=depth+1;
     $('dungeon').lastChild.innerHTML='<b>'+(depth?'Deepest floor '+depth:'First expedition')+'</b><span>Floor '+next+' · '+MazeWorld.theme(next).name+'</span>'+
-        '<a href="design/concepts.html#layouts">'+MazeWorld.planCount+' layouts · '+MazeWorld.themeCount+' districts ↗</a>';
+        '<div class="links"><a href="design/concepts.html#layouts">'+(MazeWorld.planCount+3)+' plans · '+MazeWorld.themeCount+' themes</a>'+
+        '<a href="opening.html#deep-routes">F18 · 24 · 27 ↗</a></div>';
 }
 campaign();
 $('combat').lastChild.innerHTML='<b>Ranger trials</b><span>Fixed build · 100 HP · 4 arts</span><div class="links">'+
-    preview('arena.html?rangerElo','Ranger Elo','Standings')+preview('arena.html?limits','Ranger limits','Limit tests')+preview('arena.html?mobs','Mob trials')+'</div>';
+    preview('arena.html?rangerElo','Ranger Elo','Standings')+preview('arena.html?limits','Ranger limits','Limit tests')+preview('arena.html?mobs','Mob trials')+'<a href="ranger-studio.html#field-check">First hit</a>'+'</div>';
 const counts=Object.keys(labStates).map(key=>labRoadmap.filter(row=>row[1]===key).length);
 $('work').innerHTML='<a class="workTitle" href="roadmap.html">Development <span>↗</span></a>'+
     '<div class="meter">'+counts.map((n,i)=>'<i style="flex:'+n+';background:var(--c'+i+')"></i>').join('')+'</div>'+
@@ -48,7 +61,7 @@ $('close').onclick=()=>viewer.close();
 viewer.onclose=()=>$('frame').replaceChildren();
 window.addEventListener('pageshow',campaign);
 window.addEventListener('storage',e=>{
-    if(e.key===DungeonProgress.KEY)campaign();
+    if(e.key===DungeonProgress.KEY||e.key===null)campaign();
 });
 })();
 
@@ -67,7 +80,9 @@ window.addEventListener('storage',e=>{
             '<b>'+r.wins+'%</b>',duration(r.time),r.attempts.toFixed(1),
             r.recovered==null?r.deaths:'<a title="Watch a recovery" href="'+link(k,r.recovered)+'&speed=2&at='+Math.floor(r.firstDefeat-12)+'">'+r.deaths+' ↗</a>',
             r.chests.toFixed(1),Math.round(r.spent).toLocaleString('en-US'),r.level.toFixed(1)])).join('');
-    $('benchmark').innerHTML='<span>¹ Total deaths in 100 runs. Other counts are means.</span><a href="campaign-trials.html?build=population">Watch the population ↗</a>';
+    const deep=window.deepSummary;
+    $('benchmark').innerHTML='<span>¹ <a href="decisions.html?view=losses">Deaths by floor ↗</a> · Other counts averaged</span><a href="campaign-trials.html?build=population">Population ↗</a>'+
+        (deep?'<a href="campaign-trials.html#deep" title="Cleared floor 30 out of 100 starts, with and without spending from floor 15">F30 · '+deep.wins+' vs '+deep.noBuyWins+' ↗</a>':'');
     const rate=(r,d,patrol)=>{
         const seed=r.loss??r.win??0;
         const url='./?opening='+d+'&pilot=ranger&trial='+seed+(patrol?'&boss=off':'')+'#playtest';
@@ -80,8 +95,14 @@ window.addEventListener('storage',e=>{
             f.damage.toFixed(1),['win','loss'].map(k=>f[k]!=null?'<a href="./?opening='+d+'&pilot=ranger&trial='+f[k]+'#playtest">'+(k==='win'?'Win':'Loss')+'</a>':'—').join(' / ')])).join('');
     for(const key of ['review','active','next']){
         const all=labRoadmap.filter(r=>r[1]===key);
-        $(key).innerHTML='<div class="strip"><h2><a href="roadmap.html?state='+key+'">'+labStates[key]+' · '+all.length+' ↗</a></h2></div>'+
-            all.slice(0,6).map(([priority,,name,evidence,next,url])=>
+        const review=key==='review';
+        const top=review?labReviewRows('first'):all.slice(0,5);
+        const url='roadmap.html?state='+key;
+        const head=review?'<a href="'+url+'&amp;area=first">Playtest first ↗</a>':
+            '<a href="'+url+'">'+labStates[key]+' · '+all.length+' ↗</a>';
+        $(key).innerHTML='<div class="strip"><h2>'+head+'</h2>'+
+            (review?'<a class="more" href="'+url+'">All '+all.length+' reviews ↗</a>':'')+'</div>'+
+            top.map(([priority,,name,evidence,next,url])=>
                 '<a class="task" href="'+url+'" title="'+evidence+' '+next+'"><b>'+name+'</b><span>'+(key==='active'?evidence:next)+'</span></a>').join('');
     }
 })();

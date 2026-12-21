@@ -27,7 +27,7 @@ const query=new URLSearchParams(location.search);
 let model=ids.includes(+query.get('model'))?+query.get('model'):6;
 let rank=[1,2,3,4,5].includes(+query.get('rank'))?+query.get('rank'):3;
 let tab='motion',action='idle',time=0,elapsed=0,paused=false,spin=false,last=0,previous=-1;
-let muted=true,audio,context,foley,request=0,pond,stage,stats,match,ai='cooperative',debt=0,logIndex=0,enemy=152,team=false,worker;
+let muted=true,audio,context,foley,request=0,pond,stage,match,ai='cooperative',debt=0,logIndex=0,enemy=152,team=false,worker;
 const family=()=>families[model-1],id=()=>(model-1)*5+rank-1;
 try{pond=Pond.create($('portrait'))}catch(error){console.error(error);$('tip').textContent='WebGL unavailable. Using the portrait sheet.'}
 function sound(cue){
@@ -89,7 +89,7 @@ $('sounds').onclick=e=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSound()});
 window.addEventListener('pagehide',stopSound);
 function pause(flag){if(flag)stopSound();paused=flag;$('pause').textContent=paused?'Play':'Pause'}
-let demo=null,abilityList=[],tour=false;
+let demo=null,abilityList=[],tour=false,strikeWindup=.72;
 function tourMode(on){
     tour=on;
     $('tour').setAttribute('aria-pressed',on);
@@ -138,9 +138,10 @@ function showAbility(dt){
     if(model!==6&&!paused&&previous<demo.castSeconds&&elapsed>=demo.castSeconds&&DungeonPatterns.beats[move.word]?.move)sound('evade');
     $('tip').textContent=f.tell?move.shape+' · '+(move.low?'Low · ':'')+f.tell.remaining.toFixed(2)+'s to impact':
         demo.events.filter(e=>e.kind!=='cast').map(e=>e.text).join(' · ')||'Recovery';
-    stage.draw(demo,dt);
+    if(inView())stage.draw(demo,dt);
 }
 function clipName(k){
+    if(model===5)return clips[k][0].replace('Walk','Skitter');
     if(model===18&&clips[k][2]&&!clips[k][2].turn)return clips[k][0].replace('Walk','Shuffle').replace('Strafe','Sidestep');
     if(model!==6&&family().movement==='Aerial')return clips[k][0].replace('Walk','Fly');
     return model===6&&rank===1?clips[k][0].replace('Walk','Swim'):clips[k][0];
@@ -165,6 +166,8 @@ $('step').onclick=()=>{pause(true);elapsed=(elapsed+1/30)%clipDuration();previou
 $('scrub').oninput=()=>{pause(true);elapsed=+$('scrub').value*clipDuration()/1000;previous=elapsed;time=elapsed};
 let faceMode=query.has('face');
 function inspectionTip(){
+    if(pond&&model===5&&action==='expressions')return 'Scan · Focus · Brace · Flinch · Recover';
+    if(pond&&model===5&&action==='strike')return 'Gather silk · Pull taut · '+strikeWindup.toFixed(2)+'s windup';
     return !pond?'WebGL unavailable · static portrait':action==='strike'?'Windup · Strike · Recover':model===18&&clips[action][2]?'Perch study · Rooted in combat':action==='expressions'?'Glance · Blink · Focus · Flinch · Recover':faceMode&&model!==6&&action==='idle'?'Move the pointer to draw their gaze · Drag to turn':'Drag to turn · Scroll to zoom';
 }
 function setFace(on){
@@ -189,11 +192,15 @@ function pick(){
     Array.from($('evolutions').children).forEach((btn,i)=>btn.onclick=()=>{rank=i+1;pick()});
     const prior=demo&&abilityList[demo.index];
     abilityList=ArenaSim.abilities(id());
+    // The two silk crossings have different durations. Keep the close-up
+    // on the same clock as the opening ability, including a scrubbed cast.
+    strikeWindup=model===5?ArenaSim.demonstration(id(),0).castSeconds:.72;
+    clips.strike[1]=.32+strikeWindup+.36+.32;
     $('abilityHeading').textContent=family().technique+' · Abilities';
     $('abilities').innerHTML=abilityList.map(m=>'<button data-ability="'+m.index+'">'+(m.index+1)+' · '+m.name+'</button>').join('');
     $('abilities').onclick=e=>{if(e.target.dataset.ability!==undefined){tourMode(false);chooseAbility(+e.target.dataset.ability)}};
     const canMove=model===6||model===18||f.style!=='root';
-    const available=k=>k==='expressions'||k==='strike'?[4,9,12,17,18,20,23,31,35].includes(model):model===6?k!=='evade':['idle','hit','knockout','turn-left','turn-right'].includes(k)||canMove&&(k==='evade'||clips[k][2]);
+    const available=k=>k==='expressions'||k==='strike'?([4,5,9,12,17,18,20,23,31,35].includes(model)||model===37&&rank>1):model===6?k!=='evade':['idle','hit','knockout','turn-left','turn-right'].includes(k)||canMove&&(k==='evade'||clips[k][2]);
     $('gaits').hidden=false;
     for(const group of ['gaits','actions']){
         $(group).innerHTML=Object.keys(clips).filter(k=>available(k)&&!!clips[k][2]===(group==='gaits'))
@@ -211,7 +218,7 @@ function pick(){
     if(!pond){
         const canvas=$('portrait'),c=canvas.getContext('2d'),sheet=new Image(),n=id();
         canvas.width=canvas.height=400;canvas.style.objectFit='contain';
-        sheet.onload=()=>c.drawImage(sheet,n%16*128,Math.floor(n/16)*128,128,128,0,0,400,400);sheet.src='assets/warehouse.png';
+        sheet.onload=()=>c.drawImage(sheet,n%16*128,Math.floor(n/16)*128,128,128,0,0,400,400);sheet.src='assets/warehouse.png?v=49';
     }
     clip(available(action)?action:'idle');
     switchTab(tab);
@@ -247,6 +254,13 @@ const fieldNotes={
         'On floor 14, sight or a hit can alert the pack and draw a nearby gatekeeper to the den. Lure the pack away and dodge both hops.',
         'The ember marks your starting position between hops. Keep moving until the second landing.',
         'After the first hop, a ring closes around your starting position. Hold its hollow center, then dodge the last hop.'
+    ]],
+    5:['Silk snare',[
+        'Each Threadling gathers silk under its chin. Sidestep both strands, fire a Fan at the pair or jump when their forelegs pull taut.',
+        'The spinner draws its forelegs together before it reels itself in. Jump the strand, then leave its landing circle.',
+        'The mother cups her clutch after the low strand. Step outside the circle beside your landing.',
+        'Watch the forelegs weave back and forth. A headshot interrupts the repair before the circle closes.',
+        'Both wrists rise for a broad crossing. Jump the two strands in turn, then move clear of both circles.'
     ]],
     6:['Reed song',[
         'A single note marks the ground underfoot. Step clear before the bubble bursts.',
@@ -284,7 +298,7 @@ const fieldNotes={
     ]],
     37:['Bell peal',[
         'Back out of the marked circle or break sight before the bell rings.',
-        'Leave the toll circle and avoid returning to your starting spot until the echo fades.',
+        'Raised hands mark your position on floor 5. Step out or answer with Chime. Move away from the bell for its close toll.',
         'Keep away from the bell during the toll and jump the low wave.',
         'Jump the low wave, step off the crossing lane and back away from the toll.',
         'Leave the toll, jump the wave and outer ring, then dodge the echo at your starting spot.'
@@ -298,9 +312,22 @@ function notes(){
     const selected=ArenaSim.create([id(),enemy],19).fighters[0];
     $('study').innerHTML='<h3>'+selected.archetype+' · '+family().technique+'</h3><p>'+selected.maxHp+' arena HP · '+family().movement+' · Family debut on floor '+debut+'</p>'+
         (note?'<h3>Dungeon · '+note[0]+'</h3><p>'+response+'</p>':'')+
+        (model===5&&rank===1?'<a href="./?drill=silk#playtest">Practice the silk crossing on floor 10 ↗</a>':'')+
         (model===6?'<h3>The singing bank</h3><p>At dusk the frogs take turns calling from floating leaves. Small ripples warn the colony of intruders. Adults keep close to the lily bed and shelter nearby allies.</p>'+
         '<h3>Arena counters</h3>'+ArenaSim.frogMoves(rank).map(m=>'<p><b>'+m.name+'</b> · '+m.counter+'</p>').join(''):'')+
         '<h3>Render cost</h3><p id="cost"></p><a href="arena.html?trial='+model+'" target="_blank">Watch the five stages compete ↗</a>';
+}
+const inView=window.LabView?.watch($('viewport'),dt=>{
+    if(tab==='combat'||demo)stage.draw(tab==='combat'?match:demo,dt);
+    else portrait(0,elapsed/clipDuration());
+})||(()=>true);
+function portrait(dt,phase){
+    const t=action==='expressions'||action==='strike'?elapsed:time;
+    const stats=pond?.draw(t,action,phase,spin,dt,clips[action][2],abilityList[0]?.word,inView(),strikeWindup);
+    if(tab==='study'&&stats){
+        const cost=stats.triangles.toLocaleString()+' triangles · '+stats.calls+' draws in the full study scene';
+        if($('cost').textContent!==cost)$('cost').textContent=cost;
+    }
 }
 function loop(now){
     const dt=Math.min(.1,(now-last)/1000);last=now;
@@ -320,16 +347,15 @@ function loop(now){
             if(!demo&&!paused){
                 const trigger=duration*({strike:.21,croak:.2,tongue:.24,hop:.17,hit:.03,knockout:.05,evade:.04}[action]??(model!==6&&clips[action][2] ? .08 : 2));
                 if(previous<trigger&&elapsed>=trigger)sound(action);
-                if(action==='strike'&&previous<1.04&&elapsed>=1.04)sound('evade');
+                if(action==='strike'&&previous<.32+strikeWindup&&elapsed>=.32+strikeWindup)sound('evade');
                 if(action==='hop'&&previous<duration*.77&&phase>=.77)sound('splash');
             }
             if(!paused)time+=dt*Number($('speed').value);
             if(demo)showAbility(dt);
-            else stats=pond?.draw(action==='expressions'||action==='strike'?elapsed:time,action,phase,spin,dt,clips[action][2],abilityList[0]?.word);
+            else portrait(dt,phase);
             previous=elapsed;
             $('scrub').value=phase*1000;
             $('time').textContent=elapsed.toFixed(2)+' / '+duration.toFixed(2)+' s';
-            if(tab==='study'&&stats)$('cost').textContent=stats.triangles.toLocaleString()+' triangles · '+stats.calls+' draws in the full study scene';
         }
     }
     requestAnimationFrame(loop);
@@ -405,7 +431,7 @@ function battleFrame(dt){
     $('badge').textContent=f.name+' · '+f.hp+' HP   /   '+(target?.name||match.fighters[team?3:1].name);
     $('tip').textContent=match.events.at(-1)?.text||'Seed 19 · Repeatable matchup';
     $('live').textContent=(f.hp?(f.intent||f.action):'Knocked out')+' · '+f.damage+' damage · '+f.prevented+' blocked · '+f.interrupts+' interrupts';
-    stage.draw(match,dt);
+    if(inView())stage.draw(match,dt);
 }
 team=query.has('team');
 pick();

@@ -170,3 +170,21 @@ test('overview keeps the final seed of a 100-trial comparison',t=>{
     click('stats');
     assert.match($('content').textContent,/Ranger duel · Seed 118/);
 });
+
+test('the field check rim link keeps its start on replay and rematch without affecting ordinary builds',t=>{
+    const Sim=require('../arena-sim.js');
+    const url='?matchup=27&build=baseline&seed=118&start=rim';
+    const {$,tick,click}=arena(t,url);
+    assert.match($('hud').textContent,/Rim duel/);
+    for(const action of ['', 'replay','skip']){
+        if(action)click(action);
+        const view=tick(),seed=Number($('hud').textContent.match(/Seed (\d+)/)[1]);
+        if(action!=='skip')assert.equal(seed,118);
+        click('skip');
+        const expected=Sim.rimTrial(27,seed);
+        while(expected.winner===null)Sim.step(expected);
+        assert.equal(JSON.stringify(view.events),JSON.stringify(expected.events));
+    }
+    const ordinary=arena(t,url.replace('baseline','duelist'));
+    assert.doesNotMatch(ordinary.$('hud').textContent,/Rim duel/);
+});

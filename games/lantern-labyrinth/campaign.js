@@ -1,5 +1,5 @@
-/* Reaching a floor completes its project, even on a short or fatal expedition.
-   Derive everything from the existing depth record so old saves work too. */
+/* Depth awards the four original village milestones. The five discoveries
+   are earned separately, so the journal never assumes a particular choice. */
 (function (root, factory) {
     'use strict';
     if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -7,7 +7,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
     'use strict';
     const sister = 'Rowan';
-    const intro = 'Your sister Rowan went below to bring the miners home. Two rings mean she’s alive. Rebuild Bellwick into a refuge, starting with lanterns from floor 2.';
+    const intro = 'Bellwick’s well ran dry. Below lies a city with a map of streets we haven’t built. Take the teal Waygate to floor 1 and find the brass pump.';
     const projects = Object.freeze([
         { floor: 2, name: 'Light the square', benefit: '+10 max health' },
         { floor: 5, name: 'Reopen the forge', benefit: '+3 base damage' },
@@ -16,7 +16,7 @@
     ].map(Object.freeze));
     const goals = [
         'Find lanterns on floor 2',
-        'Rescue Rowan on floor 5',
+        'Meet Rowan at the bell on floor 5',
         'Reach the trade road on floor 10',
         'Find timber on floor 15',
         'Bellwick is safe · Explore deeper'
@@ -38,21 +38,21 @@
 
     const log = [
         intro,
-        'Two rings echo up the shaft. Rowan is alive. Find the far stairs to reach the lantern store on floor 2.',
-        'Kit hauls the lanterns up. Bellwick glows again. In the crate lid, Rowan carved “Six miners trapped on floor 5.”',
-        'A yellow scarf marks the trail. You tied that knot for Rowan the winter she broke her wrist.',
-        'Six voices are counting. A seventh calls your name. One more flight of stairs.',
-        'Rowan pulls you into a hug. The six miners ride the gate home with her. By dawn Bram has the forge roaring.',
-        'A merchant’s cart lies on its side. The sacks still smell of apples.',
-        'A chalk arrow points down. “Market road, floor 10.” The same mark is stitched on Tansy’s flour sacks.',
-        'You find a toll book. The last caravan bound for Bellwick turned back in the flood.',
-        'Wheel tracks cut through the silt. Beyond the stairs, a mule brays.',
-        'You lead the first caravan through the gate. By noon the square is full of apple stalls.',
-        'A family sleeps under a stall awning. Tansy wants a bed for everyone who comes through the gate.',
-        'The miners remember a timber yard on floor 15. Its beams once held up a whole mountain.',
-        'A beam bears Bram’s mark. The oak is dry at the heart, even after the flood.',
-        'You smell fresh-cut pine. A chain rattles below. The old timber hoist still works.',
-        'The last bed goes in. Rowan rings twice. This time every window in Bellwick answers with a light.'
+        'The carving shows a hundred roofs. This morning there were twelve. A brass pipe winds out of the carving and down the tunnel.',
+        'Light spills across the square. A note from your sister Rowan reads, “Six miners at the bell on floor 5. Follow my scarf.”',
+        'A loom clicks in an empty hall. Someone tied Rowan’s yellow scarf to the arch with the knot your mother taught you both.',
+        'Your hand fits a print on a keystone. Through the arch, six voices count the strokes of a bell. One floor to go.',
+        'Rowan leads six miners home. Bram relights the forge. The bell bears a mark you know from your mother’s quilt.',
+        'A baker left a tray in the oven. The loaves are dust. Beside them lies a ticket for a crossing at dawn.',
+        'Every house has a ticket with a different date. The last one is for a ferryman. His market road leads to floor 10.',
+        'In a schoolroom, a child copied the lesson. “Beyond the crossing you can learn a lifetime in a breath.” Below it, “Even swimming?”',
+        'The last page of the census is full of signatures. One family crossed its name out. You know the handwriting.',
+        'Apple carts fill the square. A trader reads the tickets. The old kingdom chose Ascension, a world where everyone shares their memories.',
+        'A family sleeps beneath a stall. You turn the census over. Under “Those who stayed” you find your own family name.',
+        'At the timber yard on floor 15, the miners saw the same mark on a doorpost. There should be enough wood for beds.',
+        'A child’s height is marked on a beam, year by year. Beside the last notch someone wrote “Learned to swim.”',
+        'Why did your ancestors stay? A letter falls from the beam. In a child’s hand, “Can I grow up here first?”',
+        'Every bed in Bellwick is full. Your ancestors chose this shore. If the bell called you across tonight, would you go?'
     ];
     function journal(depth) {
         if (!Number.isSafeInteger(depth) || depth < 0) return intro;
@@ -64,8 +64,8 @@
         guide: {
             name: 'Kit', role: 'Guide',
             lines: [
-                ['The flood took our lights. If Rowan gets the miners out tonight, how will they find us?', 'Take the teal Waygate to floor 1. Follow the far stairs to floor 2 for lanterns.'],
-                ['I hung the first light in your window. Rowan’ll know it from a mile off.', 'Find Rowan on floor 5. Use the map to spot passages you missed.'],
+                ['Twelve roofs in Bellwick. I count a hundred on that map below the well. One has my chimney.', 'Take the teal Waygate. Open a chest or defeat the guardian for the pump. The lanterns are on floor 2.'],
+                ['I lit the square. The shadows fall exactly where the map says they should.', 'Meet Rowan at the bell on floor 5. Check the map for passages you missed.'],
                 ['Seven people came through the gate. I counted twice. All seven!', 'Start at checkpoint 5. Find the trade road on floor 10 to bring food in.'],
                 ['The traders brought tents. Good for a night. We need roofs that last a winter.', 'Take the gate to floor 10. The timber yard is on floor 15.'],
                 ['I used to count the people coming home. Now I count the ones who stay.', 'The refuge is complete. Every fifth floor still unlocks a Waygate stop.']
@@ -84,11 +84,11 @@
         keeper: {
             name: 'Tansy', role: 'Innkeeper',
             lines: [
-                ['I put a bowl out for Rowan. Don’t you dare let the soup go cold.', 'Rest at the Inn for free. Then bring up lanterns from floor 2.'],
+                ['One barrel left. I can make soup for all of us tonight. Tomorrow we’ll have to walk to the river.', 'Rest here for free. The first chest on floor 1 holds a discovery. The arrival stairs lead back home.'],
                 ['Your lights brought a family in off the road. I’ve given them my room.', 'Find Rowan on floor 5. The stairs where you arrive can take you home to heal.'],
                 ['Rowan ate two bowls standing up. At this rate we’re out of flour by Friday.', 'Reach the trade road on floor 10. Treasure chests restore a little health.'],
                 ['The flour’s here! Now if I could just get these bedrolls off my kitchen floor…', 'Reach floor 15 for timber. The new beds grant 20 more max health.'],
-                ['Last night I heard a child ask for a bedtime story. First time since the flood.', 'The new beds add 20 max health. The Inn still restores you for free.']
+                ['A little girl asked for the story of the crossing again. She always stops me at the part about swimming.', 'The new beds add 20 max health. The Inn still restores you for free.']
             ]
         },
         rowan: {
@@ -96,9 +96,9 @@
             // Rowan can only be met in town after the rescue on floor 5.
             lines: [
                 null, null,
-                ['I saw our window through the gate. Even down there, I knew which light was ours.', 'Take checkpoint 5 to reach the trade road on floor 10. We need supplies.'],
-                ['The first traders brought apples. I saved the crooked one for you, like always.', 'Bring up timber from floor 15 so the families in the square can sleep indoors.'],
-                ['Two rings used to mean “come find me.” Now they mean “there’s room.”', 'Bellwick is a refuge now. Come home through any arrival stair whenever you like.']
+                ['That stitch on the bell. Mum made me unpick it twice before I got it right.', 'Take checkpoint 5 to reach the trade road on floor 10. We need supplies.'],
+                ['I could share every memory I have of Mum across that gate. Would you still want to hear me tell her stories?', 'Bring up timber from floor 15 so the families in the square can sleep indoors.'],
+                ['If you ever cross, ring twice. I want to know whether I can hear you from here.', 'Bellwick is a refuge now. Come home through any arrival stair whenever you like.']
             ]
         }
     };

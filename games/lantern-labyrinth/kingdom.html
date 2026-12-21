@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Forgotten Kingdom · Bellwick story study</title>
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="kingdom.css">
+<script defer src="kingdom-story.js"></script>
+<script defer src="crossing.js"></script>
+<script defer src="kingdom.js"></script>
+</head>
+<body>
+<header>
+    <b>The Hollow Bell</b>
+    <nav><a href="overview.html" target="_top">← Overview</a><a href="economy.html">Economy lab</a><a href="opening.html">Opening floors</a></nav>
+</header>
+<main>
+    <div class="banner">
+        <small>Story study &nbsp; / &nbsp; Opening expedition</small>
+        <h1>The Forgotten Kingdom</h1>
+        <p>Choose what Bellwick builds with each discovery, then test your plan in 100 villages.</p>
+    </div>
+    <div id="route" role="group" aria-label="Expedition scenes"></div>
+    <section aria-live="polite" aria-atomic="true">
+        <div class="scene">
+            <div class="seal" aria-hidden="true">
+                <svg viewBox="-76 -76 152 152" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+                    <g stroke-width="1"><circle r="73" opacity=".36"/><circle r="68" stroke-dasharray="1 5.1"/><circle r="63" opacity=".62"/></g>
+                    <path id="glyph"/>
+                </svg>
+            </div>
+            <div>
+                <small id="place"></small>
+                <h2 id="title" tabindex="-1"></h2>
+                <p id="story"></p>
+            </div>
+        </div>
+        <div id="decision">
+            <h3 id="question"></h3>
+            <div id="options"></div>
+        </div>
+        <div id="impact"></div>
+    </section>
+    <div class="actions">
+        <button id="reset">Start over</button>
+        <span id="count"></span>
+        <a href="#crossing" id="readEnding" hidden>Preview the crossing ↓</a>
+        <button id="next"></button>
+    </div>
+    <details id="crossing">
+        <summary>Story spoilers · Two possible endings</summary>
+        <section id="threshold" aria-labelledby="crossTitle">
+            <div class="river">
+                <small>Story study · The crossing</small>
+                <h2 id="crossTitle">The last ticket</h2>
+                <p id="census"></p>
+                <p>Beyond the crossing, a lifetime of memories can pass between two people in a heartbeat. Bellwick has voted to open the gate for one night. No one has ever come back.</p>
+            </div>
+            <div class="keepsakes">
+                <div class="planLine">
+                    <small id="planSource"></small>
+                    <button id="otherVillage">Try another village</button>
+                </div>
+                <details id="districtPlans">
+                    <summary>Choose the three district projects</summary>
+                    <div id="districtVotes"></div>
+                </details>
+                <h3>Which moment do you put in the bell?</h3>
+                <div id="keepsakes" role="group" aria-label="Choose a memory"></div>
+                <blockquote id="moment" aria-live="polite"></blockquote>
+                <p id="promise"></p>
+                <div class="paths" role="group" aria-label="Explore an ending">
+                    <button data-path="cross">Ascend</button>
+                    <button data-path="stay">Stay in Bellwick</button>
+                </div>
+                <div aria-live="polite" aria-atomic="true">
+                    <div id="destination" hidden>
+                        <h2 id="where"></h2>
+                        <p id="tomorrow"></p>
+                        <p id="lastLine"></p>
+                    </div>
+                </div>
+                <div class="planLine" id="playStory">
+                    <span>At the well, press F or tap the ticket.</span>
+                    <a id="visitVillage">Walk this village ↗</a>
+                    <a id="visitWell" target="_blank" rel="noopener">Play this memory at the well ↗</a>
+                </div>
+            </div>
+        </section>
+    </details>
+    <footer>This preview leaves your campaign save untouched. Reload to start over.</footer>
+</main>
+</body>
+</html>
