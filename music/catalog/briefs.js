@@ -1626,4 +1626,8 @@ module.exports = {
         'Published in 1929 and drawn from Central Asian folk melodies collected by ethnographers Viktor Uspensky and Viktor Belyayev, this three-movement piano suite reveals Mosolov’s lyrical, hypnotic side. Its central Lento suspends stark, modal Turkmen laments over tolling major-second bell clusters and a swirling, accelerando trance.',
         'Alexander Mosolov',
     ],
+    'abing-erquan-yingyue': [
+        'Named after Huishan’s “Second Spring Under Heaven” in Wuxi where the blind street musician Abing performed, Erquan Yingyue (二泉映月) unfolds as an unbroken theme and variations on a low-tuned erhu. Preserved on a single September 1950 magnetic-wire recording three months before Abing’s death, it rises from a four-note sigh into searing emotional peaks before fading back into stillness.',
+        'Erquan Yingyue',
+    ],
 };

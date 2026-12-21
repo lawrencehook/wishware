@@ -3425,5 +3425,16 @@ module.exports = {
             "video": "y-yl4aI6xzU",
             "embed": true
         }
+    ],
+    "abing-erquan-yingyue": [
+        {
+            "title": "Seiji Ozawa’s 1978 Beijing Visit (Central Conservatory)",
+            "year": 1978,
+            "type": "culture",
+            "scene": "Iconic weeping ovation that introduced Erquan Yingyue worldwide",
+            "note": "Hearing young erhu student Jiang Jianhua play Erquan Yingyue in Beijing in 1978, conductor Seiji Ozawa was moved to tears and famously remarked that music of such sorrow and spiritual depth “should be listened to on one’s knees.”",
+            "video": "q78m-Xj_ln4",
+            "embed": true
+        }
     ]
 };

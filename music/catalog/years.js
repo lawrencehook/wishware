@@ -559,4 +559,7 @@ module.exports = {
     // Alexander Mosolov
     'mosolov-iron-foundry': 1927,
     'mosolov-turkmenian-nights': 1928,
+
+    // Abing (Hua Yanjun)
+    'abing-erquan-yingyue': 1950,
 };
