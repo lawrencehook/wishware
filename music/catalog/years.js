@@ -544,4 +544,15 @@ module.exports = {
     'gesualdo-ave-dulcissima-maria': 1603,
     'gesualdo-in-te-domine-speravi': 1603,
     'gesualdo-miserere': 1611,
+
+    // Leoš Janáček
+    'janacek-glagolitic-mass-postludium': 1926,
+    'janacek-sinfonietta-fanfare': 1926,
+    'janacek-piano-sonata-1905': 1905,
+    'janacek-on-an-overgrown-path': 1911,
+    'janacek-on-an-overgrown-path-2': 1911,
+    'janacek-in-the-mists': 1912,
+    'janacek-violin-sonata': 1921,
+    'janacek-string-quartet-no-1': 1923,
+    'janacek-string-quartet-no-2': 1928,
 };

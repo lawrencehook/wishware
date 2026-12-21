@@ -3308,5 +3308,103 @@ module.exports = {
                 "embed": true
             }
         ]
+    },
+    "janacek-sinfonietta-fanfare": [
+        {
+            "title": "Emerson, Lake & Palmer – Knife-Edge",
+            "year": 1970,
+            "type": "culture",
+            "scene": "Hammond organ progressive-rock adaptation",
+            "note": "Keith Emerson built the thunderous opening riff and main body of ELP's debut-album classic Knife-Edge directly on the jagged brass fanfare of Janáček's Sinfonietta (with a central organ interlude borrowed from Bach's French Suite No. 1).",
+            "video": "7YKc7jlgKM8",
+            "embed": true
+        },
+        {
+            "title": "1Q84 (Haruki Murakami)",
+            "year": 2009,
+            "type": "culture",
+            "scene": "Opening taxi ride into an alternate 1984",
+            "note": "Haruki Murakami opens his epic novel with Aomame sitting in a Tokyo expressway traffic jam listening to George Szell's recording of Janáček's Sinfonietta on the cab radio—its brass fanfare acting as the doorway into the parallel world of 1Q84.",
+            "searchQuery": "Janacek Sinfonietta 1Q84 Fanfare"
+        }
+    ],
+    "janacek-on-an-overgrown-path": {
+        "1": [
+            {
+                "title": "The Unbearable Lightness of Being",
+                "year": 1988,
+                "type": "film",
+                "scene": "Intimate Prague piano soundtrack motif",
+                "note": "Philip Kaufman's acclaimed adaptation of Milan Kundera's novel builds almost its entire dramatic score from Janáček's chamber and piano works, using A Blown-Away Leaf to underscore Tomas and Tereza's quiet vulnerability.",
+                "searchQuery": "The Unbearable Lightness of Being Janacek Blown Away Leaf"
+            }
+        ],
+        "3": [
+            {
+                "title": "The Unbearable Lightness of Being",
+                "year": 1988,
+                "type": "film",
+                "scene": "Recurring Czech homeland and memory cue",
+                "note": "The hushed, hymn-like Frýdek Madonna recurs across Philip Kaufman's film soundtrack as a poignant anchor to Bohemia, memory, and exile after the 1968 Prague Spring.",
+                "video": "IutGON90Cpo",
+                "embed": false
+            }
+        ],
+        "6": [
+            {
+                "title": "The Unbearable Lightness of Being",
+                "year": 1988,
+                "type": "film",
+                "scene": "Tender late-night domestic piano cue",
+                "note": "Good Night! (Dobrou noc!) threads gently through the film's intimate domestic scenes, capturing the fragile peace between Tomas and Tereza.",
+                "searchQuery": "The Unbearable Lightness of Being Janacek Good Night"
+            }
+        ],
+        "9": [
+            {
+                "title": "The Unbearable Lightness of Being",
+                "year": 1988,
+                "type": "film",
+                "scene": "Ominous closing-chapter piano motif",
+                "note": "Janáček's haunting Barn Owl miniature underscores the darkening tension of the film's later chapters, bringing a foreboding Czech folk omen into the soundtrack.",
+                "searchQuery": "The Unbearable Lightness of Being Janacek Barn Owl"
+            }
+        ]
+    },
+    "janacek-in-the-mists": {
+        "1": [
+            {
+                "title": "The Unbearable Lightness of Being",
+                "year": 1988,
+                "type": "film",
+                "scene": "Wistful exile and reflection piano cue",
+                "note": "The veiled, hesitant second movement of In the Mists scores Tomas and Tereza's displacement and emotional doubt in Philip Kaufman's adaptation of Kundera's novel.",
+                "searchQuery": "The Unbearable Lightness of Being Janacek In the Mists II Molto adagio"
+            }
+        ]
+    },
+    "janacek-string-quartet-no-1": {
+        "2": [
+            {
+                "title": "The Unbearable Lightness of Being",
+                "year": 1988,
+                "type": "film",
+                "scene": "Emotional turning point chamber quartet cue",
+                "note": "The raw, aching string lines of Janáček's Kreutzer Sonata quartet surge into the film's soundtrack during its most charged emotional confrontations.",
+                "searchQuery": "The Unbearable Lightness of Being Janacek String Quartet No 1"
+            }
+        ]
+    },
+    "janacek-piano-sonata-1905": {
+        "0": [
+            {
+                "title": "The Unbearable Lightness of Being",
+                "year": 1988,
+                "type": "film",
+                "scene": "Prague Spring political tension and foreboding cue",
+                "note": "Janáček's searing E-flat-minor protest sonata threads through Philip Kaufman's adaptation of Milan Kundera's novel as Soviet tanks close in on Prague in August 1968.",
+                "searchQuery": "The Unbearable Lightness of Being Janacek Sonata 1.X.1905"
+            }
+        ]
     }
 };

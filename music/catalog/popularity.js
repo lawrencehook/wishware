@@ -231,6 +231,7 @@ const COMPOSER_VIEWS = {
     faure: 215000,
     grieg: 206734,
     bartok: 206002,
+    janacek: 185000,
     borodin: 175000,
     purcell: 162000,
     mussorgsky: 151824,

@@ -1566,4 +1566,56 @@ module.exports = {
         'Closing Gesualdo’s 1611 Tenebrae Responsoria, this six-voice setting of Psalm 51 (“Have mercy upon me, O God”) unfolds in austere, darkly luminous fauxbourdon-inflected polyphony—alternating ten polyphonic verses originally framed by plainchant.',
         'Tenebrae Responsoria (Gesualdo)',
     ],
+
+    // Leoš Janáček
+    'janacek-glagolitic-mass-postludium': [
+        'The ferocious, volcanic solo organ toccata (“Varhany sólo”) near the close of Janáček’s 1926 Glagolitic Mass — an Old Church Slavonic festival mass that swaps churchly restraint for jagged Moravian rhythms, pounding pedal ostinatos, and manic, ecstatic virtuosity.',
+        'Glagolitic Mass',
+    ],
+    'janacek-sinfonietta-fanfare': [
+        'Composed in 1926 for the Sokol Gymnastics Festival in Prague, the opening Allegretto fanfare unleashes nine trumpets, two bass trumpets, two tenor tubas, and timpani in blazing, angular brass riffs that became Janáček’s most iconic calling card.',
+        'Sinfonietta (Janáček)',
+    ],
+    'janacek-on-an-overgrown-path': {
+        all: [
+            'Ten intimate Moravian memory miniatures (1900–1911), originally sketched for harmonium and shadowed by grief for Janáček’s daughter Olga — blending folk-inflected nostalgia with sudden, jagged bursts of speech-like drama.',
+            'On an Overgrown Path',
+        ],
+        1: [
+            '“A Blown-Away Leaf” (Lístek odvanutý) — one of Janáček’s most haunting piano miniatures, contrasting tender, hesitant fragments with sudden, breathless swells of emotion.',
+            'On an Overgrown Path',
+        ],
+        3: [
+            '“The Frýdek Madonna” (Frýdecká panna Maria) — evoking a Moravian pilgrimage shrine where distant, hymn-like chords rise out of murmuring accompaniment, later immortalized in the film The Unbearable Lightness of Being.',
+            'On an Overgrown Path',
+        ],
+        9: [
+            '“The Barn Owl Has Not Flown Away!” (Sýček neodletěl!) — closing Book I with a Moravian omen of death, its eerie, repeated owl-call motif interrupting tender memories of his dying daughter Olga.',
+            'On an Overgrown Path',
+        ],
+    },
+    'janacek-in-the-mists': [
+        'Written in 1912 during a period of deep personal doubt and grief, this four-movement piano cycle wraps Moravian speech rhythms and folk-like fragments in shimmering, Impressionist mist.',
+        'In the Mists',
+    ],
+    'janacek-string-quartet-no-1': [
+        'Completed in just over a week in 1923 and inspired by Leo Tolstoy’s novella The Kreutzer Sonata, Janáček’s First String Quartet turns marital anguish and longing into raw, speech-like chamber drama across four taut movements.',
+        'String Quartet No. 1 (Janáček)',
+    ],
+    'janacek-string-quartet-no-2': [
+        'Written in three feverish weeks in early 1928 — the final year of his life — “Intimate Letters” (Listy důvěrné) translates over 700 passionate letters to Kamila Stösslová into ecstatic, turbulent four-voice string writing.',
+        'String Quartet No. 2 (Janáček)',
+    ],
+    'janacek-piano-sonata-1905': [
+        'Written in memory of František Pavlík, a young Czech carpenter bayoneted during a 1905 demonstration in Brno for a Czech university. Janáček burned the third movement before the premiere and later threw the surviving two movements — “Foreboding” and “Death” — into the Vltava River; they survive only because pianist Ludmila Tučková kept a copy.',
+        'Piano Sonata 1.X.1905',
+    ],
+    'janacek-on-an-overgrown-path-2': [
+        'Five wordless, untitled sequels to Book I published posthumously (1911), moving from hushed Moravian introspection to sudden, jagged bursts of Presto and Allegro drama.',
+        'On an Overgrown Path',
+    ],
+    'janacek-violin-sonata': [
+        'Begun in 1914 at the outbreak of World War I and revised until 1921, Janáček’s only surviving Violin Sonata reflects the tension of the war years — from the surging opening Con moto and radiant Ballada to the bittersweet Adagio finale.',
+        'Violin Sonata (Janáček)',
+    ],
 };
