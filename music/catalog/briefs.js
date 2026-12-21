@@ -1618,4 +1618,12 @@ module.exports = {
         'Begun in 1914 at the outbreak of World War I and revised until 1921, Janáček’s only surviving Violin Sonata reflects the tension of the war years — from the surging opening Con moto and radiant Ballada to the bittersweet Adagio finale.',
         'Violin Sonata (Janáček)',
     ],
+    'mosolov-iron-foundry': [
+        'Composed in 1926–27 as the opening orchestral episode (“Factory: Music of Machines”) of the unproduced Constructivist ballet Steel, Op. 19 — whose remaining three movements are lost. Built from interlocking 1-bar mechanical ostinatos in woodwinds, violas, and low brass crowned by a defiant, bells-up four-horn anthem and a shaken sheet of steel, it became an overnight sensation across Europe and at the 1931 Hollywood Bowl.',
+        'Iron Foundry',
+    ],
+    'mosolov-turkmenian-nights': [
+        'Published in 1929 and drawn from Central Asian folk melodies collected by ethnographers Viktor Uspensky and Viktor Belyayev, this three-movement piano suite reveals Mosolov’s lyrical, hypnotic side. Its central Lento suspends stark, modal Turkmen laments over tolling major-second bell clusters and a swirling, accelerando trance.',
+        'Alexander Mosolov',
+    ],
 };

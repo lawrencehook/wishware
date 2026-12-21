@@ -3406,5 +3406,24 @@ module.exports = {
                 "searchQuery": "The Unbearable Lightness of Being Janacek Sonata 1.X.1905"
             }
         ]
-    }
+    },
+    "mosolov-iron-foundry": [
+        {
+            "title": "The Spirit of the Factory (Hollywood Bowl)",
+            "year": 1931,
+            "type": "culture",
+            "scene": "Mechanized Constructivist ballet staging for its American premiere",
+            "note": "Choreographer Adolph Bolm staged The Iron Foundry at the Hollywood Bowl in July 1931 as the avant-garde ballet The Spirit of the Factory, with dancers dressed and moving as human pistons, gears, flywheels, and switches.",
+            "searchQuery": "Mosolov Iron Foundry Adolph Bolm Spirit of the Factory"
+        },
+        {
+            "title": "ISCM Festival Liège & Interwar Machine Music",
+            "year": 1930,
+            "type": "culture",
+            "scene": "International modernist sensation alongside Pacific 231 and Ballet mécanique",
+            "note": "After its electrifying Western premiere at the 1930 ISCM Festival in Liège, Zavod toured major orchestras from Paris to New York and became the defining orchestral manifesto of 1920s industrial futurism.",
+            "video": "y-yl4aI6xzU",
+            "embed": true
+        }
+    ]
 };

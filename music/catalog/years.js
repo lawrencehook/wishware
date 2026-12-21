@@ -555,4 +555,8 @@ module.exports = {
     'janacek-violin-sonata': 1921,
     'janacek-string-quartet-no-1': 1923,
     'janacek-string-quartet-no-2': 1928,
+
+    // Alexander Mosolov
+    'mosolov-iron-foundry': 1927,
+    'mosolov-turkmenian-nights': 1928,
 };
