@@ -172,7 +172,7 @@
             b.textContent=home?'Trace a trail home':'Trace a trail to treasure';
             b.onclick=()=>handlers.route(home);
             if (home && L.pending(hero.heritage)>=0 && window.ReturnJog) {
-                b.insertAdjacentHTML('afterend','<button id="findJog">Jog home</button><p class="ledgerNote">Jog by holding forward along the teal trail. You slow down near enemies, doors and stairs.</p>');
+                b.insertAdjacentHTML('afterend','<button id="findJog">Jog home</button><p class="ledgerNote">Hold W on teal trail.</p>');
                 $('findJog').onclick=()=>handlers.route(true,true);
             }
         }
@@ -200,8 +200,8 @@
                 '<small>'+(district?'Floors '+beat.from+'–'+(beat.from+4):'Floor '+(index+1))+' · '+
                 (known?names[index]:district?'District survey':'Lost invention')+'</small><h1 id="findTitle">'+
                 (known?beat.title:'Find the '+names[index].toLowerCase())+'</h1><p>'+
-                (known?beat.story:district?'Find pages on two different floors. Open a chest or defeat the guardian on each. Pages survive defeat.':
-                    'Claim a chest or defeat the guardian on floor '+(index+1)+'. The discovery survives defeat. Return by the arrival stairs when you’re ready to build.')+'</p></div></div>';
+                (known?beat.story:district?'2 floors · Chest or guardian each. Kept on defeat.':
+                    'Floor '+(index+1)+' chest or guardian. Kept on defeat.')+'</p></div></div>';
             if(district&&!known){
                 const strip=D.sheet(record,index).map(row=>'<li'+(row.done?' class="collected"':'')+
                     (depth===row.floor?' aria-current="location"':'')+'>'+row.floor+'<small>'+
@@ -214,23 +214,23 @@
                     showRoute(false);
                 }else if(depth&&district){
                     const task=D.task(record,depth,hero.highestDepth);
-                    const text=task?.hint.startsWith('H for a trail home')?'Use the arrival stairs to return to Bellwick.':
-                        'You are on floor '+depth+'. '+(touch?'Tap Map':'Open the map with M')+' to trace a route to the next floor.';
+                    const text=task?.hint.startsWith('H for a trail home')?'Return via arrival stairs.':
+                        'Floor '+depth+' · '+(touch?'Tap Map':'Open map with M')+'.';
                     main.insertAdjacentHTML('beforeend','<p class="ledgerNote">'+text+'</p><button id="findRoute"></button>');
                     showRoute(true);
                 }else if(depth){
-                    main.insertAdjacentHTML('beforeend','<p class="ledgerNote">You are on floor '+depth+'. '+(touch?'Tap Map':'Open the map with M')+' to plan your route.</p>');
+                    main.insertAdjacentHTML('beforeend','<p class="ledgerNote">Floor '+depth+' · '+(touch?'Tap Map':'Open map with M')+'.</p>');
                 }else if(district){
                     const start=Math.min(beat.from-1,Math.floor(hero.highestDepth/5)*5);
                     const goal=beat.from;
-                    main.insertAdjacentHTML('beforeend','<p class="ledgerNote">Take checkpoint '+start+' at the Waygate and descend to floor '+goal+'.</p>');
-                }else main.insertAdjacentHTML('beforeend','<p class="ledgerNote">Enter the teal Waygate. '+(touch?'Tap Finds':'Press H')+' on that floor to trace a treasure trail.</p>');
+                    main.insertAdjacentHTML('beforeend','<p class="ledgerNote">Checkpoint '+start+' → floor '+goal+'.</p>');
+                }else main.insertAdjacentHTML('beforeend','<p class="ledgerNote">Enter Waygate · '+(touch?'Tap Finds':'H')+' on floor '+(index+1)+' for trail.</p>');
             }else if(district&&pending&&!L.ready(record,index)){
-                const last=record.works.length<5?'Finish the five founding projects':'Build the '+beats[L.count(record)].label.toLowerCase()+' project';
-                main.insertAdjacentHTML('beforeend','<p class="ledgerNote">Both pages are safe. '+last+' before calling the council here.</p>');
+                const last=record.works.length<5?'Finish the 5 founding works':'Build '+beats[L.count(record)].label.toLowerCase();
+                main.insertAdjacentHTML('beforeend','<p class="ledgerNote">2/2 pages · '+last+' first.</p>');
                 if(depth){main.insertAdjacentHTML('beforeend','<button id="findRoute"></button>');showRoute(true)}
             }else if(pending&&depth){
-                main.insertAdjacentHTML('beforeend','<p class="councilQuestion">'+beat.question+'</p><p>Decide in Bellwick. Your find is safe if you keep exploring.</p><button id="findRoute"></button>');
+                main.insertAdjacentHTML('beforeend','<p class="councilQuestion">'+beat.question+'</p><p>Safe to keep exploring · Build in Bellwick.</p><button id="findRoute"></button>');
                 showRoute(true);
             }else if(pending){
                 const wait=settle(record,true),plans=[0,1].map(i=>settle(L.build(record,index,i)));
@@ -239,7 +239,7 @@
                 main.insertAdjacentHTML('beforeend','<p class="councilQuestion">'+beat.question+'</p>'+
                     '<div class="funding">'+source+' · You keep your travel coins</div><div class="findOptions councilPlans" role="group" aria-label="Project previews"></div>'+
                     '<div id="previewChoice">'+comparison(index,wait,plans)+
-                    '<div id="reviewPlan" aria-live="polite">Choose a plan above to review it before building.</div></div>');
+                    '<div id="reviewPlan" aria-live="polite"></div></div>');
                 const options=main.querySelector('.findOptions');
                 for(let i=0;i<2;i++){
                     const b=document.createElement('button');
@@ -346,9 +346,8 @@
                 diff('privateGold','private gold'),diff('shortDays','shortage days')].join(' · ');
             review.innerHTML='<div class="councilBar"><b>'+choice[0]+'</b><button id="commission">'+
                 (handlers.temporary?'Build for this session':'Build permanently')+'</button></div>'+
-                '<details><summary>Project details and full ledger</summary><p>'+effect+'</p>'+metrics(forecast,index>=5)+
-                '<p class="forecastDelta">Compared with waiting 30 days · '+delta+'</p>'+
-                '<small>GDP is the daily average. People, jobs and balances are shown on day '+wait.day+'.</small></details>';
+                '<details><summary>Details &amp; full ledger</summary><p>'+effect+'</p>'+metrics(forecast,index>=5)+
+                '<p class="forecastDelta">vs waiting 30d · '+delta+'</p></details>';
             const confirm=$('commission');
             review.scrollIntoView?.({block:'nearest'});
             confirm.onclick=()=>{
@@ -376,10 +375,10 @@
                 return;
             }
             if(depth){
-                desk.insertAdjacentHTML('beforeend','<p>Return to Bellwick to pack a provision.</p>');
+                desk.insertAdjacentHTML('beforeend','<p>Pack in Bellwick.</p>');
                 return;
             }
-            desk.insertAdjacentHTML('beforeend','<div class="councilBar"><b>Pack one provision · Optional</b><small>'+hero.coins+' coins · '+s.credit+' free</small></div><div class="findOptions"></div>');
+            desk.insertAdjacentHTML('beforeend','<div class="councilBar"><b>Provision · Optional</b><small>'+hero.coins+' coins · '+s.credit+' free</small></div><div class="findOptions"></div>');
             for(const [id,item] of Object.entries(L.items)){
                 const price=L.price(s,town,id),b=document.createElement('button');
                 b.innerHTML='<b>'+item.name+' · '+(price?price+' coins':'Free')+'</b><span>'+item.hint+'</span>';

@@ -67,8 +67,7 @@
 <button id="toggleRanks" aria-expanded="false" aria-controls="paths">View all ranks</button>
 <div id="paths"></div>
 <p id="artsTip">Chime dispels warnings · Sweep cuts briars.</p>
-<p id="respecNote">Learn in order. Refund for free in Bellwick.</p>
-<div class="artActions"><button id="respec">Refund points</button> <button id="closeArts">Return</button></div></div></section>
+<div class="artActions"><button id="respec">Refund (free in town)</button> <button id="closeArts">Return</button></div></div></section>
 <section id="mapPanel" class="menu hidden" role="dialog" aria-modal="true" aria-labelledby="mapTitle"><div class="panel"><div class="eyebrow">Field journal</div><h1 id="mapTitle">Map</h1><div class="mapBody" id="journalPages" tabindex="0" role="region" aria-label="Map and village projects"><div class="projectPane">
 <h2 id="journalGoal"></h2><p id="journalHint"></p><button id="journalVillage">Discoveries · H</button>
 <div id="journal"><p id="journalStory"></p><p id="journalNext" hidden></p></div>
@@ -97,7 +96,7 @@
 <div class="bench-box">
 <div class="bench-head"><a href="overview.html" target="_top">← Overview</a><a href="jumps.html">Shortcuts</a><a href="./">Leave warehouse ↗</a></div>
 <h1 id="benchName">Practice loadout</h1>
-<p>Temporary hero · Nothing here changes your save</p>
+<p>Temporary loadout (save untouched)</p>
 <form id="benchForm">
 <div class="bench-grid">
 <label>Bow<select id="labBow"><option value="balanced">Balanced</option><option value="quick">Quickdraw</option><option value="heavy">Longbow</option><option value="piercing">Piercing</option></select></label>
@@ -111,14 +110,14 @@
 <label><input type="checkbox" id="labRefill"> Fast recharge</label>
 
 </div>
-<p>West · Jump course &nbsp; / &nbsp; East · Slalom<br>Right-click / V · Sweep &nbsp; R · Chime &nbsp; J · Fire &nbsp; Space · Jump</p>
+<p>West · Jump course &nbsp; / &nbsp; East · Slalom</p>
 <div class="bench-buttons"><button type="submit" id="labRun">Apply</button><button type="button" id="labResume" hidden>Resume</button></div>
 </form></div></section>
 <button class="hidden" id="benchOpen">B · All monsters</button>
 <section id="roster" class="hidden" aria-label="Warehouse monster gallery">
 <header><h1>The warehouse</h1><span>37 families &nbsp; · &nbsp; 185 forms</span><a href="overview.html" target="_top">← Overview</a><a href="jumps.html">Shortcuts</a><a href="dashboard.html">Dashboard ↗</a><a href="arena.html">Arena ↗</a><a href="./">Bellwick ↗</a></header>
 <div id="aisles"></div>
-<footer><span id="specimenName">Choose a monster to walk up to it</span><button id="walkHall">Walk the floor &nbsp; ↵</button></footer>
+<footer><span id="specimenName">Select a monster</span><button id="walkHall">Walk the floor &nbsp; ↵</button></footer>
 </section>
 <section id="menu" class="menu titleScene" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
 <div class="fireflies" aria-hidden="true"></div><div class="panel">
@@ -140,27 +139,28 @@
 <details id="controls"><summary>Controls &amp; sound</summary>
 <div class="settings">
 <div class="bindings">
-<div><kbd>WASD</kbd> Move</div><div><kbd>Q E</kbd> Turn</div><div><kbd>I K</kbd> Look up / down</div><div><kbd>J</kbd> Fire</div><div><kbd>Mouse</kbd> Look</div><div><kbd>Click</kbd> Shoot</div>
-<div><kbd>F</kbd> Interact</div><div><kbd>M</kbd> Map</div><div><kbd>H</kbd> Discoveries</div><div><kbd>C</kbd> Provision</div><div><kbd>Space</kbd> Jump</div><div><kbd>B</kbd> Services</div><div><kbd>T</kbd> Spray</div><div><kbd>Esc</kbd> Pause</div>
+<div><kbd>WASD</kbd> Move</div><div><kbd>Q E</kbd> Turn</div><div><kbd>I K</kbd> Tilt</div><div><kbd>J / LMB</kbd> Fire</div><div><kbd>RMB / V</kbd> Sweep</div><div><kbd>R</kbd> Chime / Guard</div>
+<div><kbd>X</kbd> Single / Fan</div><div><kbd>F</kbd> Interact</div><div><kbd>M</kbd> Map</div><div><kbd>H</kbd> Finds</div><div><kbd>P</kbd> Skills</div><div><kbd>C</kbd> Provision</div>
+<div><kbd>Space</kbd> Jump</div><div><kbd>B</kbd> Services</div><div><kbd>T</kbd> Spray</div><div><kbd>Shift</kbd> Fine aim</div><div><kbd>Esc</kbd> Pause</div>
 </div>
-<p>RMB / V sweep · R chime · X single/fan · P skills · Shift fine aim · Right-drag look.</p><p class="touch-help">Pad moves · Hold Fire + slide aims · Tap Sweep / Chime.</p>
+<p class="touch-help">Pad moves · Hold Fire + slide aims · Tap Sweep / Chime.</p>
 <label class="sound-setting"><input id="painting" type="checkbox" checked> Painterly lighting</label>
-<label class="sound-setting"><input id="lightGraphics" type="checkbox"> Performance mode · lower resolution, flat surfaces, no sun shadows · reload to update antialiasing</label>
+<label class="sound-setting"><input id="lightGraphics" type="checkbox"> Performance mode (flat shading, lower res)</label>
 <label class="sound-setting"><input id="showStats" type="checkbox"> Show frame rate</label>
 <label class="sound-setting"><input id="sound" type="checkbox" checked> Sound</label>
 <label>Music <input type="range" id="music" value="55"></label>
 <label>Ambience <input type="range" id="ambient" value="70"></label>
 <label>Effects <input type="range" id="effects" value="85"></label>
 <a href="calls.html#credits" target="_blank" rel="noopener">Frog credits ↗</a> <button id="testEnemySound">Preview mix</button> <span id="audioStatus" role="status"></span>
-<p id="saveStatus">Progress saves automatically.</p>
+<p id="saveStatus">Auto-saves locally.</p>
 <button id="resetProgress">Reset saved progress</button></div></details>
 <a href="../index.html" class="back">Back to games</a></div>
 </section>
 <div id="touchControls" class="touch-controls hidden"><button id="jump" class="jump" aria-label="Jump">Jump</button><div id="joystick" class="joystick" role="group" aria-label="Movement pad"><div id="stick" class="stick"></div></div><div class="touch-actions"><button id="fire" aria-label="Hold to shoot arrows and drag to aim">Fire</button></div></div>
-<section id="shop" class="menu hidden" role="dialog" aria-modal="true" aria-labelledby="shopTitle"><div class="panel"><div id="shopEmblem" class="eyebrow" aria-hidden="true"></div><h1 id="shopTitle">Shop</h1><p class="purse"><span id="shopCoins">0</span> coins · upgrades survive defeat</p><p id="serviceInfo"></p><details id="relicRack" class="hidden"><summary id="relicLabel"></summary><p>One slot · Free swap.</p><div id="relicChoices" class="shop-items"></div></details><div id="checkpointChoices" class="shop-items hidden"></div>
+<section id="shop" class="menu hidden" role="dialog" aria-modal="true" aria-labelledby="shopTitle"><div class="panel"><div id="shopEmblem" class="eyebrow" aria-hidden="true"></div><h1 id="shopTitle">Shop</h1><p class="purse"><span id="shopCoins">0</span> coins</p><p id="serviceInfo"></p><details id="relicRack" class="hidden"><summary id="relicLabel"></summary><div id="relicChoices" class="shop-items"></div></details><div id="checkpointChoices" class="shop-items hidden"></div>
 <p id="orderReceipt" role="status" tabindex="-1" hidden></p>
 <details id="trainingOrder" hidden>
-  <summary id="orderSummary">Plan several upgrades <small>Preview damage and health together</small></summary>
+  <summary id="orderSummary">Bulk upgrades</summary>
   <div id="orderRanks"></div>
   <div class="orderTotal"><output id="orderBudget" aria-live="polite"></output>
     <button id="orderClear" type="button">Clear</button><button id="orderBuy" type="button" disabled>Choose ranks</button>

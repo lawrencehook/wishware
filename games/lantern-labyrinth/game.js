@@ -32,7 +32,7 @@
     let doorObjects = [], chestObjects = [], townDoors = [];
     let enemyObjects = new Map(), arrowObjects = new Map();
     let updateSigns=null, updateToll=null, pumpCovers=null;
-    const bridgeClue = 'Claw marks circle the brass cover. The scarabs still guard the old pump line.';
+    const bridgeClue = 'Claw marks · scarabs guard the pump cover.';
     const seenCovers = new WeakSet();
     const touchDevice = window.matchMedia?.('(pointer: coarse)').matches || false;
     let wallTextures, floorTexture, roofTexture, paintTexture, paintMaterial, paintGeometry, vaultRibs;
@@ -1076,9 +1076,9 @@
             const pending = VillageLedger.pending(combat.heritage);
             const survey = districtTask();
             const copy = !depth && window.LastTicket?.ready(combat.heritage) ? squareInvitation+' Press H in Bellwick.'
-                : survey ? survey.goal+' · '+survey.hint : pending >= 0 && pending < 5 ? 'The ' + VillagePanel.names[pending].toLowerCase() + ' is safe. Press H in Bellwick to decide how to use it.'
-                : combat.heritage.works.length ? 'You’ve built ' + combat.heritage.works.length + ' of 5 discoveries into Bellwick. ' + milestoneGoal() + '.'
-                : deepest > 1 ? Campaign.journal(deepest) + ' ' + Campaign.status(deepest).goal + '.' : Campaign.intro;
+                : survey ? survey.goal+' · '+survey.hint : pending >= 0 && pending < 5 ? VillagePanel.names[pending] + ' ready · H in Bellwick.'
+                : combat.heritage.works.length ? combat.heritage.works.length + '/5 built · ' + milestoneGoal() + '.'
+                : deepest > 1 ? Campaign.status(deepest).goal + '.' : Campaign.intro;
             writeLabel('menuCopy', copy);
         }
         if (depth === 1) recordMoment('gate');
@@ -1498,18 +1498,17 @@
         // objective. Once the Ranger leaves these steps, promote it again.
         onLanding = !!(depth && !resuming && !warehouse && !pilotMode && !lesson && near(maze.start));
         landingOffer = onLanding && !saved && hero && depth>hero.highestDepth ? priceLanding() : null;
-        const entry = depth === deepest && depth <= 15 && !saved ? Campaign.journal(depth) : '';
         const challenge = DungeonCombat.trials[depth];
-        const arrival = combat.gate&&!combat.gate.open ? combat.gate.hint : challenge ? challenge.kind+' · '+challenge.hint : depth > 1 && !saved ? theme.name + ' · ' + maze.rooms[1].name + ' ahead' : '';
+        const arrival = combat.gate&&!combat.gate.open ? combat.gate.hint : challenge ? challenge.kind+' · '+challenge.hint : '';
         nextShotHint = 0; lastShotHint = null;
         quietAfter = 0;
-        revelationUntil = combat.time + 10;
+        revelationUntil = combat.time + 5.5;
         // On the first landing the player already has a choice to make.
         // Save the full key instructions for the knot at the far stairs.
         const celebration = unlocked && depth === 2 && combat.gate?.kind === 'sweep'
             ? 'Square lit · ' + unlocked.benefit + ' · Sweep cuts roots'
-            : unlocked && unlocked.name + ' ✓ ' + unlocked.benefit + ' · ' + (combat.gate ? arrival : entry);
-        writeLabel('revelation', resuming||stationView||lesson?.id==='seal'||lesson?.id==='return'?'':practice ? practice.hint : bridgePreview && !hero ? bridgeClue : celebration || arrival || entry);
+            : unlocked && unlocked.name + ' ✓ ' + unlocked.benefit + (combat.gate ? ' · ' + arrival : '');
+        writeLabel('revelation', resuming||stationView||lesson?.id==='seal'||lesson?.id==='return'?'':practice ? practice.hint : bridgePreview && !hero ? bridgeClue : celebration || arrival);
         gateNote=combat.gate&&!combat.gate.open&&!practice?$('revelation').textContent:'';
         $('revelation').classList.remove('inscription');
         $('revelation').classList.toggle('hidden', !depth);
@@ -3470,20 +3469,20 @@
                     writeLabel('revelation','');revelationUntil=combat.time;
                 }
                 score?.cue(event.kind==='sweep'?'snapRoots':'homeBell');
-                writeLabel('favorAlert',(event.kind==='sweep'?'Thorn knot severed':'The bell answers')+(combat.sealed?' · Guardian seal remains':' · Stairs open'));
-                favorUntil=combat.time+2.8;
+                writeLabel('favorAlert',(event.kind==='sweep'?'Knot cut':'Bell rung')+(combat.sealed?' · Seal remains':' · Stairs open'));
+                favorUntil=combat.time+2.5;
             }
             if(event.type==='pack'||event.type==='rally'){
                 const counter=!combat.multishotLevel?'Break sight or Sweep':combat.singleShot?
-                    (touchDevice?'Tap Use fan':'X to spread your shots'):'Green brackets mark a side shot';
+                    (touchDevice?'Tap Use fan':'X · Fan'):'Green brackets mark side shots';
                 const closing=depth===8&&event.type==='pack'&&combat.enemies.some(e=>
                     e.pack&&e.health>0&&e.alert>0&&combat.clearLine(e,position));
                 const aim=!combat.multishotLevel?'Aim low or Sweep':!combat.singleShot?'Aim low':
-                    touchDevice?'Aim low · Tap Use fan':'Aim low · X for fan';
-                const cue=event.type==='rally'?'A Sentinel heard the lookout':closing?'Mice closing · '+aim:
-                    depth===8?'The mice are searching · '+counter:'Pack call · Watch the gatekeeper';
+                    touchDevice?'Aim low · Use fan':'Aim low · X fan';
+                const cue=event.type==='rally'?'Sentinel alerted':closing?'Mice closing · '+aim:
+                    depth===8?'Mice searching · '+counter:'Pack alerted';
                 writeLabel('favorAlert',cue);
-                favorUntil=combat.time+(event.type==='pack'?2.8:2);
+                favorUntil=combat.time+(event.type==='pack'?2.5:1.8);
             }
             if(event.type==='dispel'||event.type==='interrupt'){
                 writeLabel('favorAlert',event.kind+(event.type==='dispel'?' dispelled':' interrupted'));
@@ -3530,8 +3529,8 @@
         if(site&&!site.reported&&(site.triggered||site.ended)&&site.kind!=='junction'){
             site.reported=true;
             if(site.triggered||site.kind==='spiral'){
-                writeLabel('favorAlert',site.kind==='alcove'?'Firelight drew a sentry from the side tunnel':
-                    site.triggered?'The den heard the call':'The pup’s call was cut short');
+                writeLabel('favorAlert',site.kind==='alcove'?'Sentry alerted':
+                    site.triggered?'Den alerted':'Call stopped');
                 favorUntil=combat.time+2;
             }
         }
@@ -4245,16 +4244,16 @@
         updateHud();
     }
     function shotHint() {
-        const mode = combat.singleShot ? 'Single arrow' : 'Fan ×' + (1+2*combat.multishotLevel);
+        const mode = combat.singleShot ? 'Single' : 'Fan ×' + (1+2*combat.multishotLevel);
         if (fanSight?.bracketed || (lesson?.id==='fan'&&!combat.singleShot))
-            return mode + ' · X for a single arrow';
+            return mode + ' · X single';
         if (combat.time >= nextShotHint) {
             nextShotHint = combat.time + .22;
             lastShotHint = DungeonPilot.recommendShot(combat, position, -Math.sin(yaw), -Math.cos(yaw));
         }
-        const target = lastShotHint === 'single' && !combat.singleShot ? 'X for precision'
-            : lastShotHint === 'spread' && combat.singleShot ? 'X for spread' : 'X to switch';
-        return mode + ' · ' + target;
+        const target = lastShotHint === 'single' && !combat.singleShot ? ' · X single'
+            : lastShotHint === 'spread' && combat.singleShot ? ' · X fan' : ' · X';
+        return mode + target;
     }
     // Keep both sides of a first, automatic equip visible while the
     // player can still decide whether to open the chest.
@@ -4269,21 +4268,21 @@
         if (!depth) {
             if(townStop)return phase==='map'?'The coral ring marks '+townStop.target.name+'. Select that stop again to clear the pin.':townStop.hint;
             const task = Requests.status(combat);
-            if (VillageLedger.pending(combat.heritage) >= 0) return 'H · Choose a village project';
-            if (combat.heritage.credit && !combat.heritage.pack) return 'H · Choose healing or a way back to the stairs';
+            if (VillageLedger.pending(combat.heritage) >= 0) return 'H · Choose project';
+            if (combat.heritage.credit && !combat.heritage.pack) return 'H · Pack provision';
             if((combat.heritage.works.length||returnFloor)&&!districtTask()){
-                if(phase==='map')return 'Go straight to the Waygate or mark an optional stop first.';
+                if(phase==='map')return 'Waygate or pin a stop.';
                 const trip=returnFloor&&floors.has(returnFloor)?'Resume floor '+returnFloor:
-                    deepest>=5?'Checkpoint '+Math.floor(deepest/5)*5:'Enter floor 1';
-                return 'Waygate · '+trip+' · '+(touchDevice?'Map':'M')+' for stops';
+                    deepest>=5?'Checkpoint '+Math.floor(deepest/5)*5:'Floor 1';
+                return 'Waygate · '+trip;
             }
             if (task?.ready) return task.label;
-            if (combat.health < combat.maxHealth) return 'Rest for free at the Inn';
-            if (!combat.bowLevel && combat.coins >= combat.cost('bow')) return 'Upgrade damage at the Workshop';
+            if (combat.health < combat.maxHealth) return 'Rest at Inn';
+            if (!combat.bowLevel && combat.coins >= combat.cost('bow')) return 'Upgrade at Workshop';
             if (districtTask()) return districtTask().hint;
-            if (returnFloor && floors.has(returnFloor)) return 'Resume floor ' + returnFloor + ' at the Waygate';
+            if (returnFloor && floors.has(returnFloor)) return 'Waygate · Resume floor ' + returnFloor;
             if (!combat.heritage.found && deepest===1) return touchDevice?'Walk to the Waygate · Tap Open Waygate':window.innerWidth<480?'F at the Waygate · Floor 1':'Press F at the Waygate · Choose floor 1';
-            return deepest >= 5 ? 'Choose a checkpoint at the Waygate' : 'Enter the teal Waygate';
+            return deepest >= 5 ? 'Waygate · Checkpoints' : 'Enter Waygate';
         }
         if (combat.fire?.length) {
             const lane=CombatCoach.laneHint(combat,position);
@@ -4387,7 +4386,7 @@
             !position.y&&DungeonPatterns.inside(warning,position);
         const attack=warning?.low&&!jumpNow?warning.label.replace(/ · Jump(?: the ripple)?$/,' · Low strike'):warning?.label;
         writeLabel('step', warning ? attack+(warning.counter?' · Sidestep or headshot':warning.inner&&!warning.label.includes('Hold center')?' · Hold center':'') :
-            warehouse?'B · All monsters   G · Duel   H · Reset':
+            warehouse?'B List · G Duel · H Reset':
             pumpChoice?'Pump secured · Build a mill or cistern in town':objective(prompt,chest)); showArts();
         setHidden($('favorAlert'), !depth || combat.time >= favorUntil);
         const cue=coach.update(depth && !warehouse && !pilotMode ? combat : null,position,yaw);
@@ -4415,8 +4414,8 @@
             (depth && (cue || warning || drillAttempt || (arriving && depth > 1)));
         writeLabel('actionHint', quietAction?'':depth && combat.multishotLevel && !pilotMode && !touchDevice ? shotHint() : touchDevice ? 'Drag to look' : keyboardAim
             ? 'Q/E turn · I/K tilt · Shift fine aim' + (depth ? ' · J fire' : '')
-            : arriving && depth===1 && window.innerWidth>=1060 ? 'WASD to move · Hold left click or J to shoot'
-            : depth ? (firedBow ? '' : 'Hold left click or J to shoot') : 'WASD to move');
+            : arriving && depth===1 && window.innerWidth>=1060 ? 'WASD move · Hold left click or J to shoot'
+            : depth ? (firedBow ? '' : 'Hold left click or J to shoot') : '');
         $('openShop').classList.toggle('hidden', !service);
         writeLabel('openShop', service?.name || 'Service');
         if(landingOffer&&(!arriving||warning||cue||guide||combat.fire||
@@ -4548,8 +4547,8 @@
         writeLabel('artsTip',held?(touchDevice?'Face throw · Tap Guard, then Fire · Dodge circles.':'Face throw · Press R, then Fire · Dodge circles.'):
             'Chime dispels warnings · Sweep cuts briars.');
         const relic = DungeonCombat.RELICS[combat.relic];
-        writeLabel('relicStatus', relic ? relic.name + ' · ' + relic.text + ' Switch or remove it for free at the Workshop.' : combat.relics ?
-            'Relic slot empty · Equip at Workshop.' : 'Relics drop from chests.');
+        writeLabel('relicStatus', relic ? relic.name + ' · ' + relic.text + ' Swap or remove it for free at Workshop.' : combat.relics ?
+            'No relic · Workshop.' : '');
         setHidden($('relicStatus'), warehouse);
         setHidden($('markWorkshop'), depth > 0 || warehouse || pilotMode || !combat.relics);
         const budget = Arts.points(combat), available = Math.max(0,budget);
@@ -4709,14 +4708,14 @@
     function journalTask() {
         if(guide)return guide.step;
         if (!depth) return objective();
-        if (hasTreasureRoute()) return 'Open a chest or defeat the guardian. Select Seek treasure to trace a route.';
+        if (hasTreasureRoute()) return 'Find a chest or guardian · Seek treasure.';
         if (districtTask()) return districtTask().hint;
-        if (depth<=5 && VillageLedger.ready(combat.heritage, depth-1)) return 'Follow Trail home to the arrival stairs. Choose a project in Bellwick.';
+        if (depth<=5 && VillageLedger.ready(combat.heritage, depth-1)) return 'Trail home → Build in Bellwick.';
         if (depth===1 && VillageLedger.found(combat.heritage,0)) return firstExitTip(combat) +
-            (combat.sealed ? '. Use Seek treasure for a chest or Trail to descent for the guardian.' : '. Follow Trail to descent.');
+            (combat.sealed ? ' · Seek treasure or Trail to descent.' : ' · Trail to descent.');
         if (combat.gate && !combat.gate.open) return combat.gate.hint + '.';
-        if (combat.sealed) return 'Open two chests or defeat the guardian to unseal the far stairs.';
-        return 'Take the far stairs to descend, or follow Trail home to the village.';
+        if (combat.sealed) return '2 chests or guardian unseals stairs.';
+        return 'Far stairs to descend, or Trail home.';
     }
     function openMap() {
         if (phase !== 'playing' && phase !== 'village') return;
@@ -4730,7 +4729,7 @@
             $('mapPanel').classList.remove('hidden');
             return showChart();
         }
-        writeLabel('mapLegend', depth ? 'Teal stairs · Amber treasure · Gold heading' : 'Teal gate · Ivory villagers · Gold heading' + (projects3D ? ' · Numbers match H projects' : ''));
+        writeLabel('mapLegend', depth ? 'Teal: stairs · Amber: chest' : 'Teal: gate' + (projects3D ? ' · Numbers: H projects' : ''));
         $('mapPanel').querySelector('.townStops')?.remove();
         const stops=villageActions.departure();
         if(stops)$('mapLegend').after(stops);
@@ -5105,11 +5104,11 @@
         $('buyHeal').classList.toggle('hidden', shopService !== 'inn');
         $('checkpointChoices').classList.toggle('hidden', shopService !== 'waygate');
         const first = shopService==='waygate' && returnFloor===1 && floors.get(1)?.combat;
-        const passage = first ? 'This expedition keeps floor 1 as you left it. ' +
-            (VillageLedger.found(combat.heritage,0) ? firstExitTip(first) + '.' : 'Open a chest or defeat the guardian to find the pump.')
-            : 'Open a chest or defeat the guardian on floors 1–5 to find an invention. H traces treasure or a path home. To descend, defeat the guardian or claim two chests. Every fifth floor unlocks a checkpoint.';
+        const passage = first ? 'Floor 1 stays as you left it · ' +
+            (VillageLedger.found(combat.heritage,0) ? firstExitTip(first) + '.' : 'Chest or guardian for the pump.')
+            : 'Checkpoints every 5 floors · H traces finds.';
         const fitting = shopService === 'bowyer' && coach.fitting(combat);
-        writeLabel('serviceInfo',{ bowyer: fitting?.text || 'Switch owned bows for free. Green brackets mark extra Multishot targets. '+(touchDevice?'Tap Use single for full power.':'Press X for a full-power single arrow.'), outfitter: 'Train vitality for more health, or improve movement.', inn: 'Rest here to restore your health for free.', waygate: passage }[shopService]);
+        writeLabel('serviceInfo',{ bowyer: fitting?.text || 'Owned bows swap free.', outfitter: '', inn: '', waygate: passage }[shopService]);
         if (fitting?.control) {
             // Only point to the normal item. A purchase or swap always takes a separate action.
             const show = document.createElement('button');
@@ -5160,12 +5159,12 @@
             cost.textContent = price;
             button.replaceChildren(label, cost);
         }
-        for (const [style, description] of Object.entries({ balanced: 'Balanced · standard damage and recovery', quick: 'Quickdraw · 20% less damage, faster recovery', heavy: 'Longbow · 60% more damage, slow · break charges, Undertow and Fault on hit', piercing: 'Piercing · 10% less damage, hits up to 3 enemies' })) {
+        for (const [style, description] of Object.entries({ balanced: 'Balanced', quick: 'Quickdraw · Fast', heavy: 'Longbow · Breaks charges, Fault & Undertow', piercing: 'Piercing · Hits up to 3' })) {
             const button = $('bow-' + style), owned = combat.bowUnlocks.includes(style), equipped = combat.bowStyle === style;
             const [name,...detail] = description.split(' · ');
             const spec=DungeonCombat.BOWS[style];
             const impact=combat.damageAtRank(combat.bowLevel,style);
-            offer(button, name,impact+' damage · '+spec.cooldown+'s · '+detail.join(' · '), equipped ? 'Equipped' : owned ? 'Equip' : DungeonCombat.BOWS[style].price + ' coins');
+            offer(button, name, impact+' dmg · '+spec.cooldown+'s'+(detail.length?' · '+detail.join(' · '):''), equipped ? 'Equipped' : owned ? 'Equip' : DungeonCombat.BOWS[style].price + ' coins');
             button.classList.toggle('equipped', equipped);
             button.disabled = equipped || combat.coins < combat.cost(style);
         }

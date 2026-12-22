@@ -284,7 +284,7 @@
                 <button id="ferryVisitLights" type="button" hidden>See the lanterns</button>
                 <button id="ferryAgain" type="button">Try another night</button>
             </section>
-            <footer><small>Replay freely. Your stores and progress stay as they are.</small>
+            <footer><small>Replay freely.</small>
                 <button type="button" id="ferryBack">Back to Square</button></footer>
           </div>`;
         const trial=handlers.ferryTrial;
@@ -315,7 +315,7 @@
             for(const lamp of lights)lamp.classList.toggle('lit',story.assigned(+lamp.dataset.lamp));
             $('Count').textContent=story.used+' / '+story.hands+(story.hands===1?' trip':' trips')+
                 (story.first!==undefined?' · You help '+story.errands[story.first].name:'');
-            $('Line').textContent=message||'Pick a job along the river. Choose it again to change your mind.';
+            $('Line').textContent=message||'Assign trips along the river.';
             send.disabled=!full;
         }
         function read(i){
@@ -329,8 +329,8 @@
             b.innerHTML='<em></em><strong>'+e.name+'</strong><span>'+e.label+'</span>';
             b.onclick=()=>{
                 if(!dawn.hidden){read(i);return}
-                if(!story.toggle(i))update('All hands are busy. Choose a lit place to free someone first.');
-                else update(story.assigned(i)?e.request:'Choose another job or put '+e.name+' back on the list.');
+                if(!story.toggle(i))update('All hands busy — unassign one first.');
+                else update(story.assigned(i)?e.request:'');
             };
             jobs.appendChild(b);
         }
