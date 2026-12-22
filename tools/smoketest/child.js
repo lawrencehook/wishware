@@ -24,6 +24,8 @@ const result = {
 // Vendored libraries under libs/ are replaced by the global stubs in section 3,
 // like remote CDN scripts were before vendoring: real three.js probes the fake
 // WebGL context and dies inside itself, which says nothing about the app.
+// three.js is the exception: apps read its curve and geometry results back, so it
+// runs for real with only its GPU classes stubbed.
 // Set SMOKETEST_REAL_LIBS=1 to inline and execute the real library code instead.
 const REAL_LIBS = !!process.env.SMOKETEST_REAL_LIBS;
 const deferred = [];
@@ -32,7 +34,8 @@ html = html.replace(/<script\b([^>]*)\bsrc\s*=\s*["']([^"']+)["']([^>]*)>\s*<\/s
     result.externalLibs.push(src);
     return `<!-- stripped external script ${src} -->`;
   }
-  if (!REAL_LIBS && /(^|\/)libs\//.test(src)) {
+  const three = !REAL_LIBS && /(^|\/)libs\/three-/.test(src);
+  if (!REAL_LIBS && !three && /(^|\/)libs\//.test(src)) {
     result.externalLibs.push(src);
     return `<!-- stripped vendored library ${src} (stubbed) -->`;
   }
@@ -40,7 +43,7 @@ html = html.replace(/<script\b([^>]*)\bsrc\s*=\s*["']([^"']+)["']([^>]*)>\s*<\/s
   const local = path.join(appDir, src.split(/[?#]/)[0]);
   if (fs.existsSync(local)) {
     result.inlinedLocal.push(src);
-    const code = fs.readFileSync(local, 'utf8');
+    const code = fs.readFileSync(local, 'utf8') + (three ? '\n;__stubThreeGpu(THREE);' : '');
     const attrs = `${pre}${post}`;
     const tag = `<script${attrs.replace(/\s(defer|async)\b(=["'][^"']*["'])?/gi, '')}>${code.replace(/<\/script/gi, '<\\/script')}</script>`;
     // Inline scripts ignore defer, so run deferred ones where a browser would: after the body is parsed
@@ -89,7 +92,7 @@ process.on('uncaughtException', (err) => {
 });
 
 // ---- 3. Stubs ---------------------------------------------------------------
-function makeStub(name = 'stub', overrides = {}, opts = {}) {
+function makeStub(name = 'stub', overrides = {}) {
   const target = function () {};
   const proxy = new Proxy(target, {
     get(t, prop) {
@@ -99,8 +102,7 @@ function makeStub(name = 'stub', overrides = {}, opts = {}) {
       if (prop === Symbol.iterator) return function* () {};
       if (prop === 'toString') return () => `[${name}]`;
       if (prop === 'valueOf') return () => 0;
-      // three.js vectors have a length() method; everywhere else length is a count
-      if (prop === 'length') return opts.callableLength ? proxy : 0;
+      if (prop === 'length') return 0;
       if (prop === 'constructor') return target;
       if (prop === 'prototype') return t.prototype;
       return proxy;
@@ -392,11 +394,16 @@ function beforeParse(window) {
     });
     const libs = {
       d3: libStub('d3'), topojson: libStub('topojson'),
-      THREE: makeStub('THREE', { version: '0.0.0-stub', domElement: doc.createElement('canvas') }, { callableLength: true }),
       pdfjsLib, PDFLib: libStub('PDFLib'), Matter: libStub('Matter'), JSZip: libStub('JSZip'),
       jspdf: makeStub('jspdf', { jsPDF: libStub('jsPDF') }), jsPDF: libStub('jsPDF'),
       html2pdf: libStub('html2pdf'), qrcode: libStub('qrcode'), jsQR: () => null,
       Papa: makeStub('Papa', { parse: (input, config) => { const parsed = { data: [], errors: [], meta: { fields: [] } }; if (config && typeof config.complete === 'function') config.complete(parsed); return parsed; }, unparse: () => '' }),
+    };
+    window.__stubThreeGpu = (THREE) => {
+      THREE.WebGLRenderer = function (options = {}) {
+        return makeStub('WebGLRenderer', { domElement: options.canvas || doc.createElement('canvas') });
+      };
+      THREE.PMREMGenerator = makeStub('PMREMGenerator');
     };
     for (const [k, v] of Object.entries(libs)) { if (!(k in window)) window[k] = v; }
     result.libStubs = true;
