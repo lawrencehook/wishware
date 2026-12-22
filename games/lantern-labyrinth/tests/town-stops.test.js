@@ -1,0 +1,123 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {openGame,press}=require('./harness');
+const Book=require('../district-book'),Ledger=require('../village-ledger');
+const {KEY}=require('../progress');
+
+function visit(t,options={}){
+    const g=openGame({town:true,...options}),{api,window:w}=g;
+    const $=selector=>w.document.querySelector(selector);
+    const stop=id=>$('.menu:not(.hidden) .townStops [data-stop="'+id+'"]');
+    const text=key=>$('#'+key).textContent;
+    const key=code=>press(g,'Key'+code);
+    const saved=()=>w.localStorage.getItem(KEY);
+    t.after(()=>{assert.deepEqual(g.errors,[]);w.close()});
+    api.start();
+    return {api,w,$,stop,text,key,saved};
+}
+
+test('first real find and project give a choice of stops without spending or losing the first chest',t=>{
+    const {api,w,$,stop,text,key,saved}=visit(t);
+    key('M');
+    assert.equal($('.townStops'),null);
+    key('M');
+    api.openShop('waygate');
+    $('#checkpointChoices button').click();
+    const run=api.state.combat;
+    for(const enemy of run.enemies.filter(e=>e.tier==='wanderer').slice(0,2))run.hurtEnemy(enemy,5000);
+    assert.ok(run.openChest(run.chests.find(c=>!c.guarded)));
+    run.health=run.maxHealth-17;
+    api.syncCombat();api.updateHud();
+    api.travel();
+    key('H');
+    $('#findContent .councilPlans button').click();
+    $('#commission').click();
+    $('#villageDesk .findOptions button').click();
+    const coins=run.coins,packed=saved(),start=[api.position.x,api.position.z];
+    assert.match(text('villageDesk'),/Resume floor 1 · 1\/2 chests/);
+    assert.match(text('villageDesk'),/Press C in the dungeon to restore up to 25 HP\./);
+    assert.ok(text('villageDesk').includes(coins+' coins to spend or save'));
+    assert.equal(w.document.activeElement,stop('waygate'));
+    assert.match(stop('guide').textContent,/Kit.*\+8 coins/);
+    assert.match(stop('inn').textContent,/17 HP free/);
+    assert.match(stop('bowyer').textContent,/12 damage.*16 coins/);
+    stop('bowyer').click();
+    assert.equal(api.state.phase,'playing');
+    assert.match(text('step'),/Workshop pinned/);
+    assert.deepEqual([api.position.x,api.position.z],start);
+    key('M');
+    assert.equal(stop('bowyer').getAttribute('aria-pressed'),'true');
+    assert.match(text('journalHint'),/Workshop.*clear/);
+    stop('bowyer').click();
+    assert.match(text('step'),/Waygate.*Resume floor 1/);
+    assert.equal(saved(),packed);
+    key('M');
+    stop('guide').click();
+    const kit=api.state.world.getObjectByName('guide').position;
+    Object.assign(api.position,{x:kit.x,z:kit.z+1.5});
+    api.travel();
+    $('#leave').click();
+    key('M');
+    assert.equal(stop('guide'),null);
+    assert.equal($('#mapPanel .townStops button[aria-pressed=true]'),null);
+    stop('waygate').click();
+    Object.assign(api.position,{x:7*3.2,z:2*3.2});
+    api.travel();
+    assert.match(text('checkpointChoices'),/Resume floor 1 · 1\/2 chests/);
+    $('#checkpointChoices button').click();
+    assert.equal(api.state.combat,run);
+    assert.equal(run.coins,coins+8);
+    assert.equal(run.bowLevel,0);
+    assert.equal(run.seals,1);
+    key('M');
+    assert.equal($('#mapPanel .townStops'),null);
+});
+
+test('a reload with a provision and no cached run never promises a resumed floor',t=>{
+    const heritage={...Ledger.preview(1,'0'),credit:0,pack:'thread'};
+    const {api,$,stop,text,key}=visit(t,{saved:{version:1,highestDepth:1,coins:32,heritage}});
+    key('H');
+    assert.match(text('villageDesk'),/Start a fresh floor 1/);
+    assert.match(stop('bowyer').textContent,/16 coins or Quickdraw · 24/);
+    stop('bowyer').click();
+    Object.assign(api.position,{x:4.5*3.2,z:4*3.2});
+    key('B');
+    assert.equal(api.state.phase,'shop');
+    assert.equal(api.state.combat.coins,32);
+    $('#buyBow').click();
+    $('#closeShop').click();
+    key('H');
+    assert.equal(stop('bowyer').getAttribute('aria-pressed'),'false');
+    assert.match(stop('bowyer').textContent,/32 coins/);
+    assert.doesNotMatch(stop('bowyer').textContent,/Quickdraw/);
+    assert.match(text('villageDesk'),/16 coins to spend or save/);
+    assert.equal(api.state.combat.heritage.pack,'thread');
+});
+
+test('touch on a full village uses the true checkpoint and priced damage. Clearing a stop preserves the save',t=>{
+    const heritage={...Book.preview(3,'01011','011'),pack:'flask',credit:0};
+    const old={version:1,highestDepth:33,coins:9,bowStyle:'heavy',bowUnlocks:['heavy'],bowLevel:1,heritage};
+    const {api,$,stop,text,saved}=visit(t,{touch:true,saved:old});
+    const snapshot=saved(),hero=api.state.combat;
+    $('#openVillage').click();
+    assert.match(text('villageDesk'),/checkpoint 30/);
+    assert.doesNotMatch(text('villageDesk'),/Resume floor/);
+    assert.ok(stop('bowyer').textContent.includes((hero.damageAtRank(2)-hero.damage)+' damage'));
+    assert.match(stop('bowyer').textContent,/32 coins/);
+    stop('inn').click();
+    assert.match(text('step'),/Inn.*Tap Map/);
+    $('#openMap').click();
+    assert.equal(stop('inn').getAttribute('aria-pressed'),'true');
+    stop('inn').click();
+    assert.doesNotMatch(text('step'),/pin/);
+    assert.equal(saved(),snapshot);
+});
+
+test('an old empty purse shows the unlocked checkpoint without inventing a trip or a reward',t=>{
+    const {key,$,stop}=visit(t,{saved:{version:1,highestDepth:7,coins:0}});
+    key('M');
+    assert.match($('#mapPanel .townStops').textContent,/checkpoint 5.*No travel coins/);
+    assert.ok(stop('waygate'));
+    assert.equal(stop('guide'),null);
+});

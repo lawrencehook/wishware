@@ -39,3 +39,34 @@ test('reduced motion bypasses the sweep and hit overlays',t=>{
     assert.ok(!api.state.world.getObjectByName('Strike sparks'));
     assert.ok(api.state.combat.sweepWait>0);
 });
+
+test('arrows leave fresh sparks after a descent and a return through the Waygate',t=>{
+    const g=openGame({motion:true,playtest:true}),{api}=g;
+    t.after(()=>g.window.close());
+    api.start();
+    function strike(n){
+        const {combat:r,world}=api.state;
+        assert.ok(!world.getObjectByName('Strike sparks'));
+        for(let i=0;i<n;i++)r.hurtEnemy(r.enemies[0],1,false,api.position,'balanced');
+        api.syncCombat();
+        const hits=world.children.filter(o=>o.name==='Strike sparks'&&o.visible);
+        assert.equal(hits.length,Math.min(4,n));
+        return hits[0];
+    }
+    function take([x,z]){
+        api.position.x=x*3.2;api.position.z=z*3.2;
+        api.travel();
+    }
+    const first=strike(1);
+    api.state.combat.omitGuardian();
+    take(api.state.maze.exit);
+    assert.equal(api.state.depth,2);
+    const next=strike(6);
+    assert.notEqual(next,first);
+    take(api.state.maze.start);
+    assert.equal(api.state.depth,0);
+    take(api.state.maze.exit);
+    assert.ok(api.fastTravel(1));
+    assert.notEqual(strike(1),first);
+    assert.deepEqual(g.errors,[]);
+});

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Report freshness · The Hollow Bell</title>
+<link rel="stylesheet" href="reports.css">
+<script defer src="report-catalog.js"></script><script defer src="report-versions.js"></script><script defer src="reports.js"></script>
+</head><body>
+<header><a href="overview.html" target="_top">← Overview</a><span>THE HOLLOW BELL</span><a href="roadmap.html?view=priorities&amp;group=all#lab">Ranked improvements ↗</a></header>
+<main>
+<div class="bar"><h1>Report freshness</h1><a href="reports.html">Check again ↻</a></div>
+<p id="status" role="status">Checking sources and saved results…</p>
+<div id="reports"></div>
+<template id="row">
+<article>
+    <div><h2><a></a></h2><code class="version"></code></div>
+    <div class="study"><strong></strong><p></p></div>
+    <div><b class="state">Checking…</b><p class="note"></p></div>
+    <details><summary>Inputs &amp; commands</summary>
+        <div class="commands"><div><span class="generate"></span><code></code></div><div><span class="verify"></span><code></code></div></div>
+        <p class="record"></p><ul></ul>
+    </details>
+</article>
+</template>
+<footer><h2>Reading the check</h2>
+<p>Run <code>node design/report-check.js</code> in the game directory for a quick file check. A matching inventory can still be pending. Reproduction requires a complete run whose output matches the saved file.</p>
+<p>Use <code>node design/report-check.js --verify</code> to replay all six saved studies in temporary folders and record matches. Only the individual regeneration commands replace snapshots. The Arena draws fresh standings each time.</p></footer>
+</main></body></html>

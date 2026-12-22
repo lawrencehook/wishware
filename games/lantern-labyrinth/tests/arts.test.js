@@ -94,3 +94,33 @@ test('skills survive a reload, refund in town, and pause cooldowns in the dungeo
         assert.deepEqual(game.errors,[]);
     } finally {game.window.close();}
 });
+
+test('Skills compares one next rank per path, keeps all nine reachable and reports live reach after purchase',t=>{
+    const game=openGame({town:true,touch:true}),doc=game.window.document;
+    t.after(()=>game.window.close());
+    const branches=()=>[...doc.querySelectorAll('#paths>div')];
+    const choices=()=>branches().map(b=>b.querySelector('.currentRank'));
+    const all=doc.getElementById('toggleRanks');
+    game.api.start();
+    press(game,'KeyP');
+    assert.ok(choices().every(b=>b&&!b.disabled));
+    assert.deepEqual(choices().map(b=>b.firstChild.textContent),['+ Swift string','+ Wide crescent','+ Resonance']);
+    assert.match(branches()[2].querySelector('small').textContent,/4 m stun/);
+    assert.equal(all.getAttribute('aria-expanded'),'false');
+    all.click();
+    assert.ok(doc.getElementById('paths').classList.contains('allRanks'));
+    assert.equal(all.getAttribute('aria-expanded'),'true');
+    assert.equal(doc.querySelectorAll('#paths button').length,9);
+    choices()[2].click();
+    assert.ok(choices().every(b=>b.disabled));
+    assert.match(branches()[2].querySelector('small').textContent,/6 m stun/);
+    assert.match(choices()[2].getAttribute('aria-label'),/Magic · Rank 2 · Stillness/);
+    assert.ok(doc.getElementById('paths').classList.contains('allRanks'));
+    doc.getElementById('respec').click();
+    assert.ok(choices().every(b=>!b.disabled));
+    assert.match(branches()[2].querySelector('small').textContent,/4 m stun/);
+    doc.getElementById('closeArts').click();
+    press(game,'KeyP');
+    assert.equal(all.getAttribute('aria-expanded'),'false');
+    assert.deepEqual(game.errors,[]);
+});

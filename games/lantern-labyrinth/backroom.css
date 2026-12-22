@@ -1,0 +1,31 @@
+#villagePanel #roomLink{border-color:#53837a;color:#ace8d4;margin:0 0 8px}
+#ferrySheet footer a{display:inline-block;padding:6px 7px 6px 0;white-space:nowrap;color:#9fe8d4}
+#yardRoom{background:linear-gradient(115deg,#17333c,#112434 75%);border:1px solid #557779;border-radius:9px;margin:10px 0;padding:10px 13px;color:#e9ead9}
+#yardRoom:focus-visible{outline:2px solid var(--gold)}
+#yardRoom b{color:var(--gold)}
+#villagePanel #yardRoom small{display:block;color:#c2d5d5}
+#yardRoom>.councilBar>b{font:19px Georgia,serif}
+#villagePanel #yardRoom p{font-size:13px;margin:4px 0 7px}
+#yardRoom .roomOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#villagePanel #yardRoom .roomOptions button{display:block;text-align:left;padding:8px 10px;background:#10212e;overflow-wrap:anywhere}
+#yardRoom .roomOptions b{display:flex;align-items:center;gap:6px}
+#yardRoom .roomOptions svg{width:20px;height:20px;flex:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;fill:none}
+#yardRoom .roomOptions span{display:block;font-weight:400;line-height:1.35;margin-top:3px}
+#villagePanel #yardRoom .roomOptions [aria-pressed=true]{border-color:#85dfc4;background:#163d42}
+#yardRoom .roomOptions [aria-pressed=true] b{color:#a1efd8}
+#yardRoom .roomTable{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;width:100%;margin:7px 0}
+#yardRoom .roomTable caption{text-align:left;font-size:12px;color:#add8d5}
+#yardRoom .roomTable :is(td,th){padding:3px 7px;text-align:right;border-bottom:1px solid #63849845}
+#yardRoom .roomTable th:first-child{text-align:left;font-weight:400;padding-left:0}
+#yardRoom .roomTable thead{color:#f8d89b}
+#yardRoom[data-choice="0"] tr>:nth-child(3),#yardRoom[data-choice="1"] tr>:nth-child(4){background:#285856;color:#c3fbdb}
+#roomReview{font-size:13px;color:#c2d5d5}
+#roomReview small{flex:1 1 164px}
+#villagePanel #roomConfirm{background:#9fe5ca;color:#10232c;font-weight:650}
+@media(max-width:500px){
+ #yardRoom{padding:8px}
+ #villagePanel #yardRoom .roomOptions button{padding:7px}
+ #yardRoom .roomTable{font-size:12px}
+ #yardRoom .roomTable :is(th,td){padding:3px 4px}
+}
+@media(max-width:360px){#yardRoom .roomOptions svg{display:none}}

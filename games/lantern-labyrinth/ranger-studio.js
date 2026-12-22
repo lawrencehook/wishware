@@ -139,10 +139,13 @@ function start(s){
     $('next').title='Next seed';$('seed').textContent='Seed '+seed;
     $('jump').href='jumps.html?'+new URLSearchParams({model,rank,build:kit.id,accessory:$('accessory').value,focus:$('focus').value,seed});
     $('arena').href='arena.html?'+new URLSearchParams({matchup:form(),build:loadout(),seed});
-    history.replaceState(null,'','?'+new URLSearchParams({build:kit.id,model,rank,accessory:$('accessory').value,focus:$('focus').value,seed}));
+    const url=new URLSearchParams({build:kit.id,model,rank,accessory:$('accessory').value,focus:$('focus').value,seed});
+    if(location.hash==='#anatomy'&&$('aimRank').value)url.set('aimRank',$('aimRank').value);
+    history.replaceState(null,'','?'+url+location.hash);
     eventCount=-1;hud();
-    stage.draw(state,0);
+    if(inView())stage.draw(state,0);
 }
+const inView=LabView.watch($('stage'),dt=>stage.draw(state,dt));
 let eventCount=-1;
 function hud(){
     $('clock').textContent=state.time.toFixed(1)+'s';
@@ -174,9 +177,205 @@ function frame(now){
             hud();
         }
     }
-    stage.draw(state,dt);
+    if(inView())stage.draw(state,dt);
     requestAnimationFrame(frame);
 }
-benchmark();selectKit();requestAnimationFrame(frame);
+// This independent baseline check runs once on demand, never on a replay or
+// specialist change. Keep the 3,000-duel matrix and the stage untouched.
+function fieldCheck(){
+    const panel=$('field-check'),status=$('fieldStatus'),results=$('fieldResults');
+    const prompt=status.textContent;
+    const selector=$('aimRank'),samples=new Map();
+    selector.innerHTML=ranks.map((r,i)=>'<option value="'+(i+1)+'">'+r+'</option>').join('');
+    const requested=query.get('aimRank')||query.get('rank');
+    selector.value=/^[1-5]$/.test(requested)?requested:'1';
+    let task,aim=false;
+    function timeline(side){
+        let hp=side.hp;
+        const labels={arrow:'draw arrow',volley:'draw volley',release:'loose arrow',slash:'sweep',nova:'pulse'};
+        return '<ol>'+side.log.map(e=>{
+            if(e.amount&&!e.other)hp=Math.max(0,hp-e.amount);
+            const what=labels[e.action]||e.action;
+            const suffix=e.other?' · '+e.other:e.amount?' · '+hp+' HP':'';
+            return '<li class="'+(e.other?'other':e.amount?'impact':'')+'"><time>'+e.time.toFixed(2)+'s</time> '+what+suffix+'</li>';
+        }).join('')+'</ol>';
+    }
+    const watchLink=arena=>'arena.html?'+new URLSearchParams({matchup:arena.matchup,seed:arena.seed,build:'baseline'});
+    const portrait=id=>'<i aria-hidden="true" class="portrait" style="background-position:'+
+        100*(id%16)/15+'% '+100*Math.floor(id/16)/11+'%"></i>';
+    function targetTable(target){
+        const {model,rank,count,arenaHP,floorHP,matchup}=target;
+        const title=families[model-1].name+' '+ranks[rank-1];
+        function row(key,label,href,sample){
+            const r=target[key];
+            const damage=!r.hits?'—':r.min===r.max?r.min:r.min+'–'+r.max;
+            const time=r.hits?r.median.toFixed(2)+'s':'—';
+            const missed=r.hits===count?'':'<small>'+r.hits+(r.hits===1?' hit':' hits')+'</small>';
+            const cell=(n,original)=>'<td'+(original?' class="observed"':'')+'>'+n+'/'+count+'</td>';
+            return '<tr><th scope="row"><a href="'+href+'" aria-label="Watch '+title+' · '+sample+'">'+label+' ↗</a></th>'+
+                '<td>'+damage+missed+'</td><td>'+time+'</td>'+cell(r.atArena,key==='arena')+cell(r.atFloor,key==='floor')+'</tr>';
+        }
+        return '<table><caption>'+portrait(matchup)+
+            title+' <small>'+count+(count===1?' pair':' pairs')+'</small></caption>'+
+            '<thead><tr><th scope="col">Hit from</th><th scope="col">Damage</th><th scope="col">Median</th>'+
+            '<th scope="col">Arena <b>'+arenaHP+' HP</b></th><th scope="col">F1 <b>'+floorHP+' HP</b></th></tr></thead><tbody>'+
+            row('arena','Arena',watchLink(target),'Arena seed '+target.seed)+
+            row('floor','F1','./?'+target.params+'&pilot=ranger#playtest','F1 trial '+target.trial)+'</tbody></table>';
+    }
+    function example({arena,floor}){
+        const foe=floor.name+' '+ranks[floor.rank-1];
+        const watch=watchLink(arena);
+        const room='./?'+floor.params;
+        const trial=String(floor.trial).padStart(2,'0');
+        return '<article><h3>'+foe+(floor.switched?' · Target switch':' · Opening pair')+'</h3>'+
+            '<div><b>Arena seed '+arena.seed+' · '+arena.hp+' HP</b><a href="'+watch+'" aria-label="Watch '+foe+' duel">Watch duel ↗</a>'+
+            timeline(arena)+'</div><div><b>F1 trial '+trial+' · '+floor.hp+' HP</b>'+
+            '<a href="'+room+'&pilot=ranger#playtest" aria-label="Watch F1 trial '+trial+'">Watch pilot ↗</a>'+
+            '<a href="'+room+'#playtest" aria-label="Play F1 trial '+trial+'">Play ↗</a>'+timeline(floor)+'</div></article>';
+    }
+    function poseRow({row,params,trials}){
+        const {model,rank,name,face,chest,arena}=row,id=(model-1)*5+rank-1;
+        const family=families[model-1].name,title=family+' '+ranks[rank-1];
+        const inspect='tells.html?family='+model+'&rank='+rank+'&watch='+model+'&aim=1';
+        const play='./?warehouse&model='+model+'&rank='+rank+'&'+params;
+        const seed=arena.contrast??19,watch=watchLink({matchup:id,seed});
+        const mean=(damage,n)=>n?Number((damage/n).toFixed(1)):'—';
+        const count=(n,label)=>'<td data-label="'+label+'">'+n+'</td>';
+        const aimCells=(s,hit,label)=>{
+            const misses=trials-s.hits;
+            return '<td class="aimZone" data-label="'+label+'" title="'+(s.hits-hit)+' hit the other zone · '+misses+
+                ' missed"><span>'+s.aligned+' → </span><b class="'+(hit<trials?'drift':'')+'">'+hit+'</b></td>'+
+                count(mean(s.damage,s.hits),'Dmg')+count(s.fatal,'KO');
+        };
+        return '<tr><th scope="row"><a href="'+inspect+'" title="See '+title+' hitboxes">'+portrait(id)+'<span>'+name+
+            ' ↗'+(family!==name?'<small>'+family+'</small>':'')+
+            '</span></a></th><td><a href="'+play+'" aria-label="Practise against '+title+' · '+face.hp+' HP">'+face.hp+' HP ↗</a></td>'+
+            aimCells(face,face.critical,'Eyes')+aimCells(chest,chest.hits-chest.critical,'Chest')+
+            '<td class="aimZone arenaHealth" data-label="Arena · Moving">'+arena.hp+' HP</td>'+
+            '<td data-label="Open"><a href="'+watch+'" title="Open · Seed '+seed+'" aria-label="Watch '+title+
+            ' in the open · Seed '+seed+' · '+arena.hits+' opening casts hit, '+arena.landed+' landed by 20 seconds">'+
+            arena.hits+' → '+arena.landed+' ↗</a></td>'+
+            '<td data-label="Rim"><a href="'+watch+'&start=rim" title="Rim · Seed '+seed+'" aria-label="Watch '+title+
+            ' at the rim · Seed '+seed+' · '+arena.rim+' opening casts hit">'+arena.rim+' ↗</a></td>'+
+            count(mean(arena.damage,arena.landed),'Dmg')+'</tr>';
+    }
+    function stop(){task?.terminate();task=null}
+    function fail(){stop();status.textContent='Check unavailable · Close and reopen to retry'}
+    function reveal(){
+        // The collapsed panel may have started at the very foot of the
+        // viewport. Leave it alone if the reader has already moved on.
+        const top=panel.getBoundingClientRect().top;
+        if(top>0&&top<innerHeight)panel.scrollIntoView({block:'nearest'});
+    }
+    function compute(options,receive){
+        try{
+            const current=task=new Worker('ranger-field-worker.js');
+            current.onerror=current.onmessageerror=()=>{if(current===task)fail()};
+            current.onmessage=({data})=>{
+                if(current!==task)return;
+                if(data.error)return fail();
+                receive(data);
+            };
+            current.postMessage(options);
+        }catch{fail()}
+    }
+    function anatomy(){
+        const rank=+selector.value,rows=[],table=$('aimTable'),body=$('aimRows'),note=$('aimFindings');
+        body.replaceChildren();
+        table.hidden=true;
+        note.textContent='';
+        status.textContent='Posing the first creature…';
+        function receive(data){
+            const {done,forms,trials,row}=data;
+            if(row?.rank!==rank||done!==rows.length+1)return fail();
+            rows.push(data);
+            body.insertAdjacentHTML('beforeend',poseRow(data));
+            table.hidden=false;
+            status.textContent=done+' / '+forms+' forms · '+trials+' trials per condition';
+            if(done<forms)return;
+            stop();
+            samples.set(rank,rows);
+            const total=trials*forms;
+            const sum=(side,key)=>rows.reduce((n,{row:r})=>n+r[side][key],0);
+            const steps=sum('arena','steps');
+            note.innerHTML='<b>'+sum('face','critical')+'/'+total+'</b> eye shots went critical · <b>'+
+                sum('chest','critical')+'</b> chest shots struck a face · <b>'+
+                (2*total-sum('face','hits')-sum('chest','hits'))+'</b> missed entirely · <b>'+
+                sum('arena','hits')+'/'+total+'</b> first casts landed in the open, <b>'+
+                sum('arena','rim')+'/'+total+'</b> at the rim'+
+                (steps?' · <b>'+steps+'</b> opening sidesteps in the open':'');
+            reveal();
+        }
+        if(samples.has(rank))samples.get(rank).forEach(receive);
+        else compute({type:'anatomy',rank},receive);
+    }
+    function run(){
+        if(task)return;
+        if(aim)return anatomy();
+        if(results.childElementCount){status.textContent=results.dataset.summary;return}
+        status.textContent='Matching first encounters…';
+        compute({},data=>{
+                const {done,pairs,arenaKills,floorKills,switches,examples,targets,arenaAtFloor,floorAtArena,shots}=data;
+                if(done<pairs){status.textContent=done+' / '+pairs+' openings matched';return}
+                if(!targets?.length||!examples?.length)return fail();
+                stop();
+                const {arena,floor}=examples[0];
+                status.textContent=results.dataset.summary=pairs+' pairs · Arena seeds 19–118 · Floor trials 00–99';
+                results.innerHTML='<div class="findings"><strong>Initial target fell on first hit</strong>'+
+                    '<b>Arena '+arenaKills+'/'+pairs+'</b><b>F1 '+floorKills+'/'+pairs+'</b>'+
+                    '<span>Pilot changed targets in '+switches+'/'+pairs+'</span></div>'+
+                    '<p class="openShot"><strong>First attempt</strong> · Arena '+shots.landed+'/'+shots.casts+
+                    ' casts landed · F1 '+shots.hits+'/'+shots.releases+' arrows hit the initial target ('+shots.heads+
+                    ' critical) · Spectator sight on target at release '+shots.seen+'/'+shots.releases+'</p>'+
+                    '<p class="swapHP"><strong>Swap only enemy HP.</strong> Arena hits would defeat <b>'+arenaAtFloor+'/'+pairs+
+                    '</b> at F1 health. F1 hits would defeat <b>'+floorAtArena+'/'+pairs+'</b> at arena health.</p>'+
+                    '<div class="targetHP">'+targets.map(targetTable).join('')+'</div>'+
+                    '<p>Highlighted counts use the original HP. Times are medians from spawn to the first hit on that enemy. '+
+                    'Row links replay the first sample in each group.</p>'+
+                    '<p>Arena Ranger · '+arena.health+' HP, '+arena.speed+' speed. Lane strikes roll for damage. '+
+                    'F1 Ranger · '+floor.health+' HP, '+floor.speed+' speed. Arrows start at '+floor.power+' damage and headshots double it.</p>'+
+                    examples.map(example).join('')+
+                    '<small>Each clock starts at spawn. HP tracks the initial enemy. Gold marks attacks on another target. Each log ends at defeat or 20 seconds.</small>';
+                reveal();
+        });
+    }
+    function view(next){
+        stop();
+        aim=next;
+        $('fieldOpenings').setAttribute('aria-pressed',String(!aim));
+        $('fieldAim').setAttribute('aria-pressed',String(aim));
+        $('openings').hidden=aim;
+        $('anatomy').hidden=$('aimSelector').hidden=!aim;
+        const url=new URL(location.href);
+        url.hash=aim?'anatomy':'field-check';
+        if(aim)url.searchParams.set('aimRank',selector.value);
+        else url.searchParams.delete('aimRank');
+        history.replaceState(null,'',url);
+        if(panel.open)run();
+    }
+    $('fieldOpenings').onclick=()=>{if(aim)view(false)};
+    $('fieldAim').onclick=()=>{if(!aim)view(true)};
+    selector.onchange=()=>view(true);
+    panel.ontoggle=()=>{
+        if(panel.open)return run();
+        stop();
+        status.textContent=prompt;
+        if(['#field-check','#anatomy'].includes(location.hash)){
+            const url=new URL(location.href);
+            url.hash='';
+            url.searchParams.delete('aimRank');
+            history.replaceState(null,'',url);
+        }
+    };
+    function followLink(){
+        if(['#field-check','#anatomy'].includes(location.hash)){
+            view(location.hash==='#anatomy');
+            panel.open=true;panel.scrollIntoView();
+        }
+    }
+    window.addEventListener('hashchange',followLink);
+    followLink();
+}
+benchmark();selectKit();fieldCheck();requestAnimationFrame(frame);
 })();
 

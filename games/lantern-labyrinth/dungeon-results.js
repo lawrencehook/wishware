@@ -4,7 +4,7 @@ window.dungeonResults=[
     "depth": 1,
     "full": {
       "clear": 100,
-      "damage": 41.84,
+      "damage": 7.8,
       "early": 0,
       "timeouts": 0,
       "spam": 0,
@@ -13,7 +13,7 @@ window.dungeonResults=[
     },
     "patrol": {
       "clear": 100,
-      "damage": 41.84,
+      "damage": 7.8,
       "early": 0,
       "timeouts": 0,
       "spam": 0,
@@ -25,7 +25,7 @@ window.dungeonResults=[
     "depth": 2,
     "full": {
       "clear": 100,
-      "damage": 53.82,
+      "damage": 30.56,
       "early": 0,
       "timeouts": 0,
       "spam": 0,
@@ -34,7 +34,7 @@ window.dungeonResults=[
     },
     "patrol": {
       "clear": 100,
-      "damage": 53.63,
+      "damage": 30.41,
       "early": 0,
       "timeouts": 0,
       "spam": 0,
@@ -45,32 +45,32 @@ window.dungeonResults=[
   {
     "depth": 3,
     "full": {
-      "clear": 92,
-      "damage": 74.32,
-      "early": 3.51,
+      "clear": 96,
+      "damage": 55.58,
+      "early": 2.32,
       "timeouts": 0,
       "spam": 0,
       "spamTimeouts": 0,
-      "loss": 4,
+      "loss": 50,
       "win": 0
     },
     "patrol": {
-      "clear": 92,
-      "damage": 73.14,
-      "early": 3.51,
+      "clear": 96,
+      "damage": 54.63,
+      "early": 2.32,
       "timeouts": 0,
       "spam": 0,
       "spamTimeouts": 0,
-      "loss": 4,
+      "loss": 50,
       "win": 0
     }
   },
   {
     "depth": 4,
     "full": {
-      "clear": 79,
-      "damage": 80.33,
-      "early": 4.06,
+      "clear": 88,
+      "damage": 71.58,
+      "early": 3.9,
       "timeouts": 0,
       "spam": 0,
       "spamTimeouts": 0,
@@ -78,9 +78,9 @@ window.dungeonResults=[
       "win": 0
     },
     "patrol": {
-      "clear": 79,
-      "damage": 80.33,
-      "early": 4.06,
+      "clear": 88,
+      "damage": 71.04,
+      "early": 3.9,
       "timeouts": 0,
       "spam": 0,
       "spamTimeouts": 0,
@@ -91,24 +91,24 @@ window.dungeonResults=[
   {
     "depth": 5,
     "full": {
-      "clear": 27,
-      "damage": 110.83,
+      "clear": 67,
+      "damage": 89.07,
       "early": 0.27,
       "timeouts": 0,
       "spam": 0,
       "spamTimeouts": 0,
-      "loss": 0,
-      "win": 4
+      "loss": 1,
+      "win": 0
     },
     "patrol": {
-      "clear": 28,
-      "damage": 110.56,
+      "clear": 68,
+      "damage": 87.97,
       "early": 0.27,
       "timeouts": 0,
       "spam": 0,
       "spamTimeouts": 0,
-      "loss": 0,
-      "win": 4
+      "loss": 1,
+      "win": 0
     }
   }
 ];

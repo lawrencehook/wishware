@@ -2,56 +2,41 @@
     'use strict';
     const M=MazeWorld;
     const beats=[
-        ['0–2','Bellwick','Hear two rings. Find Kit and the teal gate.',0],
-        ['2–6','First kill','Find the Wanderer in the lantern light.',2],
-        ['6–10','First reward','Open two chests or take on the guardian.',3],
-        ['10–14','Return home','See the square lit. Buy a bow upgrade.',4],
-        ['14–24','Follow the scarf','Reach the foundry. Evade the charge and push deeper.',1],
-        ['24–30','Reunion','Reach floor five. Bring seven people home.',5]
+        ['0–2','A dry well','Learn why Kit counts the roofs. Find the teal Waygate.',0],
+        ['2–6','The lookout','Stop its signal or sidestep the Sentinel.',2],
+        ['6–10','The brass pump','Open a chest or defeat the guardian. Go home or push on.',3],
+        ['10–14','A choice at home','Fill the cistern or turn the mill. Look for what changed.',4],
+        ['14–24','A familiar stitch','Light the square. Trace your family mark through the buried city.',1],
+        ['24–30','The buried bell','Reach Rowan and the miners on floor 5. Recover the bell.',5]
     ];
     const tests=[
-        'Can you spot the first enemy before leaving the stairs?',
-        'Can you find the healing spring and bring the lanterns home?',
-        'Does the scarf catch your eye before the Sentinel charges?',
-        'Can you keep both hunters in sight at the fork?',
-        'Do the glowing tags make sense once Rowan is safe?'
+        'Can you find the pump and follow the trail home?',
+        'Can you light the square and recover the sluice in one trip?',
+        'What do you recognize in the loom’s unfinished street?',
+        'Can you name a benefit of charging a toll at the arch?',
+        'What connects the council seal to your family?'
     ];
     document.getElementById('beats').innerHTML=beats.map(([time,title,action,art])=>
         '<article><div class="scene">'+storyArt(art)+'<time>'+time+' min</time></div><h3>'+title+'</h3><p>'+action+'</p></article>').join('');
     function diagram(map,run,depth){
         const {start,exit,grid}=map;
-        let route;
-        // Score every ordered pair of different chests on the real walk grid.
-        for(const a of run.chests)for(const b of run.chests)if(a!==b){
-            const first=[a.room.cx,a.room.cz],second=[b.room.cx,b.room.cz];
-            const path=[...M.route(grid,start,first),...M.route(grid,first,second).slice(1),...M.route(grid,second,exit).slice(1)];
-            if(!route||path.length<route.length)route=path;
-        }
         // Use the exact boundary sampled by the level renderer and collision.
         const floor=grid.contours.map(loop=>'M'+loop.map(([x,z])=>
             +x.toFixed(3)+','+(+z.toFixed(3))).join('L')+'Z').join('');
-        const trail=(path,color,width)=>{
-            // Keep chest stops while pulling each leg across open floor.
-            const stops=new Set(run.chests.map(c=>c.room.cx+','+c.room.cz));
-            const points=[path[0]];
-            for(let i=1,start=0;i<path.length;i++){
-                if(i!==path.length-1&&!stops.has(path[i].join(',')))continue;
-                points.push(...M.smoothRoute(grid,path.slice(start,i+1)).slice(1));
-                start=i;
-            }
-            const line='M'+points.slice(0,-1).join('L');
-            return '<path data-route="'+path.join(' ')+'" d="'+line+'L'+path.at(-1)+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round"/>';
-        };
+        const trail=({path,points},color,width)=>'<path data-route="'+path.join(' ')+'" d="M'+points.join('L')+
+            '" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round"/>';
         const markers=run.enemies.filter(e=>e.tier!=='guardian').map(e=>
             '<circle cx="'+e.x/3.2+'" cy="'+e.z/3.2+'" r=".5" fill="#fc8c75"><title>'+e.name+'</title></circle>').join('');
         const treasure=run.chests.map(({room:r,guarded})=>
             '<path transform="translate('+r.cx+' '+r.cz+')" d="M0 -1L1 0 0 1 -1 0Z" fill="#ffd580"><title>'+r.name+(guarded?' · Guarded':'')+'</title></path>').join('');
-        return '<svg role="img" aria-label="Floor '+depth+' · '+map.layout+' · '+(route.length-1)+' steps via two chests" viewBox="2.5 12.5 60 40"><g>'+
+        const direct=DeepRoutes.guide(run),via=DeepRoutes.guide(run,true);
+        const svg='<svg role="img" aria-label="Floor '+depth+' · '+map.layout+' · '+(via.path.length-1)+' steps via two chests" viewBox="2.5 12.5 60 40"><g>'+
             '<g transform="translate(.5 .5)" stroke="#051119" stroke-width=".14">'+
             '<path class="boundary" fill-rule="evenodd" d="'+floor+'" stroke-linejoin="round"/>'+
-            trail(run.entryRoute,'#62dcca',.68)+trail(route,'#ffd580',.36)+
+            trail(direct,'#62dcca',.68)+trail(via,'#ffd580',.36)+
             markers+treasure+'<circle cx="'+start[0]+'" cy="'+start[1]+'" r=".85" fill="#68ffe2"/>'+
             '<path transform="translate('+exit.join(' ')+')" d="M0 -1.2L1 1H-1Z" fill="white"/></g></g></svg>';
+        return {svg,direct:direct.metres,via:via.metres};
     }
     const studies=new Map(window.layoutConcepts.map(c=>[c.id,c]));
     document.getElementById('floors').innerHTML=tests.map((question,i)=>{
@@ -64,7 +49,7 @@
         const action=bonus?bonus.name+' · '+bonus.benefit:m.rooms[1].name+' ahead';
         return '<article style="--tint:#'+theme.stone.toString(16).padStart(6,'0')+';--accent:#'+theme.accent.toString(16).padStart(6,'0')+'">'+
             '<h3><small>0'+d+'</small> '+theme.name+'</h3><span>'+m.layout+'</span>'+sketch+
-            '<a class="launch" href="./?opening='+d+'#playtest">'+diagram(m,run,d)+'<strong>▶ Play floor '+d+'</strong></a>'+
+            '<a class="launch" href="./?opening='+d+'#playtest">'+diagram(m,run,d).svg+'<strong>▶ Play floor '+d+'</strong></a>'+
             '<div class="watch">Watch AI &nbsp; <a href="./?opening='+d+'&pilot=spam#playtest">Bow only</a> · <a href="./?opening='+d+'&pilot=ranger#playtest">Ranger</a></div>'+
             '<div class="data">'+run.enemies.length+' foes · '+m.doors.length+' door'+(m.doors.length===1?'':'s')+' · '+(run.entryRoute.length-1)+' steps direct</div>'+
             '<div class="live"><small>In game</small><p>'+action+'</p></div><div><small>Review</small><p>'+question+'</p></div></article>';
@@ -91,4 +76,43 @@
     }
     compare.onclick=()=>toggle(compare.getAttribute('aria-pressed')!=='true');
     if(location.hash==='#compare')toggle(true);
+
+    // Defer tracing the three later drawings until their sheet is opened.
+    const panel=document.getElementById('deep-routes'),surveys=document.getElementById('surveys');
+    const notes={
+        18:'Cut north at the first fork for treasure. The lower cells bypass the guarded center, but a patrol holds the bend.',
+        24:'The stairs are straight ahead. Turn into either wing for a chest, or fight through the guard at the center.',
+        27:'Take the two western crossings to skip the far bends. Look for a chest by the first western turn.'
+    };
+    function showSurveys(){
+        if(!panel.open||surveys.childElementCount)return;
+        for(const d of DeepRoutes.depths){
+            const map=DeepRoutes.create(DeepRoutes.surveySeed(d),d),run=new DungeonCombat.Run(map,d);
+            const theme=M.theme(d),study=studies.get(map.layoutId),view=diagram(map,run,d);
+            const card=document.createElement('article');
+            card.style.setProperty('--tint','#'+theme.stone.toString(16).padStart(6,'0'));
+            card.style.setProperty('--accent','#'+theme.accent.toString(16).padStart(6,'0'));
+            card.innerHTML='<a class="returning" href="./?survey='+d+'&amp;build=returning#playtest" aria-label="Survey floor '+d+' with the rested F15 Ranger">F15 Ranger ↗</a>'+
+                '<h3><small>F'+d+'</small> '+study.name+'</h3><span>'+theme.name+' · '+study.tag+' · '+run.enemies.length+' foes</span>'+
+                '<a class="launch" href="./?survey='+d+'#playtest"><span class="maps">'+
+                '<canvas width="720" height="480" role="img" aria-label="'+study.name+' concept"></canvas>'+view.svg+'</span>'+
+                '<strong>▶ Survey floor '+d+' as veteran</strong></a>'+
+                '<div class="data"><b>'+view.direct+' m guardian route</b> · <b>'+view.via+' m via two chests</b></div><p>'+notes[d]+'</p>';
+            const canvas=card.querySelector('canvas');
+            const ctx=typeof Path2D!=='undefined'&&canvas.getContext('2d');
+            if(ctx){ctx.scale(2,2);study.draw(ctx)}
+            else canvas.remove();
+            surveys.append(card);
+        }
+    }
+    function followLink(){
+        if(location.hash!=='#deep-routes')return;
+        panel.open=true;showSurveys();panel.scrollIntoView?.();
+    }
+    panel.ontoggle=()=>{
+        if(panel.open)showSurveys();
+        else if(location.hash==='#deep-routes')history.replaceState(null,'',location.pathname+location.search);
+    };
+    window.addEventListener('hashchange',followLink);
+    followLink();
 })();

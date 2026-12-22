@@ -364,3 +364,152 @@ test('only a completed windup triggers recovery and the attack word carries thro
     assert.deepEqual(actions.map(a=>a[0]),['cast','idle','cast','release','release','idle']);
     assert.equal(actions[4][1],'slam');
 });
+
+test('Lantern Mouse ears light for the search, preserve attack poses and reset on reuse',()=>{
+    const {create,listen}=window.FieldModels;
+    const mouse=Object.freeze({model:4,rank:2,x:0,z:0,height:1.2,pack:true,listenUntil:11,health:40});
+    for(const skin of [true,false]){
+        const rig=create(mouse,skin).userData,mesh=rig.body.children[0];
+        assert.equal(rig.body.children.length,1);
+        const color=mesh.geometry.attributes.color,rest=color.array.slice(),version=color.version;
+        const pose=action=>{
+            rig.step(3,action,.62,{forward:.4});
+            return mesh.skeleton.bones.filter(b=>b.name==='Wax ear').map(b=>b.rotation.z);
+        };
+        const actions=['idle','locomotion','cast','release','hit','dive'];
+        const before=skin&&actions.map(pose);
+        listen(rig,mouse,6);
+        assert.ok(color.array.some((v,i)=>v>rest[i]+2));
+        assert.ok(color.array.filter((v,i)=>v!==rest[i]).length<color.array.length*.1);
+        for(let i=0;i<150;i++)listen(rig,mouse,6+i/30);
+        assert.equal(color.version,version+1,'only the edge uploads vertex colors');
+        if(skin){
+            checkFieldBudget(mesh,'listening Lantern Mouse');
+            listen(rig,mouse,7);
+            const raised=actions.map(pose);
+            assert.equal(raised[0].length,2);
+            for(let i=0;i<2;i++)assert.ok(raised[i].every((angle,j)=>Math.abs(angle-before[i][j])>.6));
+            assert.deepEqual(raised.slice(2),before.slice(2));
+            assert.deepEqual(actions.map(pose),raised,'no drift from repeating a pose');
+        }else assert.equal(rig.step,null);
+        listen(rig,mouse,11);
+        assert.equal(color.version,version+2);
+        assert.deepEqual(color.array,rest);
+        if(skin)assert.deepEqual(actions.map(pose),before);
+        listen(rig,mouse,7);
+        listen(rig,{...mouse,pack:false},7.1);
+        assert.deepEqual(color.array,rest);
+        mesh.skeleton?.dispose();mesh.material.dispose();mesh.geometry.dispose();
+    }
+});
+
+test('later guardians use articulated clappers, masks and distinct cast poses on one shared-atlas draw',()=>{
+    let atlas;
+    for(let rank=2;rank<=5;rank++){
+        const rig=window.studio.sculpt(37,rank,true);
+        assert.equal(rig.faces.length,2);
+        assert.equal(!!rig.pivot.getObjectByName('Tuning fork'),rank===4);
+        assert.equal(!!rig.pivot.getObjectByName('Rose window'),rank===5);
+        rig.dispose();
+        const actor=window.FieldModels.create({model:37,rank,x:0,z:0,height:2.55},true);
+        const {body,stone,step}=actor.userData;
+        assert.equal(body.children.length,1);
+        assert.ok(stone.normalMap);
+        atlas??=stone.normalMap;
+        assert.equal(stone.normalMap,atlas);
+        const mesh=body.children[0],bones=mesh.skeleton.bones;
+        checkFieldBudget(mesh,'Guardian '+rank);
+        const arm=bones.find(b=>b.name==='East striker');
+        const clapper=bones.find(b=>b.name==='Clapper');
+        assert.ok(clapper&&arm);
+        const take=word=>{
+            step(1,'cast',.75,{word});
+            assert.ok(bones.every(b=>b.matrixWorld.elements.every(Number.isFinite)));
+            return arm.matrixWorld.elements.join(',');
+        };
+        assert.equal(new Set(['echo','guard','wave','toll','Soulfire','Briars','Kiln','Fault','Undertow'].map(take)).size,9);
+        step(.23,'idle');
+        const rest=clapper.rotation.z;
+        take('echo');
+        assert.ok(Math.abs(clapper.rotation.z-rest)>.6);
+        step(.23,'idle');
+        assert.equal(clapper.rotation.z,rest);
+        mesh.skeleton.dispose();mesh.geometry.dispose();stone.dispose();
+    }
+});
+
+test('Bronze Toll lifts both strikers during the first echo and releases only at expiry',()=>{
+    const sequence=[];
+    const pose=window.FieldModels.poseCreature;
+    const e={model:37,rank:2,x:0,z:0,heading:0,height:2.55,echoClock:1.35};
+    const rig={step(t,action,phase,m){sequence.push([action,m.word,+phase.toFixed(3)])}};
+    for(let i=0;i<8;i++){
+        e.echoClock=Math.max(0,1.35-.225*i);
+        pose(rig,e,.225*i);
+    }
+    assert.deepEqual(sequence[0],['cast','echo',0]);
+    assert.deepEqual(sequence[3],['cast','echo',.5]);
+    assert.deepEqual(sequence[6],['release','echo',0]);
+    e.echoClock=1.35;pose(rig,e,1.8);
+    e.echoClock=0;e.flash=.18;pose(rig,e,1.9);
+    assert.equal(sequence.at(-1)[0],'hit');
+});
+
+test('field poses belong to the caster and follow only a completed first pulse',()=>{
+    const pose=window.FieldModels.poseCreature;
+    const keeper={id:22,model:37,rank:3,x:0,z:0,heading:0,height:2.55};
+    for(const result of ['arrive','break','attack','other','reduced']){
+        const cast={kind:'Fault',length:0,id:result==='other'?21:22,initial:true,next:11.6,delay:1.6};
+        const records=[];
+        const rig={step(t,action,phase,m){records.push([action,m.word,+phase.toFixed(2)])}};
+        const e={...keeper},run={time:10,fire:cast};
+        for(let i=0;i<=8;i++){
+            run.time=10+i*.2;
+            if(i===8){
+                if(result==='break')run.fire=null;
+                else {cast.initial=false;cast.next+=.85}
+                if(result==='attack')e.tell={word:'toll',duration:1,remaining:.8};
+            }
+            pose(rig,e,run.time+25,undefined,0,run,result==='reduced');
+        }
+        if(result==='other'){assert.ok(records.every(r=>r[0]==='idle'));continue}
+        if(result==='reduced'){
+            assert.deepEqual(records[3],['cast','Fault',.62]);
+            assert.deepEqual(records[3],records[7]);
+            assert.equal(records[8][0],'idle');
+            continue;
+        }
+        assert.deepEqual(records[0],['cast','Fault',0]);
+        assert.deepEqual(records[4],['cast','Fault',.5]);
+        if(result==='attack')assert.deepEqual(records[8],['cast','toll',.2]);
+        else if(result==='break')assert.equal(records[8][0],'idle');
+        else {
+            assert.deepEqual(records[8],['release','Fault',0]);
+            pose(rig,e,36.8,undefined,0,run);
+            pose(rig,e,37.01,undefined,0,run);
+            assert.equal(records.at(-1)[0],'idle');
+        }
+    }
+});
+
+test('the Rushwick singer stands apart from listening pack mates without new meshes or frame uploads',()=>{
+    const {create,listen}=window.FieldModels;
+    const mouse={model:4,rank:3,x:0,z:0,height:1.3,pack:true,listenUntil:7,health:40};
+    for(const skin of [true,false]){
+        const rig=create(mouse,skin).userData,mesh=rig.body.children[0];
+        assert.equal(rig.body.children.length,1);
+        const color=mesh.geometry.attributes.color,rest=color.array.slice(),version=color.version;
+        listen(rig,mouse,4);
+        const warm=color.array.slice();
+        assert.notDeepEqual(warm,rest);
+        const caller={...mouse,tell:{wickCall:true,remaining:.89}};
+        for(let tick=0;tick<20;tick++)listen(rig,caller,4+tick/30);
+        assert.ok(color.array.some((c,i)=>i%3===2 && c>warm[i]+1));
+        assert.equal(color.version,version+2);
+        listen(rig,mouse,5);
+        assert.deepEqual(color.array,warm);
+        listen(rig,{...caller,health:0},5);
+        assert.deepEqual(color.array,rest);
+        mesh.skeleton?.dispose();mesh.material.dispose();mesh.geometry.dispose();
+    }
+});

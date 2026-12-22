@@ -310,6 +310,7 @@
         beginDash(e,t,t.reprise && t.lane?beats.dive:effect);
         if(t.ram && e.dash)e.dash.ram=true;
         if(t.rally)rally(run,e,t.rally);
+        if(t.wickCall)run.denLit=true;
         if(t.embers && !run.fire){
             run.fire={x:t.x,z:t.z,fromX:e.x,fromZ:e.z,kind:'Embers',dx:0,dz:1,id:e.id,
                 radius:2.2,length:0,damage:e.damage,delay:1.3,next:run.time+1.3,pulses:2,initial:true};
@@ -331,7 +332,7 @@
             }
         }
         e.tell=null;
-        e.beat++;
+        e.beat = t.wickCall ? f.scores[e.rank-1].length : e.beat+1;
         if(e.beat>=f.scores[e.rank-1].length){
             e.bearing*=-1;
             e.beat=0;e.sequence++;
@@ -344,7 +345,7 @@
         while(step>0){
             const amount=Math.min(.1,step);
             const x=e.x+d.dx*amount,z=e.z+d.dz*amount;
-            if(!run.canStand(x,z,e.radius)){
+            if(!run.canStand(x,z,e.radius)||(e.litter&&!run.roomForPup(e,x,z))){
                 if(d.ram){
                     interrupt(e);
                     e.stagger=1.35;
@@ -377,6 +378,29 @@
         }
         if(run.canStand(x,z,e.radius)){e.x=x;e.z=z}
     }
+    // The yip gives one short beat to see the raised ears. Only a pup
+    // with company bounds in. Damage still needs a normal marked attack.
+    function gather(run,e,p,d){
+        const group=e.litter;
+        if(!group.ready){
+            group.ready=run.time+.27;
+            if(group.side)e.bearing=group.side;
+        }
+        if(run.time<group.ready)return true;
+        group.used=true;
+        // Losing the moment to cover or a stun breaks the joint approach.
+        if(run.time>group.ready+.2||d<=4.2||d>13||!run.enemies.some(a=>a!==e&&a.litter&&a.health>0&&
+            (a.alert||a.listenUntil>run.time)&&run.clearLine(e,a)))return false;
+        const dx=(p.x-e.x)/d,dz=(p.z-e.z)/d;
+        const step=Math.min(3.6,d-(group.side?3.85:3.55)),side=group.side*step/d;
+        const x=e.x+dx*step-dz*side,z=e.z+dz*step+dx*side;
+        if(!run.canStand(x,z,e.radius)||!run.clearLine(e,{x,z}))return false;
+        e.heading=Math.atan2(e.x-x,e.z-z);
+        // beginDash stops a body length shy of the target.
+        const stop=e.radius+.33;
+        beginDash(e,{x:x+dx*stop,z:z+dz*stop},beats.hop);
+        return !!e.dash;
+    }
     function approach(run,e,f,p,dt,d){
         if(e.model===6)return frogFootwork(run,e,p,dt,d);
         if(f.style==='root' || d<.001)return;
@@ -390,7 +414,9 @@
                 // Split while closing, then cut inward. The trailing pup takes
                 // the open side instead of running single file into a shot.
                 if(e.pack){
-                    side=d>5?.64:.16;
+                    // Young siblings hold a line for the first tackle.
+                    if(e.litter&&!e.sequence)side=e.litter.side?Math.min(.35,1/d):0;
+                    else side=d>5?.64:.16;
                     forward=d>2?Math.sqrt(1-side*side):0;
                 }else{
                     forward*=Math.sin(t*6.8)>.15?1.87:.22;side=.48;
@@ -410,18 +436,88 @@
         if(!forward&&!side)return;
         const rate=e.speed*dt/d,dx=(p.x-e.x)*rate,dz=(p.z-e.z)*rate;
         const x=e.x+dx*forward-dz*side*e.bearing,z=e.z+dz*forward+dx*side*e.bearing;
+        // The two long-legged weavers split apart. When they circle
+        // back around, turn before crossing the other creature's body.
+        if(e.peel){
+            const mate=run.enemies.find(a=>a.id===e.partner&&a.health>0);
+            if(!mate)e.peel=false;
+            else if(Math.hypot(x-mate.x,z-mate.z)<2.5){
+                e.bearing*=-1;
+                return;
+            }
+        }
+        if(e.litter&&!run.roomForPup(e,x,z))return;
         if(run.canStand(x,z,e.radius)){e.x=x;e.z=z}
-        else if(e.pack&&forward&&run.canStand(e.x+dx,e.z+dz,e.radius)){e.x+=dx;e.z+=dz}
+        else if(e.pack&&forward&&run.canStand(e.x+dx,e.z+dz,e.radius)&&
+            (!e.litter||run.roomForPup(e,e.x+dx,e.z+dz))){e.x+=dx;e.z+=dz}
         else if(side)e.bearing*=-1;
+    }
+    // A witness in the older pack can signal before its double leap.
+    // Once interrupted, a single witness may answer from the same den.
+    // It has to see both the original call site and the Ranger.
+    function wickCall(run,e,f,p,d) {
+        if(run.denLit || run.fire || e.sang || e.attack>0 || d<=3 || d>=11)return false;
+        const first=run.denEcho;
+        if(first){
+            if(run.time>=first.until || Math.hypot(e.x-first.x,e.z-first.z)>=13 ||
+               run.enemies.some(a=>a.pack && a.health>0 && a.tell?.wickCall) ||
+               !run.clearLine(e,first))return false;
+            run.denLit=true;
+        }else{
+            const heard=run.enemies.some(a=>a!==e && a.pack && a.health>0 && a.listenUntil>run.time && run.clearLine(a,e));
+            if(!heard)return false;
+            run.denEcho={x:e.x,z:e.z,until:run.time+3};
+        }
+        e.sang=true;
+        start(e,f,p,d,'wick');
+        e.tell.duration=e.tell.remaining=1.12;
+        e.tell.label=first?'Last call · Stop the singer':'Wick call · Stop the singer';
+        e.tell.embers=e.tell.wickCall=true;
+        e.tell.wickReply=!!first;
+        return true;
+    }
+    // Two quick bounds in a shallow zigzag on first contact. The animals
+    // can be hit in flight. Only the later, marked attacks deal damage.
+    function bound(run,e,p,d){
+        if(e.crossed || e.nextBound>run.time || d<=4 || d>=13)return false;
+        const returning=e.nextBound>0;
+        e.crossed=returning;
+        e.nextBound=run.time+.55;
+        const ux=(p.x-e.x)/d,uz=(p.z-e.z)/d;
+        const fore=Math.min(d-1.55,4.3),side=e.bearing*(returning?-1.45:1.1);
+        const x=e.x+ux*fore-uz*side,z=e.z+uz*fore+ux*side;
+        if(!run.canStand(x,z,e.radius)||!run.clearLine(e,{x,z}))return false;
+        e.heading=Math.atan2(e.x-x,e.z-z);
+        beginDash(e,{x,z},beats.hop);
+        return true;
     }
     function act(run,e,dt,p,visible,d) {
         if(e.dash){dash(run,e,dt);return true}
         const f=families[e.model-1];
+        // A real hit outside the pair's reach draws them off the posts.
+        // Never move a marked lane or react before the hit lands.
+        let mate=e.loom&&run.enemies.find(a=>a.id===e.partner&&a.health>0);
+        if(mate&&e.provoked&&!e.tell&&!mate.tell&&(!visible||d>f.range||
+            Math.hypot(mate.x-p.x,mate.z-p.z)>f.range||!run.clearLine(mate,p))){
+            e.loom=mate.loom=false;
+            e.peel=mate.peel=true;
+            if(visible){
+                const side=(mate.x-e.x)*(p.z-e.z)-(mate.z-e.z)*(p.x-e.x);
+                e.bearing=Math.sign(side)||e.bearing;
+                mate.bearing=-e.bearing;
+            }
+            mate=null;
+        }
+        // A solo post waits for contact. Once struck or orphaned, seek
+        // the last known position even when the shooter has ducked away.
+        if(e.loom&&!mate&&(visible||e.provoked||e.partner))e.loom=false;
         if(!visible){
             if(e.tell||e.beat||e.follow)interrupt(e);
-            return f.style==='root';
+            return f.style==='root'||!!e.loom;
         }
         e.path.length=0;
+        if(e.pack && run.depth===14 && e.model===4 && !e.beat && !e.tell &&
+            (wickCall(run,e,f,p,d) || bound(run,e,p,d)))return true;
         if(e.follow){
             afterDash(e);
             return true;
@@ -431,23 +527,39 @@
             if(!e.tell.remaining)resolve(run,e,f,p);
         }else{
             e.heading=Math.atan2(e.x-p.x,e.z-p.z);
+            if(e.litter&&!e.litter.used&&!e.beat&&gather(run,e,p,d))return true;
             const opener=beats[f.scores[e.rank-1][0]];
             const reach=f.style==='root' || opener.advance===undefined ? f.range : Math.min(f.range,opener.advance+opener.radius-.1);
             if(e.attack<=0 && (d<=reach || e.beat)){
-                // Pups join a staggered pack attack, but wait out unrelated casts.
+                // Pups stagger their attacks. The two silk lanes can start
+                // on the same frame, leaving a single jump window.
                 const pack=e.pack && e.model===4 && (run.depth===8||run.depth===14);
+                if(mate&&(run.fire?.initial||Math.hypot(mate.x-p.x,mate.z-p.z)>reach||
+                    !run.clearLine(mate,p)))return true;
                 if(!e.beat && !run.maze.warehouse && run.enemies.some(a=>a!==e &&
-                    !(pack && a.pack && a.model===4) && (a.tell||a.markClock>0||a.echoClock>0))){
+                    !(pack && a.pack && a.model===4) &&
+                    !(a===mate&&a.tell&&a.tell.remaining===a.tell.duration) &&
+                    (a.tell||a.markClock>0||a.echoClock>0||
+                     (mate&&(a.chargePhase==='windup'||a.chargePhase==='rush'))))){
                     e.attack=.2;
                 }else{
                     const late=run.depth>=f.floor && run.depth>15 && run.maze.roomGrid && !run.maze.warehouse;
                     const ram=late && e.model===12 && !e.beat && !(e.sequence%2);
                     start(e,f,p,d,ram?'rush':undefined);
+                    if(e.loom){
+                        // Show the entire low strand from fang to floor.
+                        // Lock the crossing at the player's original stance.
+                        const t=e.tell,extra=.7/Math.max(d,.01);
+                        t.fromX=e.x;t.fromZ=e.z;
+                        t.x=p.x+(p.x-e.x)*extra;t.z=p.z+(p.z-e.z)*extra;
+                        t.silk=true;
+                        t.label='Low silk · Step aside or interrupt';
+                    }
                     if(late)signature(e,p);
                     return true;
                 }
             }
-            if(!e.beat)approach(run,e,f,p,dt,d);
+            if(!e.beat&&!e.loom)approach(run,e,f,p,dt,d);
         }
         return true;
     }

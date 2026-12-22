@@ -78,6 +78,16 @@
         return {fighters,split,squads,random,record,canStand,events:[],time:0,tick:0,
             winner:null,winningTeam:null,timeout:false};
     }
+    // Field check fixture. The same Ranger and opening draw, starting
+    // 1.7 m apart with the Ranger's back near the rim. Both can move.
+    function rimTrial(id,seed=19,record=true){
+        const s=create([heroId,id],seed,record,1);
+        const [hero,foe]=s.fighters;
+        hero.x=-9.3;
+        foe.x=-7.6;
+        if(foe.model===6)foe.poolX=foe.x;
+        return s;
+    }
     // Stress multipliers are opt-in fixtures. Never change either side in regular matches.
     function trial(ids,seed,record,factor=1,windup=1){
         if(ids[0]!==heroId||!Number.isFinite(factor)||factor<1||!(windup>0&&windup<=1))throw new RangeError('Invalid Ranger trial');
@@ -127,7 +137,7 @@
         for(const p of s.fighters){
             const t=p.tell;
             if(e.team===p.team||!t||t.remaining>.43||!P.inside(t,e))continue;
-            if(!e.hero&&e.rank>=3&&tactics[e.model]&&!readWarning(t))continue;
+            if(!e.hero&&(t.lane||e.rank>=3&&tactics[e.model])&&!canEvade(s,e,p))continue;
             e.dodge=(e.hero?1:2.1)+s.random()-(e.loadout?.recovery||0);
             const chance=e.hero?.78:f.tier==='hunter'?.57:f.tier==='sentinel'?.22:.39;
             if(s.random()>chance)return false;
@@ -433,7 +443,7 @@
         for(const enemy of s.fighters){
             const t=enemy.tell;
             if(enemy.team===e.team||!t||!P.inside(t,e))continue;
-            if(e.rank>=3&&e.ai==='cooperative'&&!readWarning(t))continue;
+            if((t.lane||e.rank>=3&&e.ai==='cooperative')&&!canEvade(s,e,enemy))continue;
             // A .28s leap should crest at impact for low waves. For a lane
             // leave enough time to land outside the telegraph instead.
             if(t.low ? t.remaining>.17||t.remaining<.09 : t.remaining>.34||t.remaining<.17)continue;
@@ -535,39 +545,58 @@
         const dx=(p.x-e.x)/d,dz=(p.z-e.z)/d;
         const close=e.posted?0:Math.max(-.6,Math.min(.95,(d-reach*.65)*.48));
         const side=Math.sqrt(1-close*close);
+        const warning=p.tell&&(!p.tell.lane||canEvade(s,e,p))?p.tell:null;
         let best=-Infinity,dir;
         const cx=e.model===6?e.poolX:0,cz=e.model===6?e.poolZ:0;
         for(const v of routes){
             const x=e.x+v.x*stride,z=e.z+v.z*stride;
             if(!canStand(x,z,e.radius))continue;
-            if(p.tell&&clearance(p.tell,x,z)<=0)continue;
+            if(warning&&clearance(warning,x,z)<=0)continue;
             if(e.model===6&&(x-cx)**2+(z-cz)**2>6.25)continue;
             const rim=Math.hypot(x+v.x*.65-cx,z+v.z*.65-cz);
             const cost=Math.max(0,rim-(e.model===6?2:8))*2;
             const score=(v.x*dx+v.z*dz)*close+(v.z*dx-v.x*dz)*side*(e.orbit||e.bearing)-cost;
             if(score>best){best=score;dir=v}
         }
-        if(!dir)return true;
+        // When the mark covers every step, keep pursuing instead of
+        // freezing in the line of fire. Never step back into a cleared lane.
+        if(!dir)return !warning?.lane||!P.inside(warning,e);
         e.orbit=Math.sign(dir.z*dx-dir.x*dz)||e.bearing;
         e.x+=dir.x*stride;e.z+=dir.z*stride;
         e.action=close>.6?'Pursue':'Circle';
         return true;
     }
-    // Allow two simulation ticks to read a new warning before reacting.
+    // Counters can start two ticks after the opponent begins a cast.
     function readWarning(t){
         return t&&t.duration-t.remaining+1e-6>=2*dt;
+    }
+    // Changing course needs a read on the lane. Check every third tick,
+    // starting at age four. Anticipate another shot from a known shooter.
+    // Inside the Ranger's sweep reach, allow the full six ticks to react.
+    function canEvade(s,e,p){
+        const t=p.tell;
+        if(!t?.lane)return readWarning(t);
+        // Later fighters have yet to count down their warning this tick.
+        const age=Math.round((t.duration-t.remaining)/dt)+(p.index>e.index?1:0);
+        const start=s.tick-age;
+        const prepared=e.rangedBy===p.index&&e.rangedUntil>start*dt;
+        const close=(t.fromX-e.x)**2+(t.fromZ-e.z)**2<9;
+        return age>=(close?6:prepared?3:6-(start+e.index)%3);
     }
     function sidestep(s,e,p,d){
         if(d<.01)return false;
         const t=p.tell;
-        if(!readWarning(t))return false;
-        if(t.lane)e.rangedUntil=s.time+1.6;
+        if(!canEvade(s,e,p))return false;
+        if(t.lane){e.rangedBy=p.index;e.rangedUntil=s.time+1.6}
         if(!P.inside(t,e))return false;
         const stride=e.speed*(e.slow>0?.42:1);
         // An earlier fighter has already counted down this tick.
         const horizon=Math.max(dt,Math.min(.55,t.remaining+(p.index<e.index?dt:0)))*stride;
-        let best=-Infinity,dir;
-        for(const v of routes){
+        // Pick a single bearing for this warning. If it stops being
+        // legal at the wall or pool edge, stop instead of reversing mid-step.
+        const held=t.lane&&e.stepLane===t;
+        let best=-Infinity,dir=held?e.stepDir:null;
+        if(!held)for(const v of routes){
             const x=e.x+v.x*horizon,z=e.z+v.z*horizon;
             if(!canStand(x,z,e.radius))continue;
             if(e.model===6&&(x-e.poolX)**2+(z-e.poolZ)**2>6.25)continue;
@@ -577,8 +606,11 @@
             const score=Math.min(margin,.32)-.19*Math.abs(gap-tactics[e.model][0]*.55);
             if(score>best){dir=v;best=score}
         }
+        if(t.lane&&!held){e.stepLane=t;e.stepDir=dir}
         if(!dir)return false;
-        e.x+=dir.x*stride*dt;e.z+=dir.z*stride*dt;
+        const x=e.x+dir.x*stride*dt,z=e.z+dir.z*stride*dt;
+        if(!canStand(x,z,e.radius)||e.model===6&&(x-e.poolX)**2+(z-e.poolZ)**2>6.25)return false;
+        e.x=x;e.z=z;
         e.action='Sidestep';
         e.stepTick=s.tick;
         e.counterUntil=s.time+.45;
@@ -859,5 +891,5 @@
         }
         return s;
     }
-    return {create,trial,abilities,demonstration,step,dt,limit,radius,heroId,frogMoves,setFrogAI,frogCast};
+    return {create,trial,rimTrial,abilities,demonstration,step,dt,limit,radius,heroId,frogMoves,setFrogAI,frogCast};
 });

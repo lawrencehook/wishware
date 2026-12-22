@@ -8,9 +8,61 @@
     const order=[24,2,1,3,4],size=65,scale=6,center=32;
     const cache=new Map();
     const point=(x,z)=>[center+(x-180)/scale,center+(z-120)/scale];
+    // The contact sheet has wider passages than a door leaf. Fold the
+    // masonry inward at a hinge and latch, following the original curve on
+    // both faces. Overhead maps, collision, sight and rendering use this one
+    // boundary. The installation is local and keeps the route centres clear.
+    function reveal(loops,door,side){
+        const axis=door.axis==='x'?0:1,other=1-axis;
+        const origin=[door.x,door.z],lip=1.32/3.2,shoulder=.30/3.2;
+        const point=(u,v)=>axis?[origin[0]+side*v,origin[1]+u]:[origin[0]+u,origin[1]+side*v];
+        function cut(u){
+            let best;
+            const at=origin[axis]+u;
+            for(const [ring,loop] of loops.entries()){
+                for(let j=0;j<loop.length;j++){
+                    const a=loop[j],b=loop[(j+1)%loop.length];
+                    if((a[axis]>at)===(b[axis]>at))continue;
+                    const f=(at-a[axis])/(b[axis]-a[axis]);
+                    const v=side*(a[other]+(b[other]-a[other])*f-origin[other]);
+                    if(v>0&&(!best||v<best.v))
+                        best={ring,j,t:j+f,u,v,along:b[axis]>a[axis]};
+                }
+            }
+            return best;
+        }
+        let a=cut(-shoulder),b=cut(shoulder);
+        if(!a||!b||a.ring!==b.ring||a.along!==b.along||Math.min(a.v,b.v)<lip+.12)return false;
+        if(!a.along)[a,b]=[b,a];
+        const loop=loops[a.ring],n=loop.length;
+        // At a sharp return the rays could land on unrelated walls.
+        // Require the arc we are replacing to stay inside a short strip.
+        const end=b.t<a.t?b.t+n:b.t;
+        for(let i=a.j+1;i<end;i++){
+            const p=loop[i%n];
+            if(Math.abs(p[axis]-origin[axis])>.11||
+               Math.abs(p[other]-origin[other])>Math.max(a.v,b.v)+.1)return false;
+        }
+        const ring=[point(a.u,a.v),point(a.u,lip+.085),point(a.u*.78,lip+.022),
+            point(a.u*.39,lip),point(b.u*.39,lip),point(b.u*.78,lip+.022),
+            point(b.u,lip+.085),point(b.u,b.v)];
+        for(let i=Math.floor(end)+1;i<a.t+n;i++)ring.push(loop[i%n]);
+        loops[a.ring]=ring;
+        return true;
+    }
     function compile(study){
         const grid=Array.from({length:size},()=>Array(size).fill(1));
         grid.contours=geometry.trace(study).map(loop=>loop.map(([x,z])=>point(x,z)));
+        // The pressure drum masks the stairs. Cut it out of the same
+        // outline used by the player, route graph, sightlines and arrows.
+        let drum;
+        if(study.id==='layout-24'){
+            drum=Object.freeze({x:56.7,z:26,radius:0.86,sides:32});
+            grid.contours.push(Array.from({length:drum.sides},(_,i)=>{
+                const angle=-2*Math.PI*i/drum.sides;
+                return [drum.x+drum.radius*Math.cos(angle),drum.z+drum.radius*Math.sin(angle)];
+            }));
+        }
         const sites=[];
         for(let i=0;i<study.sites.length;i+=3)sites.push(point(study.sites[i],study.sites[i+1]));
         const numbers=study.main.match(/-?[\d.]+/g).map(Number);
@@ -78,7 +130,14 @@
             if(axis&&doors.every(d=>dist([x,z],[d.x,d.z])>14))doors.push({x,z,axis,open:false});
             if(doors.length===2)break;
         }
-        return {grid,rooms,start,exit,doors,approach};
+        // The contour index is keyed by loop collection. Keep the raw
+        // layout cache immutable, and only fit a door with two solid jambs.
+        for(let i=doors.length-1;i>=0;i--){
+            const finish=grid.contours.slice(),d=doors[i];
+            if(reveal(finish,d,-1)&&reveal(finish,d,1))grid.contours=finish;
+            else doors.splice(i,1);
+        }
+        return {grid,rooms,start,exit,doors,approach,drum};
     }
     function create(seed,depth=1){
         if(depth>order.length)return Maze.dungeon(31,seed,depth);
@@ -88,6 +147,10 @@
         grid.contours=base.grid.contours;grid.cuts=base.grid.cuts;
         const doors=base.doors.map(d=>({...d}));
         grid.blocked=new Set(doors.map(d=>d.x+','+d.z));
+        // The jambs are permanent. Only the 17 cm leaf moves. Leave the
+        // blocked cell available to the tile-based route graph.
+        grid.doorBounds=new Map(doors.map(d=>[d.x+','+d.z,d.axis==='x'
+            ?{x:.085/3.2,z:1.32/3.2}:{x:1.32/3.2,z:.085/3.2}]));
         const kinds=['hall','cistern','foundry','mine','chapel','gallery','barracks'];
         const first=kinds.splice(depth-1,1)[0],random=Maze.random(seed+'-rooms');
         const roomGrid=grid.map(row=>row.map(()=>null));
@@ -97,7 +160,7 @@
             for(const [x,z] of r.cells)roomGrid[z][x]=room;
             return room;
         });
-        return {size,seed,layout:study.name,layoutId:study.id,concept:true,grid,rooms,roomGrid,doors,
+        return {size,seed,layout:study.name,layoutId:study.id,concept:true,grid,rooms,roomGrid,doors,drum:base.drum,
             start:base.start.slice(),exit:base.exit.slice(),approach:base.approach.slice(),outward:[0,-1]};
     }
     return {create};

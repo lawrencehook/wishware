@@ -2,54 +2,84 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#161616"><meta name="description" content="Bring Rowan home and rebuild Bellwick into a refuge through first-person dungeon expeditions.">
-<link rel="preload" href="assets/bellwick.png" as="image"><title>The Hollow Bell · Wishware</title><link rel="icon" href="../../favicons/favicon.ico"><link rel="stylesheet" href="style.css?v=42"><link rel="stylesheet" href="combat-feedback.css">
-<script src="../../libs/three-0.128.0/three.min.js" defer></script><script src="maze.js?v=44" defer></script><script defer src="design/layouts.js"></script><script defer src="plan-geometry.js"></script><script defer src="campaign-floor.js"></script><script src="town.js?v=36" defer></script><script src="patterns.js" defer></script><script defer src="encounters.js"></script><script defer src="ecology.js"></script><script src="combat.js?v=46" defer></script><script defer src="frog-recordings.js"></script><script defer src="frog-audio.js"></script><script defer src="monster-recordings.js"></script><script src="enemy-audio.js?v=46" defer></script><script src="soundscape.js?v=46" defer></script><script src="progress.js?v=42" defer></script><script src="requests.js" defer></script><script src="campaign.js" defer></script><script src="critters.js" defer></script><script src="villagers.js?v=34" defer></script><script src="trail.js?v=34" defer></script><script src="refuge.js?v=42" defer></script><script src="interiors.js" defer></script><script src="combat-rules.js" defer></script><script src="arts.js" defer></script><script defer src="dungeon-signs.js"></script><script src="enemy-model.js?v=46" defer></script>
-<script src="design/sculpts-a.js" defer></script><script src="design/sculpts-b.js" defer></script><script src="design/sculpts-c.js" defer></script><script src="design/sculpts-live.js" defer></script><script defer src="frog-skin.js"></script><script defer src="creature-surface.js"></script><script src="design/studio.js?v=2" defer></script>
-<script src="field-models.js" defer></script><script src="warehouse.js?v=2" defer></script><script src="jump-kit.js" defer></script><script src="training.js?v=3" defer></script>
-<link rel="stylesheet" href="training.css?v=2"><script defer src="dungeon-pilot.js"></script><script src="game.js?v=46" defer></script>
+<meta name="theme-color" content="#161616"><meta name="description" content="Explore the kingdom beneath Bellwick and bring its lost inventions home.">
+<link rel="preload" href="assets/bellwick.png" as="image"><title>The Hollow Bell · Wishware</title><link rel="icon" href="../../favicons/favicon.ico"><link rel="stylesheet" href="style.css?v=59"><link rel="stylesheet" href="combat-feedback.css">
+<script src="inn.js?v=3" defer></script>
+<script src="../../libs/three-0.128.0/three.min.js" defer></script><script src="maze.js?v=49" defer></script><script defer src="design/layouts.js"></script><script defer src="plan-geometry.js"></script><script defer src="campaign-floor.js?v=3"></script><script defer src="deep-routes.js"></script><script defer src="deep-landmarks.js"></script><script src="town.js?v=36" defer></script><script src="patterns.js?v=4" defer></script><script defer src="encounters.js?v=2"></script><script defer src="ecology.js"></script><script src="combat.js?v=54" defer></script><script defer src="frog-recordings.js"></script><script defer src="frog-audio.js"></script><script defer src="monster-recordings.js"></script><script src="enemy-audio.js?v=52" defer></script><script src="soundscape.js?v=56" defer></script><script src="progress.js?v=48" defer></script><script src="requests.js" defer></script><script src="campaign.js" defer></script><script src="critters.js?v=3" defer></script><script src="villagers.js?v=40" defer></script><script src="trail.js?v=36" defer></script><script src="refuge.js?v=47" defer></script><script src="interiors.js?v=2" defer></script><script src="combat-rules.js" defer></script><script src="arts.js?v=2" defer></script><script defer src="dungeon-signs.js"></script><script defer src="map-fog.js?v=3"></script><script defer src="ground-warnings.js?v=5"></script><script src="enemy-model.js?v=47" defer></script>
+<script src="design/sculpts-a.js?v=2" defer></script><script src="design/sculpts-b.js" defer></script><script src="design/sculpts-c.js" defer></script><script src="design/sculpts-live.js?v=3" defer></script><script defer src="frog-skin.js"></script><script defer src="creature-surface.js"></script><script src="design/studio.js?v=4" defer></script>
+<script src="field-models.js?v=15" defer></script><script src="warehouse.js?v=4" defer></script><script src="jump-kit.js?v=5" defer></script><script src="training.js?v=8" defer></script>
+<link rel="stylesheet" href="training.css?v=5"><script defer src="dungeon-pilot.js?v=5"></script><script defer src="dungeon-sight.js"></script>
+<link rel="stylesheet" href="village-panel.css?v=9">
+<link rel="stylesheet" href="backroom.css?v=2">
+<link rel="stylesheet" href="combat-coach.css?v=3"><script defer src="combat-coach.js?v=9"></script>
+<script defer src="kingdom-story.js?v=3"></script><script defer src="economy.js?v=2"></script><script defer src="heritage-economy.js"></script>
+<link rel="stylesheet" href="last-ticket.css">
+<script defer src="village-ledger.js?v=4"></script><script defer src="crossing.js"></script><script defer src="last-ticket.js"></script><script defer src="late-ferry.js?v=4"></script><script defer src="district-book.js?v=3"></script><script defer src="return-jog.js"></script><script defer src="homecoming-run.js?v=2"></script><script defer src="detour-run.js"></script><script defer src="heritage-town.js?v=3"></script><script defer src="kingfisher.js?v=3"></script><script defer src="shelter-story.js?v=5"></script><script defer src="keepsakes.js"></script><script defer src="seal-craft.js?v=2"></script><script defer src="waygate.js?v=3"></script><script defer src="pump-mains.js"></script><script defer src="pressure-drum.js"></script><script defer src="pump-stations.js"></script><script defer src="toll-bell.js"></script><script defer src="bridge-marks.js?v=2"></script><script defer src="discovery-model.js"></script><script defer src="village-spring.js?v=2"></script><script defer src="treasure-chest.js"></script><script defer src="backroom.js?v=2"></script><script defer src="village-panel.js?v=11"></script>
+<script defer src="miners-lift.js"></script><script defer src="frame-probe.js"></script><script defer src="vault-lighting.js"></script><script defer src="vault-masonry.js?v=2"></script><script defer src="vault-craft.js?v=3"></script><script defer src="vault-doors.js?v=2"></script><script defer src="roof-carving.js"></script><script defer src="bow-craft.js?v=2"></script><script defer src="fan-sight.js?v=3"></script><script defer src="workshop-order.js"></script><script defer src="campaign-entry.js?v=2"></script><script defer src="campaign-supply.js"></script><script defer src="campaign-pilot.js?v=2"></script><script defer src="campaign-replay.js?v=2"></script><script defer src="ranger-builds.js"></script><script defer src="mirror-shield.js"></script><script defer src="field-warden.js"></script><script defer src="field-drills.js?v=9"></script><script defer src="practice-card.js?v=4"></script>
+<link rel="stylesheet" href="field-hud.css">
+<script defer src="meadow-path.js"></script>
+<script src="game.js?v=106" defer></script>
 </head>
 <body>
 <output hidden id="frameStats" style="position:fixed;bottom:6px;right:10px;pointer-events:none;z-index:5;padding:3px 7px;background:#081624db;color:#c5f4e5;font:12px monospace"></output>
-<canvas id="world" tabindex="0" aria-label="Bellwick and the dungeon. WASD to move. F to interact. M for the map and journal. Look with mouse or Q, E, I and K. Hold Shift for fine keyboard aim. Fire with J or left click. X switches Multishot spread. Melee sweep with V or right click. Space to jump. T to spray a nearby wall. B for nearby services. Escape to pause."></canvas>
+<canvas id="world" tabindex="0" aria-label="Bellwick and the dungeon. WASD to move. F to interact. M for the map. H for discoveries. C to use a provision. Look with mouse or Q, E, I and K. Hold Shift for fine keyboard aim. Fire with J or left click. X switches Multishot spread. Melee sweep with V or right click. Space to jump. T to spray a nearby wall. B for nearby services. Escape to pause."></canvas>
 <aside id="pilotPanel" hidden>
 <div><b id="pilotName"></b> <span id="pilotAction"></span></div>
 <progress id="pilotPath" max="1" aria-label="Route progress"></progress>
 <div id="pilotStats"></div>
 <div><select id="pilotRate" aria-label="Simulation speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
-<a id="pilotReplay" href="">Replay</a> <a id="pilotSwap">Switch AI</a> <a id="pilotPlay">Play seed</a> <a href="dungeon-trials.html">Trials ↗</a></div></aside>
+<a id="pilotReplay" href="">Replay</a> <a id="pilotSwap">Switch AI</a> <a id="pilotPlay">Play seed</a> <a id="pilotTrials" href="dungeon-trials.html">Trials ↗</a></div>
+<button id="pilotHome" hidden>Decide in Bellwick →</button></aside>
 <button id="pause" class="pause hidden" aria-label="Pause" title="Pause (Escape)">Ⅱ</button>
 <button id="spray" class="spray hidden" aria-label="Spray a yellow smiley on a nearby wall" title="Spray a nearby wall (T)">Spray</button>
 <span id="paintStatus" class="sr-only" role="status" aria-live="polite"></span>
 <canvas id="minimap" class="minimap hidden" width="192" height="192" aria-label="Nearby explored areas, heading and field of view"></canvas>
 <div id="combatHud" class="combat-hud hidden">
   <div class="compass" aria-hidden="true"><span>N</span></div><div id="nameplates"></div><div id="damageDirection" hidden aria-hidden="true"></div><div id="favorAlert" role="status" hidden></div>
-  <div class="objective"><span id="location"></span><div id="goal"></div><div id="step"></div><div id="revelation" role="status"></div></div>
+  <div class="objective"><span id="location"></span><div id="goal"></div><div id="threatCue" hidden role="status" aria-atomic="true"></div><div id="step"></div><div id="revelation" role="status"></div></div>
   <div class="vitals"><div id="labResults"></div>
     <div class="stat"><svg class="heart" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21L3 12Q-2 4 6 3Q10 2 12 6Q14 2 18 3Q26 4 21 12Z"/><path d="M5 9Q5 5 9 6" stroke="#ffe6c0" fill="none" stroke-width="2" stroke-linecap="round"/></svg><strong id="health"></strong><span class="gold"><i></i><b id="coins"></b> coins</span></div>
-    <div class="meter"><div id="hpFill"></div></div>
+    <div class="meter"><i id="hpReserve" aria-hidden="true" hidden></i><div id="hpFill"></div></div>
     <div class="stat"><span id="level"></span><span id="xp"></span></div>
     <div class="meter thin"><div id="xpFill"></div></div>
     <div id="xpGain" role="status"></div>
   </div>
-  <div class="mapActions"><button id="openMap" title="Map and journal (M)">Map · M</button><button id="openArts" title="Skills (P)">Skills · P</button><button id="openShop" title="Nearby service (B)">Shop</button></div>
-  <div id="artsBar" hidden><button id="sweep">V · Sweep</button><button id="pulse">R · Chime</button></div>
+  <div class="mapActions"><button id="openMap" title="Map and journal (M)">Map · M</button><button id="openArts" title="Skills (P)">Skills · P</button><button id="openVillage" title="Discoveries and village projects (H)">Finds · H</button><button id="openShop" title="Nearby service (B)">Shop</button></div>
+  <div id="artsBar" hidden><button hidden id="switchShot" title="Change between a single arrow and a fan (X)">Use single</button><button hidden id="useProvision"></button><button id="sweep">V · Sweep</button><button id="pulse">R · Chime</button></div>
   <div class="tips"><span id="lookHint" class="hidden">Right-drag to look · </span><span id="actionHint"></span></div>
 </div>
 <div id="crosshair" class="crosshair hidden" aria-hidden="true"></div><div id="targetInfo" class="target-info" aria-hidden="true"></div><div id="hurtFrame" class="hurt-frame" aria-hidden="true"></div>
 <button id="travel" class="travel hidden"></button>
 <section id="arts" class="menu hidden" role="dialog" aria-modal="true" aria-labelledby="artsTitle">
 <div class="panel"><div class="eyebrow">Bellwick · Skills</div><h1 id="artsTitle">Three disciplines</h1>
-<p id="points" role="status"></p><div id="paths"></div>
-<p id="relicStatus"></p>
-<p id="respecNote">Learn in order. Return to Bellwick to reassign points for free.</p>
-<button id="respec">Refund points</button> <button id="closeArts">Return</button></div></section>
-<section id="mapPanel" class="menu hidden" role="dialog" aria-modal="true" aria-labelledby="mapTitle"><div class="panel"><div class="eyebrow">Field journal</div><h1 id="mapTitle">Map</h1><div class="mapBody" id="journalPages" tabindex="0" role="region" aria-label="Map and village projects"><div class="projectPane"><h2>Rebuild Bellwick</h2><p id="journal"></p><div id="projects"></div><p id="roomNote" hidden></p><div id="favorJournal" hidden></div></div><div><canvas id="exploredMap" aria-label="Explored areas. Dark areas are undiscovered."></canvas><p id="mapLegend"></p><button id="trailToggle" aria-pressed="false">Trail to descent</button> <button id="homeTrail" aria-pressed="false">Trail home</button> <button id="chestTrail" aria-pressed="false">Seek treasure</button><p id="trailKey" class="hidden">Gold dots lead to the stairs. Amber diamonds mark closed doors.</p></div></div><button id="closeMap">Return</button></div></section>
+<p id="points" role="status"></p><p id="relicStatus"></p>
+<button id="markWorkshop" hidden>Pin Workshop on map</button>
+<button id="toggleRanks" aria-expanded="false" aria-controls="paths">View all ranks</button>
+<div id="paths"></div>
+<p id="artsTip">Ring Chime inside a warning to dispel it and hit a visible caster. Cut briars with Sweep.</p>
+<p id="respecNote">Learn in order. Refund for free in Bellwick.</p>
+<div class="artActions"><button id="respec">Refund points</button> <button id="closeArts">Return</button></div></div></section>
+<section id="mapPanel" class="menu hidden" role="dialog" aria-modal="true" aria-labelledby="mapTitle"><div class="panel"><div class="eyebrow">Field journal</div><h1 id="mapTitle">Map</h1><div class="mapBody" id="journalPages" tabindex="0" role="region" aria-label="Map and village projects"><div class="projectPane">
+<h2 id="journalGoal"></h2><p id="journalHint"></p><button id="journalVillage">Discoveries · H</button>
+<div id="journal"><p id="journalStory"></p><p id="journalNext" hidden></p></div>
+<div id="projects"></div><p id="roomNote" hidden></p><div id="favorJournal" hidden></div></div><div class="chartPane">
+<div id="mapScale" role="group" aria-label="Map view" hidden><button id="localMap" aria-pressed="false">Nearby</button><button id="fullMap" aria-pressed="true">Whole floor</button></div>
+<canvas id="exploredMap" aria-label="Explored areas. Dark areas are undiscovered."></canvas><p id="mapLegend"></p><div class="trailButtons"><button id="trailToggle" aria-pressed="false">Trail to descent</button> <button id="homeTrail" aria-pressed="false">Trail home</button> <button id="chestTrail" aria-pressed="false">Seek treasure</button> <button id="mapJog" aria-pressed="false" hidden>Jog home</button></div><p id="trailKey" class="hidden">Gold dots lead to the stairs. Amber diamonds mark closed doors.</p></div></div><button id="closeMap">Return</button></div></section>
+<section id="villagePanel" class="menu hidden" role="dialog" aria-modal="true" aria-labelledby="findTitle">
+  <div class="panel">
+    <div class="councilBar"><div class="eyebrow" id="villageKicker">Bellwick · Discoveries</div>
+      <button id="closeVillage">Return · Esc</button></div>
+    <nav id="findTabs" aria-label="Discoveries by floor"></nav>
+    <div id="findContent" tabindex="-1"></div>
+    <div id="villageDesk"></div>
+    <div id="villageNotice" role="status"></div>
+  </div>
+</section>
 <section id="dialogue" class="menu hidden" role="dialog" aria-modal="true" aria-labelledby="speaker">
   <div class="panel">
     <div id="role"></div><h1 id="speaker"></h1>
     <p id="speech"></p><p id="advice"></p><div id="favorTalk" hidden></div>
-    <button id="talkAction"></button><button id="leave">Goodbye</button>
+    <button id="talkAction"></button><button id="talkInn" hidden>Visit Inn</button><button id="leave">Goodbye</button>
   </div>
 </section>
 <main>
@@ -87,16 +117,23 @@
 <circle cx="42" cy="42" r="34" stroke-opacity=".45"/><path d="M42 0l4 9-4 9-4-9zM42 66l4 9-4 9-4-9zM0 42l9-4 9 4-9 4zM66 42l9-4 9 4-9 4z" fill="currentColor" stroke="none"/>
 <path d="M23 54c11-8 1-26 19-28 18 2 8 20 19 28Z M25 50h34M37 57q5 10 10 0M39 26v-3a3 3 0 0 1 6 0v3M33 43q1-11 7-12M20 39q0-8 5-13M64 39q0-8-5-13" stroke-width="2"/>
 </svg></div>
-<h1 id="menuTitle"><span>The</span> Hollow <strong>Bell</strong></h1><p id="menuCopy">Bring Rowan home and rebuild Bellwick into a refuge.</p><p id="testMode" class="hidden">Playtest · Temporary hero · <a href="design/#test">View results</a></p>
-<div class="actions"><button id="play">Enter village</button></div>
+<h1 id="menuTitle"><span>The</span> Hollow <strong>Bell</strong></h1>
+<section id="fall" aria-label="Last hits" hidden>
+<ol id="lastHits"></ol><p id="counterMove"></p>
+</section>
+<p id="menuCopy">Discover the kingdom buried under Bellwick. Decide what your village becomes.</p><p id="testMode" class="hidden">Playtest · Temporary hero · <a href="design/#test">View results</a></p>
+<p id="drillControl" hidden></p>
+<div class="actions"><button id="play" disabled>Enter village</button>
+<a id="tryCounter" target="_blank" rel="noopener" hidden></a></div>
+<nav id="drillOptions" hidden aria-label="After practice"><button id="keepPlaying" type="button">Keep playing</button><a id="nextDrill">Next drill →</a></nav>
 <a class="warehouse-link" href="overview.html" target="_top">← Overview</a> <a class="warehouse-link" id="warehouseLink" href="?warehouse">Developer warehouse ↗</a> <a href="arena.html" class="warehouse-link">Monster arena ↗</a>
 <details id="controls"><summary>Controls &amp; sound</summary>
 <div class="settings">
 <div class="bindings">
 <div><kbd>WASD</kbd> Move</div><div><kbd>Q E</kbd> Turn</div><div><kbd>I K</kbd> Look up / down</div><div><kbd>J</kbd> Fire</div><div><kbd>Mouse</kbd> Look</div><div><kbd>Click</kbd> Shoot</div>
-<div><kbd>F</kbd> Interact</div><div><kbd>M</kbd> Map</div><div><kbd>Space</kbd> Jump</div><div><kbd>B</kbd> Services</div><div><kbd>T</kbd> Spray</div><div><kbd>Esc</kbd> Pause</div>
+<div><kbd>F</kbd> Interact</div><div><kbd>M</kbd> Map</div><div><kbd>H</kbd> Discoveries</div><div><kbd>C</kbd> Provision</div><div><kbd>Space</kbd> Jump</div><div><kbd>B</kbd> Services</div><div><kbd>T</kbd> Spray</div><div><kbd>Esc</kbd> Pause</div>
 </div>
-<p>Right-click to melee or hold V to sweep. R rings a magic chime. Lit buttons mean an enemy is in range. P opens skills. Hold Shift for precise keyboard aim. Right-drag to look if mouse capture is blocked.</p><p class="touch-help">Use the pad to move. Drag the scene to look.</p>
+<p>Right-click to melee or hold V to sweep. R rings a magic chime. A diamond marks an action in range. After unlocking Multishot, X switches between a single arrow and a fan. P opens skills. Hold Shift for precise keyboard aim. Right-drag to look if mouse capture is blocked.</p><p class="touch-help">Drag the pad to move. Hold Fire and slide to aim. Tap Sweep for melee or Chime for magic. Use Map and Finds for directions.</p>
 <label class="sound-setting"><input id="painting" type="checkbox" checked> Painterly lighting</label>
 <label class="sound-setting"><input id="lightGraphics" type="checkbox"> Performance mode · lower resolution, flat surfaces, no sun shadows · reload to update antialiasing</label>
 <label class="sound-setting"><input id="showStats" type="checkbox"> Show frame rate</label>
@@ -109,8 +146,18 @@
 <button id="resetProgress">Reset saved progress</button></div></details>
 <a href="../index.html" class="back">Back to games</a></div>
 </section>
-<div id="touchControls" class="touch-controls hidden"><button id="jump" class="jump" aria-label="Jump">Jump</button><div id="joystick" class="joystick" role="group" aria-label="Movement pad"><div id="stick" class="stick"></div></div><div class="touch-actions"><button id="fire" aria-label="Hold to shoot arrows">Fire</button></div></div>
-<section id="shop" class="menu hidden" role="dialog" aria-modal="true" aria-labelledby="shopTitle"><div class="panel"><div id="shopEmblem" class="eyebrow" aria-hidden="true"></div><h1 id="shopTitle">Shop</h1><p class="purse"><span id="shopCoins">0</span> coins · upgrades survive defeat</p><p id="serviceInfo"></p><details id="relicRack" class="hidden"><summary id="relicLabel"></summary><p>Find relics in chests. Switch one slot here for free.</p><div id="relicChoices" class="shop-items"></div></details><div id="checkpointChoices" class="shop-items hidden"></div><div class="shop-items" id="wares"><button id="bow-balanced"></button><button id="bow-quick"></button><button id="bow-heavy"></button><button id="bow-piercing"></button><button id="buyMultishot"></button><button id="buyBow"></button><button id="buySpeed"></button><button id="buyVitality"></button><button id="buyHeal"></button></div><button id="closeShop">Return</button></div></section>
+<div id="touchControls" class="touch-controls hidden"><button id="jump" class="jump" aria-label="Jump">Jump</button><div id="joystick" class="joystick" role="group" aria-label="Movement pad"><div id="stick" class="stick"></div></div><div class="touch-actions"><button id="fire" aria-label="Hold to shoot arrows and drag to aim">Fire</button></div></div>
+<section id="shop" class="menu hidden" role="dialog" aria-modal="true" aria-labelledby="shopTitle"><div class="panel"><div id="shopEmblem" class="eyebrow" aria-hidden="true"></div><h1 id="shopTitle">Shop</h1><p class="purse"><span id="shopCoins">0</span> coins · upgrades survive defeat</p><p id="serviceInfo"></p><details id="relicRack" class="hidden"><summary id="relicLabel"></summary><p>Find relics in chests. Switch one slot here for free.</p><div id="relicChoices" class="shop-items"></div></details><div id="checkpointChoices" class="shop-items hidden"></div>
+<p id="orderReceipt" role="status" tabindex="-1" hidden></p>
+<details id="trainingOrder" hidden>
+  <summary id="orderSummary">Plan several upgrades <small>Preview damage and health together</small></summary>
+  <div id="orderRanks"></div>
+  <div class="orderTotal"><output id="orderBudget" aria-live="polite"></output>
+    <button id="orderClear" type="button">Clear</button><button id="orderBuy" type="button" disabled>Choose ranks</button>
+  </div>
+</details>
+<div class="shop-items" id="wares"><button id="bow-balanced"></button><button id="bow-quick"></button><button id="bow-heavy"></button><button id="bow-piercing"></button><button id="buyMultishot"></button><button id="buyBow"></button><button id="buySpeed"></button><button id="buyVitality"></button><button id="buyHeal"></button></div><button id="closeShop">Return</button></div></section>
+<aside id="saveConflict" hidden role="alert">A newer save exists. This tab is temporary. <button type="button" onclick="location.reload()">Reload latest save</button></aside>
 <div id="error" class="error hidden" role="alert"><h1>Unable to start</h1><p id="errorText"></p><button onclick="location.reload()">Reload</button><a href="../index.html">Back to games</a></div>
 </main>
 <noscript><div class="error">Enable JavaScript to play. <a href="../index.html">Back to games</a></div></noscript>

@@ -9,7 +9,32 @@
     function seed(depth,i){
         return i===0?'rowan-'+depth:'archer-'+i+(depth===1?'':'-'+depth);
     }
-    function create(run,policy='spam',{route=Maze.smoothRoute(run.maze.grid,run.entryRoute),limit=120,profile,random,pace=false,rule}={}){
+    // Unassigned arrows diverge by 6 degrees. An active fan can also
+    // catch alerted targets within the wider, visible cone.
+    // This is also a read-only query for the player's X hint.
+    function recommendShot(run,origin,dx,dz,dy){
+        if(!run.multishotLevel||run.health<=0||run.cooldown>0||run.actionWait>0)return null;
+        const length=Math.hypot(dx,dz);
+        if(!length)return null;
+        // Ordinary single-mode hints keep their inexpensive aim test.
+        // Only the adaptive pilot supplies a release pitch before choosing.
+        const preview=run.forkTargets&&(!run.singleShot||dy!=null);
+        if(preview&&run.forkTargets(origin,dx,dz,dy,true))return 'spread';
+        let visible=false,group=0;
+        for(const e of run.enemies){
+            if(e.health<=0)continue;
+            const x=e.x-origin.x,z=e.z-origin.z;
+            const range=(x*dx+z*dz)/length;
+            if(range<=0||range>20)continue;
+            const offset=Math.abs((x*dz-z*dx)/length);
+            if(offset>range*.126+e.radius||!run.clearLine(origin,e))continue;
+            visible=true;
+            if(range<4.5&&offset<e.radius+range*.077)return 'spread';
+            if(!preview&&range<=14&&++group>=2)return 'spread';
+        }
+        return visible?'single':null;
+    }
+    function create(run,policy='spam',{route=Maze.smoothRoute(run.maze.grid,run.entryRoute),limit=120,profile,random,pace=false,rule,shotMode,strideScale,sight,observePair}={}){
         const advanced=policy==='advanced'||policy==='ranger';
         const arrows=rule!=='arrows',melee=rule!=='melee'&&rule!=='stairsSweep',magic=!['magic','both','stairsChime','stairsBoth'].includes(rule);
         const map=run.maze;
@@ -37,6 +62,7 @@
             t.quiet+=dt;
             t.longest=Math.max(t.longest,gap.seconds);
         }
+        const focusPoint={};
         function tick(p,dt){
             if(stats.done)return last;
             const start=run.events.length;
@@ -49,21 +75,34 @@
             for(const e of run.enemies){
                 if(e.health<=0)continue;
                 const range=Math.hypot(p.x-e.x,p.z-e.z);
-                if(advanced){
+                // A lost silhouette cannot contribute a hidden velocity to
+                // the next aimed shot. Keep non-visual counters available.
+                const seen=!sight||range<20&&sight.sees(p,e)&&run.clearLine(p,e);
+                if(!seen)motion.delete(e.id);
+                if(advanced&&seen){
                     const m=motion.get(e.id)||{x:e.x,z:e.z,vx:0,vz:0};
                     m.vx=.4*m.vx+.6*(e.x-m.x)/dt;
                     m.vz=.4*m.vz+.6*(e.z-m.z)/dt;
                     m.x=e.x;m.z=e.z;
                     motion.set(e.id,m);
                 }
-                const priority=profile&&range>4&&e.caster?profile.caster:1;
-                if(range<20&&(range*priority<best||range<5)&&run.clearLine(p,e)){
+                // A visible, interruptible Fault competes for attention
+                // like a caster. Keep the profile's own notice, reaction
+                // time and target preference, even when it favors a moth.
+                const f=run.fire;
+                const casting=advanced&&profile&&arrows&&run.bowStyle==='heavy'&&f?.kind==='Fault'&&
+                    f.initial&&f.id===e.id&&run.inFire(p)&&run.time>=f.next-f.delay+profile.reaction;
+                const priority=profile&&range>4&&(e.caster||casting)?profile.caster:1;
+                if(seen&&range<20&&(range*priority<best||range<5)&&(sight||run.clearLine(p,e))){
                     if(range*priority<best){target=e;d=range;best=d*priority}
                     if(range<4)near++;
                 }
                 if(e.tell||e.markClock>0||e.echoClock>0||e.bellClock>0||e.chargePhase==='windup'){
                     warnings.add(e.id);
-                    if(!threat&&run.clearLine(p,e))threat=e;
+                    if(!threat&&run.clearLine(p,e)){
+                        threat=e;
+                        if(!seen)sight.hear(p,e);
+                    }
                 }
             }
             // A released attack remains visible even if the thrower dies.
@@ -109,7 +148,7 @@
                 if(advanced&&!art){
                     const m=motion.get(target.id),lead=Math.min(d/32,.45)*(profile?.lead??1);
                     dx+=m.vx*lead;dz+=m.vz*lead;
-                    const facing=Math.atan2(-dx,-dz);
+                    const facing=sight?sight.yaw:Math.atan2(-dx,-dz);
                     if(melee&&(!arrows||profile?.build==='melee')&&d<Arts.profile(run,'sweep').radius&&!run.sweepWait)art='sweep';
                     else if(magic&&(!arrows||profile?.build==='magic')&&d<Arts.profile(run,'pulse').radius&&!run.pulseWait)art='pulse';
                     else if(magic&&(near>=2||threat&&!threat.ground&&threat.tier!=='guardian'&&Math.hypot(threat.x-p.x,threat.z-p.z)<4))
@@ -122,25 +161,44 @@
                         else stats.sweeps++;
                     }
                 }
+                if(profile&&!draw&&run.cooldown<=0&&!(run.actionWait>0)){
+                    aim=(random()+random()-1)*profile.scatter;
+                    high=random()<profile.precision;
+                }
+                const face=run.aimPoint?.(target,advanced&&high,focusPoint);
+                if(face){
+                    dx+=face.x-target.x;dz+=face.z-target.z;
+                    dy=face.y-1.4+1.5*((dx*dx+dz*dz)/1024);
+                }else dy=target.height*(advanced&&high?.85:.5)-1.4+1.5*(d/32)**2;
                 if(profile){
-                    if(!draw&&run.cooldown<=0&&!(run.actionWait>0)){
-                        aim=(random()+random()-1)*profile.scatter;
-                        high=random()<profile.precision;
-                    }
                     const lateral=dx*aim;
                     dx-=dz*aim;dz+=lateral;
                 }
-                dy=target.height*(advanced&&high?.85:.5)-1.4+1.5*(d/32)**2;
             }
-            const yaw=Math.atan2(-dx,-dz),pitch=Math.atan2(dy,Math.hypot(dx,dz));
+            let yaw=Math.atan2(-dx,-dz),pitch=Math.atan2(dy,Math.hypot(dx,dz));
+            if(sight){
+                sight.aim(dt,target,yaw,pitch);
+                yaw=sight.yaw;pitch=sight.pitch;
+            }
             run.drawYaw=arrows&&target&&run.cooldown<=0&&!(run.actionWait>0)?yaw:null;
             if(arrows&&target&&run.cooldown<=0&&!(run.actionWait>0)){
                 draw+=dt;
-                if(draw>=.18){
+                if(sight&&draw>=.18&&!sight.ready)sight.holding+=dt;
+                if(draw>=.18&&(!sight||sight.ready)){
                     const length=Math.hypot(dx,dy,dz)||1;
                     const first=run.arrows.length;
-                    shot=run.shoot({x:p.x,y:1.4,z:p.z},{x:dx/length,y:dy/length,z:dz/length});
-                    if(shot){Arts.volley(run,first);stats.shots++}
+                    const origin={x:p.x,y:1.4,z:p.z},direction={x:dx/length,y:dy/length,z:dz/length};
+                    // Only the campaign pilot opts in. A watched live Ranger
+                    // retains the player's actual X setting between shots.
+                    if(shotMode&&run.multishotLevel){
+                        const chosen=shotMode==='adaptive'?recommendShot(run,origin,direction.x,direction.z,direction.y):shotMode;
+                        run.singleShot=chosen!=='spread';
+                    }
+                    shot=run.shoot(origin,direction);
+                    if(shot){
+                        Arts.volley(run,first);stats.shots++;
+                        if(observePair&&run.forkTargets(origin,direction.x,direction.z,direction.y,true))observePair();
+                    }
                     draw=0;
                 }
             }else draw=0;
@@ -166,15 +224,22 @@
             }
             const prevX=p.x,prevZ=p.z;
             let action=art|| (shot?'Loose arrow':retreat?'Sidestep':target?(arrows?'Aim':'Close distance'):'Advance');
+            // Optional travel aid. Tick even while standing still so combat,
+            // tight turns and short approaches cancel any accumulated speed.
+            const speed=strideScale?strideScale(run,p,dt,yaw,
+                action!=='Advance'||!!threat||step>=route.length||dx*dx+dz*dz<4):1;
             // After a prolonged exchange the basic pilot closes the gap
             // instead of camping on newly spawned enemies at the far edge.
             engaged=target?engaged+dt:0;
             const holdRange=!arrows?2:advanced?(profile?.range??5):engaged>4?8:16;
             if(step<route.length&&(!target||retreat||d>holdRange)){
-                const home=retreat&&(retreat.field?run.fire!==retreat.field:run.time>=retreat.until);
+                // The fixed Ranger waits beyond a live Volley or Fissure.
+                // Population profiles still make their own timed returns.
+                const marked=retreat&&!profile&&run.fire?.length&&!run.inFire(p)&&run.inFire(retreat.home);
+                const home=retreat&&(retreat.field?run.fire!==retreat.field:run.time>=retreat.until&&!marked);
                 const goal=retreat?(home?retreat.home:retreat):{x:waypoint[0]*CELL,z:waypoint[1]*CELL};
                 const x=goal.x-p.x,z=goal.z-p.z,len=Math.hypot(x,z);
-                const stride=run.travelSpeed(p)*dt;
+                const stride=run.travelSpeed(p)*dt*speed;
                 const scale=Math.min(1,stride/(len||1)),nx=p.x+x*scale,nz=p.z+z*scale;
                 if(run.canStand(nx,nz,.32)){
                     p.x=nx;p.z=nz;
@@ -192,6 +257,7 @@
                 if(event.type==='damage'){
                     stats.damage+=event.amount;
                     if(!stats.kills)stats.beforeKill+=event.amount;
+                    if(sight)sight.hear(p,event);
                 }
             }
             stats.seconds+=dt;
@@ -206,5 +272,5 @@
         }
         return {tick,stats,policy};
     }
-    return {create,seed};
+    return {create,seed,recommendShot};
 });

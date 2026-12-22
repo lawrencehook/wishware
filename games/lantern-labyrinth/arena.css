@@ -87,3 +87,12 @@ td button{padding:3px 8px;background:none;border-color:transparent;text-align:le
 .squad:has(.seat:nth-child(6)) .seat{--size:min(3.1vw,42px)}
 
 .limitGrid td,.limitGrid th{padding:7px 4px;text-align:center}.limitGrid td{min-width:76px}.limitGrid button{font-size:12px;padding:4px 6px;margin:3px 1px 0}.limitGrid strong{font-variant-numeric:tabular-nums}
+#support{border:1px solid #45636c;background:#112630;border-radius:7px;padding:10px 12px;margin:0 0 12px;max-width:100%;text-align:left}
+#support summary{cursor:pointer;color:#87e6d5;font-weight:bold}
+#support p{font-size:14px;line-height:1.42;max-width:85ch}
+#support div{overflow:auto}
+#support table{font-size:13px}
+#support th,#support td{padding:5px 10px;white-space:nowrap}
+#support th[scope=row]{font-weight:normal;text-align:left}
+#support tr:nth-child(3n+1) th,#support tr:nth-child(3n+1) td{border-top:1px solid #48727b}
+#support a{color:#87e6d5}

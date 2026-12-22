@@ -8,8 +8,8 @@
 <header><a href="../overview.html" target="_top">← Overview</a><span>✧ &nbsp; WISHWARE &nbsp; / &nbsp; GAME DESIGN</span><a href="../">Play The Hollow Bell ↗</a></header>
 <main>
 <h1>The Hollow Bell</h1>
-<p class="subtitle">Go underground to bring people home. Turn a flooded village into a refuge.</p>
-<nav><a href="concepts.html">Concept sheets ↗</a><a href="concepts.html#evolution">Evolution matrix ↗</a><a href="#journey">Storyboard</a><a href="#village">Village</a><a href="#balance">Balance</a><a href="#test">Playtest</a><a href="#issues">Issue log</a></nav>
+<p class="subtitle">Explore the city beneath the dry well. Decide which parts of its future Bellwick will build.</p>
+<nav><a href="concepts.html">Concept sheets ↗</a><a href="concepts.html#evolution">Evolution matrix ↗</a><a href="#journey">Storyboard</a><a href="../kingdom.html">Story choices ↗</a><a href="#village">Village</a><a href="#balance">Balance</a><a href="#test">Playtest</a><a href="#issues">Issue log</a></nav>
 <section id="journey">
 <div class="spread">
 <div id="scene" aria-hidden="true"></div>
@@ -20,11 +20,11 @@
 </article></div>
 <div class="legend"><h3>Intended tension</h3><span>Design targets · select a moment</span></div>
 <div id="timeline"></div>
-<div class="notes"><div><b>Seconds</b>Read a threat → aim → see the hit</div><div><b>Minutes</b>Explore → earn → descend or return</div><div><b>Expeditions</b>Rescue → rebuild → meet new arrivals</div></div>
+<div class="notes"><div><b>Seconds</b>Read a threat → aim → see the hit</div><div><b>Minutes</b>Explore → earn → descend or return</div><div><b>Expeditions</b>Discover → invest → return with supplies</div></div>
 </section>
 <section id="village" hidden>
-<div class="label">Campaign preview · choose a floor</div>
-<h2>What changes at home?</h2><div id="stages"></div>
+<div class="label">Depth rewards · choose a floor</div>
+<h2>What changes at home?</h2><p>These four milestones follow the deepest floor reached. <a href="../kingdom.html">Five discoveries ↗</a> give you separate choices when you return.</p><div id="stages"></div>
 <div class="split"><article><div id="stageArt"></div><h3 id="task"></h3><p id="entry"></p></article><article><h3>Villagers at this point</h3><div id="cast"></div></article></div>
 </section>
 <section id="balance" hidden>
@@ -44,7 +44,17 @@
 <a class="cta" href="../#playtest" target="_blank" rel="noopener">Start a fresh playtest ↗</a>
 <div class="notes" id="intervals"></div><div id="timings" aria-live="polite"></div>
 <p>Only milestone times are stored in this browser. A dash means the event has yet to occur. The targets are hypotheses for the opening.</p>
-<h3>After the run</h3><ol><li>What did Bellwick need? How did you know where to go?</li><li>What convinced you to head home or push deeper?</li><li>Whom did your expedition help? What changed when you returned?</li></ol>
+<h3>Five first visits · 30 minutes each</h3>
+<p>Observe without coaching. Choose a row for each new player on this browser. Each row stores only first milestone times during 30 minutes of active play. Starting a replacement overwrites that row. Your usual playtest above stays separate.</p>
+<p id="visitCounts" role="status"></p>
+<div class="visitTable">
+<table aria-label="Five first visits in this browser">
+<thead><tr><th scope="col">Session</th><th scope="col">Gate</th><th scope="col">First kill</th><th scope="col">Defeat</th><th scope="col">Find</th><th scope="col">Home</th><th scope="col">How</th><th scope="col">Build</th><th scope="col">Pack</th><th scope="col">Floor 2</th></tr></thead>
+<tbody id="visitRows"></tbody>
+</table>
+</div>
+<p>Home is the first return with a discovery. A dash can mean the player stopped early. Watch for hesitation at the gate, wrong turns and the moment they decide whether to go home. Share observations in chat.</p>
+<h3>After the run</h3><ol><li>What did Bellwick need? How did you know where to go?</li><li>What convinced you to head home or push deeper?</li><li>Whom did your investment help? What changed for the next trip?</li></ol>
 </section>
 <section id="issues" hidden>
 <div class="label">Iteration log · opening expedition</div>
@@ -54,7 +64,7 @@
 <article><b>01 · Clarity / fixed</b><h3>Facing a wall</h3><p>Only 63 of 100 first rooms gave a clear sightline. A purpose-built landing frames the Wanderer against a door. All 100 now have a clear starting sightline.</p><em>Can a first-time player identify the threat and the way forward?</em></article>
 <article><b>02 · Feedback / changed</b><h3>Damage from the side</h3><p>A run lost 21 health in Pillar Hall with little indication of direction. A short red arc now points toward the source and turns with the view.</p><em>Can the player turn toward an attacker with the sound off?</em></article>
 <article><b>03 · Flow / simulated</b><h3>No time to react</h3><p>Multiple hits could arrive together. A brief recovery window separates hits. The Balance tab shows results for both immediate and delayed danger.</p><em>Can the player reposition without making a crowded room trivial?</em></article>
-<article><b>04 · Belonging / changed</b><h3>A reason to come home</h3><p>Kit offers a small request that pays for an early upgrade alongside the first two kills. The journal keeps it separate from Rowan’s rescue.</p><em>Do players choose to return, and can they name who helped them?</em></article>
+<article><b>04 · Belonging / changed</b><h3>A reason to come home</h3><p>A brass pump can supply a public cistern or a water mill. A villager responds to the choice. Kit still offers a separate reward for her request.</p><em>Do players choose to return, and can they name who helped them?</em></article>
 <article><b>05 · Agency / changed</b><h3>Retracing a route</h3><p>The old trail only pointed deeper. The journal now offers a homeward route through discovered cells, even when a hidden shortcut exists.</p><em>Can the player choose to retreat without revealing new terrain?</em></article>
 <article><b>06 · Exploration / changed</b><h3>Do the rooms feel different?</h3><p>Stained glass and furnaces distinguish the chapel and foundry. A spring in the Old Cistern offers a choice between healing now or saving it for the return trip.</p><em>Can players describe two rooms after leaving them and find their way back?</em></article>
 <article><b>07 · Control / fixed</b><h3>Lost keystrokes</h3><p>A quick tap of J between frames could go unnoticed. The shot now starts on keydown. Holding Shift slows the keyboard turn rate to 30% for fine adjustments.</p><em>Can a keyboard player hit a moving enemy with a single tap?</em></article>

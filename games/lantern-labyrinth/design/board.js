@@ -1,12 +1,12 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const beats = [
-    ['Village','0:00 · Arrival','The bell rings twice','Rowan is alive. Frame the teal gate from the first step, with an open path to it and a neighbor in view.','Concern → curiosity','Can the player name what the village needs?',2],
-    ['Kit','0:30 · First choice','A light in the window','Kit explains why the missing lanterns matter. The player can talk, check the project list or head straight to the gate.','Curiosity → purpose','Can the player name floor 2 without help?',3],
-    ['Encounter','1 min · First contact','Beyond the gate','Face the first passage. The nearest Wanderer teaches aiming and gives immediate feedback through coins and XP.','Anticipation → mastery','Does the player notice the first reward?',8],
-    ['Lanterns','5 min · First expedition','The square lights up','Find the far stairs. Reaching floor 2 lights the way home and adds 10 maximum health. Return now or keep going.','Tension → agency','What would make the player turn back?',4],
-    ['Rescue','1 hour · Rescue target','Seven come home','Follow Rowan’s trail to floor 5. The forge reopens, and people in the village tell a different story when you return.','Danger → relief','Will the player look for Rowan in town?',9],
-    ['Refuge','Long term · Floors 10–15','A place to stay','Reopen the trade road and recover timber. Bedrolls give way to beds. The next design question is what players choose to build after the refuge.','Relief → belonging','What would the player choose to build next?',2]
+    ['Village','0:00 · Arrival','A hundred rooftops','Bellwick has twelve roofs. The map under the dry well shows a hundred. The teal Waygate leads into the buried city.','Concern → curiosity','Can the player name what the village needs?',2],
+    ['Kit','0:30 · First choice','A village yet to come','Kit recognizes her chimney on the map. She points the player toward the brass pump on floor 1 and the lanterns on floor 2.','Curiosity → purpose','Can the player name a first objective without help?',3],
+    ['Encounter','1 min · First contact','Beyond the gate','The lookout can call a Sentinel. Interrupt the signal or dodge the charge and find a chest.','Anticipation → mastery','Does the player notice the first reward?',8],
+    ['Pump','5 min · First expedition','A reason to turn back','One chest or the guardian earns the pump. Take the arrival stairs home to fill the cistern or restart the mill. Pressing on to floor 2 lights the square.','Tension → agency','Can the player explain who benefits from each choice?',4],
+    ['Bell','30 min · Floor 5','The name under the bell','Rowan and six miners return and the forge reopens. Recover the buried bell to learn how your family is tied to the council.','Danger → recognition','Will the player seek out Rowan or look for clues in town?',9],
+    ['Refuge','Long term · Floors 10–15','A place to stay','Reopen the trade road and recover timber. As families settle in, the old census reveals why your ancestors chose to stay.','Unease → belonging','What would the player miss most if they left?',2]
 ];
 function button(label, click, active) {
     const el = document.createElement('button');
@@ -83,10 +83,39 @@ async function balance() {
     assumptions.forEach(a=>{const li=document.createElement('li');li.textContent=a;$('assumptions').append(li);});
 }
 balance().catch(()=>{$('model').textContent='Open this board through the local game server to load the balance sample.';});
+// Five explicitly launched first visits. Keep these separate from ordinary
+// exploratory runs. Only compare milestones within 30 minutes of active play.
+function firstVisits() {
+    const slots = [], body = $('visitRows');
+    body.replaceChildren();
+    const observed = n => Number.isInteger(n) && n>=0 && n<=1800;
+    const stamp = n => observed(n) ? Math.floor(n/60)+':'+String(n%60).padStart(2,'0') : '—';
+    for (let i=1;i<=5;i++) {
+        let data;
+        try { data=JSON.parse(localStorage.getItem('bellwick-visit-v1-'+i)); } catch (_) {}
+        const seen=observed(data?.start);
+        if(seen)slots.push(data);
+        const row=document.createElement('tr');
+        const action=seen?'Replace':'Start';
+        const cell=key=>'<td>'+stamp(data?.[key])+'</td>';
+        const returnMode=observed(data?.homecoming) ? observed(data.walkHome)?'Stairs':'After defeat' : '—';
+        row.innerHTML='<th scope="row"><a href="../?observe='+i+'#playtest" target="_blank" rel="noopener">'+action+' '+i+' ↗</a></th>'+
+            ['gate','kill','defeat','discovery','homecoming'].map(cell).join('')+
+            '<td>'+returnMode+'</td>'+cell('invest')+cell('provision')+cell('floor2');
+        body.append(row);
+    }
+    const count=key=>slots.filter(d=>observed(d[key])).length;
+    $('visitCounts').textContent=slots.length ? slots.length+' of 5 started · '+count('discovery')+' found an invention · '+
+        count('walkHome')+' walked it home · '+count('invest')+' invested · '+count('provision')+' packed supplies'
+        : 'No sessions recorded. Try one new player per row.';
+}
 function timings() {
+    firstVisits();
     let data = {};
     try { data = JSON.parse(localStorage.getItem('bellwick-test-v1')) || {}; } catch (_) {}
-    const intervals = [['gate','kill','From gate to first kill'],['favor','reward','From task to reward'],['reward','upgrade','From reward to purchase']];
+    const intervals = [['gate','kill','From gate to first kill'],['favor','reward','From task to reward'],['reward','upgrade','From reward to purchase'],
+        ['discovery','homecoming','From first find to home'],['homecoming','invest','From home to first project'],
+        ['invest','provision','From project to provision']];
     $('intervals').replaceChildren();
     for (const [a,b,title] of intervals) {
         const block = document.createElement('div');
@@ -95,7 +124,10 @@ function timings() {
         $('intervals').append(block);
     }
     $('timings').innerHTML='<div class="row"><span>Milestone</span><span>Target</span><span>Actual</span></div>';
-    for (const [key,label,target] of [['talk','Meet a villager','Optional'],['gate','Enter dungeon','0:45'],['skill','Learn a skill','Optional'],['shoot','Fire an arrow','Try'],['sweep','Sweep','Try'],['pulse','Ring the chime','Try'],['kill','First kill','1:00'],['door','Open a door','Explore'],['hurt','First damage','Observe'],['favor','Finish Kit’s task','Optional'],['treasure','First chest','Explore'],['homeTrail','Use trail home','Optional'],['return','Return by stairs','Optional'],['reward','Collect Kit’s reward','Optional'],['defeat','First defeat','Observe'],['level','Mastery 2','3:00'],['upgrade','Workshop purchase','5:00'],['floor2','Light the square','5:00']]) {
+    for (const [key,label,target] of [['talk','Meet a villager','Optional'],['gate','Enter dungeon','0:45'],['skill','Learn a skill','Optional'],['shoot','Fire an arrow','Try'],['sweep','Sweep','Try'],['pulse','Ring the chime','Try'],['kill','First kill','1:00'],['door','Open a door','Explore'],['hurt','First damage','Observe'],['favor','Finish Kit’s task','Optional'],['treasure','First chest','Explore'],
+        ['discovery','Recover a discovery','Observe'],['homecoming','Bring a discovery home','Observe'],
+        ['invest','Choose a village project','Observe'],['provision','Collect expedition supplies','Observe'],
+        ['homeTrail','Use trail home','Optional'],['jog','Jog on the home trail','Optional'],['return','Return by stairs','Optional'],['reward','Collect Kit’s reward','Optional'],['defeat','First defeat','Observe'],['level','Mastery 2','3:00'],['upgrade','Workshop purchase','5:00'],['floor2','Light the square','5:00']]) {
         const t = data[key];
         const value = Number.isInteger(t) ? Math.floor(t/60)+':'+String(t%60).padStart(2,'0') : '—';
         $('timings').insertAdjacentHTML('beforeend','<div class="row"><span>'+label+'</span><span>'+target+'</span><span>'+value+'</span></div>');

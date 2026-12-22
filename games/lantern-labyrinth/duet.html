@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Twin Bells · The Hollow Bell</title>
+<link rel="stylesheet" href="duet.css">
+<script defer src="maze.js"></script><script defer src="town.js"></script>
+<script defer src="duet-world.js"></script><script defer src="duet-guide.js"></script>
+<script defer src="duet-art.js"></script><script defer src="duet.js"></script>
+</head><body>
+<header><a href="overview.html" target="_top">← Overview</a><span>THE HOLLOW BELL</span><a href="roadmap.html?view=priorities#coop">Priorities ↗</a></header>
+<main>
+  <section class="mast" aria-label="Expedition controls">
+    <h1>The Twin Bells</h1>
+    <div id="modes" role="group" aria-label="Who plays">
+      <button data-mode="guide" aria-pressed="true">Play with guide</button>
+      <button data-mode="pair" aria-pressed="false">Two on keyboard</button>
+      <button data-mode="watch" aria-pressed="false">Watch</button>
+    </div>
+    <div id="partner" hidden><button id="assist">Guide this seat</button><button id="solo">Leave table</button></div>
+    <button id="openSeat" title="Start a fresh game in two windows of this browser">New table ↗</button>
+  </section>
+  <section class="bar" aria-label="Current objective">
+    <div class="objective"><strong id="chapter">01 · Bellwick</strong>
+      <span id="task" role="status">Ring one bell each, then meet at the passage.</span></div>
+    <div><button id="pause" title="Pause or resume (Escape)">Pause</button>
+      <button id="reset" title="Restart from Bellwick">Restart</button></div>
+  </section>
+  <section class="board" aria-label="Expedition">
+    <canvas tabindex="-1" id="field" width="1000" height="600" aria-label="Top down view of your journey. Your next move appears below."></canvas>
+    <div id="curtain" hidden><strong id="result"></strong><span id="detail"></span><button id="again">Play again</button></div>
+  </section>
+  <div class="rangers">
+    <section class="jade">
+      <div><i aria-hidden="true">1</i><strong>Jade</strong><span class="health"></span><span class="control"></span></div>
+      <p class="hint" role="status"></p>
+    </section>
+    <section class="amber">
+      <div><i aria-hidden="true">2</i><strong>Amber</strong><span class="health"></span><span class="control"></span></div>
+      <p class="hint" role="status"></p>
+    </section>
+  </div>
+  <section id="touch" aria-label="Touch controls"><div id="pad" aria-label="Drag to move"><i></i></div>
+    <span>Drag to move</span><button id="use">Use</button></section>
+  <p id="notice" role="alert" hidden><span></span> <a id="rejoin" hidden>Rejoin table ↗</a></p>
+  <footer><strong>Local co-op study</strong> <span id="tip">Use F to ring, descend, revive or collect. You can take over during Watch.</span>
+    <span>No campaign saves or rewards.</span></footer>
+</main>
+</body></html>

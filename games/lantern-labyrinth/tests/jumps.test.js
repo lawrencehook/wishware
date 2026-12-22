@@ -8,11 +8,13 @@ const saved={version:1,coins:48,highestDepth:20};
 function page(t,query=''){
     const {window:w}=new JSDOM(read('jumps.html'),{url:'http://localhost/jumps.html'+query,runScripts:'outside-only'});
     t.after(()=>w.close());
-    for(const script of w.document.scripts)w.eval(read(script.getAttribute('src')));
+    for(const script of w.document.scripts)w.eval(read(script.getAttribute('src').split('?')[0]));
     return id=>w.document.getElementById(id);
 }
 test('shortcuts cover every warehouse form and keep arena builds separate',t=>{
     const $=page(t,'?build=warden&focus=vitality&accessory=anchor&seed=118');
+    const room=$('room').querySelector('a[href*="study=room"]');
+    assert.equal(room.getAttribute('href'),'economy.html?study=room&built=01011&yard=bakery');
     assert.equal($('model').options.length,37);
     for(const option of $('model').options){
         $('model').value=option.value;$('model').onchange();
@@ -82,4 +84,22 @@ test('invalid jumps fall back to defaults, ordinary campaign ignores all kit ove
         assert.equal(game.api.state.combat.bowLevel,0);
         assert.equal(game.api.state.combat.coins,saved.coins);
     }finally{game.dom.window.close()}
+});
+
+test('the practice index preserves deep links while changing a build and exposes every drill once',t=>{
+    const $=page(t,'#drills');
+    const win=$('drillGrid').ownerDocument.defaultView;
+    assert.equal(win.location.hash,'#drills');
+    $('model').value='6';$('model').onchange();
+    assert.equal(win.location.hash,'#drills');
+    const links=[...$('drillGrid').querySelectorAll('a')];
+    const field=require('../field-drills');
+    assert.equal(links.length,field.all.length);
+    for(const [i,d] of field.all.entries()){
+        const link=links[i];
+        assert.equal(link.id,'drill-'+d.id);
+        assert.equal(link.getAttribute('href'),field.link(d));
+        assert.ok(link.textContent.includes(d.goal));
+        assert.ok(link.querySelector('svg path'));
+    }
 });
