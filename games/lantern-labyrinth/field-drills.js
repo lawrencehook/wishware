@@ -40,12 +40,12 @@
     }
     const all=[
         {id:'fissure',floor:1,seed:19,at:9,title:'Three strikes',goal:'Avoid all three strikes',
-            detail:'Cross the red lane and stay out, or cancel it with Chime.',
-            keys:'A or D to move · R to ring Chime',tap:'Move sideways or tap Chime',
+            detail:'Cross the red lane and stay out, or Chime it.',
+            keys:'A/D move · R Chime',tap:'Move sideways or tap Chime',
             when:s=>field(s,'Fissure','pulse',.85)&&s.run.fire.pulses===3},
         {id:'burst',floor:1,seed:91,at:10,title:'Stone burst',goal:'Dodge both shocks',
-            detail:'The Sentinel cracks the same circle twice. Step left and stay out, or break its line of sight to the right.',
-            keys:'Hold A to dodge · D for cover',tap:'Drag left to dodge · Right for cover',
+            detail:'Sentinel strikes twice. Step left or break sight right.',
+            keys:'Hold A dodge · D cover',tap:'Drag left dodge · Right cover',
             when:s=>{
                 const {run:r,player:p}=s;
                 if(r.fire||r.arrows.length||r.hitGraceUntil>r.time)return false;
@@ -53,50 +53,50 @@
                 return e&&faces(s,e);
             }},
         {id:'knot',floor:2,seed:19,at:171,title:'Thorn knot',goal:'Cut the roots on the stairs',
-            detail:'Face the knot and Sweep across it. Arrows leave the roots intact.',
-            keys:'Right click or V to Sweep',tap:'Tap Sweep at the knot',
+            detail:'Sweep the knot (arrows bounce off).',
+            keys:'RMB / V · Sweep',tap:'Tap Sweep',
             when:s=>lock(s)&&s.run.gate.kind==='sweep'&&faces(s,s.run.gate)},
         {id:'chime',floor:3,seed:8,at:183,title:'Silent bell',goal:'Wake the stair bell',
-            detail:'Ring Chime within earshot of the bell to open the stairs.',
-            keys:'R to ring Chime',tap:'Tap Chime near the bell',
+            detail:'Ring Chime beside the bell.',
+            keys:'R · Chime',tap:'Tap Chime',
             when:s=>lock(s)&&s.run.gate.kind==='pulse'},
         {id:'hook',floor:4,seed:2,at:210,title:'Hook throw',goal:'Dodge the Hunter’s counter',
-            detail:'Your shot gave you away. The Hunter throws at the spot where you fired. Move across the line.',
-            keys:'Hold A or D to sidestep',tap:'Drag the pad sideways',
+            detail:'Hunter throws where you fired. Sidestep the line.',
+            keys:'A / D · Sidestep',tap:'Drag sideways',
             when:s=>!s.run.fire&&!s.run.arrows.length&&!!hunter(s)},
         {id:'echo',floor:5,seed:87,at:370,title:'Bronze Toll',goal:'Reflect the bell echo',
-            detail:'The circle stays where you stood. Ring Chime inside it before the echo lands.',
-            keys:'R to reflect',tap:'Tap Chime inside the ring',
+            detail:'Ring Chime inside the echo ring.',
+            keys:'R · Reflect',tap:'Tap Chime in ring',
             when:s=>s.run.bronzeToll?.echoClock>1 && ready(s.run,'pulse') &&
                 Arts.canDispel(s.run,s.player)&&faces(s,s.run.bronzeToll)},
         {id:'refrain',floor:5,seed:25,at:309,title:'Six brass tags',goal:'Avoid the bronze band',
-            detail:'The bronze band strikes once. Walk inside its inner edge, close to the guardian.',
-            keys:'Hold W · Stop near the guardian',tap:'Move forward and stop near the guardian',
+            detail:'Step inside the bronze ring, close to the guardian.',
+            keys:'W · Step inside ring',tap:'Move forward inside ring',
             when:s=>{
                 const {run:r,player:p}=s,f=r.fire;
                 return f?.kind==='Refrain'&&f.initial&&f.next-r.time>1.33&&
                     r.inFire(p)&&r.clearLine(f,p)&&gap(p,f)>4&&faces(s,f)&&!r.arrows.length;
             }},
         {id:'note',floor:6,seed:62,at:338,title:'Reed song',goal:'Escape Pond Pip’s note',
-            detail:'The note lands where the frog aimed. Back out of the doorway before it sounds.',
-            keys:'Hold S to retreat',tap:'Pull back on the pad',
+            detail:'Back out of the doorway before the note lands.',
+            keys:'S · Retreat',tap:'Pull back',
             when:s=>{const e=singer(s);return !!e&&faces(s,e)&&!s.run.arrows.length}},
         {id:'soulfire',floor:7,seed:39,at:361,title:'Soulfire',goal:'Dispel the violet fire',
-            detail:'Once it sticks, the fire can move with you. Ring Chime before the first burn.',
-            keys:'R to dispel',tap:'Tap Chime in the fire',
+            detail:'Ring Chime before the first burn.',
+            keys:'R · Dispel',tap:'Tap Chime in fire',
             when:s=>field(s,'Soulfire','pulse',1.15)},
         {id:'den',floor:8,seed:65,at:370,title:'The listening den',goal:'Hit two mice with separate arrows',
-            detail:'Fire one fan at the nearest mouse. A green bracket marks a side shot.',
-            keys:'X to switch · Hold J or left click to fire',tap:'Tap Use fan · Aim with Fire',
+            detail:'Switch to Fan and shoot the nearest mouse.',
+            keys:'X fan · J / LMB fire',tap:'Use fan · Aim + Fire',
             when:({run:r,player:p})=>r.multishotLevel>0&&r.singleShot&&!r.arrows.length&&
                 !r.actionWait&&!r.cooldown&&r.enemies.filter(e=>e.pack&&gap(p,e)<11&&r.clearLine(p,e)).length>=3},
         {id:'briars',floor:9,seed:3,at:442,title:'Briars',goal:'Sever the briars',
-            detail:'Cut the roots at your feet before they catch you. Chime cannot break a vine.',
-            keys:'Right click or V to Sweep',tap:'Tap Sweep inside the briars',
+            detail:'Sweep the roots at your feet (Chime won’t break them).',
+            keys:'RMB / V · Sweep',tap:'Tap Sweep',
             when:s=>field(s,'Briars','sweep',1.15)},
         {id:'silk',floor:10,seed:10,at:406,title:'The silk crossing',goal:'Escape both silk lines',
-            detail:'Two strands meet at your feet. Step sideways, fire a Fan into both spiders or jump on cue.',
-            keys:'A or D to step · J to fire · Space on Jump',tap:'Move sideways · Tap Fire or jump on cue',
+            detail:'Sidestep, Fan both spiders, or jump on cue.',
+            keys:'A/D step · J fire · Space jump',tap:'Move · Fire or jump',
             when:s=>{
                 const {run:r,player:p}=s;
                 return r.multishotLevel>0&&!r.singleShot&&!r.arrows.length&&!r.actionWait&&!r.cooldown&&!r.fire&&
@@ -104,8 +104,8 @@
                         Patterns.inside(e.tell,p)&&r.clearLine(e,p)&&faces(s,e)).length===2;
             }},
         {id:'fault',floor:12,seed:52,at:507,title:'A bell and a moth',goal:'Avoid the first Fault pulse',
-            detail:'Fire a Fan at the moth to hit both foes. One Longbow shot at the bell guardian also stops Fault.',
-            keys:'J to fire · X to switch · S + A for cover',tap:'Tap Fire · Move back and left for cover',
+            detail:'Fan the moth to hit both, or Longbow the bell.',
+            keys:'J fire · X switch · S+A cover',tap:'Fire · Move back-left',
             when:s=>{
                 const {run:r,player:p}=s,f=r.fire;
                 if(f?.kind!=='Fault'||!f.initial||f.next-r.time<1.5||!r.inFire(p)||
@@ -115,8 +115,8 @@
                 return moth&&bell&&faces(s,moth)&&faces(s,bell)&&r.clearLine(p,moth)&&r.clearLine(p,bell);
             }},
         {id:'wick',floor:14,seed:54,at:549,title:'The first spark',goal:'Interrupt the first singer',
-            detail:'Shoot the mouse with glowing ears before it lights the floor. Another may answer.',
-            keys:'J or left click to fire',tap:'Tap Fire to shoot',
+            detail:'Shoot the glowing-eared mouse before it sings.',
+            keys:'J / LMB · Fire',tap:'Tap Fire',
             when:s=>!s.run.fire&&!s.run.arrows.length&&!s.run.cooldown&&!s.run.actionWait&&!!wick(s)}
     ];
     const byId=new Map(all.map(d=>[d.id,d]));
@@ -125,8 +125,8 @@
     const hook=byId.get('hook');
     const mirror={...hook,id:'mirror',title:'Mirror shield',goal:'Guard and return fire',
         when:s=>hook.when(s)&&ready(s.run,'pulse')&&hunter(s).tell.lane,
-        detail:'Borrow the Warden’s shield in place of Chime. Face the Hunter and catch one throw. Hold Fire while the shield is up to answer before the second hook.',
-        keys:'R to guard · Then hold J or left click',tap:'Tap Guard · Then hold Fire'};
+        detail:'Face the Hunter, Guard the throw, then hold Fire to counter.',
+        keys:'R guard · Hold Fire',tap:'Tap Guard · Hold Fire'};
     byId.set(mirror.id,mirror);
     function link(d){return './?drill='+d.id+'#playtest'}
     function parse(params){
