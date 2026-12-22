@@ -62,7 +62,7 @@ td b{font:17px Georgia;color:#f6e6c8}
 td small{display:block;font-size:11px;margin-top:2px}
 td:nth-child(n+2):nth-child(-n+6){width:6%;padding:0}
 td:nth-child(n+2):nth-child(-n+6) a{display:grid;place-items:center}
-.portrait{display:block;width:clamp(40px,5vh,59px);aspect-ratio:1;background:url(assets/warehouse.png?v=49) no-repeat;background-size:1600% 1200%;border-radius:8px}
+.portrait{display:block;width:clamp(40px,5vh,59px);aspect-ratio:1;background:url(assets/warehouse.webp?v=49) no-repeat;background-size:1600% 1200%;border-radius:8px}
 a:hover .portrait{background-color:#2d4a50;transform:scale(1.11)}
 td:nth-child(7){font-size:12px;color:var(--muted)}
 em{font-style:normal;color:var(--c0);background:#403528;border-radius:5px;padding:4px 7px}

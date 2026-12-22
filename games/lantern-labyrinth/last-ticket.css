@@ -7,7 +7,7 @@
 #ticketSheet header {
     padding:17px 22px;
     background:linear-gradient(90deg,#061423fc,#0d1f2dca 53%,#111d331a),
-               url(assets/bellwick.png) 74% 54% / cover;
+               url(assets/bellwick.webp) 74% 54% / cover;
     text-shadow:0 1px 4px #060e18;
     border-bottom:1px dashed #f9d18293;
 }

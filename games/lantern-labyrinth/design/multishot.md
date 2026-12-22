@@ -25,3 +25,35 @@ Against the previous game, nine players gained a deathless run and six lost one.
 Of 330 redirected arrows, 12 struck a surviving, previously unaware bystander. One later dealt 22 damage. Across **all** side arrows, 44 bystanders survived an unexpected hit and five later dealt 400 damage, versus 129 survivors and 1,357 damage from 12 with ordinary spread and the same buyers. These are later hits by those enemies. Some could have entered combat anyway.
 
 Run `node tests/multishot.test.js` for release, collision, targeting and workshop checks. [Decision tests](../decisions.html#arrow-study) use a separate free-rank comparison to isolate firing mode from the cost of the upgrade.
+
+## Floor-6 encounter study
+
+Across 100 matched population campaigns entering floor 6 (`layout-36`), 60/100 Rangers already own Multishot, yet removing Multishot changes damage taken in only **4/100** runs (and **7/100** even when all 100 Rangers are given adaptive Multishot). Only 7 multi-hit volleys occur across all 100 baseline runs because `placePip()` detaches Pond Pip from its partner and most remaining floor-6 rooms wake enemies one at a time.
+
+We compared zero-extra-spawn formations on the same 100 floor-6 seeds (repositioning existing floor-6 rovers into linked groups along `entryRoute`):
+
+| Floor-6 formation (0 added foes) | Placed | `withMulti` multi-hit volleys | `asIs` vs `noMulti` changed dmg | `withMulti` vs `noMulti` changed dmg | `withMulti` vs `noMulti` total dmg | Deaths |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Baseline (`layout-36`) | — | 14 | 4 / 100 (3 better) | 7 / 100 (5 better, 2 worse) | 1,451 vs 1,623 (−172) | 0 |
+| `pair` (2 linked rovers) | 99 | — | 5 / 100 (2 better) | 11 / 100 (7 better, 4 worse) | 2,936 vs 2,941 (−5) | 0 |
+| `dualPair` (2 + 2 light rovers) | 70 | 67 | 14 / 100 (7 better) | 23 / 100 (13 better, 10 worse) | 3,808 vs 3,903 (−95) | 0 |
+| `lightTrio` (3 light/Hunter-heavy rovers) | 88 | 96 | 22 / 100 (11 better) | 34 / 100 (18 better, 16 worse) | 4,400 vs 4,386 (+14) | 1 |
+| `wideTrio` (wider 3 light/Hunter-heavy) | 88 | 98 | 23 / 100 (12 better) | 35 / 100 (19 better, 16 worse) | 4,344 vs 4,358 (−14) | 1 |
+| `trio` (3 mixed rovers, melee-led) | 88 | — | **15 / 100 (11 better)** | **24 / 100 (19 better, 5 worse)** | **2,985 vs 3,488 (−503, −14.4%)** | **0** |
+
+**Key finding:** Pairing 2 foes barely helps Multishot (`5/100`), and bunching 3 Hunters (`lightTrio`/`wideTrio`) backfires because a fan triggers simultaneous counter-throws (`+14` dmg, 1 death). By contrast, a 3-rover melee-led crescent (`trio`) nearly quadruples Multishot's impact (`4/100 → 15/100` as-is; `24/100` with Multishot, `19` better vs `5` worse, `−503` damage, `0` deaths) because split shots stagger advancing rushers before they close. Any future floor-6 multi-body encounter should exclude Hunter counter-throwers and use a melee/Wanderer vanguard (paralleling floor 8's `placeLitter` mice).
+
+## Floors 4–5 Warden Mirror Shield comparison
+
+On 100 matched population campaigns across floors 4 and 5 (200 verified paired floor runs with identical RNG, `riposte`, `levelUp`, and chest parity), comparing default **Chime** (`normal`), the optional **Mirror Shield** loan (`guard`, Chime replaced by Guard without Chime misfires), and **Neither** (`no`, `rule: 'magic'`):
+
+| Floor | Mode | Total dmg | Clears / Deaths | Avg time | Blocks (runs) | Return hits | vs Chime (less / same / more dmg) |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| **4** | Chime | 2,958 | 100 / 0 | 35.0 s | — | — | baseline |
+| **4** | Guard | 4,281 | 99 / 1 | 39.2 s | 84 (51/100) | 48 | 29 less · 10 same · 61 more |
+| **4** | Neither | 5,105 | 99 / 1 | 38.5 s | — | — | 17 less · 16 same · 67 more |
+| **5** | Chime | 5,332 | 100 / 0 | 53.1 s | — | — | baseline |
+| **5** | Guard | 7,019 | 98 / 2 | 58.1 s | 67 (38/100) | 39 | 32 less · 7 same · 61 more |
+| **5** | Neither | 7,824 | 99 / 1 | 58.5 s | — | — | 22 less · 9 same · 69 more |
+
+**Takeaway:** Guard saves `824` damage on floor 4 and `805` on floor 5 over Neither, and outperforms Chime in `29/100` floor-4 runs and `32/100` floor-5 runs. For **Archery** builds on floor 4 (`n=25`), Guard nearly matches Chime (`879` vs `818` dmg; `12` runs better, `11` worse; vs `1,172` with Neither). Keeping Chime equipped by default and offering the Mirror Shield as a free one-floor loan on floors 4–5 is well-calibrated.

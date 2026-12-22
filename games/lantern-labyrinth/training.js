@@ -136,8 +136,8 @@ window.createTraining = function(params,world,visit){
             '<button data-stop="slalom">Slalom</button><button data-stop="range">Targets</button></div>';
         $('journal').before(card);
         $('journalGoal').textContent='37 families · 185 forms';
-        $('journalHint').textContent=touch?'Slide over the numbers. Lift to visit.':'Click a pad or use the arrow keys and Enter.';
-        $('mapLegend').textContent='Each row holds one family · I to V';
+        $('journalHint').textContent=touch?'Slide over numbers, lift to visit.':'Pick a pad (arrows + Enter).';
+        $('mapLegend').textContent='Rows: families I–V';
         $('journalStory').textContent=touch?'':'G to spar with the creature in your sights. H resets the hall.';
         if(touch){
             $('padRoster').textContent='All monsters';
@@ -251,7 +251,7 @@ function displayAtlas(world){
             uv.setXY(j+k,(x+u)/16,1-(y+1-v)/12);
     }
     const image=new Image(),map=new T.Texture(image);
-    image.onload=()=>{map.needsUpdate=true};image.src='assets/warehouse.png?v=49';
+    image.onload=()=>{map.needsUpdate=true};image.src='assets/warehouse.webp?v=49';
     map.encoding=T.sRGBEncoding;
     const geo=new T.BufferGeometry();
     geo.setAttribute('position',xyz);geo.setAttribute('uv',uv);geo.setIndex(indices);

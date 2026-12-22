@@ -1,5 +1,11 @@
 # The Hollow Bell
 
+## On-screen text
+
+**Every piece of on-screen text must fight for its existence.**
+
+An LLM is literally made of words and will fill every screen with words if allowed to do so. Follow `../AGENTS.md`: prefer world/visual/audio signifiers over text, keep active-play HUD cues to brief action tags, and cut redundant explanations from menus and panels.
+
 ## Parallel development
 
 When coordinating a development swarm for this game, include Gemini 4 Neon High as an independent reviewer through the local Antigravity CLI. Give it a focused question about the relevant game code, especially for Firefox performance, rendering or frame pacing. Run the review alongside independent work. This is a coordinator task only. Subagents and reviewers should never start another swarm.

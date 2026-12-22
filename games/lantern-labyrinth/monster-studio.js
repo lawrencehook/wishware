@@ -218,7 +218,7 @@ function pick(){
     if(!pond){
         const canvas=$('portrait'),c=canvas.getContext('2d'),sheet=new Image(),n=id();
         canvas.width=canvas.height=400;canvas.style.objectFit='contain';
-        sheet.onload=()=>c.drawImage(sheet,n%16*128,Math.floor(n/16)*128,128,128,0,0,400,400);sheet.src='assets/warehouse.png?v=49';
+        sheet.onload=()=>c.drawImage(sheet,n%16*128,Math.floor(n/16)*128,128,128,0,0,400,400);sheet.src='assets/warehouse.webp?v=49';
     }
     clip(available(action)?action:'idle');
     switchTab(tab);

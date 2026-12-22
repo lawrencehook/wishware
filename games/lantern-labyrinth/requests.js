@@ -11,7 +11,7 @@
             id: 'crossing', npc: 'guide', name: 'Kit', title: 'Safe passage',
             event: 'kill', goal: 'Defeat enemies', target: 2, coins: 8,
             text: 'Two little faces at the gate every morning. They’re waiting for their dad. Can you clear a path for him?',
-            hint: 'Defeat any two enemies. The arrival stairs take you straight back to me.',
+            hint: 'Any 2 enemies.',
             thanks: 'He made it through! They ran so fast they left both their shoes behind.',
             memory: 'Those two wave at me every morning now. So does their dad.'
         },
@@ -19,7 +19,7 @@
             id: 'spice', npc: 'keeper', name: 'Tansy', title: 'A pinch of home',
             event: 'treasure', goal: 'Loot a chest', target: 1, coins: 12,
             text: 'The flood took our cinnamon. I hid a spare tin in a chest below. Imagine how good this inn could smell.',
-            hint: 'Try a side passage beyond Pillar Hall. Look for an amber chest on the map.',
+            hint: 'Side chest past Pillar Hall.',
             thanks: 'Smell that? The first batch of cinnamon buns is yours. Mind the hot tray.',
             memory: 'The smell of your cinnamon buns brought half the square in for breakfast.'
         },
@@ -27,7 +27,7 @@
             id: 'hinges', npc: 'smith', name: 'Bram', title: 'A door that holds',
             event: 'kill', tier: 'sentinel', goal: 'Defeat a Sentinel', target: 1, coins: 20,
             text: 'The inn door bangs in every gust. Give me a Sentinel’s brass and I’ll make hinges your grandchildren will use.',
-            hint: 'Watch for a Sentinel to crouch. Step sideways and catch it as it recovers.',
+            hint: 'Dodge Sentinel crouch, then strike.',
             thanks: 'Hear that? Me neither. First quiet night Tansy’s had since the flood.',
             memory: 'That brass hinge still turns without a squeak.'
         },
@@ -35,7 +35,7 @@
             id: 'portraits', npc: 'guide', name: 'Kit', title: 'Faces at the gate',
             event: 'treasure', goal: 'Loot two chests', target: 2, coins: 24,
             text: 'I used to sketch every new arrival. There’s paper and charcoal in the supply chests below. Will you look?',
-            hint: 'Claim treasure from two chests. You can split the search across expeditions.',
+            hint: 'Any 2 chests across runs.',
             thanks: 'That’s you on the first page. Hold still. I’ve almost got your nose right.',
             memory: 'Your portrait’s on page one. We’re already on our second book.'
         },
@@ -43,7 +43,7 @@
             id: 'chime', npc: 'rowan', name: 'Rowan', title: 'A smaller bell',
             event: 'kill', tier: 'guardian', goal: 'Defeat a guardian', target: 1, coins: 40, unlock: 5,
             text: 'The children want a bell they can reach. A guardian’s bell would fit right under the inn window.',
-            hint: 'Find a guardian near the far stairs on any floor. Leave the ring before it strikes.',
+            hint: 'Guardian by the far stairs.',
             thanks: 'I hung it low. The smallest girl stood on her toes and rang it twice for you.',
             memory: 'Every time you come home, the children take turns ringing your bell.'
         }

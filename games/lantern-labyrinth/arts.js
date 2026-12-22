@@ -5,9 +5,9 @@
     // The worker loads combat after the arts script.
     const combat = typeof module !== 'undefined' && module.exports ? () => require('./combat.js') : () => root.DungeonCombat;
     const paths = [
-        ['Archery','J · Hold to shoot', ['Swift string','20% shorter recovery'], ['True flight','Arrows pass through one more enemy'], ['Eagle eye','Every third volley deals 50% more damage']],
-        ['Melee','Hold V · Sweep a 2.65 m arc', ['Wide crescent','Reach 3.4 m and cover a wider arc'], ['Riposte','Double sweep damage for 2 s after being hit'], ['Second wind','Heal 6 health per enemy swept']],
-        ['Magic','R · Stun nearby foes. Cast inside a ground warning to dispel it and strike its visible source.', ['Resonance','Chime reaches 6 m instead of 4 m'], ['Stillness','Hold enemies for 2.2 s instead of 1.2 s'], ['Afterglow','Chime recharges in 8 s instead of 13 s']]
+        ['Archery','J · Hold to shoot', ['Swift string','−20% bow cooldown'], ['True flight','+1 arrow pierce'], ['Eagle eye','Every 3rd volley +50% dmg']],
+        ['Melee','Hold V · Sweep 2.65 m arc', ['Wide crescent','3.4 m wider arc'], ['Riposte','2× Sweep for 2 s after hit'], ['Second wind','Heal 6 HP per hit']],
+        ['Magic','R · Stun & dispel', ['Resonance','6 m reach (was 4 m)'], ['Stillness','2.2 s stun (was 1.2 s)'], ['Afterglow','8 s cooldown (was 13 s)']]
     ];
     const rank = (hero, i) => (hero.talents >> (i * 2)) & 3;
     const earned = hero => Math.min(6, 1 + Math.floor(hero.archeryLevel / 2));

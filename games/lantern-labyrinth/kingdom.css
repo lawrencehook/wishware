@@ -1,5 +1,5 @@
 main{max-width:1020px;padding-top:18px}
-.banner{padding:24px 28px;border:1px solid #495358;border-radius:10px;background:linear-gradient(90deg,#0b1b29fa,#091726cb 43%,#0c162119 84%),url(assets/bellwick.png) 75% 58%/cover}
+.banner{padding:24px 28px;border:1px solid #495358;border-radius:10px;background:linear-gradient(90deg,#0b1b29fa,#091726cb 43%,#0c162119 84%),url(assets/bellwick.webp) 75% 58%/cover}
 small{font-size:11px;font-weight:650;letter-spacing:.15em;text-transform:uppercase;color:var(--mint)}
 h1{font-size:clamp(28px,4vw,43px);margin:6px 0}
 p{margin:0;line-height:1.55}
@@ -53,7 +53,7 @@ details b{color:var(--gold)}
 
 #crossing{scroll-margin-top:12px}
 #threshold{margin:14px 0;background:#0a1d28}
-#threshold .river{background:linear-gradient(90deg,#0a1926fa,#102333eb 48%,#151b2422 95%),url(assets/bellwick.png) 78% 52%/cover;padding:21px 28px}
+#threshold .river{background:linear-gradient(90deg,#0a1926fa,#102333eb 48%,#151b2422 95%),url(assets/bellwick.webp) 78% 52%/cover;padding:21px 28px}
 #threshold .river p{font:17px/1.42 Georgia,serif;color:#ffeccc;max-width:56ch}
 #threshold .river h2{font-size:34px;margin:4px 0}
 #threshold .keepsakes{padding:13px 28px 18px}
@@ -83,7 +83,7 @@ details b{color:var(--gold)}
 #lastLine{color:#a8edd8}
 @media(max-width:700px){
     #threshold .keepsakes,#threshold .river{padding:13px}
-    #threshold .river{background:linear-gradient(90deg,#0b1929f5,#122135bf),url(assets/bellwick.png) center/cover}
+    #threshold .river{background:linear-gradient(90deg,#0b1929f5,#122135bf),url(assets/bellwick.webp) center/cover}
     #threshold .river p,#destination p{font-size:16px}
     #keepsakes{grid-template-columns:1fr 1fr}
     #keepsakes button{padding:6px 8px;min-height:42px}

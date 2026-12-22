@@ -7,6 +7,7 @@
     'use strict';
 
     const directions = ['↑ Ahead', '↗ Front right', '→ Right', '↘ Rear right', '↓ Behind', '↙ Rear left', '← Left', '↖ Front left'];
+    const canChime=run=>!run.mirror&&!run.pulseWait&&!run.actionWait;
     const underfoot = '◎ Underfoot', groundChime = underfoot + ' · Chime';
     const unreflectable = new Set(['Briars','Kiln','Fault']);
     // Only the named ground attacks reduced by Ember in Run.burn.
@@ -37,7 +38,7 @@
         if (!run.clearLine(f,p)) return '';
         const inside=run.inFire(p);
         if(inside&&sealSling(run,p))return 'Seal cracked · Sling + fissure';
-        const action=inside?(run.pulseWait || run.actionWait?'Leave lane':'Leave lane or Chime'):'Stay clear';
+        const action=inside?(canChime(run)?'Leave lane or Chime':'Leave lane'):'Stay clear';
         return f.kind+' · '+action+' · '+(f.pulses===1?'Last strike':f.pulses+' strikes left');
     }
     // The lit bronze band is dangerous. Its center is a real opening
@@ -53,7 +54,7 @@
         if(f?.kind!=='Refrain'||!f.initial||run.health<=0||run.passive||!run.depth||!run.clearLine(f,p))return '';
         const move=refrainAction(p,f);
         if(!move)return '';
-        const spell=run.inFire(p)&&!run.pulseWait&&!run.actionWait?' or Chime':'';
+        const spell=run.inFire(p)&&canChime(run)?' or Chime':'';
         return 'Refrain · '+move+spell+' · '+Math.max(0,f.next-run.time).toFixed(1)+'s';
     }
     function fieldAction(run, p, f, left) {
@@ -70,9 +71,9 @@
             if (!run.sweepWait && !run.actionWait) return 'Sweep';
             return left <= .5 ? 'Jump' : '';
         }
-        if (!run.pulseWait && !run.actionWait) return 'Chime';
+        if (canChime(run)) return 'Chime';
         if (f.kind==='Refrain')return refrainAction(p,f);
-        if (f.attached) return 'Chime cooling';
+        if (f.attached) return run.mirror?'Soulfire attached':'Chime cooling';
         return f.length ? 'Leave lane' : 'Step out';
     }
     const stone=t=>t?.counter && t.word==='dart' && !t.lane;
@@ -114,7 +115,9 @@
                     }
                     continue;
                 }
-                if (burst && t.low)
+                if (t.lane&&run.mirror)
+                    move=run.mirror.timing(run,e)||'Leave lane';
+                else if (burst && t.low)
                     move = left>.48 ? 'Low shock · Step out' : left>=.095 ? 'Jump or step out' : 'Low aftershock';
                 else move = burst ? (t.chain ? 'Step out · Two shocks' : 'Step out · Aftershock') :
                     t.seal ? 'Dodge sling' : t.wickCall ? 'Hit pink ears or move' : t.low ? 'Jump' : t.lane ? 'Leave lane' : t.inner ? 'Leave ring' : 'Step out';
@@ -125,7 +128,7 @@
                 const x = e.echoClock ? e.echoX : e.markClock ? e.markX : e.x;
                 const z = e.echoClock ? e.echoZ : e.markClock ? e.markZ : e.z;
                 if (Math.hypot(x - p.x, z - p.z) > (e.markClock ? Combat.MARK_RADIUS : Combat.BELL_RADIUS)) continue;
-                move = !run.pulseWait && !run.actionWait ? 'Chime' : 'Step out';
+                move = canChime(run) ? 'Chime' : 'Step out';
             }
             if (!run.clearLine(e, p)) continue;
             source = e;
@@ -136,7 +139,7 @@
             source = lookout;
             action = 'Stop lookout';
         }
-        if (!action) return hold;
+        if (!action) return run.mirror?.primed(run)?'Return shot · Hold Fire':hold;
         const direction = source ? bearing(source, p, yaw) : -1;
         return (directions[direction] || underfoot) + ' · ' + action;
     }
@@ -183,29 +186,35 @@
         denSweep: 'Sweep stops the call',
         denChime: 'Chime stops the call'
     };
-    function advice(blow) {
+    function advice(blow,mirror) {
         const t = blow.tell;
-        switch (blow.sourceKind) {
-            case 'Refrain': return 'Stand close to the guardian or beyond the bronze ring. Chime can also reflect it.';
-            case 'Briars': return 'Sweep the roots at your feet before the next pulse.';
-            case 'Soulfire': return 'Ring Chime inside the flames, even after they attach.';
-            case 'Fault': return 'Break sight or hit the guardian with the Longbow.';
-            case 'Kiln': return 'Get behind cover to block the guardian’s heat.';
-            case 'Undertow': return 'A Longbow hit on the caster breaks the flood.';
-            case 'Volley': case 'Fissure': return 'Cross the lane and stay out until the last pulse.';
-            case 'Embers': case 'Pyre': return 'Leave the circle and wait for the flames to fade.';
+        if(mirror){
+            if(blow.sourceKind==='Soulfire')return 'Leave purple circle early, or keep Chime.';
+            if(blow.sourceKind==='Refrain')return 'Step inside bronze ring. Guard only blocks throws.';
+            if(t?.lane)return t.chain?'Guard the first throw, sidestep the second.':'Face the throw and Guard before impact.';
+            if(!t&&!blow.sourceKind&&blow.sourceTier==='guardian')return 'Leave the bell circle. Guard cannot block spells.';
         }
-        if (stone(t)) return t.chain ? 'Clear the cracked circle and stay out for the aftershock.' :
-            t.low ? 'Jump on the cue or stay outside the cracked circle.' : 'Stay outside until the cracks fade.';
-        if (blow.charge) return 'Step sideways as the charge lane appears.';
-        if (t?.wickCall) return 'Hit the pink ears to interrupt. A second mouse can take over.';
-        if (t?.low) return 'Jump just before the low strike lands.';
-        if (t?.inner) return 'The hollow center of the ring is safe.';
-        if (t?.lane) return t.chain ? 'Dodge across the lane and watch for a second throw.' : 'Move across the lane as soon as it appears.';
-        if (t) return t.chain ? 'Leave the circle and watch for an aftershock.' : 'Step out of the circle before the strike lands.';
-        if (blow.sourceTier === 'guardian') return 'Leave the bell circle or ring Chime inside it.';
-        if (blow.sourceName === 'Cinder Moth') return 'A hit on the moth interrupts its mark.';
-        return 'Face the attacker and Sweep before it closes in.';
+        switch (blow.sourceKind) {
+            case 'Refrain': return 'Move inside or beyond bronze ring, or Chime.';
+            case 'Briars': return 'Sweep the roots before the next pulse.';
+            case 'Soulfire': return 'Ring Chime inside the flames.';
+            case 'Fault': return 'Break sight or hit guardian with Longbow.';
+            case 'Kiln': return 'Break sight behind cover.';
+            case 'Undertow': return 'Longbow hit on caster breaks the flood.';
+            case 'Volley': case 'Fissure': return 'Cross the lane and stay out until it ends.';
+            case 'Embers': case 'Pyre': return 'Leave the circle until flames fade.';
+        }
+        if (stone(t)) return t.chain ? 'Leave cracked circle; watch for aftershock.' :
+            t.low ? 'Jump on cue or stay outside cracks.' : 'Stay clear until cracks fade.';
+        if (blow.charge) return 'Sidestep as the charge lane appears.';
+        if (t?.wickCall) return 'Shoot pink ears to interrupt.';
+        if (t?.low) return 'Jump before the low strike lands.';
+        if (t?.inner) return 'Stand in the hollow center.';
+        if (t?.lane) return t.chain ? 'Dodge across the lane; watch for a second throw.' : 'Dodge across the lane immediately.';
+        if (t) return t.chain ? 'Leave circle; watch for aftershock.' : 'Step out before impact.';
+        if (blow.sourceTier === 'guardian') return 'Leave the bell circle or ring Chime.';
+        if (blow.sourceName === 'Cinder Moth') return 'Hit the moth to interrupt its mark.';
+        return 'Face it and Sweep before it closes.';
     }
     function moveName(blow) {
         const title = blow.charge ? 'charge' : blow.tell?.label?.split(' · ')[0].toLowerCase();
@@ -222,12 +231,12 @@
         if (t?.word === 'note') return 'note';
         return '';
     }
-    function summary(blow, event, direction) {
+    function summary(blow, event, direction, mirror) {
         if (!blow?.sourceName) return '';
         const name = moveName(blow);
         const side = blow.sourceKind ? '' : ['', ' from the front right', ' from the right', ' from the rear right',
             ' from behind', ' from the rear left', ' from the left', ' from the front left'][direction] || '';
-        return name + ' hit' + side + ' for ' + event.amount + ' HP. ' + advice(blow);
+        return name + ' hit' + side + ' for ' + event.amount + ' HP. ' + advice(blow,mirror);
     }
     function create(element) {
         let fatalRun, report = '', previous, trailRun;
@@ -330,11 +339,11 @@
             const fatal = run.health <= 0 && blow === run.lastBlow;
             trail.push({time, fatal, hp:event.amount, name:moveName(blow),
                 side:blow.sourceKind==='Soulfire' ? '◎ Attached' : blow.sourceKind ? '◎ Ground' : directions[dir] || 'Nearby',
-                hint:advice(blow), drill:practice(blow)});
+                hint:advice(blow,run.mirror), drill:practice(blow)});
             while (trail.length > 4 || time - trail[0].time > 12) trail.shift();
             if (fatal) {
                 fatalRun = run;
-                report = summary(blow, event, dir);
+                report = summary(blow, event, dir, run.mirror);
             }
         }
         function defeat(run) {

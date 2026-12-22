@@ -74,12 +74,12 @@
             const order=L.furnish(record,key,town);
             return order===record?null:settle(order,!late);
         });
-        room.innerHTML='<div class="councilBar"><b>One room above the '+(bakery?'bakery':'sawmill')+'</b>'+
-            '<small>You hold '+fmt(town.privateGold)+' private gold</small></div>'+
-            '<p>Spend '+E.roomCost+' private gold or come back later. You keep your travel coins.</p>'+
+        room.innerHTML='<div class="councilBar"><b>Upstairs · '+(bakery?'Bakery':'Sawmill')+'</b>'+
+            '<small>'+fmt(town.privateGold)+' private gold</small></div>'+
+            '<p>'+E.roomCost+' private gold · Optional.</p>'+
             '<div class="roomOptions" role="group" aria-label="Preview a use for the room"></div>'+
             forecast([wait,...trials],['Wait',bakery?'Oven':'Kiln','Home'],late)+
-            '<div id="roomReview" aria-live="polite">Select a use to review it before spending.</div>';
+            '<div id="roomReview" aria-live="polite"></div>';
         header.after(room);
         const options=room.querySelector('.roomOptions'),review=room.querySelector('#roomReview');
         for(const [i,key] of choices.entries()){
@@ -97,7 +97,7 @@
                 for(const option of options.children)option.setAttribute('aria-pressed',String(option===b));
                 room.dataset.choice=String(i);
                 review.innerHTML='<p>'+item.terms+'</p><div class="councilBar"><small>'+
-                    (late?'Includes the month through day '+wait.day+'.':'Takes effect today. Your next vote may change the forecast.')+
+                    (late?'Through day '+wait.day+'.':'Applies immediately.')+
                     '</small><button id="roomConfirm">'+(handlers.temporary?'Choose for this session':'Choose permanently')+'</button></div>';
                 const confirm=review.querySelector('button');
                 confirm.setAttribute('aria-label',confirm.textContent+' · '+item.title+' · '+E.roomCost+' private gold');

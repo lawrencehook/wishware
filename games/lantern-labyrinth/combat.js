@@ -19,20 +19,20 @@
     };
     // Save bits are stable even if the Workshop changes its display order.
     const RELICS = {
-        ember: { bit: 1, name: 'Ember mantle', text: 'Halve fire, Kiln, volley and fissure damage. Kills pay 25% fewer coins.' },
-        thorn: { bit: 2, name: 'Briar clasp', text: 'Heal 12 once per Sweep that lands. Arrows deal 20% less damage.' },
-        lens: { bit: 4, name: 'Keeper’s lens', text: 'Headshots stagger for an extra 0.4 s. Chime deals 20% less damage.' }
+        ember: { bit: 1, name: 'Ember mantle', text: '−50% fire & ground dmg · −25% kill coins.' },
+        thorn: { bit: 2, name: 'Briar clasp', text: '+12 HP per Sweep · −20% arrow dmg.' },
+        lens: { bit: 4, name: 'Keeper’s lens', text: '+0.4 s headshot stun · −20% Chime dmg.' }
     };
     // Guardians make one committed opening move on these floors. Kiln follows
     // the guardian. Soulfire attaches only after a pulse catches the player.
     const trials={
-        7:{kind:'Soulfire',hint:'Ring Chime inside violet fire or run clear',radius:8,delay:1.55,pulses:5},
-        9:{kind:'Briars',hint:'Sweep the roots at your feet or outrun the thorns',radius:7,delay:1.45,pulses:5},
-        10:{kind:'Kiln',hint:'Ember mantle halves the heat. Break sight or retreat from the guardian',radius:12,delay:1.6,pulses:6},
-        11:{kind:'Soulfire',hint:'Ring Chime inside violet fire or run clear',radius:8.5,delay:1.7,pulses:7},
-        12:{kind:'Fault',hint:'Hit the guardian with Longbow or break sight',radius:9,delay:1.6,pulses:6},
-        13:{kind:'Briars',hint:'Sweep the roots at your feet or outrun the thorns',radius:8,delay:1.55,pulses:6},
-        14:{kind:'Fault',hint:'Hit the guardian with Longbow or break sight',radius:10,delay:1.5,pulses:6}
+        7:{kind:'Soulfire',hint:'Chime or leave',radius:8,delay:1.55,pulses:5},
+        9:{kind:'Briars',hint:'Sweep roots',radius:7,delay:1.45,pulses:5},
+        10:{kind:'Kiln',hint:'Break sight',radius:12,delay:1.6,pulses:6},
+        11:{kind:'Soulfire',hint:'Chime or leave',radius:8.5,delay:1.7,pulses:7},
+        12:{kind:'Fault',hint:'Longbow or break sight',radius:9,delay:1.6,pulses:6},
+        13:{kind:'Briars',hint:'Sweep roots',radius:8,delay:1.55,pulses:6},
+        14:{kind:'Fault',hint:'Longbow or break sight',radius:10,delay:1.5,pulses:6}
     };
     const relicOrder = ['ember', 'thorn', 'lens'];
     const KILL_XP = { wanderer: 35, hunter: 65, sentinel: 95, guardian: 180 };
@@ -346,7 +346,7 @@
                 const relic = relicOrder[(depth - 1 + this.chests.length) % relicOrder.length];
                 this.chests.push({ relic, id: ++this.serial, x: room.cx * CELL, z: room.cz * CELL, room, state: 'closed', guarded, guards: [], reward: (20 + depth * 12) * (guarded ? 1.5 : 1) });
             }
-            if(depth===6&&maze.layoutId==='layout-36'&&!maze.concept)this.placePip();
+            if(depth===6&&maze.layoutId==='layout-36'&&!maze.concept){this.placePip();this.placeVanguard();}
             if(depth===8&&maze.layoutId==='layout-11'&&!maze.concept)this.placeLitter();
             if(depth===10&&maze.layoutId==='layout-18'&&!maze.concept)this.placeLoom();
             if(depth===12&&maze.layoutId==='layout-04'&&!maze.concept)this.placeEscort(guardian,road);
@@ -429,6 +429,52 @@
                 frog.x=spot.x;frog.z=spot.z;frog.patrol=cell;
                 frog.heading=frog.postHeading=Math.atan2(cell[0]-x,cell[1]-z);
                 return;
+            }
+        }
+        // Past Pond Pip, three melee rovers hold a mid-floor threshold in a
+        // shallow crescent so a well-timed Multishot fan can stagger the line.
+        // Excludes Hunters to avoid simultaneous counter-throws.
+        placeVanguard(){
+            const road=this.entryRoute;
+            const rovers=this.enemies.filter(e=>!e.posted&&!e.pattern&&e.tier!=='guardian'&&
+                e.tier!=='hunter'&&!e.caster&&e.model!==6);
+            if(rovers.length<3||road.length<10)return;
+            const chosen=rovers.slice(0,3);
+            const from=Math.max(4,Math.floor(road.length*.25));
+            const to=Math.min(road.length-5,Math.floor(road.length*.8));
+            const tryAt=(i,back,width)=>{
+                const [x,z]=road[i],[a,b]=road[i+1],dx=a-x,dz=b-z;
+                const peek={x:x*CELL,z:z*CELL};
+                const spots=chosen.map((_,j)=>{
+                    const side=j===0?0:j===1?-1:1, step=side?back:back-.85;
+                    return {x:x*CELL+dx*step+dz*side*width,z:z*CELL+dz*step-dx*side*width};
+                });
+                if(spots.some((p,j)=>this.protectedCell(cell(p))||
+                    !this.canStand(p.x,p.z,chosen[j].radius)||!this.clearLine(peek,p)||
+                    this.enemies.some(e=>!chosen.includes(e)&&Math.hypot(e.x-p.x,e.z-p.z)<(e.model===6?2.6:e.radius+chosen[j].radius+.35))))return false;
+                for(const e of chosen){
+                    const buddy=e.partner&&this.enemies.find(o=>o.id===e.partner);
+                    if(buddy&&!chosen.includes(buddy))buddy.partner=undefined;
+                }
+                chosen.forEach((e,j)=>{
+                    const p=spots[j];
+                    e.x=p.x;e.z=p.z;e.patrol=cell(p);
+                    e.heading=e.postHeading=Math.atan2(dx,dz);
+                    e.posted=true;
+                });
+                chosen[0].partner=chosen[1].id;
+                chosen[1].partner=chosen[2].id;
+                chosen[2].partner=chosen[0].id;
+                return true;
+            };
+            for(const doorsOnly of [true,false]){
+                for(let i=from;i<=to;i++){
+                    const [x,z]=road[i];
+                    if(doorsOnly&&!this.maze.grid.blocked?.has(x+','+z))continue;
+                    for(const [back,width] of [[3.4,1.25],[3.0,1.05],[4.0,1.35],[2.6,.9]]){
+                        if(tryAt(i,back,width))return;
+                    }
+                }
             }
         }
         // In the Unblinking Eye a Cinder Moth watches a shoulder of
