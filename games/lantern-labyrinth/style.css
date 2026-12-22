@@ -25,8 +25,8 @@ a { color:#bdd0ce; text-underline-offset:4px }
 .panel { width:min(100%,460px); margin:auto; padding:28px; border:var(--line); background:var(--glass); border-radius:8px }
 h1 { margin:0 0 14px; font:normal 40px/1.07 Georgia,serif; letter-spacing:-.035em }
 p { margin:0 0 20px; color:#cfdbdb }
-#menu { padding:5vh 6vw; background:linear-gradient(110deg,#080f20eb,#111d33a8),url('assets/bellwick.png') 73% center / cover }
-#menu.titleScene { background:linear-gradient(90deg,#080f20a8,#0e14267a 32%,transparent 68%),url('assets/bellwick.png') 72% center / cover }
+#menu { padding:5vh 6vw; background:linear-gradient(110deg,#080f20eb,#111d33a8),url('assets/bellwick.webp') 73% center / cover }
+#menu.titleScene { background:linear-gradient(90deg,#080f20a8,#0e14267a 32%,transparent 68%),url('assets/bellwick.webp') 72% center / cover }
 #menu .panel { width:min(100%,clamp(345px,36vw,520px)); margin:auto 0; position:relative; text-align:center; background:none; padding:0; border:none }
 .sigil { display:flex; align-items:center; justify-content:center; color:var(--gold); margin:0 auto 18px }
 .sigil svg { width:clamp(44px,8vh,78px); filter:drop-shadow(0 1px 6px #ffd08755) }
@@ -121,7 +121,7 @@ kbd { display:inline-block; min-width:48px; text-align:center; color:var(--gold)
 .hurt-frame { position:fixed; inset:0; box-shadow:inset 0 0 65px #ae3828; opacity:0; pointer-events:none }
 .touch-controls,.touch-help { display:none }
 @media(max-width:780px) {
-    #menu.titleScene { background:linear-gradient(90deg,#060e20ee,#101a2bbd 36%,#1217251c 92%),url('assets/bellwick.png') 69% center / cover }
+    #menu.titleScene { background:linear-gradient(90deg,#060e20ee,#101a2bbd 36%,#1217251c 92%),url('assets/bellwick.webp') 69% center / cover }
     .titleScene #menuTitle { font-size:clamp(52px,8.6vw,68px) }
     .minimap { width:86px; height:86px; left:12px }
     .mapActions { left:10px; top:calc(var(--edge) + 94px); flex-direction:column }
@@ -257,7 +257,7 @@ kbd { display:inline-block; min-width:48px; text-align:center; color:var(--gold)
     #shop[data-service=bowyer] #wares { grid-template-columns:1fr }
     #shop { padding:10px }
     #shop .panel { padding:18px }
-    #menu.titleScene { background:linear-gradient(0deg,#080e21f5 18%,#0d14279c 58%,transparent 90%),url('assets/bellwick.png') 85% top / cover }
+    #menu.titleScene { background:linear-gradient(0deg,#080e21f5 18%,#0d14279c 58%,transparent 90%),url('assets/bellwick.webp') 85% top / cover }
     #menu { padding:24px 12px }
     #menu .panel { margin:auto auto 1vh }
     #menu:has(details[open]) .panel { margin:auto }
@@ -645,7 +645,7 @@ kbd { display:inline-block; min-width:48px; text-align:center; color:var(--gold)
 
 /* A short combat record shares the return screen. Keep the village action
    first in the tab order even when a separate practice run is available. */
-#menu.fallScene { background:linear-gradient(100deg,#07111ff7,#071726d9 44%,#10243742),url('assets/bellwick.png') 73% center / cover }
+#menu.fallScene { background:linear-gradient(100deg,#07111ff7,#071726d9 44%,#10243742),url('assets/bellwick.webp') 73% center / cover }
 #menu.fallScene .panel { width:min(100%,480px); text-wrap:pretty }
 #menu.fallScene :is(.sigil,.back,.warehouse-link:not([href="overview.html"])),#menu.fallScene:has(#testMode a[href="overview.html"]) .warehouse-link { display:none }
 .fallScene #menuTitle { font-size:clamp(42px,5vw,65px); margin-bottom:18px }
@@ -664,7 +664,7 @@ kbd { display:inline-block; min-width:48px; text-align:center; color:var(--gold)
 .fallScene .actions { margin-bottom:9px }
 .fallScene:has(details[open]) #fall { display:none }
 @media(max-width:830px) {
-    #menu.fallScene { padding:20px 12px; justify-content:center; align-items:safe center; background-image:linear-gradient(#081829b3,#050f1ee3),url('assets/bellwick.png') }
+    #menu.fallScene { padding:20px 12px; justify-content:center; align-items:safe center; background-image:linear-gradient(#081829b3,#050f1ee3),url('assets/bellwick.webp') }
     #menu.fallScene .panel { margin:auto }
 }
 @media(max-width:510px) {
@@ -681,7 +681,7 @@ kbd { display:inline-block; min-width:48px; text-align:center; color:var(--gold)
     .fallScene #menuCopy, .fallScene #testMode { margin-bottom:8px }
 }
 @media(min-width:665px) and (max-height:540px) {
-    #menu.fallScene { padding:12px 3vw; background-image:linear-gradient(#061322b8,#061322eb),url('assets/bellwick.png') }
+    #menu.fallScene { padding:12px 3vw; background-image:linear-gradient(#061322b8,#061322eb),url('assets/bellwick.webp') }
     #menu.fallScene:not(:has(details[open])) .panel { width:min(100%,900px); margin:auto; display:grid; grid-template-columns:4fr 3fr; align-items:center; column-gap:20px }
     .fallScene #fall { grid-row:1/7; grid-column:1 }
     .fallScene #menuTitle { margin-bottom:6px; font-size:32px }

@@ -4397,7 +4397,7 @@
             if($('revelation').textContent)revelationUntil=Math.max(revelationUntil,quietAfter+3.5);
         }
         setHidden($('revelation'),!!(depth && combat.time<quietAfter));
-        setHidden($('step'),!!cue && !combat.fire?.length || !!guide?.seal && guide.step===prompt && !warning);
+        setHidden($('step'),!!cue || !!guide?.seal && guide.step===prompt && !warning);
         const marker = $('damageDirection');
         setHidden(marker, !incoming || combat.time > incoming.until);
         if (!marker.hidden) {

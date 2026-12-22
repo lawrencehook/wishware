@@ -81,7 +81,7 @@
             if (data.multishotLevel !== undefined) extra.multishotLevel = number(data.multishotLevel, 2);
             if (data.vitalityLevel !== undefined) extra.vitalityLevel = number(data.vitalityLevel, Number.MAX_SAFE_INTEGER / 100);
             if (data.highestDepth !== undefined) extra.highestDepth = Math.max(1, number(data.highestDepth, 1000000));
-            if(data.heritage!==undefined)extra.heritage=heritage(data.heritage,extra.highestDepth);
+            if(data.heritage!==undefined)extra.heritage=heritage(data.heritage,extra.highestDepth??1);
             return { ...extra, ...bow, bowLevel: number(data.bowLevel, Number.MAX_SAFE_INTEGER / 100), speedLevel: number(data.speedLevel, 3), coins: number(data.coins, Number.MAX_SAFE_INTEGER) };
         } catch (_) { return { bowLevel: 0, speedLevel: 0, coins: 0 }; }
     }

@@ -112,7 +112,7 @@ test('a returning hero can pause the warning and resume into Chime',()=>{
         const {time,fire}=run;
         assert.equal(fire.kind,'Fissure');
         const hint=window.document.getElementById('step');
-        assert.equal(hint.hidden,false);
+        assert.equal(hint.hidden,true);
         assert.equal(hint.textContent,'Seal cracked · Sling + fissure');
         assert.equal(window.document.getElementById('threatCue').textContent,'◎ Underfoot · Sidestep');
         // Only the current expedition retains live combat timers.

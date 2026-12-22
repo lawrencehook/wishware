@@ -189,32 +189,32 @@
     function advice(blow,mirror) {
         const t = blow.tell;
         if(mirror){
-            if(blow.sourceKind==='Soulfire')return 'Leave the purple circle early or keep Chime to put the fire out.';
-            if(blow.sourceKind==='Refrain')return 'Move inside the bronze ring. Guard only catches a throw.';
-            if(t?.lane)return t.chain?'Catch the first throw and sidestep the second.':'Face the throw. Guard just before it lands.';
-            if(!t&&!blow.sourceKind&&blow.sourceTier==='guardian')return 'Leave the bell circle. Guard cannot stop a ground spell.';
+            if(blow.sourceKind==='Soulfire')return 'Leave purple circle early, or keep Chime.';
+            if(blow.sourceKind==='Refrain')return 'Step inside bronze ring. Guard only blocks throws.';
+            if(t?.lane)return t.chain?'Guard the first throw, sidestep the second.':'Face the throw and Guard before impact.';
+            if(!t&&!blow.sourceKind&&blow.sourceTier==='guardian')return 'Leave the bell circle. Guard cannot block spells.';
         }
         switch (blow.sourceKind) {
-            case 'Refrain': return 'Stand close to the guardian or beyond the bronze ring. Chime can also reflect it.';
-            case 'Briars': return 'Sweep the roots at your feet before the next pulse.';
-            case 'Soulfire': return 'Ring Chime inside the flames, even after they attach.';
-            case 'Fault': return 'Break sight or hit the guardian with the Longbow.';
-            case 'Kiln': return 'Get behind cover to block the guardian’s heat.';
-            case 'Undertow': return 'A Longbow hit on the caster breaks the flood.';
-            case 'Volley': case 'Fissure': return 'Cross the lane and stay out until the last pulse.';
-            case 'Embers': case 'Pyre': return 'Leave the circle and wait for the flames to fade.';
+            case 'Refrain': return 'Move inside or beyond bronze ring, or Chime.';
+            case 'Briars': return 'Sweep the roots before the next pulse.';
+            case 'Soulfire': return 'Ring Chime inside the flames.';
+            case 'Fault': return 'Break sight or hit guardian with Longbow.';
+            case 'Kiln': return 'Break sight behind cover.';
+            case 'Undertow': return 'Longbow hit on caster breaks the flood.';
+            case 'Volley': case 'Fissure': return 'Cross the lane and stay out until it ends.';
+            case 'Embers': case 'Pyre': return 'Leave the circle until flames fade.';
         }
-        if (stone(t)) return t.chain ? 'Clear the cracked circle and stay out for the aftershock.' :
-            t.low ? 'Jump on the cue or stay outside the cracked circle.' : 'Stay outside until the cracks fade.';
-        if (blow.charge) return 'Step sideways as the charge lane appears.';
-        if (t?.wickCall) return 'Hit the pink ears to interrupt. A second mouse can take over.';
-        if (t?.low) return 'Jump just before the low strike lands.';
-        if (t?.inner) return 'The hollow center of the ring is safe.';
-        if (t?.lane) return t.chain ? 'Dodge across the lane and watch for a second throw.' : 'Move across the lane as soon as it appears.';
-        if (t) return t.chain ? 'Leave the circle and watch for an aftershock.' : 'Step out of the circle before the strike lands.';
-        if (blow.sourceTier === 'guardian') return 'Leave the bell circle or ring Chime inside it.';
-        if (blow.sourceName === 'Cinder Moth') return 'A hit on the moth interrupts its mark.';
-        return 'Face the attacker and Sweep before it closes in.';
+        if (stone(t)) return t.chain ? 'Leave cracked circle; watch for aftershock.' :
+            t.low ? 'Jump on cue or stay outside cracks.' : 'Stay clear until cracks fade.';
+        if (blow.charge) return 'Sidestep as the charge lane appears.';
+        if (t?.wickCall) return 'Shoot pink ears to interrupt.';
+        if (t?.low) return 'Jump before the low strike lands.';
+        if (t?.inner) return 'Stand in the hollow center.';
+        if (t?.lane) return t.chain ? 'Dodge across the lane; watch for a second throw.' : 'Dodge across the lane immediately.';
+        if (t) return t.chain ? 'Leave circle; watch for aftershock.' : 'Step out before impact.';
+        if (blow.sourceTier === 'guardian') return 'Leave the bell circle or ring Chime.';
+        if (blow.sourceName === 'Cinder Moth') return 'Hit the moth to interrupt its mark.';
+        return 'Face it and Sweep before it closes.';
     }
     function moveName(blow) {
         const title = blow.charge ? 'charge' : blow.tell?.label?.split(' · ')[0].toLowerCase();

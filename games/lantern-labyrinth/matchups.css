@@ -34,7 +34,7 @@ th:first-child{position:sticky;left:0;background:#172b38;z-index:1}
 #heatmap thead tr:first-child a{display:block;color:inherit;font:14px Georgia,serif;padding-top:5px}
 #heatmap thead tr:last-child th{font:11px Georgia,serif;padding:4px 0 5px;position:static;text-align:center;width:auto;background:none}
 #heatmap thead tr:last-child th:nth-child(5n+1){border-left:2px solid #0f202c}
-.portrait{display:block;width:42px;aspect-ratio:1;margin:auto;background:url(assets/warehouse.png) no-repeat;background-size:1600% 1200%}
+.portrait{display:block;width:42px;aspect-ratio:1;margin:auto;background:url(assets/warehouse.webp) no-repeat;background-size:1600% 1200%}
 #heatmap tbody th{font:14px Georgia;color:#f5e7d2;border-top:1px solid var(--edge)}
 #heatmap tbody tr:first-child th{color:var(--gold)}
 #heatmap td{padding:1px 0 0 1px}

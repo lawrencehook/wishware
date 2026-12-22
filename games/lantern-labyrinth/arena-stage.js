@@ -543,7 +543,7 @@ function create(canvas){
 function plan(canvas){
     const c=canvas.getContext('2d'),floor=paint(1024,mosaic),sheet=new Image(),hero=heroIcon();
     const icons=new Map();
-    sheet.src='assets/warehouse.png?v=49';
+    sheet.src='assets/warehouse.webp?v=49';
     function draw(state){
         const {fighters,split}=state;
         const w=canvas.clientWidth,h=canvas.clientHeight,s=Math.min(w,h)/23;
