@@ -243,4 +243,6 @@ test('ready districts never crash floor 1-5 startup, respect survey council, and
     outOfOrder.api.syncCombat();
     assert.match(outOfOrder.el('revelation').textContent,/Earlier works first/);
     assert.deepEqual(outOfOrder.g.errors,[]);
+    const floor1=P.read({getItem:()=>JSON.stringify({version:1,heritage:{found:1,works:[0],credit:1,pack:''}})});
+    assert.deepEqual(floor1.heritage,{found:1,works:[0],credit:1,pack:''});
 });

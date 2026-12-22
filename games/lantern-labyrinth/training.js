@@ -251,7 +251,7 @@ function displayAtlas(world){
             uv.setXY(j+k,(x+u)/16,1-(y+1-v)/12);
     }
     const image=new Image(),map=new T.Texture(image);
-    image.onload=()=>{map.needsUpdate=true};image.src='assets/warehouse.png?v=49';
+    image.onload=()=>{map.needsUpdate=true};image.src='assets/warehouse.webp?v=49';
     map.encoding=T.sRGBEncoding;
     const geo=new T.BufferGeometry();
     geo.setAttribute('position',xyz);geo.setAttribute('uv',uv);geo.setIndex(indices);

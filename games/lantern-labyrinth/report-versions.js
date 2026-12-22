@@ -4,35 +4,35 @@
     else root.ReportVersions=data;
 })(globalThis,{
   "campaign": {
-    "version": "4798b65f1f790367dba2778356b7414ca4c4b6fe984815b46919ca7d3a9cf49e",
+    "version": "36fdc07425b609478efde813025d5a64c710110baf4aa86995b5e187a36537c1",
     "files": {
       "design/campaign-report.js": "244daf543d2d99938e6ac534851e115c3ad36800ac1ad41439eba5fc30d8ea6e",
       "campaign-worker.js": "c113791408876b94c654be1ae0f63012f4fdd6b427a9c476a0ebff248c9f81cd",
       "campaign-pilot.js": "5f806ceb35d9dc824abe5172917157648802d3ac0cb7f9351d8c4ef1cccafff8",
       "maze.js": "7e2d53d3e0a1d9b28d6603be90dd9d6f0e0b904146e6f004f90c696e62354a8c",
-      "combat.js": "c294d8207e1fd330ab8b6b6fbff9b8f2107aa2fd890b9937443a546e37667263",
+      "combat.js": "f5f14b0d708fa8207ef15671d588ee1593a26a03875c5141f0c46039671ba844",
       "patterns.js": "c6dc42a51ee406bc71fcfe416865d411d11f4f7daa4630943c641a03414a24ce",
       "encounters.js": "46261bb8eb1227ec0dfa09c83b64db9a531229edd0b91c6a4972374740b45617",
       "ecology.js": "5fcb76dc3a43c770bafe1ca86dd62ffec29f50bf3a8a19cffe3b9c277f40ec95",
-      "arts.js": "79c9cbcd47f0db24b4d1ffb1c664748a1f5e2c2ec70ecb4558411cf8232bf3f8",
+      "arts.js": "f64cfbfbc79f36a9baae1904c9791b680cc3653e170bf25d212a57d18600fcd4",
       "combat-rules.js": "9cfded6a9dad633425ec2c104bef7f7bff1cbfd50a2ef4d2bf072258f940a32c",
-      "requests.js": "a8d118ff1b0cfd2ff4be217a25c497b1c86558bb4ff98ccc8edb40666451866e",
+      "requests.js": "510490daab09ee23f7727ab2faeb5195104f04d5a5b702328dc4bf6d4e953b0c",
       "campaign.js": "c0ff5926b0c24a44125ca66d9e232cbc19d343f28a49b25fd5e92ec0bb0abbb6",
-      "progress.js": "e6d2efb67d8f36400a1eb5710d1f51aa60b2d787383707023291e747c4d17190",
+      "progress.js": "ea3f880ded25181f58fc28a93afb28f289c9aafe2d1cd5bd39a9266566068fbe",
       "campaign-floor.js": "21f54baf1eb8cd3f2b32ff83517c7e2be2856e10097a60d6459346f177a90233",
       "design/layouts.js": "77950ea70bd9d66d7b14c8ea0fcf11f4d122b7182621ca0b9a806338e03b5250",
       "plan-geometry.js": "36b642a5b8800887004d5ec6d323dc222842a733d69f2720e5305b5b33e20048",
       "dungeon-pilot.js": "c12ebd1b7e3468268775787dd34a0229e3d6eebeb1058c98f10fca2beb40998e",
       "deep-routes.js": "6fa20afcac0906a67d283d3cc115f2b240c361ac50307663f88103e7c2e77b8a",
-      "campaign-results.js": "074204a086f5a825c9a2714ef91dae905d068612b7d3bbf431ca53a9f7c2dd67"
+      "campaign-results.js": "290380aa9ff85ddfb8695f54cbba88fe4c8d69932184e181ef04354df4292848"
     },
     "run": {
-      "date": "2026-12-21T16:53:03.540Z",
+      "date": "2026-12-22T04:08:57.966Z",
       "node": "v26.15.1"
     }
   },
   "dungeon": {
-    "version": "f0e064ddc6effeadeb57581f1ac4ef7602146c34ce19495f2e30ea70efb956cc",
+    "version": "1df000513ab5a1cb3fa6c1032988512a8226cc24ae06660a9db6a46076628305",
     "files": {
       "design/dungeon-report.js": "1a1b04bf0d6922ea0a1b4e4523a934094a28e1f9ddb1c36fbbe57a6b10245482",
       "dungeon-trials-worker.js": "1caa8798daffcc1d7cb89adc9e0daba79cc9eb407073ff544ec4ec4508f053b0",
@@ -40,36 +40,36 @@
       "maze.js": "7e2d53d3e0a1d9b28d6603be90dd9d6f0e0b904146e6f004f90c696e62354a8c",
       "design/layouts.js": "77950ea70bd9d66d7b14c8ea0fcf11f4d122b7182621ca0b9a806338e03b5250",
       "plan-geometry.js": "36b642a5b8800887004d5ec6d323dc222842a733d69f2720e5305b5b33e20048",
-      "combat.js": "c294d8207e1fd330ab8b6b6fbff9b8f2107aa2fd890b9937443a546e37667263",
+      "combat.js": "f5f14b0d708fa8207ef15671d588ee1593a26a03875c5141f0c46039671ba844",
       "patterns.js": "c6dc42a51ee406bc71fcfe416865d411d11f4f7daa4630943c641a03414a24ce",
       "encounters.js": "46261bb8eb1227ec0dfa09c83b64db9a531229edd0b91c6a4972374740b45617",
       "ecology.js": "5fcb76dc3a43c770bafe1ca86dd62ffec29f50bf3a8a19cffe3b9c277f40ec95",
       "dungeon-pilot.js": "c12ebd1b7e3468268775787dd34a0229e3d6eebeb1058c98f10fca2beb40998e",
-      "arts.js": "79c9cbcd47f0db24b4d1ffb1c664748a1f5e2c2ec70ecb4558411cf8232bf3f8",
+      "arts.js": "f64cfbfbc79f36a9baae1904c9791b680cc3653e170bf25d212a57d18600fcd4",
       "combat-rules.js": "9cfded6a9dad633425ec2c104bef7f7bff1cbfd50a2ef4d2bf072258f940a32c",
       "dungeon-checkpoint.js": "4f561297873c5929646d3e6feb27308ad068a1ed5e3334031ac4ac975444a9ea",
       "dungeon-results.js": "2b5a6d2ab6b0706ca0cda75cd31516eb0d4180c17c8d1d634bd158ae66ba86e1"
     },
     "run": {
-      "date": "2026-12-21T16:41:13.218Z",
+      "date": "2026-12-22T03:53:38.536Z",
       "node": "v26.15.1"
     }
   },
   "decision": {
-    "version": "d9ddfb0f56bb8d50f96a770570751dd0e8dcb3528af8b53ed9df102df94847be",
+    "version": "d62c82bfd12619690240896e9a8335f1cf9262ce611711e91c88d83ae0a68378",
     "files": {
       "design/decision-report.js": "56d6ec488e0e0d131053b45ff7b0c14ddfe2cc783884f55a4514c4da70b78eb0",
       "campaign-pilot.js": "5f806ceb35d9dc824abe5172917157648802d3ac0cb7f9351d8c4ef1cccafff8",
       "maze.js": "7e2d53d3e0a1d9b28d6603be90dd9d6f0e0b904146e6f004f90c696e62354a8c",
-      "combat.js": "c294d8207e1fd330ab8b6b6fbff9b8f2107aa2fd890b9937443a546e37667263",
+      "combat.js": "f5f14b0d708fa8207ef15671d588ee1593a26a03875c5141f0c46039671ba844",
       "patterns.js": "c6dc42a51ee406bc71fcfe416865d411d11f4f7daa4630943c641a03414a24ce",
       "encounters.js": "46261bb8eb1227ec0dfa09c83b64db9a531229edd0b91c6a4972374740b45617",
       "ecology.js": "5fcb76dc3a43c770bafe1ca86dd62ffec29f50bf3a8a19cffe3b9c277f40ec95",
-      "arts.js": "79c9cbcd47f0db24b4d1ffb1c664748a1f5e2c2ec70ecb4558411cf8232bf3f8",
+      "arts.js": "f64cfbfbc79f36a9baae1904c9791b680cc3653e170bf25d212a57d18600fcd4",
       "combat-rules.js": "9cfded6a9dad633425ec2c104bef7f7bff1cbfd50a2ef4d2bf072258f940a32c",
-      "requests.js": "a8d118ff1b0cfd2ff4be217a25c497b1c86558bb4ff98ccc8edb40666451866e",
+      "requests.js": "510490daab09ee23f7727ab2faeb5195104f04d5a5b702328dc4bf6d4e953b0c",
       "campaign.js": "c0ff5926b0c24a44125ca66d9e232cbc19d343f28a49b25fd5e92ec0bb0abbb6",
-      "progress.js": "e6d2efb67d8f36400a1eb5710d1f51aa60b2d787383707023291e747c4d17190",
+      "progress.js": "ea3f880ded25181f58fc28a93afb28f289c9aafe2d1cd5bd39a9266566068fbe",
       "campaign-floor.js": "21f54baf1eb8cd3f2b32ff83517c7e2be2856e10097a60d6459346f177a90233",
       "design/layouts.js": "77950ea70bd9d66d7b14c8ea0fcf11f4d122b7182621ca0b9a806338e03b5250",
       "plan-geometry.js": "36b642a5b8800887004d5ec6d323dc222842a733d69f2720e5305b5b33e20048",
@@ -78,42 +78,42 @@
       "design/decision-losses.js": "169b07283341eed09e8c74381d2eb70431d9808c17016b8887dc8834a3a4d67e",
       "campaign-replay.js": "b34d5038546193bdd9e5ec950ae3f077a76c756de4cd3d5308ae79d4c6cb7278",
       "campaign-worker.js": "c113791408876b94c654be1ae0f63012f4fdd6b427a9c476a0ebff248c9f81cd",
-      "decision-results.js": "5b57ff77bb9a165cecadc8e707844d3993085716bc9165135b4c6e32a346eaec"
+      "decision-results.js": "a5d426e1a32c6750f2aa4299adafd522b2baad936bfa0f4c7f979e0bdfde8063"
     },
     "run": {
-      "date": "2026-12-21T17:36:39.540Z",
+      "date": "2026-12-22T04:20:42.558Z",
       "node": "v26.15.1"
     }
   },
   "moments": {
-    "version": "13585f7dfc5472ac73cbde4eeee9dc9ab34297a97852d02f32e65e4b808c9733",
+    "version": "586cd24f90e0917d455523c9f641c0614eec028d393ac84bb21fc82baee2c08d",
     "files": {
       "design/decision-moments.js": "84ec003c63672e7ce1965eda67473af189d5e9232875fc9750335ab0680a2c37",
       "campaign-pilot.js": "5f806ceb35d9dc824abe5172917157648802d3ac0cb7f9351d8c4ef1cccafff8",
       "maze.js": "7e2d53d3e0a1d9b28d6603be90dd9d6f0e0b904146e6f004f90c696e62354a8c",
-      "combat.js": "c294d8207e1fd330ab8b6b6fbff9b8f2107aa2fd890b9937443a546e37667263",
+      "combat.js": "f5f14b0d708fa8207ef15671d588ee1593a26a03875c5141f0c46039671ba844",
       "patterns.js": "c6dc42a51ee406bc71fcfe416865d411d11f4f7daa4630943c641a03414a24ce",
       "encounters.js": "46261bb8eb1227ec0dfa09c83b64db9a531229edd0b91c6a4972374740b45617",
       "ecology.js": "5fcb76dc3a43c770bafe1ca86dd62ffec29f50bf3a8a19cffe3b9c277f40ec95",
-      "arts.js": "79c9cbcd47f0db24b4d1ffb1c664748a1f5e2c2ec70ecb4558411cf8232bf3f8",
+      "arts.js": "f64cfbfbc79f36a9baae1904c9791b680cc3653e170bf25d212a57d18600fcd4",
       "combat-rules.js": "9cfded6a9dad633425ec2c104bef7f7bff1cbfd50a2ef4d2bf072258f940a32c",
-      "requests.js": "a8d118ff1b0cfd2ff4be217a25c497b1c86558bb4ff98ccc8edb40666451866e",
+      "requests.js": "510490daab09ee23f7727ab2faeb5195104f04d5a5b702328dc4bf6d4e953b0c",
       "campaign.js": "c0ff5926b0c24a44125ca66d9e232cbc19d343f28a49b25fd5e92ec0bb0abbb6",
-      "progress.js": "e6d2efb67d8f36400a1eb5710d1f51aa60b2d787383707023291e747c4d17190",
+      "progress.js": "ea3f880ded25181f58fc28a93afb28f289c9aafe2d1cd5bd39a9266566068fbe",
       "campaign-floor.js": "21f54baf1eb8cd3f2b32ff83517c7e2be2856e10097a60d6459346f177a90233",
       "design/layouts.js": "77950ea70bd9d66d7b14c8ea0fcf11f4d122b7182621ca0b9a806338e03b5250",
       "plan-geometry.js": "36b642a5b8800887004d5ec6d323dc222842a733d69f2720e5305b5b33e20048",
       "dungeon-pilot.js": "c12ebd1b7e3468268775787dd34a0229e3d6eebeb1058c98f10fca2beb40998e",
       "deep-routes.js": "6fa20afcac0906a67d283d3cc115f2b240c361ac50307663f88103e7c2e77b8a",
-      "decision-moments.js": "91844bd3440a220c270c504963e500cf1decd6bfe663b5cd031160c6dee8de74"
+      "decision-moments.js": "a56ad1b97567fad36bf9fc06288bc0f37d0cf98ba35a17eb1945574b9158b2d9"
     },
     "run": {
-      "date": "2026-12-21T16:48:59.115Z",
+      "date": "2026-12-22T04:09:38.458Z",
       "node": "v26.15.1"
     }
   },
   "homecoming": {
-    "version": "a7cb0eecb87e90b41a8f05b7fbb290612a705c5e29a1be6b982adcf3dab282f8",
+    "version": "5e0568a6402aeabab58b8682ba4799dec42222e0307e32b68c434b1cada39c40",
     "files": {
       "design/homecoming-report.js": "4ab0ac19ad00cfc5d1fcea2b6bd5d2dbe507426820a8645342ceea0a132255e1",
       "homecoming-run.js": "eb8ae5873f732642bec121b1db34f7c40bce596b58d97a0468b69a5692aa9466",
@@ -121,46 +121,46 @@
       "maze.js": "7e2d53d3e0a1d9b28d6603be90dd9d6f0e0b904146e6f004f90c696e62354a8c",
       "design/layouts.js": "77950ea70bd9d66d7b14c8ea0fcf11f4d122b7182621ca0b9a806338e03b5250",
       "plan-geometry.js": "36b642a5b8800887004d5ec6d323dc222842a733d69f2720e5305b5b33e20048",
-      "combat.js": "c294d8207e1fd330ab8b6b6fbff9b8f2107aa2fd890b9937443a546e37667263",
+      "combat.js": "f5f14b0d708fa8207ef15671d588ee1593a26a03875c5141f0c46039671ba844",
       "patterns.js": "c6dc42a51ee406bc71fcfe416865d411d11f4f7daa4630943c641a03414a24ce",
       "encounters.js": "46261bb8eb1227ec0dfa09c83b64db9a531229edd0b91c6a4972374740b45617",
       "ecology.js": "5fcb76dc3a43c770bafe1ca86dd62ffec29f50bf3a8a19cffe3b9c277f40ec95",
       "dungeon-pilot.js": "c12ebd1b7e3468268775787dd34a0229e3d6eebeb1058c98f10fca2beb40998e",
-      "arts.js": "79c9cbcd47f0db24b4d1ffb1c664748a1f5e2c2ec70ecb4558411cf8232bf3f8",
+      "arts.js": "f64cfbfbc79f36a9baae1904c9791b680cc3653e170bf25d212a57d18600fcd4",
       "combat-rules.js": "9cfded6a9dad633425ec2c104bef7f7bff1cbfd50a2ef4d2bf072258f940a32c",
       "village-ledger.js": "fc4f3d91256c3e421a24890337779c14f618c00f57e5452f1fcb7ee7be749bbe",
       "economy.js": "f5d34e6847dd09a3d048c218bf210d0e23fb97830a7550c538b33f8e2d42b0e3",
       "heritage-economy.js": "24518ccf3d40f198fac60d4323e3e44aa9efaee1ee01e70f5b043bffcfce86f5",
-      "progress.js": "e6d2efb67d8f36400a1eb5710d1f51aa60b2d787383707023291e747c4d17190",
+      "progress.js": "ea3f880ded25181f58fc28a93afb28f289c9aafe2d1cd5bd39a9266566068fbe",
       "trail.js": "1cc4d96c9102c3f44570cca9e88aa658dd3827dd2ecdf484cd33914529bd637f",
       "return-jog.js": "9050c14415cccfcf7cb0c32bd6a6eb27043898bf652571304a42513ce9811343",
       "homecoming-results.js": "67c59d1b10d1bdc15e51bdc554082280d1a6e4158a048ef8e49e88c40f4b8941"
     },
     "run": {
-      "date": "2026-12-21T16:45:28.758Z",
+      "date": "2026-12-22T03:55:35.801Z",
       "node": "v26.15.1"
     }
   },
   "detour": {
-    "version": "f0f92abf3713c60655b1f16246734356328a9e4ad3ef637e713062a7a4a0572b",
+    "version": "f0f3339118ba285ff2a04ef9737358b485fcd853feefa5cc7726e4f1d052a6ea",
     "files": {
       "design/detour-report.js": "0c62c683c13281072446bb85eedaca4220d3575dae1f10a1c21bda64e9cf3e61",
       "campaign-floor.js": "21f54baf1eb8cd3f2b32ff83517c7e2be2856e10097a60d6459346f177a90233",
       "maze.js": "7e2d53d3e0a1d9b28d6603be90dd9d6f0e0b904146e6f004f90c696e62354a8c",
       "design/layouts.js": "77950ea70bd9d66d7b14c8ea0fcf11f4d122b7182621ca0b9a806338e03b5250",
       "plan-geometry.js": "36b642a5b8800887004d5ec6d323dc222842a733d69f2720e5305b5b33e20048",
-      "combat.js": "c294d8207e1fd330ab8b6b6fbff9b8f2107aa2fd890b9937443a546e37667263",
+      "combat.js": "f5f14b0d708fa8207ef15671d588ee1593a26a03875c5141f0c46039671ba844",
       "patterns.js": "c6dc42a51ee406bc71fcfe416865d411d11f4f7daa4630943c641a03414a24ce",
       "encounters.js": "46261bb8eb1227ec0dfa09c83b64db9a531229edd0b91c6a4972374740b45617",
       "ecology.js": "5fcb76dc3a43c770bafe1ca86dd62ffec29f50bf3a8a19cffe3b9c277f40ec95",
       "dungeon-pilot.js": "c12ebd1b7e3468268775787dd34a0229e3d6eebeb1058c98f10fca2beb40998e",
-      "arts.js": "79c9cbcd47f0db24b4d1ffb1c664748a1f5e2c2ec70ecb4558411cf8232bf3f8",
+      "arts.js": "f64cfbfbc79f36a9baae1904c9791b680cc3653e170bf25d212a57d18600fcd4",
       "combat-rules.js": "9cfded6a9dad633425ec2c104bef7f7bff1cbfd50a2ef4d2bf072258f940a32c",
       "detour-run.js": "4827dd1e5c9033dfb6a11022b01966a1579f2bf28079adfc09740a3e1d7da783",
       "detour-results.js": "2d0efc1d8331db0cf780f1a5c7a734c4083bb6fb447ccff9a134b939b622ae1d"
     },
     "run": {
-      "date": "2026-12-21T16:47:21.265Z",
+      "date": "2026-12-22T03:55:56.979Z",
       "node": "v26.15.1"
     }
   },
@@ -185,71 +185,71 @@
     }
   },
   "sight": {
-    "version": "06c589337792220d0020db39c2d75d050242cb8a420c8cfe25ef98115a4f5691",
+    "version": "baabb89eee570692890c838a23aa396db3f9f58f7c0fe5c124a5557e247d9a57",
     "files": {
       "design/sight-report.js": "7b7f99c16f5f8783c2bb2b0f44d5a548893ef9c632e66b8201fbd92654485bb0",
       "campaign-floor.js": "21f54baf1eb8cd3f2b32ff83517c7e2be2856e10097a60d6459346f177a90233",
       "maze.js": "7e2d53d3e0a1d9b28d6603be90dd9d6f0e0b904146e6f004f90c696e62354a8c",
       "design/layouts.js": "77950ea70bd9d66d7b14c8ea0fcf11f4d122b7182621ca0b9a806338e03b5250",
       "plan-geometry.js": "36b642a5b8800887004d5ec6d323dc222842a733d69f2720e5305b5b33e20048",
-      "combat.js": "c294d8207e1fd330ab8b6b6fbff9b8f2107aa2fd890b9937443a546e37667263",
+      "combat.js": "f5f14b0d708fa8207ef15671d588ee1593a26a03875c5141f0c46039671ba844",
       "patterns.js": "c6dc42a51ee406bc71fcfe416865d411d11f4f7daa4630943c641a03414a24ce",
       "encounters.js": "46261bb8eb1227ec0dfa09c83b64db9a531229edd0b91c6a4972374740b45617",
       "ecology.js": "5fcb76dc3a43c770bafe1ca86dd62ffec29f50bf3a8a19cffe3b9c277f40ec95",
       "dungeon-pilot.js": "c12ebd1b7e3468268775787dd34a0229e3d6eebeb1058c98f10fca2beb40998e",
-      "arts.js": "79c9cbcd47f0db24b4d1ffb1c664748a1f5e2c2ec70ecb4558411cf8232bf3f8",
+      "arts.js": "f64cfbfbc79f36a9baae1904c9791b680cc3653e170bf25d212a57d18600fcd4",
       "combat-rules.js": "9cfded6a9dad633425ec2c104bef7f7bff1cbfd50a2ef4d2bf072258f940a32c",
       "dungeon-sight.js": "eba27a04cac688a5d81b7d2a2725b785ef5616576af7281136cfc5d01c8f0712",
       "sight-results.js": "81df92a82c165780e4b419bca1840ccb66272b415ccbdc727fcaefd1defbc4db"
     },
     "run": {
-      "date": "2026-12-21T16:42:45.634Z",
+      "date": "2026-12-22T03:54:20.001Z",
       "node": "v26.15.1"
     }
   },
   "deep": {
-    "version": "24029b4721c5d2b5cca8f3b35f056bffaaef5670b206e3fc12a48a0e6e4899e1",
+    "version": "e0a256eb88b1eacd521e6d1000e79266beb9c1e2a87677b12111e8c26105e6c7",
     "files": {
       "design/deep-report.js": "ec435a6dc55828f0eedb5dfecfc994ebf98920ec0ea3a7fa391c8cb5d244fa79",
       "campaign-pilot.js": "5f806ceb35d9dc824abe5172917157648802d3ac0cb7f9351d8c4ef1cccafff8",
       "maze.js": "7e2d53d3e0a1d9b28d6603be90dd9d6f0e0b904146e6f004f90c696e62354a8c",
-      "combat.js": "c294d8207e1fd330ab8b6b6fbff9b8f2107aa2fd890b9937443a546e37667263",
+      "combat.js": "f5f14b0d708fa8207ef15671d588ee1593a26a03875c5141f0c46039671ba844",
       "patterns.js": "c6dc42a51ee406bc71fcfe416865d411d11f4f7daa4630943c641a03414a24ce",
       "encounters.js": "46261bb8eb1227ec0dfa09c83b64db9a531229edd0b91c6a4972374740b45617",
       "ecology.js": "5fcb76dc3a43c770bafe1ca86dd62ffec29f50bf3a8a19cffe3b9c277f40ec95",
-      "arts.js": "79c9cbcd47f0db24b4d1ffb1c664748a1f5e2c2ec70ecb4558411cf8232bf3f8",
+      "arts.js": "f64cfbfbc79f36a9baae1904c9791b680cc3653e170bf25d212a57d18600fcd4",
       "combat-rules.js": "9cfded6a9dad633425ec2c104bef7f7bff1cbfd50a2ef4d2bf072258f940a32c",
-      "requests.js": "a8d118ff1b0cfd2ff4be217a25c497b1c86558bb4ff98ccc8edb40666451866e",
+      "requests.js": "510490daab09ee23f7727ab2faeb5195104f04d5a5b702328dc4bf6d4e953b0c",
       "campaign.js": "c0ff5926b0c24a44125ca66d9e232cbc19d343f28a49b25fd5e92ec0bb0abbb6",
-      "progress.js": "e6d2efb67d8f36400a1eb5710d1f51aa60b2d787383707023291e747c4d17190",
+      "progress.js": "ea3f880ded25181f58fc28a93afb28f289c9aafe2d1cd5bd39a9266566068fbe",
       "campaign-floor.js": "21f54baf1eb8cd3f2b32ff83517c7e2be2856e10097a60d6459346f177a90233",
       "design/layouts.js": "77950ea70bd9d66d7b14c8ea0fcf11f4d122b7182621ca0b9a806338e03b5250",
       "plan-geometry.js": "36b642a5b8800887004d5ec6d323dc222842a733d69f2720e5305b5b33e20048",
       "dungeon-pilot.js": "c12ebd1b7e3468268775787dd34a0229e3d6eebeb1058c98f10fca2beb40998e",
       "deep-routes.js": "6fa20afcac0906a67d283d3cc115f2b240c361ac50307663f88103e7c2e77b8a",
       "campaign-entry.js": "12c5faf35855d1f36f3d9443f0c41bfb4f9d44b2fee069bfb477f9d01cb2b9bc",
-      "deep-results.js": "d677c2bdf2b8ae2d722a2a9c2aed04dd981997f6675b72a9e0a6a2fbd5b1bc59"
+      "deep-results.js": "6f5a0f07d792385ff1631741ee93c9c2bd5657c5789145b4c77143d6013abac0"
     },
     "run": {
-      "date": "2026-12-21T16:59:57.718Z",
+      "date": "2026-12-22T04:14:15.874Z",
       "node": "v26.15.1"
     }
   },
   "supplies": {
-    "version": "91ff74da63e824591516d1a54428df524c08147ed233be4549d00db8018314c6",
+    "version": "0d444452d644a99e908cbd33fe8f85bb42071580b9a6663ef77161e981415e82",
     "files": {
       "design/supply-report.js": "017d9583d55c356a43eb8c1371a37fcae87de754f4ec90fac7b6a5e47cbef299",
       "campaign-pilot.js": "5f806ceb35d9dc824abe5172917157648802d3ac0cb7f9351d8c4ef1cccafff8",
       "maze.js": "7e2d53d3e0a1d9b28d6603be90dd9d6f0e0b904146e6f004f90c696e62354a8c",
-      "combat.js": "c294d8207e1fd330ab8b6b6fbff9b8f2107aa2fd890b9937443a546e37667263",
+      "combat.js": "f5f14b0d708fa8207ef15671d588ee1593a26a03875c5141f0c46039671ba844",
       "patterns.js": "c6dc42a51ee406bc71fcfe416865d411d11f4f7daa4630943c641a03414a24ce",
       "encounters.js": "46261bb8eb1227ec0dfa09c83b64db9a531229edd0b91c6a4972374740b45617",
       "ecology.js": "5fcb76dc3a43c770bafe1ca86dd62ffec29f50bf3a8a19cffe3b9c277f40ec95",
-      "arts.js": "79c9cbcd47f0db24b4d1ffb1c664748a1f5e2c2ec70ecb4558411cf8232bf3f8",
+      "arts.js": "f64cfbfbc79f36a9baae1904c9791b680cc3653e170bf25d212a57d18600fcd4",
       "combat-rules.js": "9cfded6a9dad633425ec2c104bef7f7bff1cbfd50a2ef4d2bf072258f940a32c",
-      "requests.js": "a8d118ff1b0cfd2ff4be217a25c497b1c86558bb4ff98ccc8edb40666451866e",
+      "requests.js": "510490daab09ee23f7727ab2faeb5195104f04d5a5b702328dc4bf6d4e953b0c",
       "campaign.js": "c0ff5926b0c24a44125ca66d9e232cbc19d343f28a49b25fd5e92ec0bb0abbb6",
-      "progress.js": "e6d2efb67d8f36400a1eb5710d1f51aa60b2d787383707023291e747c4d17190",
+      "progress.js": "ea3f880ded25181f58fc28a93afb28f289c9aafe2d1cd5bd39a9266566068fbe",
       "campaign-floor.js": "21f54baf1eb8cd3f2b32ff83517c7e2be2856e10097a60d6459346f177a90233",
       "design/layouts.js": "77950ea70bd9d66d7b14c8ea0fcf11f4d122b7182621ca0b9a806338e03b5250",
       "plan-geometry.js": "36b642a5b8800887004d5ec6d323dc222842a733d69f2720e5305b5b33e20048",
@@ -261,10 +261,10 @@
       "heritage-economy.js": "24518ccf3d40f198fac60d4323e3e44aa9efaee1ee01e70f5b043bffcfce86f5",
       "campaign-supply-worker.js": "7ae6869386e3475d08188cde4a0c42aecc3609263d0292d78898a05aa186b211",
       "campaign-worker.js": "c113791408876b94c654be1ae0f63012f4fdd6b427a9c476a0ebff248c9f81cd",
-      "supply-results.js": "67e07d2067431ecc65ac3835f0c06c3b354d69db20ed7c7fa0a2caa62d05a95c"
+      "supply-results.js": "8a0c6fe408d8f8c9431cc6addc8068b3ce6eee549980f579eee201d23570b7b9"
     },
     "run": {
-      "date": "2026-12-21T17:07:01.363Z",
+      "date": "2026-12-22T04:11:11.000Z",
       "node": "v26.15.1"
     }
   }

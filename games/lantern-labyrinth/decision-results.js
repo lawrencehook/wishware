@@ -43,7 +43,7 @@ window.decisionResults={
         "players": 100,
         "firstFalls": 0,
         "untouched": 9,
-        "visits": 110,
+        "visits": 113,
         "falls": 0,
         "blocked": 0,
         "sources": {}
@@ -51,21 +51,21 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 0,
-        "untouched": 61,
-        "visits": 110,
+        "untouched": 48,
+        "visits": 113,
         "falls": 0,
         "blocked": 0,
         "sources": {}
       },
       {
         "players": 100,
-        "firstFalls": 10,
+        "firstFalls": 12,
         "untouched": 32,
-        "visits": 110,
-        "falls": 10,
+        "visits": 113,
+        "falls": 13,
         "blocked": 0,
         "sources": {
-          "Soulfire": 10
+          "Soulfire": 13
         },
         "clip": {
           "seed": 12,
@@ -79,7 +79,7 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 0,
-        "untouched": 50,
+        "untouched": 51,
         "visits": 100,
         "falls": 0,
         "blocked": 0,
@@ -88,7 +88,7 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 0,
-        "untouched": 46,
+        "untouched": 47,
         "visits": 100,
         "falls": 0,
         "blocked": 0,
@@ -96,28 +96,18 @@ window.decisionResults={
       },
       {
         "players": 100,
-        "firstFalls": 1,
-        "untouched": 36,
-        "visits": 147,
-        "falls": 1,
+        "firstFalls": 0,
+        "untouched": 37,
+        "visits": 141,
+        "falls": 0,
         "blocked": 0,
-        "sources": {
-          "Kiln": 1
-        },
-        "clip": {
-          "seed": 81,
-          "player": 10,
-          "at": 436,
-          "lead": 3,
-          "cause": "Kiln",
-          "link": "./?take=1.81.15.population.normal.10.0.13088.10.0.142.9.601.755.1806.20.13433.0.0#playtest"
-        }
+        "sources": {}
       },
       {
         "players": 100,
         "firstFalls": 17,
         "untouched": 63,
-        "visits": 146,
+        "visits": 141,
         "falls": 18,
         "blocked": 0,
         "sources": {
@@ -126,38 +116,38 @@ window.decisionResults={
         "clip": {
           "seed": 3,
           "player": 24,
-          "at": 503,
-          "lead": 3.5,
+          "at": 510,
+          "lead": 3.7,
           "cause": "Soulfire",
-          "link": "./?take=1.3.15.population.normal.24.0.15118.11.0.185.13.361.2925.4109.17.12046.0.0#playtest"
+          "link": "./?take=1.3.15.population.normal.24.0.15327.11.0.151.13.331.2925.4669.17.13308.1.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 12,
-        "untouched": 40,
-        "visits": 128,
-        "falls": 17,
+        "firstFalls": 10,
+        "untouched": 42,
+        "visits": 123,
+        "falls": 14,
         "blocked": 0,
         "sources": {
-          "Fault": 13,
+          "Fault": 11,
           "Pyre": 2,
-          "Sentinel charge": 2
+          "Sentinel charge": 1
         },
         "clip": {
-          "seed": 21,
-          "player": 90,
-          "at": 683,
-          "lead": 3.1,
+          "seed": 28,
+          "player": 49,
+          "at": 728,
+          "lead": 3.7,
           "cause": "Fault",
-          "link": "./?take=1.21.15.population.normal.90.0.20511.12.1.209.17.361.4800.3200.14.14080.1.0#playtest"
+          "link": "./?take=1.28.15.population.normal.49.0.21842.12.1.318.14.361.4800.3520.19.18796.0.0#playtest"
         }
       },
       {
         "players": 100,
         "firstFalls": 1,
-        "untouched": 47,
-        "visits": 111,
+        "untouched": 48,
+        "visits": 109,
         "falls": 1,
         "blocked": 0,
         "sources": {
@@ -166,23 +156,22 @@ window.decisionResults={
         "clip": {
           "seed": 93,
           "player": 54,
-          "at": 549,
+          "at": 548,
           "lead": 4,
           "cause": "Peal Keeper · Bell peal",
-          "link": "./?take=1.93.15.population.normal.54.0.16471.13.0.123.10.781.2948.4568.20.19163.0.0#playtest"
+          "link": "./?take=1.93.15.population.normal.54.0.16441.13.0.123.11.781.2948.4568.20.19135.0.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 9,
+        "firstFalls": 7,
         "untouched": 25,
-        "visits": 110,
-        "falls": 10,
+        "visits": 108,
+        "falls": 8,
         "blocked": 0,
         "sources": {
           "Peal Keeper · Bell peal": 1,
-          "Fault": 8,
-          "Cinder Moth": 1
+          "Fault": 7
         },
         "clip": {
           "seed": 6,
@@ -194,24 +183,23 @@ window.decisionResults={
         }
       }
     ],
-    "outcomes": "2221121122221222211121121122121221111212212212112122212211112221111121122121221221221222112221212222",
+    "outcomes": "2221121122221222211122121122121222111212212212112122212212112121121121112121221222221222112221212122",
     "wins": 100,
-    "clean": 55,
-    "deaths": 57,
+    "clean": 57,
+    "deaths": 54,
     "stops": {},
     "first": {
-      "7": 10,
-      "10": 1,
+      "7": 12,
       "11": 15,
-      "12": 9,
+      "12": 8,
       "13": 1,
-      "14": 9
+      "14": 7
     },
     "blocked": 0,
     "timeouts": 0,
-    "spent": 5863,
+    "spent": 5684,
     "seed": 3,
-    "at": 497,
+    "at": 504,
     "milestones": [
       100,
       100,
@@ -261,7 +249,7 @@ window.decisionResults={
         "players": 100,
         "firstFalls": 0,
         "untouched": 11,
-        "visits": 140,
+        "visits": 137,
         "falls": 0,
         "blocked": 0,
         "sources": {}
@@ -269,21 +257,21 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 0,
-        "untouched": 56,
-        "visits": 140,
+        "untouched": 46,
+        "visits": 137,
         "falls": 0,
         "blocked": 0,
         "sources": {}
       },
       {
         "players": 100,
-        "firstFalls": 18,
+        "firstFalls": 17,
         "untouched": 29,
-        "visits": 140,
-        "falls": 37,
+        "visits": 137,
+        "falls": 34,
         "blocked": 0,
         "sources": {
-          "Soulfire": 37
+          "Soulfire": 34
         },
         "clip": {
           "seed": 7,
@@ -291,13 +279,13 @@ window.decisionResults={
           "at": 368,
           "lead": 3.7,
           "cause": "Soulfire",
-          "link": "./?take=1.7.15.population.legacy.72.0.11052.7.0.190.7.811.8000.3359.14.5906.3.0#playtest"
+          "link": "./?take=1.7.15.population.legacy.72.0.11051.7.0.190.7.811.8000.3359.14.5906.3.0#playtest"
         }
       },
       {
         "players": 100,
         "firstFalls": 0,
-        "untouched": 48,
+        "untouched": 50,
         "visits": 103,
         "falls": 0,
         "blocked": 0,
@@ -325,13 +313,13 @@ window.decisionResults={
       },
       {
         "players": 100,
-        "firstFalls": 9,
+        "firstFalls": 8,
         "untouched": 26,
-        "visits": 437,
-        "falls": 15,
+        "visits": 443,
+        "falls": 13,
         "blocked": 0,
         "sources": {
-          "Kiln": 13,
+          "Kiln": 11,
           "Vigil Bell · Bell peal": 1,
           "Sentinel": 1
         },
@@ -347,81 +335,79 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 20,
-        "untouched": 59,
-        "visits": 422,
-        "falls": 60,
+        "untouched": 61,
+        "visits": 430,
+        "falls": 59,
         "blocked": 0,
         "sources": {
-          "Soulfire": 59,
+          "Soulfire": 58,
           "Undertow": 1
         },
         "clip": {
           "seed": 0,
           "player": 13,
-          "at": 667,
+          "at": 670,
           "lead": 3.8,
           "cause": "Soulfire",
-          "link": "./?take=1.0.15.population.legacy.13.0.20023.11.2.248.15.301.6787.4875.18.13700.1.0#playtest"
+          "link": "./?take=1.0.15.population.legacy.13.0.20107.11.2.248.15.301.6787.4875.18.13692.1.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 66,
+        "firstFalls": 65,
         "untouched": 11,
-        "visits": 362,
-        "falls": 224,
+        "visits": 371,
+        "falls": 229,
         "blocked": 0,
         "sources": {
-          "Fault": 212,
-          "Undertow": 3,
-          "Pyre": 6,
-          "Hunter": 1,
+          "Fault": 220,
+          "Undertow": 2,
+          "Pyre": 5,
           "Volley": 1,
           "Splitwing · Amber swoop": 1
         },
         "clip": {
           "seed": 0,
           "player": 13,
-          "at": 538,
+          "at": 541,
           "lead": 3.4,
           "cause": "Fault",
-          "link": "./?take=1.0.15.population.legacy.13.0.16158.12.0.276.11.421.4800.3405.18.17566.0.0#playtest"
+          "link": "./?take=1.0.15.population.legacy.13.0.16242.12.0.276.11.421.4800.3405.18.17566.0.0#playtest"
         }
       },
       {
         "players": 95,
         "firstFalls": 1,
-        "untouched": 41,
-        "visits": 138,
-        "falls": 6,
+        "untouched": 42,
+        "visits": 142,
+        "falls": 5,
         "blocked": 0,
         "sources": {
-          "Pyre": 5,
+          "Pyre": 4,
           "Sentinel": 1
         },
         "clip": {
           "seed": 0,
           "player": 13,
-          "at": 617,
+          "at": 620,
           "lead": 3.4,
           "cause": "Pyre",
-          "link": "./?take=1.0.15.population.legacy.13.0.18527.13.1.97.13.391.4933.5052.18.19233.0.0#playtest"
+          "link": "./?take=1.0.15.population.legacy.13.0.18611.13.1.97.13.391.4933.5052.18.19229.0.0#playtest"
         }
       },
       {
         "players": 95,
         "firstFalls": 37,
-        "untouched": 6,
-        "visits": 132,
-        "falls": 50,
+        "untouched": 7,
+        "visits": 137,
+        "falls": 53,
         "blocked": 0,
         "sources": {
-          "Fault": 45,
+          "Fault": 49,
           "Peal Keeper · Bell peal": 1,
           "Pyre": 1,
           "Sun Hunter · Amber swoop": 1,
-          "Embers": 1,
-          "Rushwick · Wick leap": 1
+          "Embers": 1
         },
         "clip": {
           "seed": 1,
@@ -433,32 +419,32 @@ window.decisionResults={
         }
       }
     ],
-    "outcomes": "1011100111111111101011110102110121011011101111102112110110111111111111211011201121111110111111101111",
-    "wins": 82,
-    "clean": 7,
-    "deaths": 395,
+    "outcomes": "1011100111211111100011110102110121011111101111102112110111111111111111211011211121111110111111101111",
+    "wins": 84,
+    "clean": 8,
+    "deaths": 396,
     "stops": {
       "12": 5,
-      "14": 13
+      "14": 11
     },
     "first": {
-      "7": 18,
+      "7": 17,
       "9": 3,
-      "10": 9,
+      "10": 8,
       "11": 13,
-      "12": 41,
-      "14": 9
+      "12": 43,
+      "14": 8
     },
     "blocked": 0,
     "timeouts": 0,
-    "spent": 12585,
+    "spent": 13102,
     "seed": 1,
     "at": 918,
     "milestones": [
       100,
       100,
       100,
-      82
+      84
     ],
     "contrast": {
       "reverse": 0,
@@ -567,23 +553,49 @@ window.decisionResults={
           "timeout": false
         },
         {
-          "seed": 19,
-          "player": 16,
-          "floor": 12,
+          "seed": 18,
+          "player": 79,
+          "floor": 14,
           "normal": {
-            "at": 745,
+            "at": 562,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 750,
-            "trial": 761,
+            "chime": 569,
+            "trial": 580,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 1048,
+            "at": 1021,
+            "bow": "balanced",
+            "relic": "ember",
+            "chime": 1026,
+            "trial": 1049,
+            "kind": "Fault",
+            "sweep": 1049
+          },
+          "direct": true,
+          "blocked": false,
+          "timeout": false
+        },
+        {
+          "seed": 19,
+          "player": 16,
+          "floor": 12,
+          "normal": {
+            "at": 746,
+            "bow": "heavy",
+            "relic": "ember",
+            "chime": 751,
+            "trial": 762,
+            "kind": "Fault",
+            "cleared": true
+          },
+          "limited": {
+            "at": 1055,
             "bow": "quick",
             "relic": "lens",
-            "trial": 1061,
+            "trial": 1067,
             "kind": "Fault"
           },
           "direct": true,
@@ -595,22 +607,22 @@ window.decisionResults={
           "player": 1,
           "floor": 14,
           "normal": {
-            "at": 643,
+            "at": 645,
             "bow": "heavy",
             "relic": "ember",
-            "sweep": 650,
-            "chime": 650,
-            "trial": 666,
+            "sweep": 652,
+            "chime": 652,
+            "trial": 668,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 954,
+            "at": 936,
             "bow": "heavy",
             "relic": "thorn",
-            "sweep": 961,
-            "chime": 970,
-            "trial": 978,
+            "sweep": 943,
+            "chime": 952,
+            "trial": 960,
             "kind": "Fault"
           },
           "direct": true,
@@ -648,12 +660,12 @@ window.decisionResults={
           "player": 23,
           "floor": 12,
           "normal": {
-            "at": 713,
+            "at": 732,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 719,
-            "sweep": 720,
-            "trial": 727,
+            "chime": 738,
+            "sweep": 740,
+            "trial": 746,
             "kind": "Fault",
             "cleared": true
           },
@@ -675,47 +687,21 @@ window.decisionResults={
           "player": 71,
           "floor": 14,
           "normal": {
-            "at": 671,
+            "at": 667,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 676,
-            "trial": 694,
+            "chime": 672,
+            "trial": 692,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 842,
+            "at": 844,
             "bow": "balanced",
             "relic": "ember",
-            "chime": 847,
-            "sweep": 863,
-            "trial": 877,
-            "kind": "Fault"
-          },
-          "direct": true,
-          "blocked": false,
-          "timeout": false
-        },
-        {
-          "seed": 37,
-          "player": 82,
-          "floor": 14,
-          "normal": {
-            "at": 535,
-            "bow": "heavy",
-            "relic": "ember",
-            "chime": 547,
-            "trial": 559,
-            "kind": "Fault",
-            "cleared": true
-          },
-          "limited": {
-            "at": 902,
-            "bow": "piercing",
-            "relic": "ember",
-            "chime": 910,
-            "sweep": 917,
-            "trial": 934,
+            "chime": 850,
+            "sweep": 866,
+            "trial": 879,
             "kind": "Fault"
           },
           "direct": true,
@@ -727,19 +713,19 @@ window.decisionResults={
           "player": 30,
           "floor": 14,
           "normal": {
-            "at": 595,
+            "at": 592,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 601,
-            "trial": 625,
+            "chime": 597,
+            "trial": 622,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 1088,
+            "at": 1083,
             "bow": "piercing",
             "relic": "ember",
-            "chime": 1093
+            "chime": 1088
           },
           "direct": true,
           "blocked": false,
@@ -776,46 +762,20 @@ window.decisionResults={
           "player": 11,
           "floor": 14,
           "normal": {
-            "at": 534,
+            "at": 519,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 540,
-            "trial": 554,
+            "chime": 524,
+            "trial": 539,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 685,
+            "at": 686,
             "bow": "balanced",
             "relic": "ember",
-            "chime": 690,
-            "trial": 707,
-            "kind": "Fault"
-          },
-          "direct": true,
-          "blocked": false,
-          "timeout": false
-        },
-        {
-          "seed": 57,
-          "player": 22,
-          "floor": 14,
-          "normal": {
-            "at": 589,
-            "bow": "heavy",
-            "relic": "ember",
-            "chime": 595,
-            "trial": 618,
-            "kind": "Fault",
-            "cleared": true
-          },
-          "limited": {
-            "at": 1033,
-            "bow": "piercing",
-            "relic": "ember",
-            "chime": 1039,
-            "sweep": 1056,
-            "trial": 1057,
+            "chime": 692,
+            "trial": 709,
             "kind": "Fault"
           },
           "direct": true,
@@ -827,48 +787,21 @@ window.decisionResults={
           "player": 14,
           "floor": 14,
           "normal": {
-            "at": 604,
+            "at": 610,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 608,
-            "sweep": 609,
-            "trial": 638,
+            "chime": 615,
+            "sweep": 616,
+            "trial": 644,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 978,
+            "at": 979,
             "bow": "piercing",
             "relic": "ember",
             "chime": 984,
             "trial": 1000,
-            "kind": "Fault"
-          },
-          "direct": true,
-          "blocked": false,
-          "timeout": false
-        },
-        {
-          "seed": 77,
-          "player": 62,
-          "floor": 14,
-          "normal": {
-            "at": 546,
-            "bow": "heavy",
-            "relic": "ember",
-            "chime": 552,
-            "sweep": 568,
-            "trial": 571,
-            "kind": "Fault",
-            "cleared": true
-          },
-          "limited": {
-            "at": 705,
-            "bow": "piercing",
-            "relic": "ember",
-            "chime": 713,
-            "sweep": 721,
-            "trial": 740,
             "kind": "Fault"
           },
           "direct": true,
@@ -3064,7 +2997,7 @@ window.decisionResults={
         "players": 100,
         "firstFalls": 1,
         "untouched": 11,
-        "visits": 106,
+        "visits": 105,
         "falls": 1,
         "blocked": 0,
         "sources": {
@@ -3082,8 +3015,8 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 0,
-        "untouched": 58,
-        "visits": 105,
+        "untouched": 49,
+        "visits": 104,
         "falls": 0,
         "blocked": 0,
         "sources": {}
@@ -3092,25 +3025,25 @@ window.decisionResults={
         "players": 100,
         "firstFalls": 4,
         "untouched": 26,
-        "visits": 105,
-        "falls": 5,
+        "visits": 104,
+        "falls": 4,
         "blocked": 0,
         "sources": {
-          "Soulfire": 5
+          "Soulfire": 4
         },
         "clip": {
           "seed": 19,
           "player": 16,
-          "at": 410,
+          "at": 408,
           "lead": 3.6,
           "cause": "Soulfire",
-          "link": "./?take=1.19.15.population.locked.16.0.12309.7.0.73.7.751.1743.6611.17.7251.3.0#playtest"
+          "link": "./?take=1.19.15.population.locked.16.0.12250.7.0.79.7.751.1743.6611.17.7251.3.0#playtest"
         }
       },
       {
         "players": 100,
         "firstFalls": 0,
-        "untouched": 42,
+        "untouched": 43,
         "visits": 100,
         "falls": 0,
         "blocked": 0,
@@ -3129,7 +3062,7 @@ window.decisionResults={
         "players": 100,
         "firstFalls": 0,
         "untouched": 23,
-        "visits": 513,
+        "visits": 503,
         "falls": 0,
         "blocked": 0,
         "sources": {}
@@ -3137,74 +3070,74 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 16,
-        "untouched": 67,
-        "visits": 513,
-        "falls": 35,
+        "untouched": 68,
+        "visits": 503,
+        "falls": 36,
         "blocked": 0,
         "sources": {
-          "Soulfire": 35
-        },
-        "clip": {
-          "seed": 3,
-          "player": 24,
-          "at": 503,
-          "lead": 3.3,
-          "cause": "Soulfire",
-          "link": "./?take=1.3.15.population.locked.24.0.15096.11.0.156.12.421.2944.3920.16.12524.1.0#playtest"
-        }
-      },
-      {
-        "players": 100,
-        "firstFalls": 73,
-        "untouched": 13,
-        "visits": 478,
-        "falls": 312,
-        "blocked": 0,
-        "sources": {
-          "Fault": 308,
-          "Pyre": 3,
-          "Sentinel charge": 1
+          "Soulfire": 36
         },
         "clip": {
           "seed": 0,
           "player": 13,
-          "at": 527,
-          "lead": 3.4,
-          "cause": "Fault",
-          "link": "./?take=1.0.15.population.locked.13.0.15820.12.0.277.14.421.4800.3405.19.18236.1.0#playtest"
+          "at": 621,
+          "lead": 3.5,
+          "cause": "Soulfire",
+          "link": "./?take=1.0.15.population.locked.13.0.18654.11.2.153.13.361.6749.5680.18.12669.1.0#playtest"
         }
       },
       {
-        "players": 98,
-        "firstFalls": 1,
-        "untouched": 40,
-        "visits": 166,
-        "falls": 2,
+        "players": 100,
+        "firstFalls": 72,
+        "untouched": 12,
+        "visits": 467,
+        "falls": 297,
         "blocked": 0,
         "sources": {
-          "Pyre": 2
+          "Fault": 294,
+          "Pyre": 3
+        },
+        "clip": {
+          "seed": 0,
+          "player": 13,
+          "at": 520,
+          "lead": 3.4,
+          "cause": "Fault",
+          "link": "./?take=1.0.15.population.locked.13.0.15600.12.0.306.10.421.4800.3368.19.17636.3.0#playtest"
+        }
+      },
+      {
+        "players": 97,
+        "firstFalls": 1,
+        "untouched": 36,
+        "visits": 170,
+        "falls": 3,
+        "blocked": 0,
+        "sources": {
+          "Pyre": 3
         },
         "clip": {
           "seed": 20,
           "player": 53,
-          "at": 654,
+          "at": 658,
           "lead": 3.7,
           "cause": "Pyre",
-          "link": "./?take=1.20.15.population.locked.53.0.19631.13.2.65.12.391.2906.4381.20.20880.0.0#playtest"
+          "link": "./?take=1.20.15.population.locked.53.0.19748.13.2.65.12.391.2906.4381.20.20880.0.0#playtest"
         }
       },
       {
-        "players": 98,
-        "firstFalls": 52,
-        "untouched": 1,
-        "visits": 164,
-        "falls": 78,
+        "players": 97,
+        "firstFalls": 54,
+        "untouched": 2,
+        "visits": 167,
+        "falls": 82,
         "blocked": 0,
         "sources": {
-          "Fault": 74,
-          "Peal Keeper · Bell peal": 2,
+          "Fault": 78,
           "Hunter": 1,
-          "Rushwick · Wick leap": 1
+          "Peal Keeper · Bell peal": 1,
+          "Rushwick · Wick leap": 1,
+          "Undertow": 1
         },
         "clip": {
           "seed": 4,
@@ -3216,12 +3149,12 @@ window.decisionResults={
         }
       }
     ],
-    "outcomes": "1111011110211111111011110101110111000112111111110111110111110211111211111110111111111111011111111111",
-    "wins": 86,
+    "outcomes": "0111011110111111111011110101110211000112112111110111110111110211111111111110111111111111011111111111",
+    "wins": 85,
     "clean": 4,
-    "deaths": 434,
+    "deaths": 424,
     "stops": {
-      "12": 2,
+      "12": 3,
       "14": 12
     },
     "first": {
@@ -3229,23 +3162,50 @@ window.decisionResults={
       "5": 1,
       "7": 4,
       "11": 14,
-      "12": 56,
-      "14": 20
+      "12": 55,
+      "14": 21
     },
     "blocked": 0,
     "timeouts": 0,
-    "spent": 12997,
+    "spent": 13105,
     "seed": 4,
     "at": 927,
     "milestones": [
       100,
       100,
       100,
-      86
+      85
     ],
     "contrast": {
       "reverse": 0,
       "examples": [
+        {
+          "seed": 0,
+          "player": 13,
+          "floor": 12,
+          "normal": {
+            "at": 525,
+            "bow": "heavy",
+            "relic": "ember",
+            "sweep": 534,
+            "trial": 537,
+            "kind": "Fault",
+            "chime": 538,
+            "cleared": true
+          },
+          "limited": {
+            "at": 877,
+            "bow": "balanced",
+            "relic": "ember",
+            "sweep": 882,
+            "chime": 884,
+            "trial": 889,
+            "kind": "Fault"
+          },
+          "direct": true,
+          "blocked": false,
+          "timeout": false
+        },
         {
           "seed": 4,
           "player": 61,
@@ -3303,20 +3263,20 @@ window.decisionResults={
           "player": 16,
           "floor": 14,
           "normal": {
-            "at": 806,
+            "at": 807,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 820,
-            "trial": 842,
+            "chime": 821,
+            "trial": 843,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 1361,
+            "at": 1359,
             "bow": "balanced",
             "relic": "ember",
-            "chime": 1366,
-            "trial": 1387,
+            "chime": 1364,
+            "trial": 1385,
             "kind": "Fault"
           },
           "direct": true,
@@ -3328,21 +3288,21 @@ window.decisionResults={
           "player": 1,
           "floor": 12,
           "normal": {
-            "at": 591,
+            "at": 593,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 604,
-            "trial": 606,
+            "chime": 606,
+            "trial": 608,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 881,
+            "at": 884,
             "bow": "balanced",
             "relic": "ember",
-            "chime": 888,
-            "sweep": 888,
-            "trial": 901,
+            "chime": 890,
+            "sweep": 891,
+            "trial": 903,
             "kind": "Fault"
           },
           "direct": true,
@@ -3380,12 +3340,12 @@ window.decisionResults={
           "player": 23,
           "floor": 12,
           "normal": {
-            "at": 713,
+            "at": 732,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 719,
-            "sweep": 720,
-            "trial": 727,
+            "chime": 738,
+            "sweep": 740,
+            "trial": 746,
             "kind": "Fault",
             "cleared": true
           },
@@ -3407,20 +3367,20 @@ window.decisionResults={
           "player": 71,
           "floor": 14,
           "normal": {
-            "at": 671,
+            "at": 667,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 676,
-            "trial": 694,
+            "chime": 672,
+            "trial": 692,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 1137,
+            "at": 1140,
             "bow": "balanced",
             "relic": "ember",
-            "chime": 1143,
-            "trial": 1161,
+            "chime": 1146,
+            "trial": 1163,
             "kind": "Fault"
           },
           "direct": true,
@@ -3459,21 +3419,21 @@ window.decisionResults={
           "player": 45,
           "floor": 14,
           "normal": {
-            "at": 784,
+            "at": 779,
             "bow": "heavy",
             "relic": "ember",
-            "sweep": 792,
-            "chime": 798,
-            "trial": 811,
+            "sweep": 787,
+            "chime": 793,
+            "trial": 806,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 1058,
+            "at": 1069,
             "bow": "balanced",
             "relic": "ember",
-            "chime": 1065,
-            "trial": 1075,
+            "chime": 1075,
+            "trial": 1086,
             "kind": "Fault"
           },
           "direct": true,
@@ -3511,20 +3471,20 @@ window.decisionResults={
           "player": 11,
           "floor": 14,
           "normal": {
-            "at": 534,
+            "at": 519,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 540,
-            "trial": 554,
+            "chime": 524,
+            "trial": 539,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 986,
+            "at": 987,
             "bow": "balanced",
             "relic": "ember",
-            "chime": 993,
-            "trial": 1009,
+            "chime": 995,
+            "trial": 1010,
             "kind": "Fault"
           },
           "direct": true,
@@ -3562,21 +3522,21 @@ window.decisionResults={
           "player": 88,
           "floor": 14,
           "normal": {
-            "at": 765,
+            "at": 774,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 772,
-            "trial": 796,
+            "chime": 781,
+            "trial": 805,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 974,
+            "at": 986,
             "bow": "balanced",
             "relic": "ember",
-            "chime": 979,
-            "sweep": 999,
-            "trial": 1023,
+            "chime": 990,
+            "sweep": 1011,
+            "trial": 1035,
             "kind": "Fault"
           },
           "direct": true,
@@ -3588,22 +3548,22 @@ window.decisionResults={
           "player": 69,
           "floor": 14,
           "normal": {
-            "at": 790,
+            "at": 796,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 796,
-            "sweep": 804,
-            "trial": 812,
+            "chime": 803,
+            "sweep": 811,
+            "trial": 818,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 739,
+            "at": 736,
             "bow": "balanced",
             "relic": "ember",
-            "chime": 745,
-            "sweep": 746,
-            "trial": 765,
+            "chime": 743,
+            "sweep": 744,
+            "trial": 763,
             "kind": "Fault"
           },
           "direct": true,
@@ -3722,28 +3682,29 @@ window.decisionResults={
         "players": 99,
         "firstFalls": 55,
         "untouched": 0,
-        "visits": 484,
-        "falls": 233,
+        "visits": 479,
+        "falls": 237,
         "blocked": 0,
         "sources": {
           "Hunter · Second hook": 23,
           "Fissure": 6,
-          "Hunter · Hook throw": 15,
-          "Bronze Toll · Bell peal": 100,
+          "Hunter · Hook throw": 16,
+          "Bronze Toll · Bell peal": 99,
           "Glasswing · Amber swoop": 2,
           "Wanderer · Sling stone": 6,
           "Sentinel · Stone burst": 5,
           "Volley": 14,
-          "Hunter": 8,
+          "Hunter": 9,
           "Bronze Toll": 1,
-          "Sootwing · Pyre brand": 11,
+          "Sootwing · Pyre brand": 14,
           "Refrain": 5,
-          "Sentinel · Aftershock": 16,
+          "Sentinel · Aftershock": 17,
           "Spring keeper · Sling stone": 3,
           "Sentinel": 7,
           "Gate Scarab · Gate rush": 2,
-          "Embers": 8,
-          "Oathkeeper · Sling stone": 1
+          "Embers": 6,
+          "Oathkeeper · Sling stone": 1,
+          "Wanderer": 1
         },
         "clip": {
           "seed": 1,
@@ -3756,102 +3717,95 @@ window.decisionResults={
       },
       {
         "players": 90,
-        "firstFalls": 45,
+        "firstFalls": 51,
         "untouched": 0,
-        "visits": 251,
-        "falls": 116,
+        "visits": 242,
+        "falls": 125,
         "blocked": 0,
         "sources": {
-          "Pyre": 16,
+          "Hunter": 18,
+          "Dusk Moth · Wingfold": 3,
           "Volley": 3,
-          "Sentinel": 24,
-          "Cinder Moth": 6,
-          "Bronze Toll · Bell peal": 32,
-          "Hunter": 21,
-          "Pond Pip · Reed song": 5,
-          "Sootwing · Pyre brand": 3,
-          "Dusk Moth · Wingfold": 2,
-          "Fissure": 1,
-          "Sentinel charge": 1,
+          "Bronze Toll · Bell peal": 30,
+          "Sentinel": 30,
+          "Fissure": 7,
+          "Pond Pip · Reed song": 4,
+          "Pyre": 17,
+          "Cinder Moth": 7,
+          "Sootwing · Pyre brand": 4,
           "Glasswing · Amber swoop": 1,
           "Gate Scarab · Gate rush": 1
         },
         "clip": {
           "seed": 1,
           "player": 50,
-          "at": 2084,
-          "lead": 3.9,
-          "cause": "Pyre",
-          "link": "./?take=1.1.15.population.arrows.50.0.62549.6.8.31.14.1051.5259.4587.20.6311.0.0#playtest"
+          "at": 2075,
+          "lead": 3.7,
+          "cause": "Hunter",
+          "link": "./?take=1.1.15.population.arrows.50.0.62279.6.8.43.14.781.4472.4351.19.5593.0.0#playtest"
         }
       },
       {
-        "players": 60,
-        "firstFalls": 38,
+        "players": 51,
+        "firstFalls": 31,
         "untouched": 0,
-        "visits": 135,
-        "falls": 78,
+        "visits": 117,
+        "falls": 65,
         "blocked": 0,
         "sources": {
-          "Soulfire": 43,
-          "Pond Pip · Reed song": 1,
-          "Sentinel": 7,
-          "Fissure": 3,
-          "Pyre": 4,
-          "Hunter": 4,
-          "Bronze Toll · Bell peal": 8,
+          "Soulfire": 36,
+          "Pond Pip · Reed song": 3,
+          "Sentinel": 11,
+          "Fissure": 2,
+          "Pyre": 2,
+          "Bronze Toll · Bell peal": 6,
           "Cinder Moth": 3,
-          "Glasswing · Amber swoop": 2,
-          "Sootwing · Pyre brand": 1,
-          "Volley": 2
+          "Hunter": 1,
+          "Volley": 1
         },
         "clip": {
           "seed": 0,
           "player": 13,
-          "at": 521,
+          "at": 533,
           "lead": 3.5,
           "cause": "Soulfire",
-          "link": "./?take=1.0.15.population.arrows.13.0.15636.7.0.144.4.1621.8322.6417.18.8089.0.1#playtest"
+          "link": "./?take=1.0.15.population.arrows.13.0.16019.7.0.144.4.1621.8322.6417.18.8087.0.1#playtest"
         }
       },
       {
-        "players": 40,
-        "firstFalls": 13,
+        "players": 37,
+        "firstFalls": 9,
         "untouched": 0,
-        "visits": 57,
-        "falls": 18,
+        "visits": 52,
+        "falls": 13,
         "blocked": 0,
         "sources": {
+          "Pyre": 5,
           "Bronze Toll · Bell peal": 5,
-          "Sentinel": 6,
-          "Pond Pip · Reed song": 1,
-          "Glasswing · Amber swoop": 1,
-          "Hunter": 2,
-          "Pyre": 2,
-          "Fissure": 1
+          "Sentinel": 3
         },
         "clip": {
           "seed": 0,
           "player": 13,
-          "at": 728,
-          "lead": 3.8,
-          "cause": "Bronze Toll · Bell peal",
-          "link": "./?take=1.0.15.population.arrows.13.0.21868.8.1.11.7.1231.6272.4800.19.10004.0.0#playtest"
+          "at": 725,
+          "lead": 3.1,
+          "cause": "Pyre",
+          "link": "./?take=1.0.15.population.arrows.13.0.21767.8.1.28.8.691.3520.4505.23.11286.0.0#playtest"
         }
       },
       {
-        "players": 30,
-        "firstFalls": 7,
+        "players": 31,
+        "firstFalls": 8,
         "untouched": 0,
         "visits": 39,
-        "falls": 10,
+        "falls": 9,
         "blocked": 0,
         "sources": {
           "Vigil Bell · Bell peal": 3,
-          "Sentinel": 2,
           "Pyre": 2,
-          "Violet Brand · Pyre brand": 1,
-          "Hunter": 2
+          "Splitwing · Amber swoop": 1,
+          "Sentinel": 2,
+          "Hunter": 1
         },
         "clip": {
           "seed": 32,
@@ -3863,22 +3817,23 @@ window.decisionResults={
         }
       },
       {
-        "players": 29,
+        "players": 30,
         "firstFalls": 27,
         "untouched": 0,
-        "visits": 140,
-        "falls": 127,
+        "visits": 148,
+        "falls": 133,
         "blocked": 0,
         "sources": {
-          "Vigil Bell · Bell peal": 34,
-          "Kiln": 48,
-          "Violet Brand · Pyre brand": 10,
-          "Undertow": 17,
-          "Pyre": 6,
-          "Hunter": 1,
-          "Sentinel": 8,
-          "Sentinel charge": 2,
-          "Keystone · Gate rush": 1
+          "Vigil Bell · Bell peal": 33,
+          "Kiln": 54,
+          "Violet Brand · Pyre brand": 13,
+          "Undertow": 16,
+          "Pyre": 3,
+          "Hunter": 3,
+          "Sentinel charge": 3,
+          "Sentinel": 5,
+          "Splitwing · Amber swoop": 1,
+          "Keystone · Gate rush": 2
         },
         "clip": {
           "seed": 0,
@@ -3886,20 +3841,20 @@ window.decisionResults={
           "at": 1059,
           "lead": 3.7,
           "cause": "Vigil Bell · Bell peal",
-          "link": "./?take=1.0.15.population.arrows.13.0.31798.10.2.8.11.1351.7049.1604.21.15168.0.0#playtest"
+          "link": "./?take=1.0.15.population.arrows.13.0.31774.10.2.8.11.1351.7049.1604.21.15168.0.0#playtest"
         }
       },
       {
-        "players": 11,
-        "firstFalls": 6,
+        "players": 12,
+        "firstFalls": 7,
         "untouched": 0,
-        "visits": 13,
-        "falls": 8,
+        "visits": 15,
+        "falls": 10,
         "blocked": 0,
         "sources": {
-          "Soulfire": 4,
+          "Soulfire": 3,
           "Sentinel": 1,
-          "Keystone · Gate rush": 1,
+          "Undertow": 4,
           "Vigil Bell · Bell peal": 2
         },
         "clip": {
@@ -3908,7 +3863,7 @@ window.decisionResults={
           "at": 1146,
           "lead": 3.4,
           "cause": "Soulfire",
-          "link": "./?take=1.0.15.population.arrows.13.0.34399.11.3.125.12.391.3093.5584.19.15701.0.0#playtest"
+          "link": "./?take=1.0.15.population.arrows.13.0.34396.11.3.119.13.391.3093.5584.19.15701.0.0#playtest"
         }
       },
       {
@@ -3920,33 +3875,32 @@ window.decisionResults={
         "blocked": 0,
         "sources": {
           "Fault": 2,
-          "Undertow": 1,
-          "Hunter": 1,
+          "Hunter": 2,
           "Sentinel": 1
         },
         "clip": {
           "seed": 8,
           "player": 9,
-          "at": 1151,
+          "at": 1156,
           "lead": 3.4,
           "cause": "Fault",
-          "link": "./?take=1.8.15.population.arrows.9.0.34559.12.2.118.12.631.4570.3471.21.18902.0.0#playtest"
+          "link": "./?take=1.8.15.population.arrows.9.0.34681.12.2.118.13.631.4570.3471.21.18902.0.0#playtest"
         }
       }
     ],
     "outcomes": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
     "wins": 0,
     "clean": 0,
-    "deaths": 847,
+    "deaths": 849,
     "stops": {
       "4": 1,
       "5": 9,
-      "6": 30,
-      "7": 20,
-      "8": 10,
+      "6": 39,
+      "7": 14,
+      "8": 6,
       "9": 1,
       "10": 18,
-      "11": 6,
+      "11": 7,
       "12": 5
     },
     "first": {
@@ -3955,21 +3909,21 @@ window.decisionResults={
       "3": 6,
       "4": 7,
       "5": 4,
-      "6": 1,
-      "7": 10,
+      "6": 2,
+      "7": 8,
       "9": 2,
-      "10": 3,
+      "10": 4,
       "12": 1
     },
     "blocked": 0,
     "timeouts": 0,
-    "spent": 4522,
+    "spent": 4630,
     "seed": 1,
-    "at": 2078,
+    "at": 2069,
     "milestones": [
       100,
       99,
-      29,
+      30,
       0
     ]
   },
@@ -8369,52 +8323,51 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 3,
-        "untouched": 33,
+        "untouched": 30,
         "visits": 159,
-        "falls": 3,
+        "falls": 4,
         "blocked": 0,
         "sources": {
-          "Volley": 1,
-          "Pyre": 2
+          "Pyre": 4
         },
         "clip": {
-          "seed": 20,
-          "player": 53,
-          "at": 349,
-          "lead": 3.3,
-          "cause": "Volley",
-          "link": "./?take=1.20.15.population.stairsChime.53.0.10494.6.0.28.6.181.6284.8244.18.6228.0.0#playtest"
+          "seed": 19,
+          "player": 16,
+          "at": 414,
+          "lead": 3.6,
+          "cause": "Pyre",
+          "link": "./?take=1.19.15.population.stairsChime.16.0.12426.6.0.50.7.841.4865.5119.15.5484.0.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 41,
+        "firstFalls": 40,
         "untouched": 4,
-        "visits": 156,
-        "falls": 50,
+        "visits": 155,
+        "falls": 51,
         "blocked": 0,
         "sources": {
-          "Soulfire": 48,
+          "Soulfire": 49,
           "Pyre": 2
         },
         "clip": {
           "seed": 0,
           "player": 13,
-          "at": 383,
+          "at": 385,
           "lead": 3.2,
           "cause": "Soulfire",
-          "link": "./?take=1.0.15.population.stairsChime.13.0.11503.7.0.28.5.991.7958.7350.16.7463.0.0#playtest"
+          "link": "./?take=1.0.15.population.stairsChime.13.0.11575.7.0.34.5.991.7958.7350.16.7463.0.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 4,
-        "untouched": 34,
-        "visits": 106,
-        "falls": 5,
+        "firstFalls": 3,
+        "untouched": 32,
+        "visits": 104,
+        "falls": 4,
         "blocked": 0,
         "sources": {
-          "Pyre": 4,
+          "Pyre": 3,
           "Volley": 1
         },
         "clip": {
@@ -8428,71 +8381,51 @@ window.decisionResults={
       },
       {
         "players": 100,
-        "firstFalls": 1,
+        "firstFalls": 0,
         "untouched": 30,
-        "visits": 101,
-        "falls": 1,
+        "visits": 100,
+        "falls": 0,
         "blocked": 0,
-        "sources": {
-          "Pyre": 1
-        },
-        "clip": {
-          "seed": 35,
-          "player": 8,
-          "at": 604,
-          "lead": 3.2,
-          "cause": "Pyre",
-          "link": "./?take=1.35.15.population.stairsChime.8.0.18125.9.1.45.8.931.8000.6035.16.9082.1.1#playtest"
-        }
+        "sources": {}
       },
       {
         "players": 100,
-        "firstFalls": 1,
-        "untouched": 19,
-        "visits": 255,
-        "falls": 1,
+        "firstFalls": 0,
+        "untouched": 21,
+        "visits": 253,
+        "falls": 0,
         "blocked": 0,
-        "sources": {
-          "Kiln": 1
-        },
-        "clip": {
-          "seed": 73,
-          "player": 14,
-          "at": 575,
-          "lead": 3.4,
-          "cause": "Kiln",
-          "link": "./?take=1.73.15.population.stairsChime.14.0.17250.10.1.140.13.631.8604.2444.16.12639.0.0#playtest"
-        }
+        "sources": {}
       },
       {
         "players": 100,
-        "firstFalls": 54,
-        "untouched": 29,
-        "visits": 254,
-        "falls": 123,
+        "firstFalls": 58,
+        "untouched": 25,
+        "visits": 253,
+        "falls": 127,
         "blocked": 0,
         "sources": {
-          "Soulfire": 123
+          "Soulfire": 127
         },
         "clip": {
           "seed": 0,
           "player": 13,
-          "at": 627,
+          "at": 624,
           "lead": 3.7,
           "cause": "Soulfire",
-          "link": "./?take=1.0.15.population.stairsChime.13.0.18830.11.1.184.11.331.6787.5435.18.14685.1.0#playtest"
+          "link": "./?take=1.0.15.population.stairsChime.13.0.18743.11.1.184.12.331.6787.5435.18.14637.1.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 8,
+        "firstFalls": 7,
         "untouched": 23,
-        "visits": 131,
-        "falls": 14,
+        "visits": 126,
+        "falls": 13,
         "blocked": 0,
         "sources": {
           "Pyre": 6,
-          "Violet Brand · Pyre brand": 2,
+          "Violet Brand · Pyre brand": 1,
           "Threadling · Silk snare": 1,
           "Sentinel": 1,
           "Fault": 4
@@ -8500,130 +8433,103 @@ window.decisionResults={
         "clip": {
           "seed": 16,
           "player": 5,
-          "at": 849,
+          "at": 854,
           "lead": 3.1,
           "cause": "Pyre",
-          "link": "./?take=1.16.15.population.stairsChime.5.0.25498.12.3.63.16.541.4639.3684.15.13987.3.0#playtest"
+          "link": "./?take=1.16.15.population.stairsChime.5.0.25630.12.3.62.20.541.4639.3684.15.13548.1.0#playtest"
         }
       },
       {
-        "players": 100,
+        "players": 99,
         "firstFalls": 4,
-        "untouched": 37,
-        "visits": 117,
-        "falls": 6,
+        "untouched": 36,
+        "visits": 113,
+        "falls": 7,
         "blocked": 0,
         "sources": {
-          "Pyre": 5,
+          "Pyre": 6,
           "Hunter": 1
         },
         "clip": {
           "seed": 14,
           "player": 31,
-          "at": 868,
+          "at": 873,
           "lead": 3.4,
           "cause": "Pyre",
-          "link": "./?take=1.14.15.population.stairsChime.31.0.26059.13.2.48.15.451.4629.5482.19.19604.0.0#playtest"
+          "link": "./?take=1.14.15.population.stairsChime.31.0.26216.13.2.48.16.451.4629.5482.19.19564.0.0#playtest"
         }
       },
       {
-        "players": 99,
-        "firstFalls": 11,
-        "untouched": 15,
-        "visits": 111,
-        "falls": 14,
+        "players": 98,
+        "firstFalls": 7,
+        "untouched": 17,
+        "visits": 106,
+        "falls": 8,
         "blocked": 0,
         "sources": {
-          "Fault": 9,
-          "Peal Keeper · Bell peal": 1,
-          "Pyre": 3,
-          "Embers": 1
+          "Fault": 6,
+          "Pyre": 1,
+          "Volley": 1
         },
         "clip": {
           "seed": 13,
           "player": 94,
-          "at": 1122,
-          "lead": 3.4,
+          "at": 1130,
+          "lead": 3.3,
           "cause": "Fault",
-          "link": "./?take=1.13.15.population.stairsChime.94.0.33679.14.3.160.14.871.7487.2654.19.22028.0.0#playtest"
+          "link": "./?take=1.13.15.population.stairsChime.94.0.33900.14.3.202.20.901.7654.2479.19.22392.0.0#playtest"
         }
       }
     ],
-    "outcomes": "1211111111211012112110111111111211111111111101111221111111111122111211111121111111111112111111111121",
-    "wins": 97,
+    "outcomes": "1211111111111112111110111111111211111111211101111121111111111112111211111121111121121112111111111221",
+    "wins": 98,
     "clean": 13,
-    "deaths": 223,
+    "deaths": 220,
     "stops": {
-      "13": 1,
-      "14": 2
+      "12": 1,
+      "13": 1
     },
     "first": {
       "1": 2,
       "4": 4,
       "6": 3,
-      "7": 38,
-      "8": 2,
-      "11": 29,
-      "12": 5,
+      "7": 37,
+      "8": 3,
+      "11": 32,
+      "12": 3,
       "13": 2,
-      "14": 2
+      "14": 1
     },
     "blocked": 0,
     "timeouts": 0,
-    "spent": 8867,
-    "seed": 13,
-    "at": 1116,
+    "spent": 8714,
+    "seed": 44,
+    "at": 760,
     "milestones": [
       100,
       100,
       100,
-      97
+      98
     ],
     "contrast": {
       "reverse": 0,
       "examples": [
         {
-          "seed": 13,
-          "player": 94,
-          "floor": 14,
-          "normal": {
-            "at": 588,
-            "bow": "heavy",
-            "relic": "ember",
-            "chime": 592,
-            "sweep": 613,
-            "trial": 616,
-            "kind": "Fault",
-            "cleared": true
-          },
-          "limited": {
-            "at": 1253,
-            "bow": "heavy",
-            "relic": "ember",
-            "sweep": 1272,
-            "trial": 1276,
-            "kind": "Fault"
-          },
-          "direct": true,
-          "blocked": false,
-          "timeout": false
-        },
-        {
           "seed": 21,
           "player": 90,
           "floor": 13,
           "normal": {
-            "at": 573,
+            "at": 565,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 580,
-            "trial": 591,
+            "chime": 572,
+            "trial": 583,
             "kind": "Briars",
-            "sweep": 591,
+            "sweep": 583,
             "cleared": true
           },
           "limited": {
-            "at": 972,
+            "at": 973,
             "bow": "heavy",
             "relic": "ember",
             "sweep": 989
@@ -8635,23 +8541,22 @@ window.decisionResults={
         {
           "seed": 44,
           "player": 41,
-          "floor": 14,
+          "floor": 12,
           "normal": {
-            "at": 655,
+            "at": 604,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 660,
-            "sweep": 661,
-            "trial": 675,
+            "chime": 610,
+            "sweep": 611,
+            "trial": 616,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 1198,
+            "at": 994,
             "bow": "heavy",
             "relic": "ember",
-            "sweep": 1216,
-            "trial": 1220,
+            "trial": 1009,
             "kind": "Fault"
           },
           "direct": true,
@@ -8703,7 +8608,7 @@ window.decisionResults={
         "players": 100,
         "firstFalls": 0,
         "untouched": 10,
-        "visits": 174,
+        "visits": 175,
         "falls": 0,
         "blocked": 0,
         "sources": {}
@@ -8711,36 +8616,36 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 0,
-        "untouched": 60,
-        "visits": 174,
+        "untouched": 46,
+        "visits": 175,
         "falls": 0,
         "blocked": 0,
         "sources": {}
       },
       {
         "players": 100,
-        "firstFalls": 10,
+        "firstFalls": 13,
         "untouched": 30,
-        "visits": 174,
-        "falls": 10,
+        "visits": 175,
+        "falls": 13,
         "blocked": 0,
         "sources": {
-          "Soulfire": 10
+          "Soulfire": 13
         },
         "clip": {
-          "seed": 0,
-          "player": 13,
-          "at": 352,
-          "lead": 4,
+          "seed": 12,
+          "player": 57,
+          "at": 341,
+          "lead": 3.7,
           "cause": "Soulfire",
-          "link": "./?take=1.0.15.population.stairsSweep.13.0.10571.7.0.111.4.751.7958.7350.17.7630.1.0#playtest"
+          "link": "./?take=1.12.15.population.stairsSweep.57.0.10244.7.0.115.6.631.6768.1486.17.7194.1.0#playtest"
         }
       },
       {
         "players": 100,
         "firstFalls": 1,
-        "untouched": 48,
-        "visits": 164,
+        "untouched": 49,
+        "visits": 162,
         "falls": 1,
         "blocked": 0,
         "sources": {
@@ -8759,11 +8664,11 @@ window.decisionResults={
         "players": 100,
         "firstFalls": 36,
         "untouched": 8,
-        "visits": 163,
-        "falls": 63,
+        "visits": 161,
+        "falls": 61,
         "blocked": 0,
         "sources": {
-          "Briars": 63
+          "Briars": 61
         },
         "clip": {
           "seed": 2,
@@ -8776,123 +8681,113 @@ window.decisionResults={
       },
       {
         "players": 100,
-        "firstFalls": 1,
-        "untouched": 36,
-        "visits": 221,
-        "falls": 1,
+        "firstFalls": 0,
+        "untouched": 39,
+        "visits": 227,
+        "falls": 0,
         "blocked": 0,
-        "sources": {
-          "Kiln": 1
-        },
-        "clip": {
-          "seed": 81,
-          "player": 10,
-          "at": 439,
-          "lead": 3,
-          "cause": "Kiln",
-          "link": "./?take=1.81.15.population.stairsSweep.10.0.13176.10.0.142.9.601.755.1806.20.13433.0.0#playtest"
-        }
+        "sources": {}
       },
       {
         "players": 100,
-        "firstFalls": 16,
+        "firstFalls": 14,
         "untouched": 63,
-        "visits": 220,
-        "falls": 18,
+        "visits": 227,
+        "falls": 16,
         "blocked": 0,
         "sources": {
-          "Soulfire": 18
+          "Soulfire": 16
         },
         "clip": {
           "seed": 3,
           "player": 24,
-          "at": 507,
-          "lead": 3.5,
+          "at": 514,
+          "lead": 3.7,
           "cause": "Soulfire",
-          "link": "./?take=1.3.15.population.stairsSweep.24.0.15213.11.0.185.13.361.2925.4109.17.12046.0.0#playtest"
+          "link": "./?take=1.3.15.population.stairsSweep.24.0.15422.11.0.151.13.331.2925.4669.17.13308.1.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 5,
-        "untouched": 43,
-        "visits": 202,
-        "falls": 14,
+        "firstFalls": 6,
+        "untouched": 46,
+        "visits": 211,
+        "falls": 15,
         "blocked": 0,
         "sources": {
-          "Fault": 11,
+          "Fault": 12,
           "Pyre": 2,
           "Sentinel": 1
         },
         "clip": {
-          "seed": 24,
-          "player": 1,
-          "at": 739,
-          "lead": 3.7,
+          "seed": 21,
+          "player": 90,
+          "at": 1067,
+          "lead": 3.5,
           "cause": "Fault",
-          "link": "./?take=1.24.15.population.stairsSweep.1.0.22175.12.2.56.12.271.4800.4475.21.20778.0.0#playtest"
+          "link": "./?take=1.21.15.population.stairsSweep.90.0.32010.12.5.283.17.451.4800.3405.18.18044.1.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 47,
-        "untouched": 18,
-        "visits": 188,
-        "falls": 86,
+        "firstFalls": 48,
+        "untouched": 17,
+        "visits": 196,
+        "falls": 95,
         "blocked": 0,
         "sources": {
-          "Briars": 86
+          "Briars": 91,
+          "Pyre": 2,
+          "Sentinel charge": 1,
+          "Sentinel": 1
         },
         "clip": {
           "seed": 2,
           "player": 87,
-          "at": 694,
+          "at": 700,
           "lead": 4,
           "cause": "Briars",
-          "link": "./?take=1.2.15.population.stairsSweep.87.0.20828.13.1.290.12.721.5120.6981.17.16489.1.0#playtest"
+          "link": "./?take=1.2.15.population.stairsSweep.87.0.21000.13.1.290.13.721.5120.6981.17.16465.1.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 2,
-        "untouched": 35,
-        "visits": 102,
-        "falls": 2,
+        "firstFalls": 1,
+        "untouched": 34,
+        "visits": 101,
+        "falls": 1,
         "blocked": 0,
         "sources": {
-          "Fault": 1,
-          "Cinder Moth": 1
+          "Fault": 1
         },
         "clip": {
           "seed": 34,
           "player": 71,
-          "at": 805,
+          "at": 802,
           "lead": 3,
           "cause": "Fault",
-          "link": "./?take=1.34.15.population.stairsSweep.71.0.24161.14.2.240.14.721.1614.6902.19.22564.0.0#playtest"
+          "link": "./?take=1.34.15.population.stairsSweep.71.0.24065.14.2.240.13.721.1614.6902.19.22593.0.0#playtest"
         }
       }
     ],
-    "outcomes": "1211111111121221211121111111111121111111121112112121111211111111111111121111121211111121111211111122",
+    "outcomes": "2211111111121221211121111111111121111111121112112121111211111111121111111111121211111121111211111122",
     "wins": 100,
-    "clean": 19,
-    "deaths": 195,
+    "clean": 20,
+    "deaths": 202,
     "stops": {},
     "first": {
-      "7": 10,
+      "7": 13,
       "8": 1,
-      "9": 32,
-      "10": 1,
-      "11": 14,
-      "12": 3,
-      "13": 19,
-      "14": 1
+      "9": 31,
+      "11": 13,
+      "12": 4,
+      "13": 18
     },
     "blocked": 0,
     "timeouts": 0,
-    "spent": 9585,
-    "seed": 0,
-    "at": 346,
+    "spent": 9744,
+    "seed": 2,
+    "at": 401,
     "milestones": [
       100,
       100,
@@ -8967,7 +8862,7 @@ window.decisionResults={
         "players": 100,
         "firstFalls": 1,
         "untouched": 4,
-        "visits": 179,
+        "visits": 178,
         "falls": 1,
         "blocked": 0,
         "sources": {
@@ -8985,52 +8880,49 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 0,
-        "untouched": 28,
-        "visits": 178,
+        "untouched": 20,
+        "visits": 177,
         "falls": 0,
         "blocked": 0,
         "sources": {}
       },
       {
         "players": 100,
-        "firstFalls": 52,
+        "firstFalls": 54,
         "untouched": 1,
-        "visits": 178,
+        "visits": 177,
         "falls": 73,
         "blocked": 0,
         "sources": {
           "Soulfire": 70,
-          "Volley": 1,
-          "Pyre": 2
+          "Pyre": 3
         },
         "clip": {
           "seed": 3,
           "player": 24,
-          "at": 375,
+          "at": 379,
           "lead": 3.8,
           "cause": "Soulfire",
-          "link": "./?take=1.3.15.population.stairsBoth.24.0.11274.7.0.132.6.661.1280.2759.18.8092.2.0#playtest"
+          "link": "./?take=1.3.15.population.stairsBoth.24.0.11380.7.0.124.6.661.1280.2759.18.8092.2.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 3,
-        "untouched": 22,
-        "visits": 105,
-        "falls": 5,
+        "firstFalls": 2,
+        "untouched": 26,
+        "visits": 104,
+        "falls": 4,
         "blocked": 0,
         "sources": {
-          "Volley": 1,
-          "Fissure": 3,
-          "Pyre": 1
+          "Fissure": 4
         },
         "clip": {
           "seed": 13,
           "player": 94,
-          "at": 464,
-          "lead": 3.7,
-          "cause": "Volley",
-          "link": "./?take=1.13.15.population.stairsBoth.94.0.13948.8.0.16.7.361.4800.6391.18.9027.0.0#playtest"
+          "at": 456,
+          "lead": 3.3,
+          "cause": "Fissure",
+          "link": "./?take=1.13.15.population.stairsBoth.94.0.13702.8.0.41.8.151.3771.7140.20.9989.1.0#playtest"
         }
       },
       {
@@ -9045,8 +8937,8 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 1,
-        "untouched": 22,
-        "visits": 543,
+        "untouched": 19,
+        "visits": 552,
         "falls": 1,
         "blocked": 0,
         "sources": {
@@ -9055,21 +8947,21 @@ window.decisionResults={
         "clip": {
           "seed": 57,
           "player": 22,
-          "at": 486,
+          "at": 501,
           "lead": 3.5,
           "cause": "Kiln",
-          "link": "./?take=1.57.15.population.stairsBoth.22.0.14599.10.0.110.9.571.6399.960.16.12585.0.0#playtest"
+          "link": "./?take=1.57.15.population.stairsBoth.22.0.15040.10.0.110.10.571.6399.960.16.12585.0.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 48,
+        "firstFalls": 47,
         "untouched": 33,
-        "visits": 542,
-        "falls": 183,
+        "visits": 551,
+        "falls": 182,
         "blocked": 0,
         "sources": {
-          "Soulfire": 183
+          "Soulfire": 182
         },
         "clip": {
           "seed": 0,
@@ -9082,18 +8974,18 @@ window.decisionResults={
       },
       {
         "players": 99,
-        "firstFalls": 71,
-        "untouched": 2,
-        "visits": 359,
-        "falls": 257,
+        "firstFalls": 70,
+        "untouched": 4,
+        "visits": 369,
+        "falls": 265,
         "blocked": 0,
         "sources": {
-          "Fault": 205,
-          "Pyre": 46,
-          "Undertow": 2,
+          "Fault": 214,
+          "Pyre": 44,
+          "Undertow": 3,
+          "Sentinel": 1,
           "Violet Brand · Pyre brand": 2,
-          "Splitwing · Amber swoop": 1,
-          "Sentinel": 1
+          "Hunter": 1
         },
         "clip": {
           "seed": 0,
@@ -9105,38 +8997,38 @@ window.decisionResults={
         }
       },
       {
-        "players": 72,
+        "players": 71,
         "firstFalls": 4,
-        "untouched": 22,
-        "visits": 102,
-        "falls": 9,
+        "untouched": 24,
+        "visits": 104,
+        "falls": 7,
         "blocked": 0,
         "sources": {
-          "Sentinel": 1,
-          "Pyre": 7,
-          "Undertow": 1
+          "Pyre": 5,
+          "Undertow": 1,
+          "Cinder Moth": 1
         },
         "clip": {
-          "seed": 36,
-          "player": 45,
-          "at": 835,
-          "lead": 3.4,
-          "cause": "Sentinel",
-          "link": "./?take=1.36.15.population.stairsBoth.45.0.25075.13.4.100.14.841.4639.5284.18.18007.1.0#playtest"
+          "seed": 43,
+          "player": 4,
+          "at": 1033,
+          "lead": 3.9,
+          "cause": "Pyre",
+          "link": "./?take=1.43.15.population.stairsBoth.4.0.30993.13.4.48.22.151.3567.1311.21.21184.1.0#playtest"
         }
       },
       {
-        "players": 70,
-        "firstFalls": 30,
+        "players": 69,
+        "firstFalls": 34,
         "untouched": 1,
-        "visits": 93,
-        "falls": 45,
+        "visits": 97,
+        "falls": 53,
         "blocked": 0,
         "sources": {
-          "Fault": 38,
-          "Peal Keeper · Bell peal": 2,
+          "Fault": 47,
           "Pyre": 4,
-          "Undertow": 1
+          "Undertow": 1,
+          "Peal Keeper · Bell peal": 1
         },
         "clip": {
           "seed": 1,
@@ -9148,38 +9040,38 @@ window.decisionResults={
         }
       }
     ],
-    "outcomes": "0011011100101001110000100100010010000001111101100211110100011101101100110001011100101001010100010110",
-    "wins": 48,
-    "clean": 1,
-    "deaths": 577,
+    "outcomes": "0010011000111001110000100100010010000001001101100011100100011111101110110001011100101001010100010010",
+    "wins": 44,
+    "clean": 0,
+    "deaths": 589,
     "stops": {
       "11": 1,
-      "12": 27,
+      "12": 28,
       "13": 2,
-      "14": 22
+      "14": 25
     },
     "first": {
       "1": 2,
       "4": 1,
       "5": 1,
-      "7": 50,
+      "7": 53,
       "8": 2,
       "10": 1,
-      "11": 23,
-      "12": 15,
+      "11": 19,
+      "12": 16,
       "13": 1,
-      "14": 3
+      "14": 4
     },
     "blocked": 0,
     "timeouts": 0,
-    "spent": 13672,
+    "spent": 13927,
     "seed": 0,
     "at": 749,
     "milestones": [
       100,
       100,
       100,
-      48
+      44
     ],
     "contrast": {
       "reverse": 0,
@@ -9189,13 +9081,13 @@ window.decisionResults={
           "player": 13,
           "floor": 12,
           "normal": {
-            "at": 519,
+            "at": 525,
             "bow": "heavy",
             "relic": "ember",
-            "sweep": 528,
-            "trial": 531,
+            "sweep": 534,
+            "trial": 537,
             "kind": "Fault",
-            "chime": 532,
+            "chime": 538,
             "cleared": true
           },
           "limited": {
@@ -9234,6 +9126,30 @@ window.decisionResults={
           "timeout": false
         },
         {
+          "seed": 3,
+          "player": 24,
+          "floor": 14,
+          "normal": {
+            "at": 623,
+            "bow": "heavy",
+            "relic": "ember",
+            "chime": 628,
+            "trial": 645,
+            "kind": "Fault",
+            "cleared": true
+          },
+          "limited": {
+            "at": 1059,
+            "bow": "balanced",
+            "relic": "ember",
+            "trial": 1092,
+            "kind": "Fault"
+          },
+          "direct": true,
+          "blocked": false,
+          "timeout": false
+        },
+        {
           "seed": 4,
           "player": 61,
           "floor": 12,
@@ -9257,6 +9173,31 @@ window.decisionResults={
           "timeout": false
         },
         {
+          "seed": 7,
+          "player": 72,
+          "floor": 12,
+          "normal": {
+            "at": 581,
+            "bow": "heavy",
+            "relic": "ember",
+            "chime": 585,
+            "trial": 596,
+            "kind": "Fault",
+            "sweep": 601,
+            "cleared": true
+          },
+          "limited": {
+            "at": 977,
+            "bow": "balanced",
+            "relic": "ember",
+            "trial": 992,
+            "kind": "Fault"
+          },
+          "direct": true,
+          "blocked": false,
+          "timeout": false
+        },
+        {
           "seed": 8,
           "player": 9,
           "floor": 12,
@@ -9271,7 +9212,7 @@ window.decisionResults={
             "cleared": true
           },
           "limited": {
-            "at": 917,
+            "at": 922,
             "bow": "balanced",
             "relic": "ember"
           },
@@ -9305,48 +9246,24 @@ window.decisionResults={
           "timeout": false
         },
         {
-          "seed": 11,
-          "player": 20,
-          "floor": 12,
-          "normal": {
-            "at": 517,
-            "bow": "heavy",
-            "relic": "ember",
-            "chime": 523,
-            "trial": 534,
-            "kind": "Fault",
-            "cleared": true
-          },
-          "limited": {
-            "at": 1232,
-            "bow": "balanced",
-            "relic": "ember",
-            "trial": 1242,
-            "kind": "Fault"
-          },
-          "direct": true,
-          "blocked": false,
-          "timeout": false
-        },
-        {
           "seed": 13,
           "player": 94,
           "floor": 14,
           "normal": {
-            "at": 588,
+            "at": 592,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 592,
-            "sweep": 613,
-            "trial": 616,
+            "chime": 596,
+            "sweep": 616,
+            "trial": 620,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 1442,
+            "at": 1426,
             "bow": "balanced",
             "relic": "ember",
-            "trial": 1468,
+            "trial": 1452,
             "kind": "Fault"
           },
           "direct": true,
@@ -9358,20 +9275,20 @@ window.decisionResults={
           "player": 31,
           "floor": 14,
           "normal": {
-            "at": 509,
+            "at": 504,
             "bow": "heavy",
             "relic": "ember",
-            "sweep": 518,
-            "trial": 530,
+            "sweep": 513,
+            "trial": 524,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 953,
+            "at": 964,
             "bow": "balanced",
             "relic": "ember",
-            "sweep": 972,
-            "trial": 977,
+            "sweep": 984,
+            "trial": 989,
             "kind": "Fault"
           },
           "direct": true,
@@ -9383,11 +9300,11 @@ window.decisionResults={
           "player": 79,
           "floor": 12,
           "normal": {
-            "at": 501,
+            "at": 506,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 515,
-            "trial": 528,
+            "chime": 520,
+            "trial": 533,
             "kind": "Fault",
             "cleared": true
           },
@@ -9407,19 +9324,19 @@ window.decisionResults={
           "player": 16,
           "floor": 12,
           "normal": {
-            "at": 745,
+            "at": 746,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 750,
-            "trial": 761,
+            "chime": 751,
+            "trial": 762,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 1355,
+            "at": 1363,
             "bow": "balanced",
             "relic": "ember",
-            "trial": 1374,
+            "trial": 1383,
             "kind": "Fault"
           },
           "direct": true,
@@ -9431,21 +9348,21 @@ window.decisionResults={
           "player": 53,
           "floor": 14,
           "normal": {
-            "at": 553,
+            "at": 564,
             "bow": "heavy",
             "relic": "ember",
-            "sweep": 563,
-            "chime": 564,
-            "trial": 567,
+            "sweep": 574,
+            "chime": 575,
+            "trial": 578,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 1016,
+            "at": 956,
             "bow": "balanced",
             "relic": "ember",
-            "sweep": 1023,
-            "trial": 1042,
+            "sweep": 964,
+            "trial": 981,
             "kind": "Fault"
           },
           "direct": true,
@@ -9457,20 +9374,20 @@ window.decisionResults={
           "player": 90,
           "floor": 12,
           "normal": {
-            "at": 522,
+            "at": 528,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 530,
-            "sweep": 533,
-            "trial": 544,
+            "chime": 536,
+            "sweep": 539,
+            "trial": 556,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 1050,
+            "at": 962,
             "bow": "balanced",
             "relic": "ember",
-            "trial": 1070,
+            "trial": 984,
             "kind": "Fault"
           },
           "direct": true,
@@ -9507,21 +9424,18 @@ window.decisionResults={
           "player": 1,
           "floor": 12,
           "normal": {
-            "at": 591,
+            "at": 593,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 604,
-            "trial": 606,
+            "chime": 606,
+            "trial": 608,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 936,
+            "at": 902,
             "bow": "balanced",
-            "relic": "ember",
-            "trial": 950,
-            "kind": "Fault",
-            "sweep": 951
+            "relic": "ember"
           },
           "direct": true,
           "blocked": false,
@@ -9565,10 +9479,10 @@ window.decisionResults={
             "cleared": true
           },
           "limited": {
-            "at": 1199,
+            "at": 1201,
             "bow": "balanced",
             "relic": "ember",
-            "trial": 1226,
+            "trial": 1228,
             "kind": "Fault"
           },
           "direct": true,
@@ -9603,21 +9517,21 @@ window.decisionResults={
           "player": 23,
           "floor": 12,
           "normal": {
-            "at": 713,
+            "at": 732,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 719,
-            "sweep": 720,
-            "trial": 727,
+            "chime": 738,
+            "sweep": 740,
+            "trial": 746,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 1205,
+            "at": 1208,
             "bow": "balanced",
             "relic": "ember",
-            "sweep": 1210,
-            "trial": 1222,
+            "sweep": 1213,
+            "trial": 1225,
             "kind": "Fault"
           },
           "direct": true,
@@ -9627,21 +9541,23 @@ window.decisionResults={
         {
           "seed": 31,
           "player": 60,
-          "floor": 12,
+          "floor": 14,
           "normal": {
-            "at": 606,
+            "at": 676,
             "bow": "heavy",
             "relic": "ember",
-            "trial": 625,
+            "chime": 681,
+            "sweep": 699,
+            "trial": 702,
             "kind": "Fault",
-            "chime": 625,
             "cleared": true
           },
           "limited": {
-            "at": 1062,
+            "at": 827,
             "bow": "balanced",
             "relic": "ember",
-            "trial": 1079,
+            "sweep": 853,
+            "trial": 856,
             "kind": "Fault"
           },
           "direct": true,
@@ -9653,20 +9569,20 @@ window.decisionResults={
           "player": 34,
           "floor": 12,
           "normal": {
-            "at": 496,
+            "at": 495,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 506,
-            "sweep": 511,
+            "chime": 505,
+            "sweep": 510,
             "trial": 526,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 845,
+            "at": 1004,
             "bow": "balanced",
             "relic": "ember",
-            "trial": 874,
+            "trial": 1033,
             "kind": "Fault"
           },
           "direct": true,
@@ -9678,19 +9594,19 @@ window.decisionResults={
           "player": 71,
           "floor": 12,
           "normal": {
-            "at": 621,
+            "at": 616,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 627,
-            "trial": 639,
+            "chime": 622,
+            "trial": 635,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 1142,
+            "at": 1332,
             "bow": "balanced",
             "relic": "ember",
-            "trial": 1161,
+            "trial": 1349,
             "kind": "Fault"
           },
           "direct": true,
@@ -9711,10 +9627,10 @@ window.decisionResults={
             "cleared": true
           },
           "limited": {
-            "at": 1001,
+            "at": 1075,
             "bow": "balanced",
             "relic": "ember",
-            "trial": 1016,
+            "trial": 1093,
             "kind": "Fault"
           },
           "direct": true,
@@ -9724,22 +9640,23 @@ window.decisionResults={
         {
           "seed": 36,
           "player": 45,
-          "floor": 13,
+          "floor": 12,
           "normal": {
-            "at": 526,
+            "at": 500,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 533,
-            "sweep": 534,
-            "trial": 553,
-            "kind": "Briars",
+            "sweep": 507,
+            "chime": 508,
+            "trial": 510,
+            "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 806,
+            "at": 1108,
             "bow": "balanced",
             "relic": "ember",
-            "sweep": 813
+            "trial": 1122,
+            "kind": "Fault"
           },
           "direct": true,
           "blocked": false,
@@ -9754,16 +9671,16 @@ window.decisionResults={
             "bow": "heavy",
             "relic": "ember",
             "chime": 470,
-            "trial": 480,
+            "trial": 481,
             "kind": "Fault",
             "sweep": 483,
             "cleared": true
           },
           "limited": {
-            "at": 837,
+            "at": 785,
             "bow": "balanced",
             "relic": "ember",
-            "trial": 852,
+            "trial": 800,
             "kind": "Fault"
           },
           "direct": true,
@@ -9775,20 +9692,70 @@ window.decisionResults={
           "player": 19,
           "floor": 12,
           "normal": {
-            "at": 523,
+            "at": 524,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 528,
-            "trial": 536,
+            "chime": 529,
+            "trial": 538,
             "kind": "Fault",
-            "sweep": 552,
+            "sweep": 553,
             "cleared": true
           },
           "limited": {
-            "at": 1198,
+            "at": 1175,
             "bow": "balanced",
             "relic": "ember",
-            "trial": 1213,
+            "trial": 1190,
+            "kind": "Fault"
+          },
+          "direct": true,
+          "blocked": false,
+          "timeout": false
+        },
+        {
+          "seed": 40,
+          "player": 93,
+          "floor": 14,
+          "normal": {
+            "at": 548,
+            "bow": "heavy",
+            "relic": "ember",
+            "chime": 553,
+            "sweep": 556,
+            "trial": 583,
+            "kind": "Fault",
+            "cleared": true
+          },
+          "limited": {
+            "at": 1196,
+            "bow": "balanced",
+            "relic": "ember",
+            "trial": 1224,
+            "kind": "Fault"
+          },
+          "direct": true,
+          "blocked": false,
+          "timeout": false
+        },
+        {
+          "seed": 41,
+          "player": 30,
+          "floor": 12,
+          "normal": {
+            "at": 536,
+            "bow": "heavy",
+            "relic": "ember",
+            "chime": 540,
+            "trial": 553,
+            "kind": "Fault",
+            "sweep": 561,
+            "cleared": true
+          },
+          "limited": {
+            "at": 1089,
+            "bow": "balanced",
+            "relic": "ember",
+            "trial": 1098,
             "kind": "Fault"
           },
           "direct": true,
@@ -9805,15 +9772,15 @@ window.decisionResults={
             "relic": "ember",
             "chime": 660,
             "sweep": 661,
-            "trial": 675,
+            "trial": 673,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 938,
+            "at": 953,
             "bow": "balanced",
             "relic": "ember",
-            "sweep": 945
+            "sweep": 960
           },
           "direct": true,
           "blocked": false,
@@ -9857,12 +9824,61 @@ window.decisionResults={
             "cleared": true
           },
           "limited": {
-            "at": 1072,
+            "at": 1075,
             "bow": "balanced",
             "relic": "ember",
-            "sweep": 1080,
-            "trial": 1087,
+            "sweep": 1084,
+            "trial": 1090,
             "kind": "Fault"
+          },
+          "direct": true,
+          "blocked": false,
+          "timeout": false
+        },
+        {
+          "seed": 49,
+          "player": 26,
+          "floor": 14,
+          "normal": {
+            "at": 650,
+            "bow": "heavy",
+            "relic": "ember",
+            "chime": 655,
+            "trial": 673,
+            "kind": "Fault",
+            "cleared": true
+          },
+          "limited": {
+            "at": 1068,
+            "bow": "balanced",
+            "relic": "ember",
+            "sweep": 1089,
+            "trial": 1097,
+            "kind": "Fault"
+          },
+          "direct": true,
+          "blocked": false,
+          "timeout": false
+        },
+        {
+          "seed": 53,
+          "player": 74,
+          "floor": 13,
+          "normal": {
+            "at": 522,
+            "bow": "heavy",
+            "relic": "ember",
+            "chime": 528,
+            "sweep": 538,
+            "trial": 541,
+            "kind": "Briars",
+            "cleared": true
+          },
+          "limited": {
+            "at": 820,
+            "bow": "balanced",
+            "relic": "ember",
+            "sweep": 838
           },
           "direct": true,
           "blocked": false,
@@ -9873,20 +9889,20 @@ window.decisionResults={
           "player": 11,
           "floor": 14,
           "normal": {
-            "at": 534,
+            "at": 519,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 540,
-            "trial": 554,
+            "chime": 524,
+            "trial": 539,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 795,
+            "at": 793,
             "bow": "balanced",
             "relic": "ember",
-            "sweep": 803,
-            "trial": 819,
+            "sweep": 801,
+            "trial": 817,
             "kind": "Fault"
           },
           "direct": true,
@@ -9924,20 +9940,20 @@ window.decisionResults={
           "player": 22,
           "floor": 14,
           "normal": {
-            "at": 589,
+            "at": 524,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 595,
-            "trial": 618,
+            "chime": 529,
+            "trial": 554,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 683,
+            "at": 934,
             "bow": "balanced",
             "relic": "ember",
-            "sweep": 696,
-            "trial": 712,
+            "sweep": 954,
+            "trial": 957,
             "kind": "Fault"
           },
           "direct": true,
@@ -9968,75 +9984,23 @@ window.decisionResults={
           "timeout": false
         },
         {
-          "seed": 62,
-          "player": 7,
-          "floor": 14,
-          "normal": {
-            "at": 623,
-            "bow": "heavy",
-            "relic": "ember",
-            "chime": 628,
-            "sweep": 647,
-            "trial": 655,
-            "kind": "Fault",
-            "cleared": true
-          },
-          "limited": {
-            "at": 1057,
-            "bow": "balanced",
-            "relic": "ember",
-            "sweep": 1079,
-            "trial": 1092,
-            "kind": "Fault"
-          },
-          "direct": true,
-          "blocked": false,
-          "timeout": false
-        },
-        {
           "seed": 65,
           "player": 18,
           "floor": 13,
           "normal": {
-            "at": 483,
+            "at": 490,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 490,
-            "trial": 506,
+            "chime": 496,
+            "sweep": 498,
+            "trial": 516,
             "kind": "Briars",
-            "sweep": 506,
             "cleared": true
           },
           "limited": {
-            "at": 946,
+            "at": 951,
             "bow": "balanced",
             "relic": "ember"
-          },
-          "direct": true,
-          "blocked": false,
-          "timeout": false
-        },
-        {
-          "seed": 68,
-          "player": 29,
-          "floor": 14,
-          "normal": {
-            "at": 506,
-            "bow": "heavy",
-            "relic": "ember",
-            "chime": 510,
-            "sweep": 513,
-            "trial": 528,
-            "kind": "Fault",
-            "cleared": true
-          },
-          "limited": {
-            "at": 909,
-            "bow": "balanced",
-            "relic": "ember",
-            "sweep": 920,
-            "trial": 925,
-            "kind": "Fault"
           },
           "direct": true,
           "blocked": false,
@@ -10056,11 +10020,11 @@ window.decisionResults={
             "cleared": true
           },
           "limited": {
-            "at": 1168,
+            "at": 1171,
             "bow": "balanced",
             "relic": "ember",
-            "sweep": 1189,
-            "trial": 1198,
+            "sweep": 1193,
+            "trial": 1201,
             "kind": "Fault"
           },
           "direct": true,
@@ -10072,21 +10036,21 @@ window.decisionResults={
           "player": 77,
           "floor": 12,
           "normal": {
-            "at": 499,
+            "at": 505,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 504,
-            "sweep": 505,
-            "trial": 509,
+            "chime": 510,
+            "sweep": 511,
+            "trial": 515,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 818,
+            "at": 753,
             "bow": "balanced",
             "relic": "ember",
-            "sweep": 833,
-            "trial": 835,
+            "sweep": 759,
+            "trial": 775,
             "kind": "Fault"
           },
           "direct": true,
@@ -10098,21 +10062,20 @@ window.decisionResults={
           "player": 14,
           "floor": 12,
           "normal": {
-            "at": 549,
+            "at": 555,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 553,
-            "sweep": 556,
-            "trial": 572,
+            "chime": 560,
+            "sweep": 563,
+            "trial": 579,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 1012,
+            "at": 846,
             "bow": "balanced",
             "relic": "ember",
-            "trial": 1025,
-            "kind": "Fault"
+            "sweep": 852
           },
           "direct": true,
           "blocked": false,
@@ -10148,13 +10111,13 @@ window.decisionResults={
           "player": 25,
           "floor": 12,
           "normal": {
-            "at": 484,
+            "at": 477,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 491,
-            "trial": 498,
+            "chime": 484,
+            "trial": 490,
             "kind": "Fault",
-            "sweep": 503,
+            "sweep": 496,
             "cleared": true
           },
           "limited": {
@@ -10172,19 +10135,19 @@ window.decisionResults={
           "player": 73,
           "floor": 14,
           "normal": {
-            "at": 587,
+            "at": 590,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 594,
-            "trial": 611,
+            "chime": 597,
+            "trial": 614,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 1264,
+            "at": 1273,
             "bow": "balanced",
             "relic": "ember",
-            "trial": 1301,
+            "trial": 1304,
             "kind": "Fault"
           },
           "direct": true,
@@ -10196,19 +10159,20 @@ window.decisionResults={
           "player": 10,
           "floor": 12,
           "normal": {
-            "at": 487,
+            "at": 473,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 492,
-            "trial": 497,
+            "chime": 481,
+            "trial": 483,
             "kind": "Fault",
+            "sweep": 489,
             "cleared": true
           },
           "limited": {
-            "at": 886,
+            "at": 888,
             "bow": "balanced",
             "relic": "ember",
-            "trial": 901,
+            "trial": 903,
             "kind": "Fault"
           },
           "direct": true,
@@ -10220,19 +10184,19 @@ window.decisionResults={
           "player": 84,
           "floor": 14,
           "normal": {
-            "at": 523,
+            "at": 519,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 529,
-            "trial": 546,
+            "chime": 525,
+            "trial": 543,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 1001,
+            "at": 1011,
             "bow": "balanced",
             "relic": "ember",
-            "trial": 1025,
+            "trial": 1035,
             "kind": "Fault"
           },
           "direct": true,
@@ -10293,23 +10257,22 @@ window.decisionResults={
         {
           "seed": 88,
           "player": 69,
-          "floor": 12,
+          "floor": 14,
           "normal": {
-            "at": 533,
+            "at": 796,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 539,
-            "trial": 543,
+            "chime": 803,
+            "sweep": 811,
+            "trial": 818,
             "kind": "Fault",
-            "sweep": 548,
             "cleared": true
           },
           "limited": {
-            "at": 967,
+            "at": 830,
             "bow": "balanced",
             "relic": "ember",
-            "sweep": 972,
-            "trial": 982,
+            "trial": 859,
             "kind": "Fault"
           },
           "direct": true,
@@ -10321,20 +10284,20 @@ window.decisionResults={
           "player": 43,
           "floor": 14,
           "normal": {
-            "at": 563,
+            "at": 576,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 569,
-            "trial": 591,
+            "chime": 582,
+            "trial": 603,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 881,
+            "at": 888,
             "bow": "balanced",
             "relic": "ember",
-            "sweep": 901,
-            "trial": 908,
+            "sweep": 908,
+            "trial": 914,
             "kind": "Fault"
           },
           "direct": true,
@@ -10372,19 +10335,21 @@ window.decisionResults={
           "player": 54,
           "floor": 12,
           "normal": {
-            "at": 500,
+            "at": 499,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 507,
-            "trial": 510,
+            "chime": 506,
+            "trial": 509,
             "kind": "Fault",
-            "sweep": 515,
+            "sweep": 514,
             "cleared": true
           },
           "limited": {
-            "at": 884,
+            "at": 1067,
             "bow": "balanced",
-            "relic": "ember"
+            "relic": "ember",
+            "trial": 1082,
+            "kind": "Fault"
           },
           "direct": true,
           "blocked": false,
@@ -10429,9 +10394,36 @@ window.decisionResults={
             "cleared": true
           },
           "limited": {
-            "at": 1050,
+            "at": 1023,
             "bow": "balanced",
-            "relic": "ember"
+            "relic": "ember",
+            "trial": 1054,
+            "kind": "Fault",
+            "sweep": 1056
+          },
+          "direct": true,
+          "blocked": false,
+          "timeout": false
+        },
+        {
+          "seed": 97,
+          "player": 2,
+          "floor": 12,
+          "normal": {
+            "at": 478,
+            "bow": "heavy",
+            "relic": "ember",
+            "chime": 485,
+            "trial": 495,
+            "kind": "Fault",
+            "cleared": true
+          },
+          "limited": {
+            "at": 1020,
+            "bow": "balanced",
+            "relic": "ember",
+            "trial": 1035,
+            "kind": "Fault"
           },
           "direct": true,
           "blocked": false,
@@ -10442,19 +10434,19 @@ window.decisionResults={
           "player": 76,
           "floor": 14,
           "normal": {
-            "at": 515,
+            "at": 516,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 520,
-            "trial": 542,
+            "chime": 521,
+            "trial": 543,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 944,
+            "at": 946,
             "bow": "balanced",
             "relic": "ember",
-            "trial": 965,
+            "trial": 968,
             "kind": "Fault"
           },
           "direct": true,
@@ -10561,76 +10553,76 @@ window.decisionResults={
         "players": 100,
         "firstFalls": 41,
         "untouched": 4,
-        "visits": 694,
-        "falls": 253,
+        "visits": 739,
+        "falls": 273,
         "blocked": 0,
         "sources": {
           "Glasswing · Amber swoop": 1,
-          "Fissure": 67,
-          "Sentinel · Aftershock": 45,
+          "Fissure": 71,
+          "Sentinel · Aftershock": 47,
           "Sentinel · Stone burst": 26,
-          "Volley": 58,
-          "Hunter · Hook throw": 35,
-          "Hunter · Second hook": 3,
+          "Volley": 60,
+          "Hunter · Hook throw": 39,
+          "Bronze Toll · Bell peal": 1,
+          "Embers": 14,
+          "Hunter · Second hook": 5,
           "Wanderer · Sling stone": 2,
-          "Embers": 10,
-          "Refrain": 5,
+          "Refrain": 6,
           "Sentinel · Bolt return": 1
         },
         "clip": {
           "seed": 0,
           "player": 13,
-          "at": 756,
+          "at": 759,
           "lead": 3.5,
           "cause": "Glasswing · Amber swoop",
-          "link": "./?take=1.0.15.population.starter.13.0.22686.5.3.36.0.451.5214.8051.16.4786.1.0#playtest"
+          "link": "./?take=1.0.15.population.starter.13.0.22770.5.3.36.0.451.5214.8051.16.4786.1.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 13,
-        "untouched": 31,
-        "visits": 441,
-        "falls": 73,
+        "firstFalls": 39,
+        "untouched": 19,
+        "visits": 466,
+        "falls": 172,
         "blocked": 0,
         "sources": {
-          "Pond Pip · Reed song": 3,
-          "Volley": 10,
-          "Fissure": 13,
-          "Pyre": 36,
-          "Hunter": 3,
-          "Glasswing · Amber swoop": 1,
-          "Bronze Toll · Bell peal": 2,
-          "Cinder Moth": 2,
-          "Sentinel": 2,
-          "Sentinel charge": 1
+          "Fissure": 74,
+          "Pond Pip · Reed song": 4,
+          "Sentinel": 21,
+          "Volley": 23,
+          "Pyre": 39,
+          "Sentinel charge": 2,
+          "Hunter": 7,
+          "Wanderer": 1,
+          "Bronze Toll · Bell peal": 1
         },
         "clip": {
           "seed": 0,
           "player": 13,
-          "at": 1205,
-          "lead": 3.7,
-          "cause": "Pond Pip · Reed song",
-          "link": "./?take=1.0.15.population.starter.13.0.36160.6.8.8.0.31.7865.8320.18.5649.0.0#playtest"
+          "at": 957,
+          "lead": 3.6,
+          "cause": "Fissure",
+          "link": "./?take=1.0.15.population.starter.13.0.28725.6.5.69.0.241.3660.8451.19.6225.0.0#playtest"
         }
       },
       {
-        "players": 100,
-        "firstFalls": 63,
-        "untouched": 13,
-        "visits": 368,
-        "falls": 231,
+        "players": 94,
+        "firstFalls": 64,
+        "untouched": 12,
+        "visits": 294,
+        "falls": 195,
         "blocked": 0,
         "sources": {
-          "Soulfire": 175,
-          "Pyre": 29,
-          "Fissure": 11,
+          "Soulfire": 138,
+          "Pyre": 32,
+          "Fissure": 13,
           "Volley": 6,
-          "Sentinel": 3,
-          "Cinder Moth": 1,
-          "Bronze Toll · Bell peal": 2,
-          "Sootwing · Pyre brand": 2,
-          "Hunter": 2
+          "Sentinel": 2,
+          "Bronze Toll · Bell peal": 1,
+          "Sootwing · Pyre brand": 1,
+          "Flutterwing · Wingfold": 1,
+          "Hunter": 1
         },
         "clip": {
           "seed": 0,
@@ -10642,160 +10634,158 @@ window.decisionResults={
         }
       },
       {
-        "players": 81,
-        "firstFalls": 33,
-        "untouched": 14,
-        "visits": 137,
-        "falls": 57,
+        "players": 65,
+        "firstFalls": 25,
+        "untouched": 15,
+        "visits": 99,
+        "falls": 39,
         "blocked": 0,
         "sources": {
-          "Fissure": 25,
-          "Pyre": 19,
-          "Volley": 5,
-          "Sentinel": 3,
-          "Bell Drop · Clapper": 2,
-          "Bronze Toll · Bell peal": 2,
-          "Sentinel charge": 1
+          "Fissure": 17,
+          "Volley": 2,
+          "Embers": 1,
+          "Pyre": 11,
+          "Bell Drop · Clapper": 1,
+          "Bronze Toll · Bell peal": 3,
+          "Sentinel": 4
         },
         "clip": {
           "seed": 0,
           "player": 13,
-          "at": 887,
+          "at": 890,
           "lead": 3.7,
           "cause": "Fissure",
-          "link": "./?take=1.0.15.population.starter.13.0.26633.8.4.81.0.121.6559.2240.20.9905.0.0#playtest"
+          "link": "./?take=1.0.15.population.starter.13.0.26717.8.4.81.0.121.6559.2240.20.9905.0.0#playtest"
         }
       },
       {
-        "players": 60,
-        "firstFalls": 31,
-        "untouched": 3,
-        "visits": 80,
-        "falls": 43,
+        "players": 50,
+        "firstFalls": 21,
+        "untouched": 2,
+        "visits": 60,
+        "falls": 26,
         "blocked": 0,
         "sources": {
-          "Sentinel": 4,
-          "Fissure": 13,
-          "Volley": 6,
-          "Pyre": 10,
-          "Splitwing · Amber swoop": 2,
-          "Violet Brand · Pyre brand": 2,
-          "Hunter": 2,
+          "Sentinel": 5,
           "Vigil Bell · Bell peal": 2,
+          "Volley": 7,
+          "Pyre": 4,
+          "Hunter": 1,
+          "Fissure": 5,
           "Sentinel charge": 1,
           "Cinder Moth": 1
         },
         "clip": {
           "seed": 4,
           "player": 61,
-          "at": 844,
+          "at": 824,
           "lead": 3.2,
           "cause": "Sentinel",
-          "link": "./?take=1.4.15.population.starter.61.0.25327.9.4.43.0.721.7485.3370.20.9483.0.0#playtest"
+          "link": "./?take=1.4.15.population.starter.61.0.24723.9.4.43.0.721.7485.3370.20.9525.0.0#playtest"
         }
       },
       {
-        "players": 37,
-        "firstFalls": 28,
+        "players": 34,
+        "firstFalls": 26,
         "untouched": 6,
-        "visits": 156,
-        "falls": 120,
+        "visits": 119,
+        "falls": 89,
         "blocked": 0,
         "sources": {
-          "Kiln": 68,
-          "Pyre": 20,
-          "Undertow": 18,
+          "Kiln": 52,
+          "Undertow": 8,
+          "Pyre": 16,
           "Hunter": 2,
-          "Violet Brand · Pyre brand": 3,
-          "Sentinel": 4,
-          "Sentinel charge": 2,
+          "Violet Brand · Pyre brand": 4,
+          "Sentinel": 3,
+          "Sentinel charge": 1,
           "Fissure": 2,
-          "Vigil Bell · Bell peal": 1
+          "Keystone · Gate rush": 1
         },
         "clip": {
           "seed": 2,
           "player": 87,
-          "at": 1432,
+          "at": 1275,
           "lead": 3.1,
           "cause": "Kiln",
-          "link": "./?take=1.2.15.population.starter.87.0.42968.10.7.7.0.541.1316.3810.21.15687.0.0#playtest"
+          "link": "./?take=1.2.15.population.starter.87.0.38261.10.7.7.0.541.1316.3810.21.15693.0.0#playtest"
         }
       },
       {
-        "players": 23,
-        "firstFalls": 12,
-        "untouched": 7,
-        "visits": 36,
-        "falls": 17,
+        "players": 16,
+        "firstFalls": 8,
+        "untouched": 5,
+        "visits": 30,
+        "falls": 15,
         "blocked": 0,
         "sources": {
           "Soulfire": 10,
-          "Sentinel": 5,
+          "Sentinel": 3,
           "Undertow": 1,
           "Vigil Bell · Bell peal": 1
         },
         "clip": {
           "seed": 10,
           "player": 83,
-          "at": 918,
+          "at": 916,
           "lead": 3.2,
           "cause": "Soulfire",
-          "link": "./?take=1.10.15.population.starter.83.0.27563.11.3.110.0.391.4800.5808.19.15989.1.0#playtest"
+          "link": "./?take=1.10.15.population.starter.83.0.27484.11.3.110.0.391.4800.5808.19.15989.1.0#playtest"
         }
       },
       {
-        "players": 11,
-        "firstFalls": 10,
+        "players": 8,
+        "firstFalls": 7,
         "untouched": 0,
-        "visits": 19,
-        "falls": 18,
+        "visits": 15,
+        "falls": 13,
         "blocked": 0,
         "sources": {
-          "Fault": 14,
-          "Pyre": 3,
-          "Undertow": 1
+          "Fault": 11,
+          "Pyre": 2
         },
         "clip": {
           "seed": 15,
           "player": 68,
-          "at": 1452,
+          "at": 1247,
           "lead": 3.9,
           "cause": "Fault",
-          "link": "./?take=1.15.15.population.starter.68.0.43566.12.6.110.0.541.4800.5617.18.17088.0.0#playtest"
+          "link": "./?take=1.15.15.population.starter.68.0.37430.12.6.110.0.541.4800.5617.18.17088.0.0#playtest"
         }
       },
       {
-        "players": 1,
-        "firstFalls": 1,
+        "players": 2,
+        "firstFalls": 2,
         "untouched": 0,
-        "visits": 1,
-        "falls": 1,
+        "visits": 2,
+        "falls": 2,
         "blocked": 0,
         "sources": {
-          "Undertow": 1
+          "Undertow": 2
         },
         "clip": {
           "seed": 15,
           "player": 68,
-          "at": 1285,
-          "lead": 3.8,
+          "at": 1083,
+          "lead": 3,
           "cause": "Undertow",
-          "link": "./?take=1.15.15.population.starter.68.0.38573.13.4.110.0.211.1196.6814.21.19659.0.0#playtest"
+          "link": "./?take=1.15.15.population.starter.68.0.32509.13.4.75.0.301.1280.6500.21.19659.1.0#playtest"
         }
       }
     ],
     "outcomes": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
     "wins": 0,
     "clean": 0,
-    "deaths": 874,
+    "deaths": 885,
     "stops": {
-      "7": 19,
-      "8": 21,
-      "9": 23,
-      "10": 14,
-      "11": 12,
-      "12": 10,
-      "13": 1
+      "6": 6,
+      "7": 29,
+      "8": 15,
+      "9": 16,
+      "10": 18,
+      "11": 8,
+      "12": 6,
+      "13": 2
     },
     "first": {
       "1": 1,
@@ -10803,22 +10793,22 @@ window.decisionResults={
       "3": 8,
       "4": 17,
       "5": 26,
-      "6": 4,
-      "7": 23,
-      "8": 6,
-      "9": 5,
-      "10": 6,
+      "6": 16,
+      "7": 17,
+      "8": 3,
+      "9": 4,
+      "10": 4,
       "12": 1
     },
     "blocked": 0,
     "timeouts": 0,
     "spent": 0,
-    "seed": 4,
-    "at": 837,
+    "seed": 1,
+    "at": 427,
     "milestones": [
       100,
       100,
-      37,
+      34,
       0
     ]
   },
@@ -10899,19 +10889,18 @@ window.decisionResults={
         "players": 100,
         "firstFalls": 13,
         "untouched": 4,
-        "visits": 257,
-        "falls": 33,
+        "visits": 281,
+        "falls": 29,
         "blocked": 0,
         "sources": {
           "Glasswing · Amber swoop": 1,
           "Sentinel · Aftershock": 11,
+          "Volley": 4,
           "Fissure": 2,
           "Sentinel · Stone burst": 4,
           "Embers": 1,
           "Hunter · Second hook": 1,
-          "Hunter · Hook throw": 8,
-          "Volley": 3,
-          "Cinder Moth": 1,
+          "Hunter · Hook throw": 4,
           "Sentinel · Bolt return": 1
         },
         "clip": {
@@ -10925,57 +10914,61 @@ window.decisionResults={
       },
       {
         "players": 100,
-        "firstFalls": 3,
-        "untouched": 42,
-        "visits": 224,
-        "falls": 5,
+        "firstFalls": 10,
+        "untouched": 25,
+        "visits": 252,
+        "falls": 18,
         "blocked": 0,
         "sources": {
-          "Pyre": 5
+          "Sentinel": 1,
+          "Volley": 6,
+          "Fissure": 7,
+          "Pyre": 4
         },
         "clip": {
-          "seed": 19,
-          "player": 16,
-          "at": 410,
-          "lead": 3.9,
-          "cause": "Pyre",
-          "link": "./?take=1.19.15.population.shop.16.0.12316.6.0.11.0.1111.6097.4804.18.6080.0.1#playtest"
+          "seed": 3,
+          "player": 24,
+          "at": 307,
+          "lead": 3.6,
+          "cause": "Sentinel",
+          "link": "./?take=1.3.15.population.shop.24.0.9231.6.0.87.0.241.5907.8510.18.6234.0.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 35,
-        "untouched": 21,
-        "visits": 219,
-        "falls": 95,
+        "firstFalls": 39,
+        "untouched": 20,
+        "visits": 234,
+        "falls": 110,
         "blocked": 0,
         "sources": {
-          "Soulfire": 89,
-          "Pyre": 3,
-          "Bronze Toll · Bell peal": 3
+          "Soulfire": 106,
+          "Pyre": 2,
+          "Fissure": 1,
+          "Sentinel": 1
         },
         "clip": {
-          "seed": 4,
-          "player": 61,
-          "at": 371,
-          "lead": 3.8,
+          "seed": 3,
+          "player": 24,
+          "at": 539,
+          "lead": 3.3,
           "cause": "Soulfire",
-          "link": "./?take=1.4.15.population.shop.61.0.11156.7.0.110.0.781.6120.1427.18.7160.1.0#playtest"
+          "link": "./?take=1.3.15.population.shop.24.0.16176.7.2.110.0.871.1600.3229.16.7040.1.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 12,
-        "untouched": 27,
+        "firstFalls": 9,
+        "untouched": 28,
         "visits": 124,
-        "falls": 17,
+        "falls": 14,
         "blocked": 0,
         "sources": {
-          "Pyre": 8,
+          "Pyre": 5,
           "Hunter": 2,
-          "Sentinel": 3,
-          "Bronze Toll · Bell peal": 2,
-          "Fissure": 2
+          "Sentinel": 2,
+          "Fissure": 4,
+          "Bronze Toll · Bell peal": 1
         },
         "clip": {
           "seed": 0,
@@ -10987,48 +10980,48 @@ window.decisionResults={
         }
       },
       {
-        "players": 97,
+        "players": 99,
         "firstFalls": 12,
-        "untouched": 15,
-        "visits": 107,
-        "falls": 12,
+        "untouched": 19,
+        "visits": 110,
+        "falls": 13,
         "blocked": 0,
         "sources": {
-          "Hunter": 2,
           "Sentinel": 3,
           "Violet Brand · Pyre brand": 1,
           "Fissure": 2,
-          "Pyre": 1,
+          "Volley": 2,
           "Vigil Bell · Bell peal": 2,
+          "Hunter": 2,
           "Cinder Moth": 1
         },
         "clip": {
-          "seed": 3,
-          "player": 24,
-          "at": 442,
-          "lead": 3.6,
-          "cause": "Hunter",
-          "link": "./?take=1.3.15.population.shop.24.0.13285.9.0.38.0.931.8403.2983.16.9895.1.0#playtest"
+          "seed": 35,
+          "player": 8,
+          "at": 852,
+          "lead": 3.8,
+          "cause": "Sentinel",
+          "link": "./?take=1.35.15.population.shop.8.0.25573.9.3.23.0.901.1600.6724.16.11319.0.0#playtest"
         }
       },
       {
-        "players": 95,
-        "firstFalls": 61,
+        "players": 97,
+        "firstFalls": 66,
         "untouched": 12,
-        "visits": 645,
-        "falls": 438,
+        "visits": 616,
+        "falls": 420,
         "blocked": 0,
         "sources": {
-          "Kiln": 376,
-          "Undertow": 15,
+          "Kiln": 361,
+          "Undertow": 12,
           "Threadling · Silk snare": 2,
-          "Vigil Bell · Bell peal": 3,
-          "Pyre": 8,
+          "Vigil Bell · Bell peal": 4,
           "Sentinel": 12,
           "Sentinel charge": 1,
-          "Violet Brand · Pyre brand": 8,
-          "Keystone · Gate rush": 8,
-          "Hunter": 4,
+          "Pyre": 7,
+          "Violet Brand · Pyre brand": 7,
+          "Keystone · Gate rush": 10,
+          "Hunter": 3,
           "Fissure": 1
         },
         "clip": {
@@ -11041,20 +11034,18 @@ window.decisionResults={
         }
       },
       {
-        "players": 88,
-        "firstFalls": 41,
-        "untouched": 27,
-        "visits": 207,
-        "falls": 89,
+        "players": 87,
+        "firstFalls": 38,
+        "untouched": 31,
+        "visits": 196,
+        "falls": 84,
         "blocked": 0,
         "sources": {
-          "Sentinel": 8,
-          "Soulfire": 75,
-          "Gillwhisker · Reed song": 1,
+          "Sentinel": 6,
+          "Soulfire": 73,
           "Vigil Bell · Bell peal": 2,
           "Undertow": 1,
-          "Hunter": 1,
-          "Threadling · Silk snare": 1
+          "Threadling · Silk snare": 2
         },
         "clip": {
           "seed": 0,
@@ -11066,20 +11057,21 @@ window.decisionResults={
         }
       },
       {
-        "players": 68,
-        "firstFalls": 64,
-        "untouched": 1,
-        "visits": 118,
-        "falls": 107,
+        "players": 67,
+        "firstFalls": 62,
+        "untouched": 2,
+        "visits": 112,
+        "falls": 100,
         "blocked": 0,
         "sources": {
-          "Sentinel": 9,
-          "Fault": 84,
-          "Cinder Moth": 1,
+          "Sentinel": 7,
+          "Fault": 76,
           "Pyre": 5,
-          "Violet Brand · Pyre brand": 2,
-          "Undertow": 5,
-          "Hunter": 1
+          "Undertow": 6,
+          "Violet Brand · Pyre brand": 3,
+          "Vigil Bell · Bell peal": 1,
+          "Hunter": 1,
+          "Volley": 1
         },
         "clip": {
           "seed": 0,
@@ -11091,16 +11083,17 @@ window.decisionResults={
         }
       },
       {
-        "players": 10,
-        "firstFalls": 5,
-        "untouched": 1,
-        "visits": 11,
-        "falls": 6,
+        "players": 11,
+        "firstFalls": 6,
+        "untouched": 2,
+        "visits": 12,
+        "falls": 7,
         "blocked": 0,
         "sources": {
           "Sentinel": 4,
           "Threadling · Silk snare": 1,
-          "Undertow": 1
+          "Undertow": 1,
+          "Pyre": 1
         },
         "clip": {
           "seed": 6,
@@ -11120,43 +11113,42 @@ window.decisionResults={
         "blocked": 0,
         "sources": {
           "Sentinel": 1,
-          "Brook Thread · River cut": 1,
-          "Fault": 2
+          "Fault": 3
         },
         "clip": {
           "seed": 59,
           "player": 96,
-          "at": 858,
+          "at": 862,
           "lead": 3.5,
           "cause": "Sentinel",
-          "link": "./?take=1.59.15.population.shop.96.0.25756.14.3.46.0.1231.7991.7671.22.21635.1.0#playtest"
+          "link": "./?take=1.59.15.population.shop.96.0.25864.14.3.46.0.1231.7991.7671.22.21620.1.0#playtest"
         }
       }
     ],
     "outcomes": "0000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000",
     "wins": 1,
     "clean": 0,
-    "deaths": 817,
+    "deaths": 810,
     "stops": {
-      "8": 3,
+      "8": 1,
       "9": 2,
-      "10": 7,
+      "10": 10,
       "11": 20,
-      "12": 58,
-      "13": 5,
+      "12": 56,
+      "13": 6,
       "14": 4
     },
     "first": {
       "3": 1,
       "4": 8,
       "5": 11,
-      "6": 2,
+      "6": 7,
       "7": 28,
-      "8": 7,
-      "9": 8,
-      "10": 28,
+      "8": 5,
+      "9": 7,
+      "10": 25,
       "11": 3,
-      "12": 4
+      "12": 5
     },
     "blocked": 0,
     "timeouts": 0,
@@ -11166,7 +11158,7 @@ window.decisionResults={
     "milestones": [
       100,
       100,
-      95,
+      97,
       1
     ]
   },
@@ -11223,7 +11215,7 @@ window.decisionResults={
         "players": 100,
         "firstFalls": 1,
         "untouched": 11,
-        "visits": 111,
+        "visits": 110,
         "falls": 1,
         "blocked": 0,
         "sources": {
@@ -11240,40 +11232,41 @@ window.decisionResults={
       },
       {
         "players": 100,
-        "firstFalls": 1,
-        "untouched": 59,
-        "visits": 110,
-        "falls": 1,
+        "firstFalls": 2,
+        "untouched": 51,
+        "visits": 109,
+        "falls": 2,
         "blocked": 0,
         "sources": {
+          "Pyre": 1,
           "Volley": 1
         },
         "clip": {
-          "seed": 96,
-          "player": 65,
-          "at": 327,
-          "lead": 3.1,
-          "cause": "Volley",
-          "link": "./?take=1.96.15.population.weapon.65.0.9835.6.0.59.7.511.4997.3106.18.6378.0.0#playtest"
+          "seed": 40,
+          "player": 93,
+          "at": 311,
+          "lead": 3.3,
+          "cause": "Pyre",
+          "link": "./?take=1.40.15.population.weapon.93.0.9355.6.0.46.6.661.5479.4703.12.4189.0.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 7,
-        "untouched": 23,
-        "visits": 109,
-        "falls": 8,
+        "firstFalls": 6,
+        "untouched": 24,
+        "visits": 107,
+        "falls": 6,
         "blocked": 0,
         "sources": {
-          "Soulfire": 8
+          "Soulfire": 6
         },
         "clip": {
           "seed": 19,
           "player": 16,
-          "at": 410,
+          "at": 408,
           "lead": 3.6,
           "cause": "Soulfire",
-          "link": "./?take=1.19.15.population.weapon.16.0.12309.7.0.73.7.751.1743.6611.17.7251.3.0#playtest"
+          "link": "./?take=1.19.15.population.weapon.16.0.12250.7.0.79.7.751.1743.6611.17.7251.3.0#playtest"
         }
       },
       {
@@ -11308,7 +11301,7 @@ window.decisionResults={
         "players": 100,
         "firstFalls": 0,
         "untouched": 23,
-        "visits": 504,
+        "visits": 488,
         "falls": 0,
         "blocked": 0,
         "sources": {}
@@ -11316,74 +11309,74 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 17,
-        "untouched": 66,
-        "visits": 504,
+        "untouched": 67,
+        "visits": 488,
         "falls": 34,
         "blocked": 0,
         "sources": {
           "Soulfire": 34
         },
         "clip": {
-          "seed": 3,
-          "player": 24,
-          "at": 503,
-          "lead": 3.3,
+          "seed": 0,
+          "player": 13,
+          "at": 621,
+          "lead": 3.5,
           "cause": "Soulfire",
-          "link": "./?take=1.3.15.population.weapon.24.0.15096.11.0.156.12.421.2944.3920.16.12524.1.0#playtest"
+          "link": "./?take=1.0.15.population.weapon.13.0.18654.11.2.153.13.361.6749.5680.18.12669.1.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 73,
-        "untouched": 12,
-        "visits": 470,
-        "falls": 308,
+        "firstFalls": 72,
+        "untouched": 11,
+        "visits": 454,
+        "falls": 292,
         "blocked": 0,
         "sources": {
-          "Fault": 304,
-          "Pyre": 3,
-          "Sentinel charge": 1
+          "Fault": 289,
+          "Pyre": 3
         },
         "clip": {
           "seed": 0,
           "player": 13,
-          "at": 527,
+          "at": 520,
           "lead": 3.4,
           "cause": "Fault",
-          "link": "./?take=1.0.15.population.weapon.13.0.15820.12.0.277.14.421.4800.3405.19.18236.1.0#playtest"
+          "link": "./?take=1.0.15.population.weapon.13.0.15600.12.0.306.10.421.4800.3368.19.17636.3.0#playtest"
         }
       },
       {
-        "players": 98,
-        "firstFalls": 1,
-        "untouched": 39,
+        "players": 97,
+        "firstFalls": 0,
+        "untouched": 35,
         "visits": 162,
-        "falls": 2,
+        "falls": 1,
         "blocked": 0,
         "sources": {
-          "Pyre": 2
+          "Pyre": 1
         },
         "clip": {
-          "seed": 20,
-          "player": 53,
-          "at": 695,
-          "lead": 3.7,
+          "seed": 91,
+          "player": 80,
+          "at": 870,
+          "lead": 3.2,
           "cause": "Pyre",
-          "link": "./?take=1.20.15.population.weapon.53.0.20869.13.2.53.13.391.2906.4381.20.20880.0.0#playtest"
+          "link": "./?take=1.91.15.population.weapon.80.0.26108.13.3.51.20.811.1690.4882.14.11369.2.0#playtest"
         }
       },
       {
-        "players": 98,
+        "players": 97,
         "firstFalls": 51,
-        "untouched": 1,
-        "visits": 160,
-        "falls": 75,
+        "untouched": 2,
+        "visits": 161,
+        "falls": 77,
         "blocked": 0,
         "sources": {
-          "Fault": 71,
-          "Peal Keeper · Bell peal": 2,
+          "Fault": 73,
           "Hunter": 1,
-          "Rushwick · Wick leap": 1
+          "Peal Keeper · Bell peal": 1,
+          "Rushwick · Wick leap": 1,
+          "Undertow": 1
         },
         "clip": {
           "seed": 4,
@@ -11395,38 +11388,65 @@ window.decisionResults={
         }
       }
     ],
-    "outcomes": "1111011100211111111011110101110111000112111111110111110111110211111221111110111111111111011111111111",
-    "wins": 85,
+    "outcomes": "0111011100111111111011110101110211000112112111110111110111110211111121111110111111111111011111111111",
+    "wins": 84,
     "clean": 5,
-    "deaths": 432,
+    "deaths": 416,
     "stops": {
-      "12": 2,
+      "12": 3,
       "14": 13
     },
     "first": {
       "4": 1,
       "5": 1,
-      "6": 1,
-      "7": 7,
+      "6": 2,
+      "7": 6,
       "8": 1,
       "11": 14,
-      "12": 53,
-      "14": 17
+      "12": 52,
+      "14": 18
     },
     "blocked": 0,
     "timeouts": 0,
-    "spent": 12912,
+    "spent": 12879,
     "seed": 4,
     "at": 927,
     "milestones": [
       100,
       100,
       100,
-      85
+      84
     ],
     "contrast": {
       "reverse": 0,
       "examples": [
+        {
+          "seed": 0,
+          "player": 13,
+          "floor": 12,
+          "normal": {
+            "at": 525,
+            "bow": "heavy",
+            "relic": "ember",
+            "sweep": 534,
+            "trial": 537,
+            "kind": "Fault",
+            "chime": 538,
+            "cleared": true
+          },
+          "limited": {
+            "at": 877,
+            "bow": "balanced",
+            "relic": "ember",
+            "sweep": 882,
+            "chime": 884,
+            "trial": 889,
+            "kind": "Fault"
+          },
+          "direct": true,
+          "blocked": false,
+          "timeout": false
+        },
         {
           "seed": 4,
           "player": 61,
@@ -11468,12 +11488,12 @@ window.decisionResults={
             "cleared": true
           },
           "limited": {
-            "at": 1007,
+            "at": 1012,
             "bow": "balanced",
             "relic": "ember",
-            "chime": 1021,
-            "sweep": 1023,
-            "trial": 1025,
+            "chime": 1026,
+            "sweep": 1028,
+            "trial": 1029,
             "kind": "Fault"
           },
           "direct": true,
@@ -11511,20 +11531,20 @@ window.decisionResults={
           "player": 16,
           "floor": 14,
           "normal": {
-            "at": 806,
+            "at": 807,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 820,
-            "trial": 842,
+            "chime": 821,
+            "trial": 843,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 1361,
+            "at": 1359,
             "bow": "balanced",
             "relic": "ember",
-            "chime": 1366,
-            "trial": 1387,
+            "chime": 1364,
+            "trial": 1385,
             "kind": "Fault"
           },
           "direct": true,
@@ -11536,20 +11556,20 @@ window.decisionResults={
           "player": 1,
           "floor": 12,
           "normal": {
-            "at": 591,
+            "at": 593,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 604,
-            "trial": 606,
+            "chime": 606,
+            "trial": 608,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 834,
+            "at": 835,
             "bow": "balanced",
             "relic": "ember",
-            "chime": 841,
-            "trial": 844,
+            "chime": 842,
+            "trial": 845,
             "kind": "Fault"
           },
           "direct": true,
@@ -11587,12 +11607,12 @@ window.decisionResults={
           "player": 23,
           "floor": 12,
           "normal": {
-            "at": 713,
+            "at": 732,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 719,
-            "sweep": 720,
-            "trial": 727,
+            "chime": 738,
+            "sweep": 740,
+            "trial": 746,
             "kind": "Fault",
             "cleared": true
           },
@@ -11614,20 +11634,20 @@ window.decisionResults={
           "player": 71,
           "floor": 14,
           "normal": {
-            "at": 671,
+            "at": 667,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 676,
-            "trial": 694,
+            "chime": 672,
+            "trial": 692,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 1137,
+            "at": 1140,
             "bow": "balanced",
             "relic": "ember",
-            "chime": 1143,
-            "trial": 1161,
+            "chime": 1146,
+            "trial": 1163,
             "kind": "Fault"
           },
           "direct": true,
@@ -11666,21 +11686,21 @@ window.decisionResults={
           "player": 45,
           "floor": 14,
           "normal": {
-            "at": 784,
+            "at": 779,
             "bow": "heavy",
             "relic": "ember",
-            "sweep": 792,
-            "chime": 798,
-            "trial": 811,
+            "sweep": 787,
+            "chime": 793,
+            "trial": 806,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 1058,
+            "at": 1069,
             "bow": "balanced",
             "relic": "ember",
-            "chime": 1065,
-            "trial": 1075,
+            "chime": 1075,
+            "trial": 1086,
             "kind": "Fault"
           },
           "direct": true,
@@ -11718,20 +11738,20 @@ window.decisionResults={
           "player": 11,
           "floor": 14,
           "normal": {
-            "at": 534,
+            "at": 519,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 540,
-            "trial": 554,
+            "chime": 524,
+            "trial": 539,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 986,
+            "at": 987,
             "bow": "balanced",
             "relic": "ember",
-            "chime": 993,
-            "trial": 1009,
+            "chime": 995,
+            "trial": 1010,
             "kind": "Fault"
           },
           "direct": true,
@@ -11769,21 +11789,21 @@ window.decisionResults={
           "player": 88,
           "floor": 14,
           "normal": {
-            "at": 765,
+            "at": 774,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 772,
-            "trial": 796,
+            "chime": 781,
+            "trial": 805,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 974,
+            "at": 986,
             "bow": "balanced",
             "relic": "ember",
-            "chime": 979,
-            "sweep": 999,
-            "trial": 1023,
+            "chime": 990,
+            "sweep": 1011,
+            "trial": 1035,
             "kind": "Fault"
           },
           "direct": true,
@@ -11795,22 +11815,22 @@ window.decisionResults={
           "player": 69,
           "floor": 14,
           "normal": {
-            "at": 790,
+            "at": 796,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 796,
-            "sweep": 804,
-            "trial": 812,
+            "chime": 803,
+            "sweep": 811,
+            "trial": 818,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 739,
+            "at": 736,
             "bow": "balanced",
             "relic": "ember",
-            "chime": 745,
-            "sweep": 746,
-            "trial": 765,
+            "chime": 743,
+            "sweep": 744,
+            "trial": 763,
             "kind": "Fault"
           },
           "direct": true,
@@ -11862,7 +11882,7 @@ window.decisionResults={
         "players": 100,
         "firstFalls": 0,
         "untouched": 8,
-        "visits": 112,
+        "visits": 115,
         "falls": 0,
         "blocked": 0,
         "sources": {}
@@ -11870,21 +11890,21 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 0,
-        "untouched": 64,
-        "visits": 112,
+        "untouched": 46,
+        "visits": 115,
         "falls": 0,
         "blocked": 0,
         "sources": {}
       },
       {
         "players": 100,
-        "firstFalls": 12,
+        "firstFalls": 14,
         "untouched": 27,
-        "visits": 112,
-        "falls": 12,
+        "visits": 115,
+        "falls": 15,
         "blocked": 0,
         "sources": {
-          "Soulfire": 12
+          "Soulfire": 15
         },
         "clip": {
           "seed": 12,
@@ -11907,7 +11927,7 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 0,
-        "untouched": 42,
+        "untouched": 43,
         "visits": 100,
         "falls": 0,
         "blocked": 0,
@@ -11916,8 +11936,8 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 0,
-        "untouched": 33,
-        "visits": 146,
+        "untouched": 34,
+        "visits": 148,
         "falls": 0,
         "blocked": 0,
         "sources": {}
@@ -11925,8 +11945,8 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 15,
-        "untouched": 64,
-        "visits": 146,
+        "untouched": 63,
+        "visits": 148,
         "falls": 17,
         "blocked": 0,
         "sources": {
@@ -11935,30 +11955,30 @@ window.decisionResults={
         "clip": {
           "seed": 3,
           "player": 24,
-          "at": 503,
-          "lead": 3.5,
+          "at": 510,
+          "lead": 3.7,
           "cause": "Soulfire",
-          "link": "./?take=1.3.15.population.longbow.24.0.15118.11.0.185.13.361.2925.4109.17.12046.0.0#playtest"
+          "link": "./?take=1.3.15.population.longbow.24.0.15327.11.0.151.13.331.2925.4669.17.13308.1.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 9,
+        "firstFalls": 10,
         "untouched": 40,
-        "visits": 129,
-        "falls": 13,
+        "visits": 131,
+        "falls": 15,
         "blocked": 0,
         "sources": {
-          "Pyre": 1,
-          "Fault": 12
+          "Fault": 14,
+          "Pyre": 1
         },
         "clip": {
-          "seed": 10,
-          "player": 83,
-          "at": 499,
-          "lead": 3.8,
-          "cause": "Pyre",
-          "link": "./?take=1.10.15.population.longbow.83.0.14985.12.0.55.8.271.6285.4800.17.15994.0.0#playtest"
+          "seed": 21,
+          "player": 90,
+          "at": 687,
+          "lead": 3.1,
+          "cause": "Fault",
+          "link": "./?take=1.21.15.population.longbow.90.0.20621.12.1.209.18.361.4800.3200.14.14080.1.0#playtest"
         }
       },
       {
@@ -11975,15 +11995,15 @@ window.decisionResults={
         "clip": {
           "seed": 90,
           "player": 43,
-          "at": 566,
+          "at": 579,
           "lead": 3.5,
           "cause": "Peal Keeper · Bell peal",
-          "link": "./?take=1.90.15.population.longbow.43.0.16994.13.0.70.9.1021.4617.6540.16.14935.1.1#playtest"
+          "link": "./?take=1.90.15.population.longbow.43.0.17397.13.0.70.8.1021.4617.6540.16.14935.1.1#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 13,
+        "firstFalls": 12,
         "untouched": 23,
         "visits": 114,
         "falls": 14,
@@ -12004,23 +12024,23 @@ window.decisionResults={
         }
       }
     ],
-    "outcomes": "2221111122121222211121121122121221111212212212112122212212112222111121122121221222221222111221212122",
+    "outcomes": "2221111122221122211121121122121222111212212212112122212212112122111121112121221222221222111221212122",
     "wins": 100,
-    "clean": 54,
-    "deaths": 58,
+    "clean": 53,
+    "deaths": 63,
     "stops": {},
     "first": {
-      "7": 12,
+      "7": 14,
       "11": 13,
       "12": 7,
       "13": 2,
-      "14": 12
+      "14": 11
     },
     "blocked": 0,
     "timeouts": 0,
-    "spent": 5970,
+    "spent": 5921,
     "seed": 3,
-    "at": 497,
+    "at": 504,
     "milestones": [
       100,
       100,
@@ -12078,7 +12098,7 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 1,
-        "untouched": 66,
+        "untouched": 52,
         "visits": 108,
         "falls": 1,
         "blocked": 0,
@@ -12107,16 +12127,16 @@ window.decisionResults={
         "clip": {
           "seed": 16,
           "player": 5,
-          "at": 363,
+          "at": 361,
           "lead": 3.6,
           "cause": "Soulfire",
-          "link": "./?take=1.16.15.population.quickdraw.5.0.10903.7.0.190.6.631.1251.5592.14.5821.3.0#playtest"
+          "link": "./?take=1.16.15.population.quickdraw.5.0.10832.7.0.190.6.631.1251.5592.14.5821.3.0#playtest"
         }
       },
       {
         "players": 100,
         "firstFalls": 1,
-        "untouched": 62,
+        "untouched": 61,
         "visits": 101,
         "falls": 1,
         "blocked": 0,
@@ -12135,7 +12155,7 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 0,
-        "untouched": 47,
+        "untouched": 50,
         "visits": 100,
         "falls": 0,
         "blocked": 0,
@@ -12144,59 +12164,58 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 0,
-        "untouched": 31,
-        "visits": 428,
+        "untouched": 28,
+        "visits": 424,
         "falls": 0,
         "blocked": 0,
         "sources": {}
       },
       {
         "players": 100,
-        "firstFalls": 16,
-        "untouched": 65,
-        "visits": 428,
-        "falls": 37,
+        "firstFalls": 15,
+        "untouched": 64,
+        "visits": 424,
+        "falls": 32,
         "blocked": 0,
         "sources": {
-          "Soulfire": 37
+          "Soulfire": 32
         },
         "clip": {
           "seed": 0,
           "player": 13,
-          "at": 488,
-          "lead": 3.8,
+          "at": 613,
+          "lead": 4,
           "cause": "Soulfire",
-          "link": "./?take=1.0.15.population.quickdraw.13.0.14655.11.0.182.11.361.5680.6712.17.13688.2.0#playtest"
+          "link": "./?take=1.0.15.population.quickdraw.13.0.18419.11.2.192.13.331.6469.5680.18.12361.2.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 70,
-        "untouched": 14,
-        "visits": 391,
-        "falls": 228,
+        "firstFalls": 68,
+        "untouched": 15,
+        "visits": 392,
+        "falls": 221,
         "blocked": 0,
         "sources": {
-          "Fault": 222,
+          "Fault": 215,
           "Splitwing · Amber swoop": 1,
-          "Bell Drop · Clapper": 1,
-          "Pyre": 3,
+          "Pyre": 4,
           "Undertow": 1
         },
         "clip": {
           "seed": 0,
           "player": 13,
-          "at": 543,
-          "lead": 3.3,
+          "at": 520,
+          "lead": 3.2,
           "cause": "Fault",
-          "link": "./?take=1.0.15.population.quickdraw.13.0.16304.12.1.203.13.271.6285.4800.18.18044.0.0#playtest"
+          "link": "./?take=1.0.15.population.quickdraw.13.0.15609.12.0.310.11.301.4800.3517.19.18138.7.0#playtest"
         }
       },
       {
-        "players": 97,
+        "players": 98,
         "firstFalls": 0,
-        "untouched": 46,
-        "visits": 163,
+        "untouched": 43,
+        "visits": 171,
         "falls": 2,
         "blocked": 0,
         "sources": {
@@ -12213,54 +12232,55 @@ window.decisionResults={
         }
       },
       {
-        "players": 97,
-        "firstFalls": 42,
-        "untouched": 4,
-        "visits": 161,
-        "falls": 69,
+        "players": 98,
+        "firstFalls": 45,
+        "untouched": 5,
+        "visits": 169,
+        "falls": 76,
         "blocked": 0,
         "sources": {
-          "Fault": 66,
-          "Volley": 1,
+          "Fault": 72,
+          "Undertow": 1,
           "Sentinel": 1,
+          "Volley": 1,
           "Pyre": 1
         },
         "clip": {
-          "seed": 2,
-          "player": 87,
-          "at": 613,
-          "lead": 3.2,
+          "seed": 0,
+          "player": 13,
+          "at": 793,
+          "lead": 3.3,
           "cause": "Fault",
-          "link": "./?take=1.2.15.population.quickdraw.87.0.18392.14.1.270.14.601.1280.5845.20.21052.2.0#playtest"
+          "link": "./?take=1.0.15.population.quickdraw.13.0.23801.14.4.183.15.571.7488.2042.21.21344.2.0#playtest"
         }
       }
     ],
-    "outcomes": "0111111211211111110011111111110111111111112111020111111111111211111111121111111111121111012101111111",
-    "wins": 92,
+    "outcomes": "0111111211111111111011111111110111111111112111020111111111111211121111121111111111111111012101111112",
+    "wins": 93,
     "clean": 8,
-    "deaths": 344,
+    "deaths": 339,
     "stops": {
-      "12": 3,
+      "12": 2,
       "14": 5
     },
     "first": {
       "6": 1,
       "7": 6,
       "8": 1,
-      "11": 15,
+      "11": 14,
       "12": 53,
-      "14": 16
+      "14": 17
     },
     "blocked": 0,
     "timeouts": 0,
-    "spent": 12003,
-    "seed": 18,
-    "at": 701,
+    "spent": 12199,
+    "seed": 0,
+    "at": 786,
     "milestones": [
       100,
       100,
       100,
-      92
+      93
     ]
   },
   "fan": {
@@ -12305,7 +12325,7 @@ window.decisionResults={
         "players": 100,
         "firstFalls": 1,
         "untouched": 9,
-        "visits": 114,
+        "visits": 118,
         "falls": 1,
         "blocked": 0,
         "sources": {
@@ -12323,21 +12343,21 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 0,
-        "untouched": 59,
-        "visits": 113,
+        "untouched": 48,
+        "visits": 117,
         "falls": 0,
         "blocked": 0,
         "sources": {}
       },
       {
         "players": 100,
-        "firstFalls": 12,
-        "untouched": 33,
-        "visits": 113,
-        "falls": 12,
+        "firstFalls": 15,
+        "untouched": 32,
+        "visits": 117,
+        "falls": 16,
         "blocked": 0,
         "sources": {
-          "Soulfire": 12
+          "Soulfire": 16
         },
         "clip": {
           "seed": 12,
@@ -12351,7 +12371,7 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 1,
-        "untouched": 46,
+        "untouched": 49,
         "visits": 101,
         "falls": 1,
         "blocked": 0,
@@ -12370,7 +12390,7 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 0,
-        "untouched": 42,
+        "untouched": 43,
         "visits": 100,
         "falls": 0,
         "blocked": 0,
@@ -12378,67 +12398,67 @@ window.decisionResults={
       },
       {
         "players": 100,
-        "firstFalls": 1,
-        "untouched": 31,
-        "visits": 150,
+        "firstFalls": 0,
+        "untouched": 30,
+        "visits": 147,
         "falls": 1,
         "blocked": 0,
         "sources": {
           "Kiln": 1
         },
         "clip": {
-          "seed": 81,
-          "player": 10,
-          "at": 436,
-          "lead": 3,
+          "seed": 44,
+          "player": 41,
+          "at": 509,
+          "lead": 3.5,
           "cause": "Kiln",
-          "link": "./?take=1.81.15.population.fan.10.0.13088.10.0.142.9.601.755.1806.20.13433.0.0#playtest"
+          "link": "./?take=1.44.15.population.fan.41.0.15299.10.1.160.9.691.7530.8239.16.12293.0.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 17,
-        "untouched": 63,
-        "visits": 149,
-        "falls": 19,
+        "firstFalls": 18,
+        "untouched": 65,
+        "visits": 146,
+        "falls": 20,
         "blocked": 0,
         "sources": {
-          "Soulfire": 19
+          "Soulfire": 20
         },
         "clip": {
           "seed": 3,
           "player": 24,
-          "at": 503,
-          "lead": 3.5,
+          "at": 510,
+          "lead": 3.4,
           "cause": "Soulfire",
-          "link": "./?take=1.3.15.population.fan.24.0.15118.11.0.185.13.361.2925.4109.17.12046.0.0#playtest"
+          "link": "./?take=1.3.15.population.fan.24.0.15315.11.0.150.14.391.2925.3920.17.12828.0.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 14,
-        "untouched": 35,
-        "visits": 130,
-        "falls": 17,
+        "firstFalls": 13,
+        "untouched": 34,
+        "visits": 126,
+        "falls": 14,
         "blocked": 0,
         "sources": {
-          "Fault": 16,
+          "Fault": 13,
           "Hunter": 1
         },
         "clip": {
           "seed": 13,
           "player": 94,
-          "at": 711,
-          "lead": 3.2,
+          "at": 662,
+          "lead": 3.1,
           "cause": "Fault",
-          "link": "./?take=1.13.15.population.fan.94.0.21358.12.1.221.16.421.4800.6341.19.16952.0.0#playtest"
+          "link": "./?take=1.13.15.population.fan.94.0.19872.12.1.276.10.451.4800.5819.19.16566.1.0#playtest"
         }
       },
       {
         "players": 100,
         "firstFalls": 1,
-        "untouched": 39,
-        "visits": 113,
+        "untouched": 41,
+        "visits": 112,
         "falls": 1,
         "blocked": 0,
         "sources": {
@@ -12447,54 +12467,53 @@ window.decisionResults={
         "clip": {
           "seed": 90,
           "player": 43,
-          "at": 554,
+          "at": 568,
           "lead": 3.3,
           "cause": "Undertow",
-          "link": "./?take=1.90.15.population.fan.43.0.16647.13.0.109.9.781.4926.4543.20.19165.0.0#playtest"
+          "link": "./?take=1.90.15.population.fan.43.0.17062.13.0.109.9.781.4926.4543.20.19165.0.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 11,
-        "untouched": 22,
-        "visits": 112,
-        "falls": 12,
+        "firstFalls": 10,
+        "untouched": 24,
+        "visits": 111,
+        "falls": 11,
         "blocked": 0,
         "sources": {
-          "Fault": 7,
           "Peal Keeper · Bell peal": 2,
+          "Fault": 6,
           "Undertow": 1,
           "Pyre": 1,
           "Sentinel": 1
         },
         "clip": {
-          "seed": 13,
-          "player": 94,
-          "at": 646,
-          "lead": 3.7,
-          "cause": "Fault",
-          "link": "./?take=1.13.15.population.fan.94.0.19400.14.0.282.15.661.7562.6971.18.20076.0.0#playtest"
+          "seed": 17,
+          "player": 42,
+          "at": 656,
+          "lead": 3.5,
+          "cause": "Peal Keeper · Bell peal",
+          "link": "./?take=1.17.15.population.fan.42.0.19702.14.1.219.14.841.4800.8320.24.22809.1.0#playtest"
         }
       }
     ],
-    "outcomes": "1221122112221122112122122122221121111222212212112122212212212111111121222221111221221212111212112212",
+    "outcomes": "1221122112221122112122122122221122111222222212112122212212212111111121211121111222221212111212112112",
     "wins": 100,
-    "clean": 52,
-    "deaths": 64,
+    "clean": 51,
+    "deaths": 65,
     "stops": {},
     "first": {
       "5": 1,
-      "7": 12,
+      "7": 15,
       "8": 1,
-      "10": 1,
-      "11": 15,
+      "11": 16,
       "12": 10,
       "13": 1,
-      "14": 7
+      "14": 5
     },
     "blocked": 0,
     "timeouts": 0,
-    "spent": 6149,
+    "spent": 6261,
     "seed": 0,
     "at": 279,
     "milestones": [
@@ -12550,7 +12569,7 @@ window.decisionResults={
         "players": 100,
         "firstFalls": 1,
         "untouched": 5,
-        "visits": 115,
+        "visits": 122,
         "falls": 1,
         "blocked": 0,
         "sources": {
@@ -12568,35 +12587,45 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 0,
-        "untouched": 48,
-        "visits": 114,
-        "falls": 0,
+        "untouched": 32,
+        "visits": 121,
+        "falls": 1,
         "blocked": 0,
-        "sources": {}
+        "sources": {
+          "Pyre": 1
+        },
+        "clip": {
+          "seed": 30,
+          "player": 23,
+          "at": 495,
+          "lead": 4,
+          "cause": "Pyre",
+          "link": "./?take=1.30.15.population.damage.23.0.14873.6.1.17.0.811.4192.4408.15.5381.1.0#playtest"
+        }
       },
       {
         "players": 100,
-        "firstFalls": 11,
+        "firstFalls": 17,
         "untouched": 22,
-        "visits": 114,
-        "falls": 11,
+        "visits": 120,
+        "falls": 17,
         "blocked": 0,
         "sources": {
-          "Soulfire": 11
+          "Soulfire": 17
         },
         "clip": {
-          "seed": 19,
-          "player": 16,
-          "at": 441,
-          "lead": 3.7,
+          "seed": 13,
+          "player": 94,
+          "at": 403,
+          "lead": 3.4,
           "cause": "Soulfire",
-          "link": "./?take=1.19.15.population.damage.16.0.13250.7.0.93.0.721.1741.6734.18.7109.2.0#playtest"
+          "link": "./?take=1.13.15.population.damage.94.0.12108.7.0.76.0.601.1721.6261.16.7340.1.0#playtest"
         }
       },
       {
         "players": 100,
         "firstFalls": 2,
-        "untouched": 32,
+        "untouched": 33,
         "visits": 103,
         "falls": 2,
         "blocked": 0,
@@ -12607,60 +12636,59 @@ window.decisionResults={
         "clip": {
           "seed": 33,
           "player": 34,
-          "at": 413,
+          "at": 414,
           "lead": 3.4,
           "cause": "Pyre",
-          "link": "./?take=1.33.15.population.damage.34.0.12409.8.0.72.0.781.5341.5438.20.9965.0.0#playtest"
+          "link": "./?take=1.33.15.population.damage.34.0.12422.8.0.72.0.781.5341.5438.20.9965.0.0#playtest"
         }
       },
       {
         "players": 100,
         "firstFalls": 1,
-        "untouched": 20,
+        "untouched": 19,
         "visits": 101,
         "falls": 1,
         "blocked": 0,
         "sources": {
-          "Fissure": 1
+          "Hunter": 1
         },
         "clip": {
           "seed": 14,
           "player": 31,
-          "at": 443,
-          "lead": 3.4,
-          "cause": "Fissure",
-          "link": "./?take=1.14.15.population.damage.31.0.13292.9.0.55.0.1201.8118.6480.16.9023.0.1#playtest"
+          "at": 441,
+          "lead": 3.7,
+          "cause": "Hunter",
+          "link": "./?take=1.14.15.population.damage.31.0.13247.9.0.59.0.1321.8000.5984.14.7762.1.1#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 10,
+        "firstFalls": 6,
         "untouched": 15,
-        "visits": 299,
-        "falls": 18,
+        "visits": 294,
+        "falls": 12,
         "blocked": 0,
         "sources": {
-          "Kiln": 17,
-          "Sentinel": 1
+          "Kiln": 12
         },
         "clip": {
-          "seed": 13,
-          "player": 94,
-          "at": 540,
-          "lead": 3.6,
+          "seed": 27,
+          "player": 12,
+          "at": 563,
+          "lead": 3.1,
           "cause": "Kiln",
-          "link": "./?take=1.13.15.population.damage.94.0.16213.10.0.175.0.781.831.1784.18.15120.0.0#playtest"
+          "link": "./?take=1.27.15.population.damage.12.0.16892.10.0.123.0.691.7682.1306.20.12980.2.0#playtest"
         }
       },
       {
         "players": 100,
         "firstFalls": 10,
-        "untouched": 46,
-        "visits": 281,
-        "falls": 36,
+        "untouched": 47,
+        "visits": 282,
+        "falls": 38,
         "blocked": 0,
         "sources": {
-          "Soulfire": 31,
+          "Soulfire": 33,
           "Sentinel": 3,
           "Hunter": 2
         },
@@ -12676,17 +12704,18 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 25,
-        "untouched": 15,
-        "visits": 245,
+        "untouched": 14,
+        "visits": 244,
         "falls": 70,
         "blocked": 0,
         "sources": {
           "Fault": 34,
-          "Pyre": 12,
-          "Sentinel charge": 3,
+          "Pyre": 13,
+          "Sentinel charge": 2,
+          "Cinder Moth": 1,
           "Sentinel": 11,
           "Undertow": 1,
-          "Hunter": 6,
+          "Hunter": 5,
           "Violet Brand · Pyre brand": 2,
           "Vigil Bell · Bell peal": 1
         },
@@ -12700,19 +12729,20 @@ window.decisionResults={
         }
       },
       {
-        "players": 98,
+        "players": 99,
         "firstFalls": 12,
-        "untouched": 11,
-        "visits": 175,
+        "untouched": 13,
+        "visits": 174,
         "falls": 32,
         "blocked": 0,
         "sources": {
-          "Hunter": 5,
+          "Hunter": 3,
           "Peal Keeper · Bell peal": 5,
-          "Sentinel": 9,
+          "Sentinel": 10,
           "Cinder Moth": 1,
           "Pyre": 5,
           "Ash Cantor · Pyre brand": 1,
+          "Vesper Crown · Wingfold": 1,
           "Undertow": 1,
           "Volley": 3,
           "Sentinel charge": 1,
@@ -12728,21 +12758,21 @@ window.decisionResults={
         }
       },
       {
-        "players": 98,
-        "firstFalls": 28,
+        "players": 99,
+        "firstFalls": 27,
         "untouched": 3,
-        "visits": 143,
-        "falls": 51,
+        "visits": 142,
+        "falls": 49,
         "blocked": 0,
         "sources": {
-          "Peal Keeper · Bell peal": 14,
+          "Peal Keeper · Bell peal": 13,
           "Fault": 10,
           "Brook Thread · River cut": 2,
-          "Hunter": 9,
+          "Hunter": 7,
           "Pyre": 6,
-          "Sentinel": 6,
-          "Vaultbreaker · Gate rush": 2,
-          "Rushwick · Wick leap": 1,
+          "Sentinel": 8,
+          "Vaultbreaker · Gate rush": 1,
+          "Cinder Moth": 1,
           "Undertow": 1
         },
         "clip": {
@@ -12755,35 +12785,35 @@ window.decisionResults={
         }
       }
     ],
-    "outcomes": "2012112211212012211010211111221221201111211212011122112221212211111121111121110221121112111121101212",
-    "wins": 92,
-    "clean": 34,
-    "deaths": 222,
+    "outcomes": "2012112211212112211010211111221221101111211212011122112221222211111121111122110221121112111121101212",
+    "wins": 93,
+    "clean": 35,
+    "deaths": 223,
     "stops": {
-      "12": 2,
+      "12": 1,
       "14": 6
     },
     "first": {
       "5": 1,
-      "7": 11,
+      "7": 17,
       "8": 2,
       "9": 1,
-      "10": 9,
+      "10": 6,
       "11": 7,
-      "12": 17,
+      "12": 14,
       "13": 6,
-      "14": 12
+      "14": 11
     },
     "blocked": 0,
     "timeouts": 0,
-    "spent": 9013,
+    "spent": 9171,
     "seed": 1,
     "at": 781,
     "milestones": [
       100,
       100,
       100,
-      92
+      93
     ],
     "contrast": {
       "reverse": 0,
@@ -12816,51 +12846,24 @@ window.decisionResults={
           "timeout": false
         },
         {
-          "seed": 13,
-          "player": 94,
-          "floor": 12,
-          "normal": {
-            "at": 539,
-            "bow": "heavy",
-            "relic": "ember",
-            "chime": 543,
-            "sweep": 549,
-            "trial": 549,
-            "kind": "Fault",
-            "cleared": true
-          },
-          "limited": {
-            "at": 842,
-            "bow": "heavy",
-            "relic": "ember",
-            "chime": 848,
-            "sweep": 849,
-            "trial": 861,
-            "kind": "Fault"
-          },
-          "direct": false,
-          "blocked": false,
-          "timeout": false
-        },
-        {
           "seed": 19,
           "player": 16,
           "floor": 14,
           "normal": {
-            "at": 806,
+            "at": 807,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 820,
-            "trial": 842,
+            "chime": 821,
+            "trial": 843,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 1427,
+            "at": 1422,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 1432,
-            "sweep": 1451
+            "chime": 1427,
+            "sweep": 1446
           },
           "direct": false,
           "blocked": false,
@@ -12871,22 +12874,22 @@ window.decisionResults={
           "player": 90,
           "floor": 12,
           "normal": {
-            "at": 522,
+            "at": 528,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 530,
-            "sweep": 533,
-            "trial": 544,
+            "chime": 536,
+            "sweep": 539,
+            "trial": 556,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 992,
+            "at": 990,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 997,
-            "sweep": 1001,
-            "trial": 1016,
+            "chime": 996,
+            "sweep": 999,
+            "trial": 1015,
             "kind": "Fault"
           },
           "direct": false,
@@ -12925,11 +12928,11 @@ window.decisionResults={
           "player": 15,
           "floor": 14,
           "normal": {
-            "at": 670,
+            "at": 676,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 676,
-            "trial": 692,
+            "chime": 681,
+            "trial": 698,
             "kind": "Fault",
             "cleared": true
           },
@@ -12952,18 +12955,18 @@ window.decisionResults={
             "at": 645,
             "bow": "heavy",
             "relic": "ember",
-            "sweep": 653,
+            "sweep": 652,
             "chime": 662,
             "trial": 668,
             "kind": "Fault",
             "cleared": true
           },
           "limited": {
-            "at": 1315,
+            "at": 1313,
             "bow": "heavy",
             "relic": "ember",
-            "chime": 1321,
-            "sweep": 1325
+            "chime": 1319,
+            "sweep": 1323
           },
           "direct": false,
           "blocked": false,
@@ -13052,12 +13055,12 @@ window.decisionResults={
         "firstFalls": 4,
         "untouched": 11,
         "visits": 190,
-        "falls": 5,
+        "falls": 6,
         "blocked": 0,
         "sources": {
           "Sentinel · Aftershock": 1,
           "Embers": 1,
-          "Volley": 2,
+          "Volley": 3,
           "Wanderer · Sling stone": 1
         },
         "clip": {
@@ -13072,17 +13075,17 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 0,
-        "untouched": 68,
-        "visits": 185,
+        "untouched": 53,
+        "visits": 184,
         "falls": 0,
         "blocked": 0,
         "sources": {}
       },
       {
         "players": 100,
-        "firstFalls": 43,
+        "firstFalls": 45,
         "untouched": 32,
-        "visits": 185,
+        "visits": 184,
         "falls": 83,
         "blocked": 0,
         "sources": {
@@ -13091,35 +13094,25 @@ window.decisionResults={
         "clip": {
           "seed": 0,
           "player": 13,
-          "at": 365,
+          "at": 371,
           "lead": 3.1,
           "cause": "Soulfire",
-          "link": "./?take=1.0.15.population.vitality.13.0.10952.7.0.110.13.781.8124.6595.15.7093.1.0#playtest"
+          "link": "./?take=1.0.15.population.vitality.13.0.11133.7.0.110.13.781.8124.6595.15.7093.1.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 1,
-        "untouched": 58,
-        "visits": 102,
-        "falls": 1,
+        "firstFalls": 0,
+        "untouched": 60,
+        "visits": 101,
+        "falls": 0,
         "blocked": 0,
-        "sources": {
-          "Cinder Moth": 1
-        },
-        "clip": {
-          "seed": 37,
-          "player": 82,
-          "at": 340,
-          "lead": 3.8,
-          "cause": "Cinder Moth",
-          "link": "./?take=1.37.15.population.vitality.82.0.10210.8.0.12.9.421.5715.5303.19.10463.1.0#playtest"
-        }
+        "sources": {}
       },
       {
         "players": 100,
         "firstFalls": 1,
-        "untouched": 74,
+        "untouched": 71,
         "visits": 101,
         "falls": 1,
         "blocked": 0,
@@ -13129,17 +13122,17 @@ window.decisionResults={
         "clip": {
           "seed": 68,
           "player": 29,
-          "at": 363,
+          "at": 368,
           "lead": 3.5,
           "cause": "Pyre",
-          "link": "./?take=1.68.15.population.vitality.29.0.10918.9.0.110.9.301.8301.3479.16.9697.0.0#playtest"
+          "link": "./?take=1.68.15.population.vitality.29.0.11041.9.0.110.9.301.8301.3479.16.9697.0.0#playtest"
         }
       },
       {
         "players": 100,
         "firstFalls": 5,
-        "untouched": 50,
-        "visits": 174,
+        "untouched": 48,
+        "visits": 166,
         "falls": 7,
         "blocked": 0,
         "sources": {
@@ -13148,17 +13141,17 @@ window.decisionResults={
         "clip": {
           "seed": 3,
           "player": 24,
-          "at": 468,
+          "at": 470,
           "lead": 3,
           "cause": "Kiln",
-          "link": "./?take=1.3.15.population.vitality.24.0.14049.10.0.110.21.571.7735.6859.17.12361.0.0#playtest"
+          "link": "./?take=1.3.15.population.vitality.24.0.14115.10.0.110.21.571.7735.6859.17.12361.0.0#playtest"
         }
       },
       {
         "players": 100,
         "firstFalls": 12,
         "untouched": 80,
-        "visits": 167,
+        "visits": 159,
         "falls": 20,
         "blocked": 0,
         "sources": {
@@ -13175,13 +13168,13 @@ window.decisionResults={
       },
       {
         "players": 100,
-        "firstFalls": 12,
-        "untouched": 54,
-        "visits": 147,
-        "falls": 19,
+        "firstFalls": 11,
+        "untouched": 55,
+        "visits": 139,
+        "falls": 17,
         "blocked": 0,
         "sources": {
-          "Fault": 13,
+          "Fault": 11,
           "Undertow": 1,
           "Pyre": 4,
           "Sentinel": 1
@@ -13189,80 +13182,78 @@ window.decisionResults={
         "clip": {
           "seed": 14,
           "player": 31,
-          "at": 457,
+          "at": 458,
           "lead": 3.4,
           "cause": "Fault",
-          "link": "./?take=1.14.15.population.vitality.31.0.13710.12.0.110.21.241.4800.3859.18.18044.0.0#playtest"
+          "link": "./?take=1.14.15.population.vitality.31.0.13742.12.0.110.21.241.4800.3859.18.18044.0.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 7,
-        "untouched": 57,
-        "visits": 128,
-        "falls": 12,
+        "firstFalls": 6,
+        "untouched": 60,
+        "visits": 122,
+        "falls": 8,
         "blocked": 0,
         "sources": {
-          "Pyre": 7,
+          "Pyre": 5,
           "Cinder Moth": 1,
-          "Peal Keeper · Bell peal": 2,
-          "Vaultbreaker · Gate rush": 1,
-          "Sentinel": 1
+          "Sentinel": 1,
+          "Peal Keeper · Bell peal": 1
         },
         "clip": {
           "seed": 14,
           "player": 31,
-          "at": 529,
+          "at": 531,
           "lead": 3.3,
           "cause": "Pyre",
-          "link": "./?take=1.14.15.population.vitality.31.0.15898.13.1.53.24.391.4603.4984.18.16751.0.0#playtest"
+          "link": "./?take=1.14.15.population.vitality.31.0.15930.13.1.53.24.391.4603.4984.18.16751.0.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 16,
-        "untouched": 37,
-        "visits": 116,
-        "falls": 16,
+        "firstFalls": 14,
+        "untouched": 38,
+        "visits": 114,
+        "falls": 14,
         "blocked": 0,
         "sources": {
           "Pyre": 2,
-          "Peal Keeper · Bell peal": 2,
-          "Fault": 11,
+          "Peal Keeper · Bell peal": 1,
+          "Fault": 10,
           "Brook Thread · River cut": 1
         },
         "clip": {
           "seed": 1,
           "player": 50,
-          "at": 663,
+          "at": 668,
           "lead": 3.2,
           "cause": "Pyre",
-          "link": "./?take=1.1.15.population.vitality.50.0.19906.14.1.52.22.571.1646.2204.19.20254.0.0#playtest"
+          "link": "./?take=1.1.15.population.vitality.50.0.20059.14.1.52.22.571.1646.2204.19.20247.0.0#playtest"
         }
       }
     ],
-    "outcomes": "1121112121221111112211121111121111211112111212111122111111111111121111122221111222111111121222112111",
+    "outcomes": "1121112121221111112111121111121111211112111212111122111111111121121111122221111222121111121222112111",
     "wins": 100,
-    "clean": 28,
-    "deaths": 166,
+    "clean": 29,
+    "deaths": 158,
     "stops": {},
     "first": {
       "4": 2,
       "5": 4,
-      "7": 41,
-      "8": 1,
+      "7": 43,
       "9": 1,
       "10": 4,
       "11": 6,
-      "12": 5,
-      "13": 3,
+      "12": 4,
+      "13": 2,
       "14": 5
     },
     "blocked": 0,
     "timeouts": 0,
-    "spent": 7212,
+    "spent": 7155,
     "seed": 0,
-    "at": 358,
+    "at": 364,
     "milestones": [
       100,
       100,
@@ -13326,7 +13317,7 @@ window.decisionResults={
         "players": 100,
         "firstFalls": 1,
         "untouched": 4,
-        "visits": 120,
+        "visits": 123,
         "falls": 1,
         "blocked": 0,
         "sources": {
@@ -13344,62 +13335,62 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 0,
-        "untouched": 39,
-        "visits": 119,
+        "untouched": 24,
+        "visits": 122,
         "falls": 0,
         "blocked": 0,
         "sources": {}
       },
       {
         "players": 100,
-        "firstFalls": 11,
-        "untouched": 25,
-        "visits": 119,
-        "falls": 11,
+        "firstFalls": 13,
+        "untouched": 22,
+        "visits": 122,
+        "falls": 13,
         "blocked": 0,
         "sources": {
-          "Soulfire": 11
+          "Soulfire": 13
         },
         "clip": {
           "seed": 0,
           "player": 13,
-          "at": 409,
+          "at": 415,
           "lead": 3.8,
           "cause": "Soulfire",
-          "link": "./?take=1.0.15.population.health.13.0.12296.7.0.174.0.991.8109.6807.17.7163.1.0#playtest"
+          "link": "./?take=1.0.15.population.health.13.0.12460.7.0.174.0.991.8109.6807.17.7158.1.0#playtest"
         }
       },
       {
         "players": 100,
         "firstFalls": 2,
-        "untouched": 23,
-        "visits": 108,
+        "untouched": 22,
+        "visits": 109,
         "falls": 4,
         "blocked": 0,
         "sources": {
           "Sentinel": 2,
           "Fissure": 1,
-          "Lantern Mouse · Wick leap": 1
+          "Volley": 1
         },
         "clip": {
           "seed": 37,
           "player": 82,
-          "at": 402,
+          "at": 406,
           "lead": 3.1,
           "cause": "Sentinel",
-          "link": "./?take=1.37.15.population.health.82.0.12083.8.0.69.0.691.5715.4345.21.10714.1.0#playtest"
+          "link": "./?take=1.37.15.population.health.82.0.12189.8.0.54.0.691.5715.4345.21.10714.1.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 3,
+        "firstFalls": 4,
         "untouched": 16,
-        "visits": 104,
-        "falls": 4,
+        "visits": 105,
+        "falls": 5,
         "blocked": 0,
         "sources": {
           "Pyre": 1,
-          "Sentinel": 2,
+          "Sentinel": 3,
           "Hunter": 1
         },
         "clip": {
@@ -13413,15 +13404,15 @@ window.decisionResults={
       },
       {
         "players": 100,
-        "firstFalls": 27,
+        "firstFalls": 25,
         "untouched": 5,
-        "visits": 691,
-        "falls": 56,
+        "visits": 700,
+        "falls": 55,
         "blocked": 0,
         "sources": {
-          "Vigil Bell · Bell peal": 20,
-          "Kiln": 34,
-          "Undertow": 1,
+          "Vigil Bell · Bell peal": 22,
+          "Kiln": 30,
+          "Undertow": 2,
           "Hunter": 1
         },
         "clip": {
@@ -13435,74 +13426,69 @@ window.decisionResults={
       },
       {
         "players": 100,
-        "firstFalls": 14,
-        "untouched": 29,
-        "visits": 635,
-        "falls": 119,
+        "firstFalls": 15,
+        "untouched": 30,
+        "visits": 645,
+        "falls": 122,
         "blocked": 0,
         "sources": {
-          "Soulfire": 100,
+          "Soulfire": 102,
           "Vigil Bell · Bell peal": 2,
           "Undertow": 6,
           "Sentinel": 7,
           "Pyre": 1,
-          "Threadling · Silk snare": 2,
+          "Threadling · Silk snare": 3,
           "Hunter": 1
         },
         "clip": {
           "seed": 0,
           "player": 13,
-          "at": 800,
-          "lead": 3.8,
+          "at": 807,
+          "lead": 3.7,
           "cause": "Soulfire",
-          "link": "./?take=1.0.15.population.health.13.0.24009.11.2.114.0.331.6116.4800.18.14470.1.0#playtest"
+          "link": "./?take=1.0.15.population.health.13.0.24224.11.2.134.0.361.6439.4917.18.14228.1.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 79,
-        "untouched": 2,
-        "visits": 516,
-        "falls": 413,
+        "firstFalls": 81,
+        "untouched": 3,
+        "visits": 523,
+        "falls": 421,
         "blocked": 0,
         "sources": {
-          "Fault": 365,
-          "Violet Brand · Pyre brand": 6,
-          "Undertow": 16,
-          "Sentinel": 13,
-          "Pyre": 7,
+          "Fault": 374,
+          "Violet Brand · Pyre brand": 5,
+          "Undertow": 17,
+          "Sentinel": 15,
+          "Pyre": 6,
           "Splitwing · Amber swoop": 1,
-          "Hunter": 1,
           "Threadling · Silk snare": 1,
           "Sentinel charge": 1,
-          "Vigil Bell · Bell peal": 1,
-          "Mist Tender · Lamplight": 1
+          "Vigil Bell · Bell peal": 1
         },
         "clip": {
           "seed": 0,
           "player": 13,
-          "at": 747,
+          "at": 752,
           "lead": 3.8,
           "cause": "Fault",
-          "link": "./?take=1.0.15.population.health.13.0.22420.12.1.330.0.421.6385.4800.19.18150.1.0#playtest"
+          "link": "./?take=1.0.15.population.health.13.0.22574.12.1.330.0.421.6385.4800.19.18144.1.0#playtest"
         }
       },
       {
-        "players": 67,
-        "firstFalls": 14,
-        "untouched": 7,
-        "visits": 103,
-        "falls": 27,
+        "players": 66,
+        "firstFalls": 12,
+        "untouched": 8,
+        "visits": 102,
+        "falls": 23,
         "blocked": 0,
         "sources": {
-          "Undertow": 8,
-          "Pyre": 5,
-          "Threadling · Silk snare": 1,
+          "Undertow": 7,
+          "Sentinel": 6,
+          "Pyre": 4,
           "Peal Keeper · Bell peal": 4,
-          "Sentinel": 5,
           "Cinder Moth": 1,
-          "Hunter": 1,
-          "Brook Thread · River cut": 1,
           "Ash Cantor · Pyre brand": 1
         },
         "clip": {
@@ -13516,18 +13502,18 @@ window.decisionResults={
       },
       {
         "players": 57,
-        "firstFalls": 48,
+        "firstFalls": 50,
         "untouched": 0,
-        "visits": 76,
-        "falls": 63,
+        "visits": 79,
+        "falls": 67,
         "blocked": 0,
         "sources": {
-          "Fault": 46,
-          "Sentinel": 5,
-          "Hunter": 2,
+          "Fault": 53,
+          "Sentinel": 3,
           "Brook Thread · River cut": 1,
           "Peal Keeper · Bell peal": 4,
-          "Rushwick · Wick leap": 1,
+          "Cinder Moth": 1,
+          "Hunter": 1,
           "Undertow": 2,
           "Embers": 1,
           "Pyre": 1
@@ -13535,44 +13521,44 @@ window.decisionResults={
         "clip": {
           "seed": 3,
           "player": 24,
-          "at": 950,
+          "at": 975,
           "lead": 3.1,
           "cause": "Fault",
-          "link": "./?take=1.3.15.population.health.24.0.28506.14.3.48.0.1291.8124.6690.22.23534.0.1#playtest"
+          "link": "./?take=1.3.15.population.health.24.0.29260.14.3.68.0.1291.8124.6690.22.23534.0.1#playtest"
         }
       }
     ],
-    "outcomes": "0000010000000001100000000000100000000000001100000000000100000000000000000001000010000001010100000001",
-    "wins": 13,
+    "outcomes": "0000010000000001100000000000100000000000001100000000000100000000000000000001000010000001010100000000",
+    "wins": 12,
     "clean": 0,
-    "deaths": 699,
+    "deaths": 712,
     "stops": {
-      "12": 33,
-      "13": 10,
-      "14": 44
+      "12": 34,
+      "13": 9,
+      "14": 45
     },
     "first": {
       "4": 1,
       "5": 1,
-      "7": 11,
+      "7": 13,
       "8": 1,
-      "9": 3,
-      "10": 25,
-      "11": 8,
-      "12": 37,
-      "13": 5,
-      "14": 8
+      "9": 4,
+      "10": 23,
+      "11": 9,
+      "12": 38,
+      "13": 3,
+      "14": 7
     },
     "blocked": 0,
     "timeouts": 0,
-    "spent": 13164,
+    "spent": 13366,
     "seed": 3,
-    "at": 943,
+    "at": 968,
     "milestones": [
       100,
       100,
       100,
-      13
+      12
     ]
   },
   "skills": {
@@ -13649,7 +13635,7 @@ window.decisionResults={
         "players": 100,
         "firstFalls": 1,
         "untouched": 9,
-        "visits": 114,
+        "visits": 120,
         "falls": 1,
         "blocked": 0,
         "sources": {
@@ -13666,36 +13652,47 @@ window.decisionResults={
       },
       {
         "players": 100,
-        "firstFalls": 0,
-        "untouched": 52,
-        "visits": 113,
-        "falls": 0,
+        "firstFalls": 2,
+        "untouched": 42,
+        "visits": 119,
+        "falls": 2,
         "blocked": 0,
-        "sources": {}
+        "sources": {
+          "Pyre": 1,
+          "Fissure": 1
+        },
+        "clip": {
+          "seed": 3,
+          "player": 24,
+          "at": 342,
+          "lead": 3.8,
+          "cause": "Pyre",
+          "link": "./?take=1.3.15.population.skills.24.0.10273.6.0.42.6.721.4805.4819.15.5231.1.0#playtest"
+        }
       },
       {
         "players": 100,
-        "firstFalls": 10,
-        "untouched": 25,
-        "visits": 113,
-        "falls": 11,
+        "firstFalls": 14,
+        "untouched": 26,
+        "visits": 117,
+        "falls": 15,
         "blocked": 0,
         "sources": {
-          "Soulfire": 11
+          "Soulfire": 15
         },
         "clip": {
-          "seed": 20,
-          "player": 53,
-          "at": 392,
-          "lead": 3.1,
+          "seed": 19,
+          "player": 16,
+          "at": 462,
+          "lead": 3.3,
           "cause": "Soulfire",
-          "link": "./?take=1.20.15.population.skills.53.0.11765.7.0.109.6.661.7000.7945.16.6463.0.0#playtest"
+          "link": "./?take=1.19.15.population.skills.16.0.13881.7.0.102.6.751.1600.6615.17.6687.1.0#playtest"
         }
       },
       {
         "players": 100,
         "firstFalls": 2,
-        "untouched": 35,
+        "untouched": 37,
         "visits": 102,
         "falls": 2,
         "blocked": 0,
@@ -13715,7 +13712,7 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 0,
-        "untouched": 38,
+        "untouched": 34,
         "visits": 100,
         "falls": 0,
         "blocked": 0,
@@ -13723,34 +13720,32 @@ window.decisionResults={
       },
       {
         "players": 100,
-        "firstFalls": 5,
-        "untouched": 28,
-        "visits": 180,
-        "falls": 6,
+        "firstFalls": 2,
+        "untouched": 32,
+        "visits": 185,
+        "falls": 2,
         "blocked": 0,
         "sources": {
-          "Kiln": 4,
-          "Sentinel charge": 1,
-          "Hunter": 1
+          "Kiln": 2
         },
         "clip": {
-          "seed": 13,
-          "player": 94,
-          "at": 528,
-          "lead": 3.5,
+          "seed": 44,
+          "player": 41,
+          "at": 518,
+          "lead": 3.1,
           "cause": "Kiln",
-          "link": "./?take=1.13.15.population.skills.94.0.15850.10.0.183.8.601.1533.1471.18.14153.0.0#playtest"
+          "link": "./?take=1.44.15.population.skills.41.0.15568.10.0.132.8.721.2336.1386.16.11287.1.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 17,
+        "firstFalls": 16,
         "untouched": 62,
-        "visits": 174,
-        "falls": 29,
+        "visits": 183,
+        "falls": 27,
         "blocked": 0,
         "sources": {
-          "Soulfire": 29
+          "Soulfire": 27
         },
         "clip": {
           "seed": 4,
@@ -13764,91 +13759,94 @@ window.decisionResults={
       {
         "players": 100,
         "firstFalls": 14,
-        "untouched": 34,
-        "visits": 145,
+        "untouched": 33,
+        "visits": 156,
         "falls": 29,
         "blocked": 0,
         "sources": {
-          "Fault": 16,
-          "Threadling · Silk snare": 1,
+          "Fault": 17,
           "Pyre": 8,
           "Sentinel": 4
         },
         "clip": {
           "seed": 1,
           "player": 50,
-          "at": 894,
+          "at": 898,
           "lead": 3.6,
           "cause": "Fault",
-          "link": "./?take=1.1.15.population.skills.50.0.26834.12.2.18.18.211.4800.5181.18.15380.1.0#playtest"
+          "link": "./?take=1.1.15.population.skills.50.0.26960.12.2.18.18.211.4800.5181.18.15380.1.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 4,
-        "untouched": 34,
-        "visits": 116,
-        "falls": 4,
+        "firstFalls": 5,
+        "untouched": 37,
+        "visits": 127,
+        "falls": 6,
         "blocked": 0,
         "sources": {
-          "Pyre": 2,
           "Hunter": 1,
+          "Peal Keeper · Bell peal": 1,
+          "Pyre": 2,
+          "Sentinel charge": 1,
           "Sentinel": 1
         },
         "clip": {
-          "seed": 20,
-          "player": 53,
-          "at": 725,
-          "lead": 3.9,
-          "cause": "Pyre",
-          "link": "./?take=1.20.15.population.skills.53.0.21764.13.2.76.10.211.2323.4818.20.20557.0.0#playtest"
+          "seed": 28,
+          "player": 49,
+          "at": 670,
+          "lead": 3.3,
+          "cause": "Hunter",
+          "link": "./?take=1.28.15.population.skills.49.0.20108.13.0.19.10.751.5224.5349.20.19497.0.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 10,
-        "untouched": 17,
-        "visits": 112,
-        "falls": 12,
+        "firstFalls": 16,
+        "untouched": 15,
+        "visits": 121,
+        "falls": 21,
         "blocked": 0,
         "sources": {
-          "Peal Keeper · Bell peal": 3,
-          "Fault": 5,
+          "Peal Keeper · Bell peal": 5,
+          "Fault": 10,
+          "Pyre": 2,
           "Sentinel": 1,
-          "Undertow": 1,
           "Cinder Moth": 1,
+          "Vaultbreaker · Gate rush": 1,
           "Rushwick · Wick leap": 1
         },
         "clip": {
           "seed": 1,
           "player": 50,
-          "at": 818,
+          "at": 822,
           "lead": 3.8,
           "cause": "Peal Keeper · Bell peal",
-          "link": "./?take=1.1.15.population.skills.50.0.24563.14.1.50.14.1141.1197.2740.18.18660.1.1#playtest"
+          "link": "./?take=1.1.15.population.skills.50.0.24689.14.1.56.14.1141.1197.2740.18.18660.1.1#playtest"
         }
       }
     ],
-    "outcomes": "1121111212222112212211222122121121211112212212112222211211212222111221121111111221121122211212112212",
+    "outcomes": "1121111212222112212111222122121121211122111212112222211211212221111211121111111221121122111212112111",
     "wins": 100,
-    "clean": 48,
-    "deaths": 99,
+    "clean": 41,
+    "deaths": 110,
     "stops": {},
     "first": {
       "1": 1,
       "4": 3,
       "5": 1,
-      "7": 9,
+      "6": 2,
+      "7": 13,
       "8": 2,
-      "10": 5,
-      "11": 13,
-      "12": 10,
-      "13": 2,
-      "14": 6
+      "10": 2,
+      "11": 14,
+      "12": 9,
+      "13": 3,
+      "14": 9
     },
     "blocked": 0,
     "timeouts": 0,
-    "spent": 6911,
+    "spent": 7308,
     "seed": 0,
     "at": 300,
     "milestones": [
@@ -13914,7 +13912,7 @@ window.decisionResults={
         "players": 100,
         "firstFalls": 3,
         "untouched": 8,
-        "visits": 195,
+        "visits": 194,
         "falls": 6,
         "blocked": 0,
         "sources": {
@@ -13930,38 +13928,40 @@ window.decisionResults={
           "at": 424,
           "lead": 4,
           "cause": "Sentinel · Stone burst",
-          "link": "./?take=1.7.15.population.relic.72.0.12735.5.1.65.11.931.8718.6080.16.4578.1.0#playtest"
+          "link": "./?take=1.7.15.population.relic.72.0.12725.5.1.65.11.931.8718.6080.16.4578.1.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 1,
-        "untouched": 63,
-        "visits": 189,
-        "falls": 1,
+        "firstFalls": 3,
+        "untouched": 52,
+        "visits": 188,
+        "falls": 4,
         "blocked": 0,
         "sources": {
-          "Pyre": 1
+          "Pyre": 2,
+          "Volley": 1,
+          "Fissure": 1
         },
         "clip": {
-          "seed": 35,
-          "player": 8,
-          "at": 329,
-          "lead": 4,
+          "seed": 19,
+          "player": 16,
+          "at": 377,
+          "lead": 3.7,
           "cause": "Pyre",
-          "link": "./?take=1.35.15.population.relic.8.0.9886.6.0.53.8.571.4777.5706.15.5377.0.0#playtest"
+          "link": "./?take=1.19.15.population.relic.16.0.11314.6.0.58.8.631.4703.5189.13.4685.0.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 49,
-        "untouched": 32,
-        "visits": 188,
-        "falls": 82,
+        "firstFalls": 48,
+        "untouched": 33,
+        "visits": 184,
+        "falls": 78,
         "blocked": 0,
         "sources": {
-          "Soulfire": 81,
-          "Pyre": 1
+          "Soulfire": 76,
+          "Pyre": 2
         },
         "clip": {
           "seed": 6,
@@ -13974,13 +13974,13 @@ window.decisionResults={
       },
       {
         "players": 100,
-        "firstFalls": 3,
-        "untouched": 57,
+        "firstFalls": 2,
+        "untouched": 59,
         "visits": 106,
-        "falls": 3,
+        "falls": 2,
         "blocked": 0,
         "sources": {
-          "Pyre": 3
+          "Pyre": 2
         },
         "clip": {
           "seed": 26,
@@ -13988,94 +13988,95 @@ window.decisionResults={
           "at": 796,
           "lead": 3.3,
           "cause": "Pyre",
-          "link": "./?take=1.26.15.population.relic.75.0.23902.8.4.47.16.571.4603.6080.13.6736.0.0#playtest"
+          "link": "./?take=1.26.15.population.relic.75.0.23895.8.4.47.16.571.4603.6080.13.6736.0.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 3,
-        "untouched": 53,
-        "visits": 103,
-        "falls": 3,
+        "firstFalls": 4,
+        "untouched": 57,
+        "visits": 104,
+        "falls": 4,
         "blocked": 0,
         "sources": {
+          "Splitwing · Amber swoop": 1,
           "Pyre": 1,
           "Pond Pip · Reed song": 1,
-          "Hunter": 1
+          "Sentinel": 1
         },
         "clip": {
-          "seed": 48,
-          "player": 89,
-          "at": 605,
-          "lead": 3.5,
-          "cause": "Pyre",
-          "link": "./?take=1.48.15.population.relic.89.0.18179.9.1.79.5.541.7360.5836.17.9650.1.1#playtest"
+          "seed": 13,
+          "player": 94,
+          "at": 569,
+          "lead": 3.2,
+          "cause": "Splitwing · Amber swoop",
+          "link": "./?take=1.13.15.population.relic.94.0.17078.9.1.57.12.781.7090.7529.16.9103.1.1#playtest"
+        }
+      },
+      {
+        "players": 100,
+        "firstFalls": 6,
+        "untouched": 35,
+        "visits": 166,
+        "falls": 6,
+        "blocked": 0,
+        "sources": {
+          "Kiln": 6
+        },
+        "clip": {
+          "seed": 21,
+          "player": 90,
+          "at": 708,
+          "lead": 3.6,
+          "cause": "Kiln",
+          "link": "./?take=1.21.15.population.relic.90.0.21262.10.2.223.15.541.2712.2222.16.10925.0.0#playtest"
+        }
+      },
+      {
+        "players": 100,
+        "firstFalls": 22,
+        "untouched": 66,
+        "visits": 160,
+        "falls": 36,
+        "blocked": 0,
+        "sources": {
+          "Soulfire": 36
+        },
+        "clip": {
+          "seed": 0,
+          "player": 13,
+          "at": 488,
+          "lead": 3.1,
+          "cause": "Soulfire",
+          "link": "./?take=1.0.15.population.relic.13.0.14657.11.0.290.13.331.5267.6731.17.14527.0.0#playtest"
         }
       },
       {
         "players": 100,
         "firstFalls": 7,
-        "untouched": 36,
-        "visits": 171,
-        "falls": 7,
-        "blocked": 0,
-        "sources": {
-          "Kiln": 7
-        },
-        "clip": {
-          "seed": 10,
-          "player": 83,
-          "at": 434,
-          "lead": 3,
-          "cause": "Kiln",
-          "link": "./?take=1.10.15.population.relic.83.0.13030.10.0.237.7.511.2139.7734.19.11921.1.0#playtest"
-        }
-      },
-      {
-        "players": 100,
-        "firstFalls": 23,
-        "untouched": 64,
-        "visits": 164,
-        "falls": 37,
-        "blocked": 0,
-        "sources": {
-          "Soulfire": 37
-        },
-        "clip": {
-          "seed": 0,
-          "player": 13,
-          "at": 483,
-          "lead": 3.1,
-          "cause": "Soulfire",
-          "link": "./?take=1.0.15.population.relic.13.0.14498.11.0.290.12.331.5267.6731.17.14546.0.0#playtest"
-        }
-      },
-      {
-        "players": 100,
-        "firstFalls": 9,
-        "untouched": 37,
-        "visits": 127,
-        "falls": 13,
+        "untouched": 43,
+        "visits": 124,
+        "falls": 12,
         "blocked": 0,
         "sources": {
           "Pyre": 3,
-          "Fault": 9,
+          "Fault": 8,
           "Sentinel": 1
         },
         "clip": {
           "seed": 6,
           "player": 35,
-          "at": 613,
+          "at": 618,
           "lead": 3.4,
           "cause": "Pyre",
-          "link": "./?take=1.6.15.population.relic.35.0.18404.12.1.44.13.601.7301.6397.17.13406.0.0#playtest"
+          "link": "./?take=1.6.15.population.relic.35.0.18557.12.1.44.14.601.7301.6397.17.13306.0.0#playtest"
         }
       },
       {
         "players": 100,
         "firstFalls": 5,
-        "untouched": 51,
-        "visits": 114,
+        "untouched": 54,
+        "visits": 112,
         "falls": 5,
         "blocked": 0,
         "sources": {
@@ -14094,50 +14095,50 @@ window.decisionResults={
       },
       {
         "players": 100,
-        "firstFalls": 8,
-        "untouched": 32,
-        "visits": 109,
-        "falls": 9,
+        "firstFalls": 6,
+        "untouched": 36,
+        "visits": 107,
+        "falls": 7,
         "blocked": 0,
         "sources": {
-          "Fault": 5,
-          "Pyre": 2,
-          "Peal Keeper · Bell peal": 1,
+          "Fault": 4,
+          "Pyre": 1,
+          "Embers": 1,
           "Volley": 1
         },
         "clip": {
-          "seed": 13,
-          "player": 94,
-          "at": 725,
+          "seed": 27,
+          "player": 12,
+          "at": 629,
           "lead": 3.5,
           "cause": "Fault",
-          "link": "./?take=1.13.15.population.relic.94.0.21762.14.1.302.13.871.8008.3652.22.23426.2.0#playtest"
+          "link": "./?take=1.27.15.population.relic.12.0.18870.14.0.75.16.1021.7445.2217.18.21762.0.0#playtest"
         }
       }
     ],
-    "outcomes": "1221111121112121111111111111122121111122111221111122212111111111121111111121111221111211111211111111",
+    "outcomes": "1221111121112121111111111111122121111122111211111122212111111111121111111221111221121211111211111111",
     "wins": 100,
-    "clean": 22,
-    "deaths": 167,
+    "clean": 23,
+    "deaths": 161,
     "stops": {},
     "first": {
       "4": 1,
       "5": 3,
-      "6": 1,
-      "7": 46,
+      "6": 3,
+      "7": 45,
       "8": 1,
       "9": 2,
-      "10": 5,
+      "10": 4,
       "11": 12,
-      "12": 3,
-      "13": 2,
+      "12": 1,
+      "13": 3,
       "14": 2
     },
     "blocked": 0,
     "timeouts": 0,
-    "spent": 9484,
+    "spent": 9604,
     "seed": 0,
-    "at": 476,
+    "at": 481,
     "milestones": [
       100,
       100,
@@ -14215,7 +14216,7 @@ window.decisionResults={
         "players": 100,
         "firstFalls": 11,
         "untouched": 5,
-        "visits": 160,
+        "visits": 163,
         "falls": 12,
         "blocked": 0,
         "sources": {
@@ -14236,33 +14237,36 @@ window.decisionResults={
       },
       {
         "players": 100,
-        "firstFalls": 2,
-        "untouched": 42,
-        "visits": 148,
-        "falls": 2,
+        "firstFalls": 7,
+        "untouched": 26,
+        "visits": 151,
+        "falls": 7,
         "blocked": 0,
         "sources": {
-          "Pyre": 2
+          "Sentinel": 1,
+          "Volley": 2,
+          "Fissure": 1,
+          "Pyre": 3
         },
         "clip": {
-          "seed": 19,
-          "player": 16,
-          "at": 410,
-          "lead": 3.9,
-          "cause": "Pyre",
-          "link": "./?take=1.19.15.population.rescue.16.0.12316.6.0.11.0.1111.6097.4804.18.6080.0.1#playtest"
+          "seed": 3,
+          "player": 24,
+          "at": 307,
+          "lead": 3.6,
+          "cause": "Sentinel",
+          "link": "./?take=1.3.15.population.rescue.24.0.9231.6.0.87.0.241.5907.8510.18.6234.0.0#playtest"
         }
       },
       {
         "players": 100,
         "firstFalls": 29,
-        "untouched": 22,
-        "visits": 146,
-        "falls": 30,
+        "untouched": 19,
+        "visits": 144,
+        "falls": 32,
         "blocked": 0,
         "sources": {
-          "Soulfire": 28,
-          "Pyre": 2
+          "Soulfire": 31,
+          "Pyre": 1
         },
         "clip": {
           "seed": 4,
@@ -14275,15 +14279,14 @@ window.decisionResults={
       },
       {
         "players": 100,
-        "firstFalls": 7,
-        "untouched": 40,
-        "visits": 116,
-        "falls": 7,
+        "firstFalls": 5,
+        "untouched": 41,
+        "visits": 112,
+        "falls": 5,
         "blocked": 0,
         "sources": {
-          "Pyre": 4,
+          "Pyre": 3,
           "Hunter": 1,
-          "Bronze Toll · Bell peal": 1,
           "Fissure": 1
         },
         "clip": {
@@ -14297,37 +14300,37 @@ window.decisionResults={
       },
       {
         "players": 100,
-        "firstFalls": 9,
-        "untouched": 33,
-        "visits": 109,
-        "falls": 9,
+        "firstFalls": 7,
+        "untouched": 31,
+        "visits": 107,
+        "falls": 7,
         "blocked": 0,
         "sources": {
-          "Hunter": 2,
           "Violet Brand · Pyre brand": 1,
           "Fissure": 2,
           "Sentinel": 2,
-          "Pyre": 2
+          "Hunter": 2
         },
         "clip": {
-          "seed": 3,
-          "player": 24,
-          "at": 442,
-          "lead": 3.6,
-          "cause": "Hunter",
-          "link": "./?take=1.3.15.population.rescue.24.0.13285.9.0.38.0.931.8403.2983.16.9895.1.0#playtest"
+          "seed": 48,
+          "player": 89,
+          "at": 477,
+          "lead": 3.5,
+          "cause": "Violet Brand · Pyre brand",
+          "link": "./?take=1.48.15.population.rescue.89.0.14328.9.0.43.0.571.7783.2765.18.10322.0.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 28,
-        "untouched": 24,
-        "visits": 169,
-        "falls": 28,
+        "firstFalls": 25,
+        "untouched": 28,
+        "visits": 170,
+        "falls": 25,
         "blocked": 0,
         "sources": {
-          "Kiln": 22,
+          "Kiln": 18,
           "Violet Brand · Pyre brand": 3,
+          "Keystone · Gate rush": 1,
           "Sentinel": 1,
           "Vigil Bell · Bell peal": 1,
           "Undertow": 1
@@ -14343,48 +14346,48 @@ window.decisionResults={
       },
       {
         "players": 100,
-        "firstFalls": 13,
-        "untouched": 63,
-        "visits": 141,
-        "falls": 17,
+        "firstFalls": 14,
+        "untouched": 62,
+        "visits": 145,
+        "falls": 18,
         "blocked": 0,
         "sources": {
-          "Soulfire": 17
+          "Soulfire": 18
         },
         "clip": {
           "seed": 8,
           "player": 9,
-          "at": 661,
+          "at": 660,
           "lead": 3.8,
           "cause": "Soulfire",
-          "link": "./?take=1.8.15.population.rescue.9.0.19835.11.1.150.9.271.6115.4800.18.14226.1.0#playtest"
+          "link": "./?take=1.8.15.population.rescue.9.0.19807.11.1.150.9.271.6115.4800.18.14226.1.0#playtest"
         }
       },
       {
         "players": 100,
-        "firstFalls": 10,
-        "untouched": 46,
-        "visits": 124,
-        "falls": 11,
+        "firstFalls": 12,
+        "untouched": 44,
+        "visits": 127,
+        "falls": 13,
         "blocked": 0,
         "sources": {
-          "Fault": 10,
-          "Sentinel": 1
+          "Fault": 11,
+          "Sentinel": 2
         },
         "clip": {
           "seed": 1,
           "player": 50,
-          "at": 725,
+          "at": 724,
           "lead": 3.3,
           "cause": "Fault",
-          "link": "./?take=1.1.15.population.rescue.50.0.21774.12.2.199.16.271.4800.6285.18.14360.1.0#playtest"
+          "link": "./?take=1.1.15.population.rescue.50.0.21722.12.2.199.16.271.4800.6285.18.14360.1.0#playtest"
         }
       },
       {
         "players": 100,
         "firstFalls": 1,
         "untouched": 47,
-        "visits": 113,
+        "visits": 114,
         "falls": 2,
         "blocked": 0,
         "sources": {
@@ -14402,45 +14405,45 @@ window.decisionResults={
       },
       {
         "players": 100,
-        "firstFalls": 8,
-        "untouched": 21,
-        "visits": 111,
-        "falls": 11,
+        "firstFalls": 9,
+        "untouched": 24,
+        "visits": 112,
+        "falls": 12,
         "blocked": 0,
         "sources": {
-          "Fault": 9,
+          "Fault": 10,
           "Peal Keeper · Bell peal": 2
         },
         "clip": {
           "seed": 1,
           "player": 50,
-          "at": 651,
+          "at": 650,
           "lead": 3.7,
           "cause": "Fault",
-          "link": "./?take=1.1.15.population.rescue.50.0.19556.14.1.179.10.751.1558.1784.21.21205.1.0#playtest"
+          "link": "./?take=1.1.15.population.rescue.50.0.19504.14.1.179.10.751.1558.1784.21.21197.1.0#playtest"
         }
       }
     ],
     "outcomes": "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
     "wins": 100,
     "clean": 0,
-    "deaths": 138,
+    "deaths": 142,
     "stops": {},
     "first": {
       "3": 1,
       "4": 8,
       "5": 11,
-      "6": 2,
+      "6": 7,
       "7": 28,
-      "8": 7,
-      "9": 8,
-      "10": 28,
+      "8": 5,
+      "9": 7,
+      "10": 25,
       "11": 3,
-      "12": 4
+      "12": 5
     },
     "blocked": 0,
     "timeouts": 0,
-    "spent": 5728,
+    "spent": 5979,
     "seed": 0,
     "at": 221,
     "milestones": [
@@ -14454,27 +14457,27 @@ window.decisionResults={
 window.arrowModeResults={
   "single": {
     "wins": 100,
-    "clean": 52,
-    "deaths": 64,
-    "single": 38046,
+    "clean": 51,
+    "deaths": 65,
+    "single": 38064,
     "spread": 0,
-    "outcomes": "1221122112221122112122122122221121111222212212112122212212212111111121222221111221221212111212112212"
+    "outcomes": "1221122112221122112122122122221122111222222212112122212212212111111121211121111222221212111212112112"
   },
   "spread": {
     "wins": 100,
     "clean": 54,
-    "deaths": 65,
+    "deaths": 68,
     "single": 0,
-    "spread": 40684,
-    "outcomes": "2222122112122111121211121212122121211221222212111112221212212212121111121121122212122212222222212112"
+    "spread": 41054,
+    "outcomes": "2222122112122112121111121212122121111221222212111112221212222212121111121121121212122212222222212212"
   },
   "adaptive": {
     "wins": 100,
-    "clean": 61,
-    "deaths": 50,
-    "single": 32809,
-    "spread": 3316,
-    "outcomes": "2221121122221222221122121122221221111222212212112122212212112221111121222122221222221222111221212122",
+    "clean": 60,
+    "deaths": 56,
+    "single": 33197,
+    "spread": 3300,
+    "outcomes": "2221121122221122221122121122221222111222212212112122212212112121121121212122221222221222111221212122",
     "clip": {
       "seed": 0,
       "at": 145

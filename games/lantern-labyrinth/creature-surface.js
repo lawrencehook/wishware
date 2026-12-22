@@ -13,7 +13,7 @@ const identity=new T.Vector4(1,1,0,0);
 let atlas;
 function finish(material,rect){
     if(!atlas){
-        atlas=source?new T.TextureLoader().load(new URL('assets/creature-surface.png',source).href):new T.Texture();
+        atlas=source?new T.TextureLoader().load(new URL('assets/creature-surface.webp',source).href):new T.Texture();
         atlas.flipY=false;
         atlas.name='Bellwick · creature surfaces';
         atlas.generateMipmaps=true;

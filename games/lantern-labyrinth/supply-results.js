@@ -5,12 +5,12 @@ window.supplyResults={
   "results": {
     "normal": {
       "wins": 100,
-      "clean": 55,
-      "deaths": 57,
-      "seconds": 639.7,
-      "returns": 387,
-      "damage": 743.6,
-      "trips": 5.4,
+      "clean": 57,
+      "deaths": 54,
+      "seconds": 638.7,
+      "returns": 380,
+      "damage": 724,
+      "trips": 5.3,
       "sample": {
         "seed": 89,
         "at": 73
@@ -18,34 +18,27 @@ window.supplyResults={
     },
     "checkpoint": {
       "wins": 100,
-      "clean": 58,
-      "deaths": 56,
-      "seconds": 740,
+      "clean": 59,
+      "deaths": 53,
+      "seconds": 734,
       "returns": 0,
-      "damage": 746.4,
-      "trips": 5.4,
+      "damage": 724.2,
+      "trips": 5.3,
       "sample": {
         "seed": 89,
         "at": 73
       },
       "contrast": {
         "rule": "normal",
-        "fewer": 6,
-        "more": 5,
-        "faster": 2,
-        "seconds": 100.3,
+        "fewer": 5,
+        "more": 3,
+        "faster": 3,
+        "seconds": 95.3,
         "cases": [
           {
-            "seed": 0,
-            "before": 0,
-            "after": 1,
-            "at": 77,
-            "baseAt": 77
-          },
-          {
             "seed": 21,
-            "before": 2,
-            "after": 3,
+            "before": 0,
+            "after": 2,
             "at": 83,
             "baseAt": 83
           },
@@ -71,18 +64,18 @@ window.supplyResults={
             "baseAt": 88
           },
           {
+            "seed": 36,
+            "before": 2,
+            "after": 1,
+            "at": 86,
+            "baseAt": 86
+          },
+          {
             "seed": 46,
             "before": 2,
             "after": 1,
             "at": 84,
             "baseAt": 84
-          },
-          {
-            "seed": 57,
-            "before": 1,
-            "after": 0,
-            "at": 83,
-            "baseAt": 83
           },
           {
             "seed": 58,
@@ -97,32 +90,18 @@ window.supplyResults={
             "after": 0,
             "at": 89,
             "baseAt": 89
-          },
-          {
-            "seed": 81,
-            "before": 1,
-            "after": 0,
-            "at": 81,
-            "baseAt": 81
-          },
-          {
-            "seed": 97,
-            "before": 0,
-            "after": 1,
-            "at": 84,
-            "baseAt": 84
           }
         ]
       }
     },
     "council": {
       "wins": 100,
-      "clean": 55,
-      "deaths": 57,
-      "seconds": 644.9,
-      "returns": 387,
-      "damage": 743.6,
-      "trips": 5.4,
+      "clean": 57,
+      "deaths": 54,
+      "seconds": 643.9,
+      "returns": 380,
+      "damage": 724,
+      "trips": 5.3,
       "sample": {
         "seed": 10,
         "at": 76
@@ -149,33 +128,33 @@ window.supplyResults={
     },
     "spring": {
       "wins": 100,
-      "clean": 64,
-      "deaths": 47,
-      "seconds": 640.2,
-      "returns": 373,
-      "damage": 741.1,
-      "trips": 5.2,
+      "clean": 66,
+      "deaths": 44,
+      "seconds": 638.6,
+      "returns": 369,
+      "damage": 726.1,
+      "trips": 5.1,
       "sample": {
-        "seed": 97,
-        "at": 342
+        "seed": 84,
+        "at": 339
       },
       "complete": 100,
       "population": 57,
       "employed": 25,
       "gdp": 129.6,
       "short": 25,
-      "packed": 269,
-      "paid": 3,
-      "spent": 48,
-      "healed": 5475,
-      "uses": 219,
-      "users": 94,
+      "packed": 262,
+      "paid": 2,
+      "spent": 32,
+      "healed": 5250,
+      "uses": 210,
+      "users": 92,
       "contrast": {
         "rule": "council",
         "fewer": 10,
         "more": 2,
         "faster": 19,
-        "seconds": -4.7,
+        "seconds": -5.3,
         "cases": [
           {
             "seed": 7,
@@ -199,19 +178,28 @@ window.supplyResults={
             "seed": 18,
             "before": 1,
             "after": 0,
-            "floor": 11,
-            "health": 92,
-            "at": 440,
-            "baseAt": 439
+            "floor": 7,
+            "health": 77,
+            "at": 320,
+            "baseAt": 319
           },
           {
-            "seed": 34,
-            "before": 1,
-            "after": 0,
+            "seed": 19,
+            "before": 2,
+            "after": 1,
             "floor": 7,
-            "health": 62,
-            "at": 363,
-            "baseAt": 362
+            "health": 56,
+            "at": 421,
+            "baseAt": 420
+          },
+          {
+            "seed": 30,
+            "before": 2,
+            "after": 3,
+            "floor": 6,
+            "health": 112,
+            "at": 317,
+            "baseAt": 316
           },
           {
             "seed": 35,
@@ -232,24 +220,6 @@ window.supplyResults={
             "baseAt": 234
           },
           {
-            "seed": 59,
-            "before": 1,
-            "after": 0,
-            "floor": 7,
-            "health": 100,
-            "at": 349,
-            "baseAt": 348
-          },
-          {
-            "seed": 65,
-            "before": 1,
-            "after": 0,
-            "floor": 12,
-            "health": 88,
-            "at": 477,
-            "baseAt": 476
-          },
-          {
             "seed": 69,
             "before": 1,
             "after": 0,
@@ -257,6 +227,15 @@ window.supplyResults={
             "health": 86,
             "at": 364,
             "baseAt": 363
+          },
+          {
+            "seed": 71,
+            "before": 1,
+            "after": 0,
+            "floor": 7,
+            "health": 54,
+            "at": 405,
+            "baseAt": 404
           },
           {
             "seed": 88,
@@ -273,44 +252,44 @@ window.supplyResults={
             "after": 0,
             "floor": 13,
             "health": 117,
-            "at": 543,
-            "baseAt": 542
+            "at": 542,
+            "baseAt": 541
           },
           {
             "seed": 97,
-            "before": 0,
-            "after": 1,
+            "before": 1,
+            "after": 0,
             "floor": 7,
-            "health": 73,
-            "at": 342,
-            "baseAt": 341
+            "health": 71,
+            "at": 348,
+            "baseAt": 347
           }
         ]
       }
     },
     "mill": {
       "wins": 100,
-      "clean": 64,
-      "deaths": 47,
-      "seconds": 640.2,
-      "returns": 373,
-      "damage": 741.1,
-      "trips": 5.2,
+      "clean": 66,
+      "deaths": 44,
+      "seconds": 638.6,
+      "returns": 369,
+      "damage": 726.1,
+      "trips": 5.1,
       "sample": {
-        "seed": 97,
-        "at": 342
+        "seed": 84,
+        "at": 339
       },
       "complete": 100,
       "population": 54,
       "employed": 23,
       "gdp": 131.4,
       "short": 3,
-      "packed": 269,
-      "paid": 3,
-      "spent": 45,
-      "healed": 5475,
-      "uses": 219,
-      "users": 94,
+      "packed": 262,
+      "paid": 2,
+      "spent": 30,
+      "healed": 5250,
+      "uses": 210,
+      "users": 92,
       "contrast": {
         "rule": "spring",
         "fewer": 0,
@@ -324,12 +303,12 @@ window.supplyResults={
       "wins": 100,
       "clean": 97,
       "deaths": 3,
-      "seconds": 628,
-      "returns": 446,
-      "damage": 670.6,
+      "seconds": 629.4,
+      "returns": 443,
+      "damage": 674,
       "trips": 5.5,
       "sample": {
-        "seed": 94,
+        "seed": 15,
         "at": 357
       },
       "complete": 100,
@@ -337,27 +316,27 @@ window.supplyResults={
       "employed": 25,
       "gdp": 129.6,
       "short": 25,
-      "packed": 223,
+      "packed": 221,
       "paid": 0,
       "spent": 0,
       "healed": 0,
-      "uses": 123,
+      "uses": 121,
       "users": 77,
       "contrast": {
         "rule": "council",
-        "fewer": 44,
-        "more": 0,
-        "faster": 43,
-        "seconds": -16.9,
+        "fewer": 42,
+        "more": 1,
+        "faster": 41,
+        "seconds": -14.5,
         "cases": [
           {
             "seed": 3,
             "before": 1,
             "after": 0,
             "floor": 11,
-            "health": 71,
-            "at": 507,
-            "baseAt": 506
+            "health": 76,
+            "at": 514,
+            "baseAt": 513
           },
           {
             "seed": 4,
@@ -383,8 +362,8 @@ window.supplyResults={
             "after": 0,
             "floor": 11,
             "health": 58,
-            "at": 522,
-            "baseAt": 521
+            "at": 527,
+            "baseAt": 526
           },
           {
             "seed": 12,
@@ -410,26 +389,17 @@ window.supplyResults={
             "after": 0,
             "floor": 11,
             "health": 56,
-            "at": 441,
-            "baseAt": 440
+            "at": 447,
+            "baseAt": 446
           },
           {
             "seed": 19,
             "before": 2,
-            "after": 1,
-            "floor": 7,
-            "health": 8,
-            "at": 421,
-            "baseAt": 420
-          },
-          {
-            "seed": 21,
-            "before": 2,
             "after": 0,
             "floor": 7,
-            "health": 34,
-            "at": 380,
-            "baseAt": 379
+            "health": 26,
+            "at": 421,
+            "baseAt": 420
           },
           {
             "seed": 22,
@@ -455,7 +425,7 @@ window.supplyResults={
             "after": 0,
             "floor": 11,
             "health": 62,
-            "at": 487,
+            "at": 486,
             "baseAt": 485
           },
           {
@@ -477,22 +447,13 @@ window.supplyResults={
             "baseAt": 354
           },
           {
-            "seed": 33,
-            "before": 1,
-            "after": 0,
-            "floor": 11,
-            "health": 71,
-            "at": 484,
-            "baseAt": 483
-          },
-          {
             "seed": 34,
             "before": 1,
             "after": 0,
             "floor": 7,
-            "health": 32,
-            "at": 364,
-            "baseAt": 362
+            "health": 42,
+            "at": 359,
+            "baseAt": 358
           },
           {
             "seed": 35,
@@ -508,9 +469,9 @@ window.supplyResults={
             "before": 2,
             "after": 1,
             "floor": 14,
-            "health": 65,
-            "at": 698,
-            "baseAt": 697
+            "health": 68,
+            "at": 692,
+            "baseAt": 691
           },
           {
             "seed": 38,
@@ -518,8 +479,8 @@ window.supplyResults={
             "after": 0,
             "floor": 14,
             "health": 65,
-            "at": 636,
-            "baseAt": 635
+            "at": 638,
+            "baseAt": 637
           },
           {
             "seed": 41,
@@ -527,17 +488,17 @@ window.supplyResults={
             "after": 0,
             "floor": 12,
             "health": 64,
-            "at": 483,
-            "baseAt": 482
+            "at": 482,
+            "baseAt": 481
           },
           {
             "seed": 44,
             "before": 2,
             "after": 0,
             "floor": 11,
-            "health": 28,
-            "at": 479,
-            "baseAt": 478
+            "health": 31,
+            "at": 481,
+            "baseAt": 480
           },
           {
             "seed": 46,
@@ -545,8 +506,8 @@ window.supplyResults={
             "after": 0,
             "floor": 7,
             "health": 59,
-            "at": 349,
-            "baseAt": 348
+            "at": 352,
+            "baseAt": 351
           },
           {
             "seed": 47,
@@ -563,17 +524,17 @@ window.supplyResults={
             "after": 0,
             "floor": 7,
             "health": 40,
-            "at": 349,
-            "baseAt": 348
+            "at": 354,
+            "baseAt": 353
           },
           {
             "seed": 53,
             "before": 1,
             "after": 0,
             "floor": 11,
-            "health": 18,
-            "at": 468,
-            "baseAt": 467
+            "health": 15,
+            "at": 461,
+            "baseAt": 460
           },
           {
             "seed": 56,
@@ -583,15 +544,6 @@ window.supplyResults={
             "health": 64,
             "at": 471,
             "baseAt": 470
-          },
-          {
-            "seed": 57,
-            "before": 1,
-            "after": 0,
-            "floor": 7,
-            "health": 46,
-            "at": 341,
-            "baseAt": 340
           },
           {
             "seed": 58,
@@ -607,9 +559,18 @@ window.supplyResults={
             "before": 1,
             "after": 0,
             "floor": 7,
-            "health": 40,
-            "at": 351,
-            "baseAt": 350
+            "health": 43,
+            "at": 353,
+            "baseAt": 352
+          },
+          {
+            "seed": 61,
+            "before": 1,
+            "after": 0,
+            "floor": 12,
+            "health": 1,
+            "at": 499,
+            "baseAt": 498
           },
           {
             "seed": 63,
@@ -617,8 +578,8 @@ window.supplyResults={
             "after": 0,
             "floor": 7,
             "health": 26,
-            "at": 345,
-            "baseAt": 344
+            "at": 349,
+            "baseAt": 348
           },
           {
             "seed": 64,
@@ -631,12 +592,12 @@ window.supplyResults={
           },
           {
             "seed": 65,
-            "before": 1,
-            "after": 0,
+            "before": 0,
+            "after": 1,
             "floor": 14,
-            "health": 28,
-            "at": 522,
-            "baseAt": 521
+            "health": 12,
+            "at": 554,
+            "baseAt": 553
           },
           {
             "seed": 66,
@@ -675,31 +636,31 @@ window.supplyResults={
             "baseAt": 337
           },
           {
+            "seed": 71,
+            "before": 1,
+            "after": 0,
+            "floor": 7,
+            "health": 24,
+            "at": 406,
+            "baseAt": 405
+          },
+          {
             "seed": 75,
             "before": 1,
             "after": 0,
             "floor": 7,
             "health": 35,
-            "at": 411,
-            "baseAt": 410
+            "at": 414,
+            "baseAt": 413
           },
           {
             "seed": 78,
             "before": 1,
             "after": 0,
             "floor": 12,
-            "health": 56,
-            "at": 528,
-            "baseAt": 527
-          },
-          {
-            "seed": 81,
-            "before": 1,
-            "after": 0,
-            "floor": 7,
-            "health": 46,
-            "at": 337,
-            "baseAt": 336
+            "health": 76,
+            "at": 526,
+            "baseAt": 525
           },
           {
             "seed": 84,
@@ -716,8 +677,8 @@ window.supplyResults={
             "after": 0,
             "floor": 7,
             "health": 43,
-            "at": 405,
-            "baseAt": 404
+            "at": 411,
+            "baseAt": 410
           },
           {
             "seed": 89,
@@ -734,8 +695,8 @@ window.supplyResults={
             "after": 0,
             "floor": 13,
             "health": 52,
-            "at": 553,
-            "baseAt": 552
+            "at": 552,
+            "baseAt": 551
           },
           {
             "seed": 95,
@@ -745,6 +706,15 @@ window.supplyResults={
             "health": 36,
             "at": 430,
             "baseAt": 429
+          },
+          {
+            "seed": 97,
+            "before": 1,
+            "after": 0,
+            "floor": 7,
+            "health": 44,
+            "at": 349,
+            "baseAt": 348
           }
         ]
       }
