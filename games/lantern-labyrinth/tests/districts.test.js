@@ -222,3 +222,25 @@ test('a rested campaign witness has a separate, restricted survey shortcut',t=>{
     assert.equal(ordinary.api.state.depth,0);
     assert.equal(ordinary.api.state.combat.archeryLevel,1);
 });
+
+test('ready districts never crash floor 1-5 startup, respect survey council, and stay honest out of order',t=>{
+    const ready=D.preview(1,'01011','');
+    const g=openGame({town:true,opening:1,saved:{version:1,highestDepth:17,heritage:ready}});
+    t.after(()=>g.window.close());
+    assert.deepEqual(g.errors,[]);
+    const town=start(t,{query:'?district=1#playtest'});
+    assert.equal(town.g.window.localStorage.getItem('bellwick-test-v1'),null);
+    const survey=start(t,{query:'?survey=21&council=1#playtest'});
+    assert.equal(survey.api.state.combat.heritage.council,'1');
+    const outOfOrder=start(t,{saved:{version:1,highestDepth:22,heritage:L.survey(founding,21,chest)}});
+    outOfOrder.api.openShop('waygate');
+    assert.ok(outOfOrder.api.fastTravel(20));
+    descend(outOfOrder.g);
+    descend(outOfOrder.g);
+    assert.equal(outOfOrder.api.state.depth,22);
+    const guard=outOfOrder.api.state.combat.enemies.find(e=>e.tier==='guardian');
+    outOfOrder.api.state.combat.hurtEnemy(guard,50000);
+    outOfOrder.api.syncCombat();
+    assert.match(outOfOrder.el('revelation').textContent,/Earlier works first/);
+    assert.deepEqual(outOfOrder.g.errors,[]);
+});

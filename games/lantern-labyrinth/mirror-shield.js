@@ -1,4 +1,4 @@
-// First person, for the Warden drill only. The guard clock lives in the game.
+// First person, for the Warden loan and practice. The guard clock lives in the game.
 (function(root,factory){
     'use strict';
     if(typeof module==='object'&&module.exports)module.exports=factory();
