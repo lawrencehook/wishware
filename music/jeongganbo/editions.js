@@ -69,7 +69,7 @@
     get('selection').value=work?.id || 'cheongsan';
     get('manuscript').hidden=!!work;get('chamber').hidden=!work;
     if (!work) return;
-    recording.src='editions/'+work.id+'.m4a';
+    recording.src='https://lawrencehook-public.s3.amazonaws.com/music/jeongganbo/editions/'+work.id+'.m4a';
     recording.load();
     get('editionStatus').textContent='';
     get('editionTitle').textContent=work.title;

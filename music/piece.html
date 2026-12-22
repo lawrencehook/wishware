@@ -515,9 +515,10 @@ const heard = sheet?.labels
 const bars = heard.map(([beat]) => beat);
 const lastNumber = sheet && !sheet.labels ? played.length - (sheet.pickup ? 1 : 0) : heard.at(-1)?.[1];
 let sheetView = null;
+const S3_MEDIA_BASE = 'https://lawrencehook-public.s3.amazonaws.com/';
 if (sheet) {
     const pdfEl = document.querySelector('#sheet-pdf');
-    pdfEl.href = sheet.pdf;
+    pdfEl.href = sheet.pdf.startsWith('notation/') ? S3_MEDIA_BASE + 'music/' + sheet.pdf : sheet.pdf;
     pdfEl.hidden = false;
     if (!sheet.pdf.includes('.pdf')) pdfEl.textContent = 'Encoded score';
     // Trim the page margins, keeping room for the brace and clefs, unless the images are already cropped (`full`).
@@ -525,7 +526,7 @@ if (sheet) {
     sheetView = {
         width: sheet.width, left,
         viewWidth: (sheet.full ? sheet.width : Math.min(sheet.width, Math.max(...sheet.bars.map(([, x, width]) => x + width)) + 20)) - left,
-        bars: sheet.bars.map(([system, x, width]) => ({...sheet.systems[system], file: 'notation/' + sheet.systems[system].file, x, width})),
+        bars: sheet.bars.map(([system, x, width]) => ({...sheet.systems[system], file: S3_MEDIA_BASE + 'music/notation/' + sheet.systems[system].file, x, width})),
         printed: index => heard[index][2],
     };
 }

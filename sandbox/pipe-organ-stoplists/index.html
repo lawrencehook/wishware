@@ -18,7 +18,7 @@
 <div id="experiment"></div>
 </main><footer><details><summary>Sources and editions</summary><p>VSCO 2 CE · Versilian Studios and Simon Dalzell · CC0. Sampled octave registrations. · <a href="../../music/bach-data/ensemble-credits.txt">Edition</a></p><p>Organ Historical Society Pipe Organ Database · <a href="https://organhistoricalsociety.org/about-the-ohs/pipe-organ-database/">Edition</a></p></details><nav aria-label="Experiment sequence"><a href="../japanese-manuscript-and-woodblock-maps/index.html">← Previous · Japanese manuscript and woodblock maps</a> <a href="../historical-paper-earthquake-records/index.html">Next · Historical paper earthquake records →</a></nav></footer><script src="../shared/lab.js"></script><script>
 const pitches = [60, 72, 84];
-const ranks = pitches.map(pitch => new Audio('organ-' + pitch + '.mp3'));
+const ranks = pitches.map(pitch => new Audio('https://lawrencehook-public.s3.amazonaws.com/sandbox/pipe-organ-stoplists/organ-' + pitch + '.mp3'));
 const switches = pitches.map((pitch, i) => {
     const input = document.createElement('input');
     input.type = 'checkbox';

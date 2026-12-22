@@ -3,8 +3,8 @@
 For each movement of pieces/<folder>/ that catalog.js gives a PDF edition (see `sources`
 there), this renders the PDF, finds every staff system and barline, and writes
 
-    music/notation/<folder>/<movement index>-<page>.webp   the rendered pages
-    music/notation/<folder>/<movement index>.js            ENGRAVING = {width, pdf, pickup, systems, bars, play}
+    s3://lawrencehook-public/music/notation/<folder>/<movement index>-<page>.webp   the rendered pages (uploaded to S3)
+    music/notation/<folder>/<movement index>.js                                      ENGRAVING = {width, pdf, pickup, systems, bars, play}
 
 systems are {file, imageHeight, y, h} and bars are [system, x, width] in print order, all in
 pixels. play lists what is heard, in order: [beat (quarter notes), index into bars], so a
@@ -20,8 +20,8 @@ imported by tools/midi.py that plays once through, --repeats writes the passages
 order, to that movement's entry in tools/imports.json; run midi.py again to unfold the notes,
 then this script again to match the unfolded measures to the print.
 
-Needs: Ghostscript (gs), cwebp, and Python with numpy and pillow.
-Usage: python music/engrave.py --work <scratch dir for downloads> <folder> [<folder> ...]
+Needs: Ghostscript (gs), cwebp (or Pillow WebP), AWS CLI (unless --no-upload), and Python with numpy and pillow.
+Usage: python music/engrave.py --work <scratch dir for downloads> [--no-upload] <folder> [<folder> ...]
 """
 import argparse
 import json
@@ -49,6 +49,18 @@ PICKUP = {
 }
 PIECES = HERE / 'pieces'
 DPI = 150
+S3_BUCKET = 'lawrencehook-public'
+S3_CACHE_CONTROL = 'public, max-age=31536000, immutable'
+
+
+def upload_to_s3(local_path, s3_key, content_type='image/webp', bucket=S3_BUCKET):
+    """Upload a rendered engraving asset to S3 with immutable caching."""
+    aws_bin = shutil.which('aws') or 'aws.cmd'
+    subprocess.run([
+        aws_bin, 's3', 'cp', str(local_path), f's3://{bucket}/{s3_key}',
+        '--content-type', content_type,
+        '--cache-control', S3_CACHE_CONTROL,
+    ], check=True)
 
 
 def runs(flags):
@@ -268,7 +280,7 @@ def unfold(heard, printed, long, split=()):
     raise ValueError('found %d printed measures for the %d heard' % (printed, count))
 
 
-def engrave(folder, index, url, notes, notation, work, debug):
+def engrave(folder, index, url, notes, notation, work, debug, upload=True):
     pdf = work / folder / (str(index) + '.pdf')
     pdf.parent.mkdir(parents=True, exist_ok=True)
     if not pdf.exists():
@@ -445,11 +457,15 @@ def engrave(folder, index, url, notes, notation, work, debug):
     out.mkdir(parents=True, exist_ok=True)
     has_cwebp = shutil.which('cwebp') is not None
     for page_number, page, _ in images:
-        target_webp = out / ('%d-%d.webp' % (index, page_number))
+        rel_name = '%d-%d.webp' % (index, page_number)
+        target_webp = (work / ('%s-%s' % (folder, rel_name))) if upload else (out / rel_name)
         if has_cwebp:
             subprocess.run(['cwebp', '-quiet', '-lossless', str(page), '-o', str(target_webp)], check=True)
         else:
             Image.open(page).convert('L').save(target_webp, 'WEBP', lossless=True, quality=100)
+        if upload:
+            upload_to_s3(target_webp, f'music/notation/{folder}/{rel_name}')
+            target_webp.unlink(missing_ok=True)
     data = {'width': images[0][2], 'pdf': url, 'pickup': notation['bars'][0][1] == 0,
             'systems': systems, 'bars': bars, 'play': play}
     (out / ('%d.js' % index)).write_text(
@@ -473,6 +489,7 @@ def main():
     parser.add_argument('--work', required=True, type=Path)
     parser.add_argument('--debug', action='store_true')
     parser.add_argument('--repeats', action='store_true')
+    parser.add_argument('--no-upload', action='store_true', help='Write .webp pages locally instead of uploading to S3')
     parser.add_argument('folders', nargs='+')
     args = parser.parse_args()
     # {folder: {movement index: PDF}} from the score entries of catalog.js.
@@ -496,7 +513,7 @@ def main():
                 print('skip  ' + label + ': ' + ('no measure data' if url else 'no PDF edition in catalog.js'))
                 continue
             try:
-                found, count, repeated, plan = engrave(folder, index, url, notes, notation, args.work, args.debug)
+                found, count, repeated, plan = engrave(folder, index, url, notes, notation, args.work, args.debug, upload=not args.no_upload)
                 print('ok    %s: %d measures on %d pages%s%s' % (
                     label, found, count, ', %d more heard than printed' % repeated if repeated else '',
                     ', repeats ' + json.dumps(plan) if plan else ''))

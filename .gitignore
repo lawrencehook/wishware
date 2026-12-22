@@ -4,3 +4,9 @@ auto-brainstorm.log
 tools/browsertest/results.json
 tools/browsertest/screenshots/
 __pycache__/
+
+# Heavy static media hosted on s3://lawrencehook-public
+music/notation/**/*.webp
+music/notation/**/*.pdf
+music/jeongganbo/editions/*.m4a
+sandbox/**/*.mp3
