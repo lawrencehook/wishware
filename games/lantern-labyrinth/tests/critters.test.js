@@ -41,3 +41,20 @@ test('wildlife greets only nearby visitors, and returns to idle after a response
     assert.equal(materials.size,1);
     assert.ok(triangles<5000);
 });
+
+test('only a whistle to Pip by the rescued kingfisher gets a duet reply',()=>{
+    const world=new T.Group(),wildlife=Critters.create(T,world);
+    const pip=world.getObjectByName('Pip').position,cat=world.getObjectByName('Crumb').position;
+    assert.equal(wildlife.prompt(pip,true),'F · Whistle to Pip');
+    assert.ok(wildlife.interact(pip));
+    assert.equal(wildlife.prompt(pip),'Pip sings two notes back.');
+    assert.equal(wildlife.prompt(pip,true),'Pip sings. The kingfisher answers.');
+    assert.equal(wildlife.prompt(cat,true),'F · Pet Crumb');
+    assert.ok(wildlife.interact(cat));
+    assert.equal(wildlife.prompt(cat,true),'Crumb leans into your hand.');
+    wildlife.update(2.61,pip,true,true);
+    assert.equal(wildlife.prompt(pip,true),'F · Whistle to Pip');
+    assert.ok(wildlife.interact(pip));
+    assert.equal(wildlife.prompt(pip,false),'Pip adds a third note.');
+    assert.equal(wildlife.prompt(pip,true),'Pip sings. The kingfisher answers.');
+});

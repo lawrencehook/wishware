@@ -356,36 +356,289 @@ Object.assign(window.monsterSculpts,{
         for(let i=0;i<6;i++)ball(.18*cos(i*1.047),height-.065, .18*sin(i*1.047),.05,.1+.06*sin(i*3.41),.05,cream,wax);
         flame(h,wax,0,height,0,.56+.15*r);
     },
-    // Lace Mother
+    // Threadling to Weaver of Bridges. Twin principal eyes, banded legs
+    // and silken edges carry through the five silhouettes.
     5(h,r) {
-        const {group,ball,eye,tube,animate}=h;
-        const silk=h.glow(0xffbada),plum=0x49213e,berry=0xb83e70;
-        ball(0,.34,-.41,.61,.69,.78,plum);
-        ball(0,-.01,.42,.45,.42,.45,berry);
-        for(const s of sides) {
-            eye(.17*s,.03,.82,.109);
-            if(r>=2) eye(.33*s,.14,.69,.059);
-            blade(h,h.root,.15*s,-.2,.75,.3,.069,.069,.14,pearl,s*2.91);
-            for(let i=0;i<4;i++){
-                const z=.61-.41*i, reach=1.1+.24*sin(i*1.1), high=.98-.11*i;
-                const leg=group(s*.3,0,z);
-                tube([[0,0,0],[.38*s,.46,.04],[reach*s,high,.1],[s*(reach+.17),-.62,.03]],.071,plum,leg);
-                ball(reach*s,high,.1,.12,.14,.116,berry,leg);
-                ball(reach*s,high,.2,.057,.069,.052,silk,leg);
-                if(r>=3 && i%2===0){
-                    tube([[.3*s,.35,0],[.41*s,-.55,.06]],.01,silk,leg);
-                    ball(.41*s,-.56,.06,.109,.166,.109,pearl,leg);
-                }
-                animate(t=>leg.rotation.x=.13*cos(t*3+i+s));
+        const {THREE:T,field,group,animate,coat,surface}=h;
+        const [shell,dark,accent,down,iris]=[
+            [0x226b71,0x15192e,0x69f5ba,0xffefcf,0x6fffd6],
+            [0xc54b20,0x311631,0xff9d36,0xffe2a1,0x97eaff],
+            [0x683067,0x251937,0xef94fe,0xffe3d6,0xffd47d],
+            [0x184e9b,0x150e37,0x5eeaff,0xceffff,0xffb859],
+            [0x933333,0x221637,0xffcf45,0xfff5c6,0x95ffd9]
+        ][r-1];
+        const young=r===1,spinner=r===2,mother=r===3,matron=r===4,regal=r===5;
+        const wet=color=>({kind:'wet',color});
+        const small=new T.SphereGeometry(1,field?6:14,field?4:8);
+        function bead(x,y,z,a,b,c,paint,parent){
+            const mesh=h.ball(x,y,z,a,b,c,paint,parent);
+            mesh.geometry=small;
+            return mesh;
+        }
+        const band=(v,width)=>Math.exp(-v*v/(width*width));
+        const fuzz=(x,y,z)=>.08*sin(29*y+9*z)*sin(37*x-11*z);
+        const velvet=(mesh,pattern,detail=true)=>surface(coat(mesh,dark,down,pattern,detail),'fur');
+        const body=group(),head=group(0,0,young?.107:spinner?.081:.17,body),back=group(0,.18,-.49,body);
+        body.name='Carapace';head.name='Spider mask';back.name='Abdomen';
+        const hips=[.77,.72,.84,.8,.82][r-1],bulk=[1,.8,1.16,.96,1.13][r-1];
+        const mask=[1.04,.88,.98,.91,.97][r-1],eyeR=[.21,.18,.19,.184,.193][r-1];
+        const chin=[.436,.472,.423,.515,.484][r-1];
+        const saddle=[.154,.102,.17,.208,.187][r-1];
+        head.scale.set(mask,1,1);
+        velvet(h.ball(0,0,-.04,.57,.39,.56,shell,body),
+            (x,y,z)=>-.39+.79*band(y+.08*sin(4*z),.14)+.21*band(y+.54-.14*z,.16)+fuzz(x,y,z),false);
+        velvet(h.ball(0,0,0,.62,.43,.448,shell,head),(x,y,z)=>{
+            const side=Math.abs(x);
+            const forelock=band(y-.73+.43*side,.13),stripe=band(y+.35-.27*side,.2);
+            const patch=band(side-.41,.4)*band(y-.21,.54);
+            return z*(.86*forelock+.98*stripe-.92*patch)-.34*Math.max(0,-y)+fuzz(x,y,z);
+        },false);
+
+        // Broad chevrons, twin spots and an upright display fan carry the
+        // pattern around the animal, including the view from above.
+        const [w,b,l]=[[.548,.456,.612],[.44,.37,.776],[.747,.56,.604],
+            [.83,.564,.474],[.95,.62,.494]][r-1];
+        const abdomen=h.ball(0,0,0,w,b,l,shell,back);
+        abdomen.name='Saddle';
+        surface(coat(abdomen,dark,accent,(x,y,z)=>{
+            const a=Math.abs(x),v=y-.48*z,u=z+.53*y;
+            const spots=band(a-.49,.13)*band(Math.abs(u)-.33,.22);
+            const chevron=cos(11*(u-.63*a)),rays=cos(10*Math.atan2(x,v));
+            const paint=young?.9*band(a-.25-.13*cos(6*u),.145)-.4:
+                spinner?chevron:mother?spots*1.7-.42*chevron:rays*.76+.3*chevron;
+            return v<0?-.44+.61*band(v+.36,.14):paint+fuzz(x,y,z);
+        }),'shell');
+        for(const s of sides){
+            // Sit markings on the curve of the shell. A dark crescent
+            // separates the bright central scale from the pale outer edge.
+            const mantle=group(0,0,0,back);
+            mantle.scale.set(w,b,l);
+            const at=(x,y,radius,paint,layer=0)=>{
+                const z=Math.sqrt(1-x*x-y*y);
+                const mark=bead(s*x,y,-z,radius,radius*(spinner?1.45:.86),.062,paint,mantle);
+                mark.position.multiplyScalar(1+layer*.035);
+                mark.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),new T.Vector3(s*x,y,-z));
+            };
+            if(matron||regal){
+                at(.55,.42,.31,dark);at(.55,.42,.225,accent,1);at(.55,.42,.138,iris,2);
+            }else{
+                at(.38,.39,.145,down);at(.65,-.05,.102,accent);
             }
-            if(r>=4) for(let j=0;j<r-2;j++)
-                tube([[0,.83,-.3],[s*.73,.6-j*.11,-.6+j*.28],[s*1.55,.84,-.21+j*.34]],.011,silk);
-            for(let j=0;j<r;j++) {
-                const a=(j+.4)*PI/r;
-                ball(s*.531*sin(a),.35+.57*cos(a),-.02,.094,.107,.103,berry);
+            if(matron||regal){
+                // The flared tips of the abdominal shield display a pair
+                // of peacock spots, rimmed in lace on the blue form.
+                const fan=group(s*(matron?.713:.74),matron?.26:.238,.047,back);
+                fan.rotation.z=s*(matron?-.47:.25);
+                const width=matron?.413:.328;
+                const spot=h.ball(0,0,0,width,.352,.139,shell,fan);
+                surface(coat(spot,dark,accent,(x,y,z)=>
+                    .28+.66*cos(12*Math.atan2(y,x))-.95*band(z-.78,.12),true),'shell');
+                bead(0,.022,.124,.19,.212,.046,dark,fan);
+                bead(0,.041,.15,.133,.153,.03,accent,fan);
+                bead(0,.029,.179,.094,.103,.026,matron?iris:dark,fan);
+                bead(-.031*s,.092,.195,.034,.041,.017,down,fan);
+                const lace=[],edge=[];
+                for(let i=0;i<=8;i++){
+                    const a=i*PI/9,rim=.9+.05*cos(9*a);
+                    lace.push([width*rim*cos(a),.352*rim*sin(a),.139*Math.sqrt(1-rim*rim)]);
+                    edge.push([.97*s*sin(a),.97*cos(a),-.245]);
+                }
+                h.tube(lace,.017,matron?down:accent,fan);
+                h.tube(edge,.025,down,mantle);
             }
         }
-        eye(0,.59,.31,.167);
+
+        if(mother){
+            // The clutch sits against the underside, wound with silk.
+            const egg=group(0,-.273,.106,body);
+            egg.name='Silk clutch';
+            velvet(h.ball(0,0,0,.466,.373,.491,down,egg),
+                (x,y,z)=>-.13-.29*band(Math.abs(x)+.61*y-.56,.093)+fuzz(y,z,x),false);
+            for(const s of sides){
+                const silk=[];
+                for(let i=-4;i<=4;i++){
+                    const a=i*.32,t=-.46-.6*a;
+                    silk.push([s*.466*sin(a),.373*cos(a)*sin(t),.491*cos(a)*cos(t)]);
+                }
+                h.tube(silk,.017,pearl,egg);
+            }
+        }
+        const eyes=[],palps=[],legs=[];
+        for(const s of sides){
+            // A jumping spider scans behind a fixed glossy cornea. Keep
+            // the reflected lamp still while the dark aperture moves.
+            const socket=group(s*(eyeR+.023),.195,.376,head);
+            socket.userData.preserveEye=true;
+            socket.scale.setScalar(eyeR);
+            h.ball(0,0,-.07,1.117,1.125,.87,dark,socket);
+            const gaze=group(0,0,0,socket);
+            gaze.name='Gaze';gaze.userData.faceJoint=true;
+            coat(h.ball(0,0,0,1,1,1,wet(iris),gaze),0x090e23,0xffffdc,(x,y,z)=>{
+                const rim=.64*band(z-.57,.171);
+                return -.34-.72*y+rim+.16*cos(23*Math.atan2(y,x));
+            });
+            const pupil=h.ball(0,0,1.036,1,1,1,wet(0x08091c),gaze);
+            pupil.name='Pupil';pupil.userData.faceJoint=true;
+            const dome=pupil.geometry=new T.SphereGeometry(1.036,field?12:32,field?5:12,0,tau,0,.848);
+            dome.rotateX(PI/2);dome.translate(0,0,-1.036);
+            bead(-.33,.37,.964,.19,.18,.06,h.glow(0xfffee7),socket);
+            bead(.31,-.45,.918,.074,.065,.037,h.glow(0xbbfbff),socket);
+            bead(.267,-.621,.832,.159,.054,.032,h.glow(iris),socket).rotation.z=.383;
+            eyes.push({s,gaze,pupil});
+            for(const [x,y,z,a] of [[.5,.162,.23,.1],[.545,.198,.066,.066],[.453,.252,-.09,.057]]){
+                bead(x*s,y,z,a*1.12,a*1.11,a*1.04,wet(0x0c0b21),head);
+                bead(x*s-.021,y+.028,z+a*.92,a*.265,a*.25,a*.13,iris,head);
+            }
+            // A pale velvet brow and brush frame each pair of bright palps.
+            const brow=h.tube([[s*.026,.348,.281],[s*.197,.408,.164],[s*.416,.302,.151],
+                [s*.584,.175,.064]],young?.034:.047,accent,head);
+            surface(brow,'fur');
+            const tuft=h.tube([[s*.288,-.062,.38],[s*.457,-.034,.279],[s*.611,.021,.104]],
+                .036,down,head);
+            surface(tuft,'fur');
+            const jaw=group(s*.113,-.12,.373,head);
+            jaw.name='Fang';
+            const cheek=h.ball(0,-.083,0,.107,.189,.128,h.metal(spinner?teal:matron?iris:accent),jaw);
+            surface(coat(cheek,dark,down,(x,y,z)=>
+                -.54*band(y+.61,.28)+.72*band(x+.24*y,.21)-.2*s*x,true),'shell');
+            h.tube([[s*.016,-.135,.04],[s*.024,-.261,.072],[-s*.058,-.322,.053]],.026,pearl,jaw);
+            const palp=group(s*.337,-.1,.255,head);
+            palp.name='Palp';
+            velvet(h.ball(0,-.114,.14,.123,.171,.144,down,palp),
+                (x,y,z)=>-.21-.68*band(y+.53,.19)+fuzz(x,y,z));
+            bead(0,-.171,.239,.089,.09,.079,accent,palp);
+            palps.push({s,jaw,palp});
+        }
+        // Eight raised knees and eight toes. Bind one joint per segment so
+        // the field can draw the whole animal in a single skinned mesh.
+        const V=T.Vector3,up=new V(0,1,0);
+        const widths=[1,1.12,1.03,1.09,1.06][r-1];
+        const spread=[[.83,1.46,1.65,1.047],[1.21,1.64,1.5,.84],[.97,1.47,1.62,1.15],
+            [1.356,1.56,1.297,.87],[.828,1.679,1.47,1.08]][r-1];
+        const crest=[[1.19,1.27,1.04,.96],[.97,.89,1.27,1.44],[1.05,1.28,1.42,1.21],
+            [1.55,1.13,.95,1.27],[1.39,1.54,1.29,1.14]][r-1];
+        for(const s of sides)for(let i=0;i<4;i++){
+            const front=i===0,thick=bulk*(front?(regal?1.49:1.25):1);
+            const root=new V(s*[.31,.402,.42,.313][i],-.08,.342-i*.225);
+            const toe=new V(s*widths*spread[i],0,[1.48,.525,-.292,-.953][i]);
+            const ankle=new V(toe.x*.893,.303,toe.z*.86);
+            const knee=new V(s*widths*[matron?1.295:.943,1.266,1.44,1.062][i],
+                crest[i],[.781,.245,-.142,-.593][i]);
+            // Save the resting lengths and knee direction once.
+            const hip=root.clone();hip.y+=hips;
+            const a=hip.distanceTo(knee),b=knee.distanceTo(ankle);
+            const line=ankle.clone().sub(hip).normalize();
+            const bend=knee.clone().sub(hip);
+            bend.addScaledVector(line,-bend.dot(line)).normalize();
+            const femur=group(),shin=group(),foot=group();
+            femur.name='Femur';shin.name='Shin';foot.name='Toe';
+            const hair=.105*thick;
+            velvet(h.ball(0,.5,0,hair,.601,hair,shell,femur),
+                (x,y,z)=>-.43+.86*band(y-.41-.08*x,.159)+.64*band(y+.21+.1*x,.11)+fuzz(x,y,z));
+            const pad=front||matron;
+            velvet(h.ball(0,.49,0,hair*.797,.595,hair*.821,pad?shell:dark,shin),
+                (x,y,z)=>-.54+1.46*band(y+.215-.08*x,.182)+.93*band(y-.36,.135)+fuzz(x,y,z),!front);
+            bead(0,0,0,hair*1.13,hair*1.12,hair*1.18,pad?accent:shell,shin);
+            if(front&&(spinner||regal)){
+                const cuff=h.ball(0,.186,0,hair*1.32,.339,hair*1.24,accent,shin);
+                surface(coat(cuff,dark,down,(x,y,z)=>
+                    -.98*band(y-.35+.19*x,.237)+.65*band(y+.27,.174)+fuzz(x,y,z)),'shell');
+            }
+            bead(0,0,0,hair*.715,hair*1.52,hair*.715,pad?down:shell,foot);
+            surface(h.cone(0,.424,0,hair*.685,hair*.2,.848,dark,foot),'shell');
+            bead(0,.885,0,hair*.31,.117,hair*.367,dark,foot);
+            let guide;
+            if(front){
+                guide=group();guide.name='Silk guide';
+                h.cone(0,.5,0,.019,.012,1,h.glow(0xaaffeb),guide);
+            }
+            legs.push({s,i,root,toe,bend,a,b,femur,shin,foot,guide});
+        }
+
+        const hip=new V(),knee=new V(),ankle=new V(),toe=new V(),axis=new V(),bend=new V();
+        function span(part,start,end){
+            part.position.copy(start);
+            axis.subVectors(end,start);
+            part.scale.y=axis.length();
+            part.quaternion.setFromUnitVectors(up,axis.normalize());
+        }
+        const smooth=T.MathUtils.smoothstep;
+        const gait=[.5,.39,.22,.31,.43][r-1],stride=[.68,.8,.54,.71,.62][r-1];
+        const stance=[.59,.54,.71,.57,.68][r-1];
+        const bounce=[.049,.058,.017,.036,.026][r-1];
+        animate((t,action,p,m={})=>{
+            const travel=action==='locomotion';
+            const f=travel?m.forward||0:0,x=travel?m.side||0:0,turn=travel?m.turn||0:0;
+            const run=Math.min(1,Math.hypot(f,x,turn)),cycle=tau*p;
+            const hit=action==='hit'?sin(PI*p):action==='knockout'?p:0;
+            const release=action==='release'||(action==='dive'&&m.word==='reel');
+            const cast=action==='cast'?smooth(p,0,.8):release?1-smooth(p,0,.3):0;
+            const draw=action==='cast'?sin(PI*cast):0;
+            const snap=action==='release'?sin(PI*smooth(p,0,.7)):action==='dive'?sin(PI*p):0;
+            const reel=m.word==='reel'?cast:0,nest=m.word==='brood'?cast:0;
+            const mend=m.word==='mend'?cast:0,arch=m.word==='bridge'?cast:0;
+            const focus=Math.max(m.focus||0,cast),scan=t*(young?2.74:regal?1.49:1.88);
+            const glance=Math.tanh(5*sin(scan+.65*sin(2*scan)));
+            const sway=run*sin(cycle),wave=run*sin(cycle*2),pulse=1+sin(t*3.8);
+            body.position.set(.044*sway+.055*x,hips+.014*pulse+bounce*wave-.087*cast-.17*hit,
+                -.115*cast+.20*snap-.11*hit);
+            body.rotation.set(.048*f+.028*wave+.063*nest-.087*snap,.118*turn,.08*x+.17*hit+(regal?.069:.036)*sway,'YXZ');
+            back.position.y=saddle+.025*pulse+.146*cast+.196*nest;
+            back.rotation.set(-.18+.12*f-.31*cast+.28*reel,.19*turn+(matron?.24:.07)*sway,
+                .07*sin(t*1.6)+(matron?.24:.085)*x+.21*mend*sin(p*tau));
+            head.rotation.set(-.04+.038*sin(scan)-.083*cast+.148*snap,
+                .144*glance*(1-focus)+.22*turn-.109*x+.14*focus*(m.lookX||0),.079*sin(scan)+.14*hit-.174*reel);
+            head.position.y=chin+.018*sin(scan)+.061*cast;
+            for(const {s,gaze,pupil} of eyes){
+                gaze.rotation.set(-.1*cos(scan*1.23)*(1-focus)-.23*focus*(m.lookY||0)+.16*hit,
+                    .195*glance*(1-focus)+.227*focus*(m.lookX||0)+.23*turn-.08*x-.063*s*focus,0);
+                const k=1+.029*sin(scan*1.2)-.17*cast+.046*focus-.1*hit;
+                pupil.scale.set(k,k,k*k);
+            }
+            for(const {s,palp,jaw} of palps){
+                const groom=.115*sin(8*t+s)*(1-focus);
+                palp.rotation.set(groom+.215*cast-.34*snap+.26*mend*sin(p*tau+s),
+                    -.24*s*nest,s*(.17+.52*cast-.61*reel+.17*wave));
+                jaw.rotation.set(-.09+.22*cast-.32*snap,0,s*(.06+.34*cast+.15*hit));
+            }
+            // Solve the two links above each ankle against its own foot
+            // contact. Opposite tetrapods alternate, rippling into a slow
+            // wave as the brooding forms settle into a longer stance.
+            for(const leg of legs){
+                const {i,s,root,femur,shin,foot,guide}=leg;
+                const step=(p+i*gait+(s>0?.5:0))%1;
+                const phase=Math.max(0,(step-stance)/(1-stance));
+                const lift=run*sin(PI*phase)**2;
+                const offset=stance*.5-step+phase-sin(tau*phase)/tau;
+                const arc=turn*offset*1.16,c=cos(arc),d=sin(arc);
+                toe.set(leg.toe.x*c+leg.toe.z*d+x*stride*offset,.148*lift,
+                    leg.toe.z*c-leg.toe.x*d+f*stride*offset);
+                if(guide){
+                    // Gather the thread under the chin, then pull it taut.
+                    toe.x+=s*(.225*cast-.217*draw+.25*arch-.44*nest-.52*reel+.235*mend*sin(p*tau+s));
+                    toe.y+=.46*cast+.113*draw+.42*arch-.16*nest+.13*reel;
+                    toe.z+=.246*snap-.146*cast+.19*reel;
+                }
+                ankle.set(toe.x*.893,toe.y+.303,toe.z*.86);
+                hip.copy(root).applyQuaternion(body.quaternion).add(body.position);
+                axis.subVectors(ankle,hip);
+                const distance=axis.length();
+                axis.divideScalar(distance);
+                bend.copy(leg.bend).addScaledVector(axis,-axis.dot(leg.bend)).normalize();
+                const along=(leg.a*leg.a-leg.b*leg.b+distance*distance)/(2*distance);
+                knee.copy(hip).addScaledVector(axis,along).addScaledVector(bend,Math.sqrt(Math.max(.001,leg.a*leg.a-along*along)));
+                span(femur,hip,knee);span(shin,knee,ankle);span(foot,ankle,toe);
+                if(guide){
+                    // Both ends follow the actual wrist and moving fang tip.
+                    const jaw=palps[s<0?0:1].jaw;
+                    hip.set(-s*.058,-.322,.053).applyQuaternion(jaw.quaternion).add(jaw.position);
+                    hip.multiply(head.scale).applyQuaternion(head.quaternion).add(head.position);
+                    hip.applyQuaternion(body.quaternion).add(body.position);
+                    span(guide,hip,ankle);
+                    guide.scale.x=guide.scale.z=.001+cast-.36*mend;
+                }
+            }
+        });
     },
     // Reed Choir. Rest, expression and action transforms are absolute so a
     // scrubbed pose is independent of the preceding animation.
@@ -779,14 +1032,19 @@ Object.assign(window.monsterSculpts,{
             const flight=hop?clamp((p-.2)/.61):0;
             const jump=4*flight*(1-flight), crouch=windup+.64*landing;
             const call=action==='croak'?pulse*(.88+.12*sin(p*PI*8)):0;
-            const shoot=action==='tongue'?smooth((p-.2)*5.5)*(1-smooth((p-.54)*3.3)):0;
-            const reach=shoot?shoot*(distance??(larva?1.86:2.85)):0,open=Math.max(call*.69,shoot,hurt*.47);
-            const inflation=(1-fallen)*(1-shoot)*(breath*(action==='breathe'?.74:.47)+call*.72+.31);
+            // Show the draw even head-on, where the tongue foreshortens.
+            // The low, wide brace is gone before the tongue reaches full length.
+            const brace=action==='tongue'?smooth(p/.175)*(1-smooth((p-.265)/.15)):0;
+            const shoot=action==='tongue'?smooth((p-.27)/.145)*(1-smooth((p-.56)/.39)):0;
+            // The jaw stays open just long enough to see the tongue recoil.
+            const recoil=action==='tongue'?smooth((p-.33)/.125)*(1-smooth((p-.77)/.21)):0;
+            const reach=shoot?shoot*(distance??(larva?1.86:2.85)):0,open=Math.max(call*.69,shoot,recoil,brace*.14,hurt*.47);
+            const inflation=(1-fallen)*(1-Math.max(shoot,recoil))*Math.max(brace*1.12,breath*(action==='breathe'?.74:.47)+call*.72+.31);
             const tilt=.04*sin(t*1.7)*(1-shoot);
-            body.position.set(0,jump*(larva?.69:1.14)-.154*crouch-.292*fallen-.11*hurt, .34*jump-.09*windup+.085*shoot);
+            body.position.set(0,jump*(larva?.69:1.14)-.154*crouch-.292*fallen-.11*hurt-.155*brace, .34*jump-.09*windup+.085*shoot);
             body.rotation.set(jump*(flight-.5)*1.16+.083*landing-.09*shoot-.16*hurt,0,.12*hurt*sin(p*10)+fallen*.12);
-            body.scale.set(1+.086*crouch,1-.19*crouch-.34*fallen,1+.048*crouch);
-            face.position.y=faceY+.026*breath+.039*call-.075*hurt;
+            body.scale.set(1+.086*crouch+.1*brace,1-.19*crouch-.34*fallen-.225*brace,1+.048*crouch);
+            face.position.y=faceY+.026*breath+.039*call-.075*hurt-.055*brace;
             face.rotation.set(-.12*inflation-.16*call+.21*fallen+.076*hurt,0,tilt);
             if(drive){
                 const heave=larva?.134:royal?.059:.084;
@@ -805,7 +1063,7 @@ Object.assign(window.monsterSculpts,{
             tongue.scale.set(.018+.982*shoot,shoot+.001,.001+reach);
             tip.position.z=reach;
             tip.scale.setScalar(.001+shoot);
-            throat.scale.set(.78+.32*inflation,.41+.76*inflation,.67+.52*inflation);
+            throat.scale.set(.78+.32*inflation+.215*brace,.41+.76*inflation,.67+.52*inflation);
             // Short fixations with small corrective saccades. A deterministic
             // timeline keeps scrubbing, retries and the field pose bake identical.
             const clock=t*(larva?1.16:royal?.83:1);
@@ -848,7 +1106,7 @@ Object.assign(window.monsterSculpts,{
                     leg.rotation.set(jump*.86+.08*crouch,0,s*(.087*crouch-.19*jump));
                     ankle.position.set(s*.09,-.16,-.14);
                     ankle.rotation.set(jump*1.67,0,0);
-                    arm.rotation.set(-.58*jump+.15*crouch,0,0);
+                    arm.rotation.set(-.58*jump+.15*crouch,0,s*.21*brace);
                     arm.scale.setScalar(1);
                     if(hand){
                         arm.position.copy(limb.shoulder);

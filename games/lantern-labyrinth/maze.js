@@ -18,15 +18,15 @@
         for (let i = 0; i < queue.length && queue.length < limit; i++) {
             const [x, z] = queue[i];
             for (const [dx, dz] of directions) {
-                const next = [x + dx, z + dz], key = next.join(',');
-                if (grid[next[1]]?.[next[0]] === 0 && !distance.has(key)) {
-                    if (grid.cuts?.has((z*grid.length+x)*grid.length*grid.length+next[1]*grid.length+next[0])) continue;
-                    distance.set(key, distance.get(`${x},${z}`) + 1);
-                    parent.set(key, [x, z]);
-                    queue.push(next);
-                    if (goal && next[0] === goal[0] && next[1] === goal[1]) return { queue, distance, parent };
-                    if (queue.length >= limit) break;
-                }
+                const u=x+dx, v=z+dz;
+                if (grid[v]?.[u] !== 0) continue;
+                const key=u+','+v;
+                if (distance.has(key) || grid.cuts?.has((z*grid.length+x)*grid.length*grid.length+v*grid.length+u)) continue;
+                distance.set(key, distance.get(x+','+z) + 1);
+                parent.set(key, [x, z]);
+                queue.push([u,v]);
+                if (goal && u===goal[0] && v===goal[1]) return { queue, distance, parent };
+                if (queue.length >= limit) break;
             }
         }
         return { queue, distance, parent };
@@ -69,7 +69,21 @@
         return { size, seed: String(seed), grid, start: entrance, exit, outward };
     }
 
-    function route(grid, start, end, search = paths(grid, start, Infinity, end)) {
+    function route(grid, start, end, search) {
+        // Reuse the floor's integer queue for single destinations too. A caller
+        // with a bounded search must still get exactly that search's answers.
+        if (search===undefined) {
+            const size=grid.length;
+            const valid=cell=>Number.isInteger(cell[0]) && Number.isInteger(cell[1]) &&
+                cell[0]>=0 && cell[1]>=0 && cell[0]<size && cell[1]<size;
+            if (grid[0]?.length===size && valid(start) && valid(end)) {
+                const result=closestRoute(grid,start,[end]);
+                if (result.length>1) result[0]=start.slice();
+                if (result.length) result[result.length-1]=end;
+                return result;
+            }
+            search=paths(grid,start,Infinity,end);
+        }
         const { parent, distance } = search;
         if (!distance.has(end.join(','))) return [];
         const result = [end];
@@ -92,8 +106,20 @@
             for (let row = Math.floor(2*Math.min(z,v)); row <= Math.floor(2*Math.max(z,v)); row++)
                 (rows[row] ??= []).push(edge);
         }
+        // Both tests scan toward smaller x. After the rightmost endpoint
+        // falls short, no later edge in this strip can reach the query.
+        for (const strip of Object.values(rows)) strip.sort((a,b) => b.maxX-a.maxX);
+        rows.doorCenters = new Map();
         contourRows.set(loops, rows);
         return rows;
+    }
+    // Reuse immutable cell labels for door lookups. The blocked set and
+    // bounds stay live even while an opening animation is in progress.
+    const doorKeys=[];
+    function doorKey(i,j) {
+        if (i<0||j<0||i>64||j>64) return i+','+j;
+        const row=doorKeys[j]??=[];
+        return row[i]??=i+','+j;
     }
     function insideContour(grid, x, z, r) {
         const rows = edgeRows(grid.contours);
@@ -103,7 +129,7 @@
             const edges = rows[row];
             if (!edges) continue;
             for (const e of edges) {
-                if (e.maxX < x-r) continue;
+                if (e.maxX < x-r) break;
                 // Count crossings in just the center strip. Even-odd parity
                 // handles disjoint rooms, islands and hollow pillars.
                 if (row === center && (e.z>z) !== (e.v>z) && x < e.x + (z-e.z)*e.dx/e.dz)
@@ -118,8 +144,11 @@
         if (!inside || !grid.blocked?.size) return inside;
         for (let j = Math.ceil(z-r-.5); j <= z+r+.5; j++)
             for (let i = Math.ceil(x-r-.5); i <= x+r+.5; i++) {
-                if (!grid.blocked.has(i+','+j)) continue;
-                const dx = Math.max(0,Math.abs(x-i)-.5), dz = Math.max(0,Math.abs(z-j)-.5);
+                const key = doorKey(i,j);
+                if (!grid.blocked.has(key)) continue;
+                const half = grid.doorBounds?.get(key);
+                const dx = Math.max(0,Math.abs(x-i)-(half?.x ?? .5));
+                const dz = Math.max(0,Math.abs(z-j)-(half?.z ?? .5));
                 if (dx*dx+dz*dz < r*r || (!dx && !dz)) return false;
             }
         return true;
@@ -140,7 +169,8 @@
             const edges = rows[row];
             if (!edges) continue;
             for (const e of edges) {
-                if (e.maxX < minX || e.minX > maxX) continue;
+                if (e.maxX < minX) break;
+                if (e.minX > maxX) continue;
                 const det = dx*e.dz - dz*e.dx;
                 // Parallel overlap starts at an endpoint, which is also
                 // on a nonparallel edge of the same closed contour.
@@ -153,13 +183,20 @@
             }
         }
         if (grid.blocked?.size) for (const key of grid.blocked) {
-            const comma = key.indexOf(',');
-            const i = Number(key.slice(0,comma)), j = Number(key.slice(comma+1));
-            if (i+.5 < minX || i-.5 > maxX || j+.5 < minZ || j-.5 > maxZ) continue;
-            const enterX = dx ? (i-x-(dx>0?.5:-.5))/dx : -Infinity;
-            const exitX = dx ? (i-x+(dx>0?.5:-.5))/dx : Infinity;
-            const enterZ = dz ? (j-z-(dz>0?.5:-.5))/dz : -Infinity;
-            const exitZ = dz ? (j-z+(dz>0?.5:-.5))/dz : Infinity;
+            let center = rows.doorCenters.get(key);
+            if (!center) {
+                const comma = key.indexOf(',');
+                center={i:Number(key.slice(0,comma)),j:Number(key.slice(comma+1))};
+                rows.doorCenters.set(key,center);
+            }
+            const {i,j}=center;
+            const half = grid.doorBounds?.get(key);
+            const w = half?.x ?? .5, h = half?.z ?? .5;
+            if (i+w < minX || i-w > maxX || j+h < minZ || j-h > maxZ) continue;
+            const enterX = dx ? (i-x-(dx>0?w:-w))/dx : -Infinity;
+            const exitX = dx ? (i-x+(dx>0?w:-w))/dx : Infinity;
+            const enterZ = dz ? (j-z-(dz>0?h:-h))/dz : -Infinity;
+            const exitZ = dz ? (j-z+(dz>0?h:-h))/dz : Infinity;
             const enter = Math.max(0,enterX,enterZ);
             if (enter <= Math.min(1,exitX,exitZ)) first = Math.min(first,enter);
         }
@@ -177,25 +214,74 @@
         }
         return true;
     }
+    // The guide queries several chests from a moving origin. This is a
+    // nearest-goal BFS using paths()'s neighbor order, contour cuts and
+    // tie-breaking by goal order. Reuse the queue and parents per floor.
+    const guideSearch = new WeakMap();
+    function closestRoute(grid,start,goals,seen) {
+        if (!goals.length) return [];
+        const width=grid[0].length, count=width*grid.length;
+        let buffers=guideSearch.get(grid);
+        if (!buffers) {
+            buffers={parent:new Int32Array(count),queue:new Int32Array(count)};
+            guideSearch.set(grid,buffers);
+        }
+        const {queue,parent}=buffers;
+        parent.fill(-1);
+        const keys=goals.map(([x,z])=>z*width+x);
+        const origin=start[1]*width+start[0];
+        let head=0,tail=1;
+        queue[0]=origin; parent[origin]=origin;
+        while(head<tail){
+            // Find the first listed target at this distance before exploring
+            // the next band. No search through unknown cells on a return.
+            let chosen=keys.length;
+            for(let j=head;j<tail;j++){
+                const k=keys.indexOf(queue[j]);
+                if(k>=0 && k<chosen)chosen=k;
+            }
+            if(chosen<keys.length){
+                const path=[];
+                for(let i=keys[chosen];i!==origin;i=parent[i])path.push([i%width,Math.floor(i/width)]);
+                path.push(start);
+                return path.reverse();
+            }
+            const end=tail;
+            while(head<end){
+                const at=queue[head++], x=at%width,z=Math.floor(at/width);
+                for(const [dx,dz] of directions){
+                    const u=x+dx,v=z+dz,k=v*width+u;
+                    if(grid[v]?.[u]!==0 || parent[k]!==-1)continue;
+                    if(seen && !seen.has(u+','+v))continue;
+                    if(grid.cuts?.has(at*count+k))continue;
+                    parent[k]=at;queue[tail++]=k;
+                }
+            }
+        }
+        return [];
+    }
     // Pull a route taut through open space. A 0.04-cell clearance margin
     // covers half the sample interval around the 0.10-cell player radius.
+    function routeCorner(grid,path,i,seen) {
+        const [x,z]=path[i];
+        let j=i+1;
+        candidate: while (j+1<path.length) {
+            const [u,v]=path[j+1],n=Math.ceil(Math.hypot(u-x,v-z)/.08);
+            for(let k=0;k<=n;k++){
+                const a=x+(u-x)*k/(n||1),b=z+(v-z)*k/(n||1);
+                if(seen&&!seen.has(Math.round(a)+','+Math.round(b)))break candidate;
+                if(!canStand(grid,a,b,1,.14))break candidate;
+            }
+            j++;
+        }
+        return j;
+    }
     function smoothRoute(grid,path,seen) {
         if(path.length<3)return path;
         const points=[path[0]];
-        function clear([x,z],[u,v]){
-            const n=Math.ceil(Math.hypot(u-x,v-z)/.08);
-            for(let i=0;i<=n;i++){
-                const a=x+(u-x)*i/(n||1),b=z+(v-z)*i/(n||1);
-                if(seen&&!seen.has(Math.round(a)+','+Math.round(b)))return false;
-                if(!canStand(grid,a,b,1,.14))return false;
-            }
-            return true;
-        }
         for(let i=0;i<path.length-1;){
-            let j=i+1;
-            while(j+1<path.length&&clear(path[i],path[j+1]))j++;
-            points.push(path[j]);
-            i=j;
+            i=routeCorner(grid,path,i,seen);
+            points.push(path[i]);
         }
         return points;
     }
@@ -591,7 +677,7 @@
         return { size, seed: 'town', grid, outline, buildings, start: [7, 10], exit: [7, 2], outward: [0, -1] };
     }
 
-    const api = { names, openingSeed, planCount:plans.length, themeCount:themes.length, random, generate, dungeon, town, paths, route, smoothRoute, canStand, contourHit, cameraPosition, roomAt, theme };
+    const api = { names, openingSeed, planCount:plans.length, themeCount:themes.length, random, generate, dungeon, town, paths, route, closestRoute, routeCorner, smoothRoute, canStand, contourHit, cameraPosition, roomAt, theme };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     else root.MazeWorld = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -10,12 +10,12 @@
 <script defer src="design/sculpts-b.js"></script><script defer src="design/sculpts-c.js"></script>
 <script defer src="design/sculpts-live.js"></script><script defer src="frog-skin.js"></script><script defer src="creature-surface.js"></script><script defer src="design/studio.js"></script>
 <script defer src="field-models.js"></script><script defer src="ranger-builds.js"></script><script defer src="combat-rules.js"></script><script defer src="arena-sim.js"></script>
-<script defer src="arena-stage.js"></script><script defer src="ranger-studio.js"></script>
+<script defer src="arena-stage.js"></script><script defer src="lab-view.js"></script><script defer src="ranger-studio.js"></script>
 </head>
 <body>
 <header><div class="wrap row">
 <a href="overview.html" target="_top">← Overview</a><h1>Ranger Studio</h1>
-<nav><a id="jump" href="jumps.html">Shortcuts</a><a href="progression.html">Progression</a><a href="matchups.html">Matchups</a><a id="studio" href="studio.html">Monster Studio</a><a href="arena.html">Arena</a></nav>
+<nav><a href="lighting.html?study=bows#aim">Bows</a><a href="#field-check">Field check</a><a id="jump" href="jumps.html">Shortcuts</a><a href="progression.html">Progression</a><a href="matchups.html">Matchups</a><a id="studio" href="studio.html">Monster Studio</a><a href="arena.html">Arena</a></nav>
 </div></header>
 <main class="wrap">
 <section class="toolbar row" aria-label="Opponent">
@@ -40,6 +40,7 @@
 </div></section>
 <section class="inspector"><h2 id="kit"></h2>
 <div id="gear"></div><p id="description"></p>
+<p id="wardenLoan">Floor 4 · Same Hunter, two responses<br><a href="./?drill=mirror#playtest">Block with the Warden ↗</a> · <a href="./?drill=hook#playtest">Sidestep with the Ranger ↗</a></p>
 <div id="score" aria-live="polite"></div>
 <div id="comparison"></div><button id="swap">Try baseline</button>
 </section>
@@ -50,7 +51,34 @@
 <section class="trace"><h2>Fight log <small id="seed"></small></h2>
 <div id="log"></div></section>
 </div>
-<footer>Accessory and focus apply to all five specialists. Baseline stays fixed. All trials share seeds 19–118. Wins include decisions. These experiments leave dungeon saves untouched.</footer>
+<details id="field-check">
+<summary>Field check · First shots <small id="fieldStatus" role="status">Compare 100 openings or test the ten primary families</small></summary>
+<div class="fieldControls row" role="group" aria-label="Baseline checks">
+<button id="fieldOpenings" aria-controls="openings" aria-pressed="true">F1 vs arena</button>
+<button id="fieldAim" aria-controls="anatomy" aria-pressed="false">Eyes vs chest</button>
+<label id="aimSelector" hidden>Evolution <select id="aimRank"></select></label>
+<small>Balanced bow · Mastery 2 · Wide crescent I · Resonance I</small>
+</div>
+<section id="openings">
+<p>Each duel matches the pilot’s first target by family and evolution. Both use a fixed baseline, independent of the build above.</p>
+<div id="fieldResults"></div>
+</section>
+<section id="anatomy" hidden>
+<p>100 poses per form, 4–12 m away. Aim between the eyes, then at the chest in the same pose. Targets hold still while each arrow falls. Arena opponents can move.</p>
+<div id="aimFindings"></div>
+<table id="aimTable" aria-label="Opening damage by anatomy and arena" hidden>
+<thead><tr><th scope="col" rowspan="2">Inspect hitboxes</th><th scope="col" rowspan="2">Try it</th>
+<th scope="colgroup" colspan="3">Eyes · Headshots</th><th scope="colgroup" colspan="3">Chest · Body hits</th>
+<th scope="colgroup" colspan="4">Arena · Moving</th></tr>
+<tr><th scope="col">Aim → Hit</th><th scope="col">Dmg</th><th scope="col">KO</th>
+<th scope="col">Aim → Hit</th><th scope="col">Dmg</th><th scope="col">KO</th>
+<th scope="col">HP</th><th scope="col">Open → Any</th><th scope="col">Rim</th><th scope="col">Dmg</th></tr></thead>
+<tbody id="aimRows"></tbody></table>
+<p class="aimKey"><b>Aim → Hit</b> counts sights on the intended zone and arrows striking it, per 100. <b>KO</b> counts one-shot defeats. <b>Dmg</b> averages the first damaging hit, including overkill in the warehouse and capped at remaining HP in the open arena.</p>
+<p class="aimKey"><b>Open → Any</b> counts first casts that hit, then duels with any hit by 20 seconds, starting 8 m apart. <b>Rim</b> counts first casts that hit when starting 1.7 m apart with little room to retreat. Both fighters can move. Each pair of links replays the first seed where the outcomes differ, or seed 19 if they agree.</p>
+</section>
+</details>
+<footer>Accessory and focus apply to all five specialists. Baseline stays fixed. Arena trials share seeds 19–118. Wins include decisions. These experiments leave dungeon saves untouched.</footer>
 </main>
 </body></html>
 

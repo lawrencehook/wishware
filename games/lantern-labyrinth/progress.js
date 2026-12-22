@@ -8,9 +8,61 @@
         floors.set(depth, state);
         if (floors.size > 15) floors.delete(floors.keys().next().value);
     }
+    // A work is encoded as 2 * discovery index + branch. Order matters
+    // because a project changes the economy inherited by its successor.
+    function heritage(data,depth){
+        const safeDepth=Number.isSafeInteger(depth)?Math.max(0,depth):0;
+        const count=Math.min(5,safeDepth);
+        const valid=(1<<count)-1;
+        // Old heroes already paid the cost of clearing previous floors.
+        const legacy=(1<<Math.min(5,Math.max(0,safeDepth-1)))-1;
+        const found=data===undefined?legacy:
+            Number.isInteger(data?.found)&&data.found>=0&&data.found<=31 ? data.found&valid : 0;
+        const works=[];
+        let built=0;
+        if(Array.isArray(data?.works))for(const code of data.works.slice(0,5)){
+            if(!Number.isInteger(code)||code<0||code>=10)continue;
+            const bit=1<<(code>>1);
+            if(!(found&bit)||(built&bit))continue;
+            works.push(code);built|=bit;
+        }
+        const pack=works.length&&['flask','thread'].includes(data?.pack)?data.pack:'';
+        // One survey page per floor from 16 to 30. A district requires two
+        // different floors in its five-floor district, in addition to the
+        // founding works. Reject unearned choices and their free provisions.
+        const extra={};
+        if(Number.isInteger(data?.pages)&&data.pages>0&&data.pages<32768&&safeDepth>=16){
+            const pages=data.pages&((1<<Math.min(15,safeDepth-15))-1);
+            if(pages)extra.pages=pages;
+            if(works.length===5&&typeof data.council==='string'&&/^[01]{1,3}$/.test(data.council)){
+                for(let i=0;i<data.council.length;i++){
+                    const bits=(pages>>(i*5))&31;
+                    if(!(bits&(bits-1)))break;
+                    extra.council=(extra.council||'')+data.council[i];
+                }
+            }
+        }
+        if(extra.council&&Number.isInteger(data.roomAt)&&data.roomAt>=1&&data.roomAt<=extra.council.length&&
+            (data.room==='family'||data.room===(extra.council[0]==='0'?'oven':'kiln'))){
+            extra.room=data.room;
+            extra.roomAt=data.roomAt;
+        }
+        // The dawn ticket and height marks are journal finds on floors 6
+        // and 13. Each keepsake is optional and never earns a project credit.
+        if(safeDepth>=6 && typeof data?.keepsakes==='string' && /^[-01]{2}$/.test(data.keepsakes)){
+            const pair=data.keepsakes[0]+(safeDepth>=13?data.keepsakes[1]:'-');
+            if(pair!=='--')extra.keepsakes=pair;
+        }
+        const total=works.length+(extra.council?.length||0);
+        const credit=Number.isInteger(data?.credit)?Math.min(total-(pack?1:0),Math.max(0,data.credit)):0;
+        return {found,works,credit,pack,...extra};
+    }
     function read(storage) {
+        try { return decode(storage.getItem(KEY)); } catch (_) { return decode(null); }
+    }
+    function decode(raw) {
         try {
-            const data = JSON.parse(storage.getItem(KEY));
+            const data = JSON.parse(raw);
             if (!data || data.version !== 1) return { bowLevel: 0, speedLevel: 0, coins: 0 };
             const number = (value, max) => Number.isInteger(value) ? Math.max(0, Math.min(Math.floor(max), value)) : 0;
             const styles = ['balanced', 'quick', 'heavy', 'piercing'];
@@ -29,12 +81,32 @@
             if (data.multishotLevel !== undefined) extra.multishotLevel = number(data.multishotLevel, 2);
             if (data.vitalityLevel !== undefined) extra.vitalityLevel = number(data.vitalityLevel, Number.MAX_SAFE_INTEGER / 100);
             if (data.highestDepth !== undefined) extra.highestDepth = Math.max(1, number(data.highestDepth, 1000000));
+            if(data.heritage!==undefined)extra.heritage=heritage(data.heritage,extra.highestDepth);
             return { ...extra, ...bow, bowLevel: number(data.bowLevel, Number.MAX_SAFE_INTEGER / 100), speedLevel: number(data.speedLevel, 3), coins: number(data.coins, Number.MAX_SAFE_INTEGER) };
         } catch (_) { return { bowLevel: 0, speedLevel: 0, coins: 0 }; }
     }
+    function encode(hero) {
+        return JSON.stringify({ version: 1, heritage: hero.heritage, relics: hero.relics, relic: hero.relic, talents: hero.talents, requests: hero.requests, archeryXP: hero.archeryXP, multishotLevel: hero.multishotLevel, vitalityLevel: hero.vitalityLevel, highestDepth: hero.highestDepth, bowStyle: hero.bowStyle, bowUnlocks: hero.bowUnlocks, bowLevel: hero.bowLevel, speedLevel: hero.speedLevel, coins: hero.coins });
+    }
     function write(storage, hero) {
-        try { storage.setItem(KEY, JSON.stringify({ version: 1, relics: hero.relics, relic: hero.relic, talents: hero.talents, requests: hero.requests, archeryXP: hero.archeryXP, multishotLevel: hero.multishotLevel, vitalityLevel: hero.vitalityLevel, highestDepth: hero.highestDepth, bowStyle: hero.bowStyle, bowUnlocks: hero.bowUnlocks, bowLevel: hero.bowLevel, speedLevel: hero.speedLevel, coins: hero.coins })); return true; }
+        try { storage.setItem(KEY,encode(hero)); return true; }
         catch (_) { return false; }
+    }
+    // Hold the exact value used for restoration. A tab opened before another
+    // expedition's latest save must not replace that expedition's purchases.
+    function session(storage) {
+        let snapshot = storage.getItem(KEY);
+        return {
+            initial: decode(snapshot),
+            stale() { return storage.getItem(KEY) !== snapshot; },
+            save(hero) {
+                const next = encode(hero);
+                if (storage.getItem(KEY) !== snapshot) return false;
+                storage.setItem(KEY,next);
+                snapshot = next;
+                return true;
+            }
+        };
     }
     function visible(map, from, to) {
         const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) / 0.16));
@@ -81,7 +153,7 @@
         }
         map.visited.add(`${cx},${cz}`);
     }
-    const api = { KEY, read, write, reveal, visible, cacheFloor };
+    const api = { KEY, read, write, session, heritage, reveal, visible, cacheFloor };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     else root.DungeonProgress = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -57,3 +57,15 @@
         to { opacity: 0; }
     }
 }
+
+/* A fork marks the side target's torso with two tiny fletchings. */
+.fan-mark{
+    position:absolute;left:50%;top:50%;pointer-events:none;
+    filter:drop-shadow(0 1px 1px #0c252b) drop-shadow(0 0 2px #08232f);
+}
+.fan-mark::before,.fan-mark::after{
+    content:"";position:absolute;top:-4px;width:6px;height:6px;
+    border:solid #77ffe2;border-width:2px 2px 0 0
+}
+.fan-mark::before{left:-11px;transform:rotate(45deg)}
+.fan-mark::after{right:-11px;transform:rotate(-135deg)}

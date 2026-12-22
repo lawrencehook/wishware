@@ -39,7 +39,7 @@ test('a fresh campaign reaches the refuge on entry to floor 15 with audited coin
 });
 
 test('surviving a village trip preserves floor state while death resets enemies and retains earned mastery',()=>{
-    const sim=create({goal:5});
+    const sim=create({goal:5,rule:'checkpoint'});
     until(sim,()=>sim.depth===1);
     const first=sim.run;
     until(sim,()=>sim.phase==='village');

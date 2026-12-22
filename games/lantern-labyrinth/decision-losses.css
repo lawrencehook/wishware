@@ -1,0 +1,56 @@
+#lossLab { font-variant-numeric:tabular-nums }
+#lossLab .lossIntro { display:flex; align-items:baseline; gap:18px; flex-wrap:wrap; margin-bottom:8px }
+#lossLab .lossIntro p { margin:0; font-size:13px }
+#lossFocus {
+    display:grid; grid-template-columns:1.35fr 1fr minmax(235px,.82fr); align-items:center; gap:14px;
+    border:1px solid #375465; border-top:2px solid #70ceb6; background:#0d202d; padding:12px 16px
+}
+#lossFocus h2 { margin-bottom:3px }
+#lossFocus :is(strong,span) { display:block }
+#lossFocus span { font-size:13px; color:#c2d4dc }
+#lossFocus strong { font-size:14px; margin-bottom:3px }
+#lossFocus .lossWatch>div { display:flex; gap:15px; align-items:center }
+#lossFocus a { padding:5px 0; font-weight:600 }
+#lossFocus a.intervene { border:1px solid #397c71; border-radius:4px; padding:5px 11px; background:#15453f }
+#lossLab .lossTable { overflow:auto; max-height:max(270px,calc(100dvh - 267px)); margin-block:10px; border:1px solid var(--line); background:#0e1d2a }
+#lossLab table { text-align:center; border-collapse:separate; border-spacing:2px; line-height:1.12; font-size:13px }
+#lossLab :is(td,th) { border:0; padding:0; text-align:center }
+#lossLab td { min-width:36px; color:#637e8e }
+#lossLab th { position:sticky; background:#162f40; padding:5px 6px; color:#bfd2dc }
+#lossHead th { top:0; z-index:2; background:#234252; color:#e1eee8; font-size:13px }
+#lossLab #lossHead th:first-child { z-index:3 }
+#lossLab th:first-child { text-align:left; left:0; z-index:1; min-width:157px; padding-inline:9px }
+#lossLab tr:has([aria-current]) th,#lossLab tbody tr:hover th { color:#ffe0a7; background:#245052 }
+#lossLab td.goalCount { color:#ace8d0; font-weight:bold }
+#lossLab td.deathCount { color:#f1d6bd }
+#lossLab button {
+    width:100%; padding:4px 2px; min-height:26px; font:inherit; line-height:1.1; font-variant-numeric:tabular-nums;
+    border:1px solid transparent; background:#122735; color:#8eabb9; border-radius:2px
+}
+#lossLab button.heat1 { background:#393944; color:#f6d9cb }
+#lossLab button.heat2 { background:#743f39; color:#ffe6d4 }
+#lossLab button.heat3 { background:#ab4e36; color:#fff7ef }
+#lossLab button.heat4 { background:#ffb46d; color:#191d29; font-weight:700 }
+#lossLab button.lossGate { background:#354668; color:#eee9ff; font-size:12px }
+#lossLab button:is(:hover,:focus-visible) { border-color:#fff }
+#lossLab button[aria-current] { outline:2px solid #73f5d3; outline-offset:-2px; font-weight:700; box-shadow:inset 0 0 0 3px #143141 }
+#lossLab footer { padding:0 2px; font-size:13px; max-width:125ch; color:var(--dim) }
+@media (pointer:coarse) {
+    #lossLab td { min-width:46px }
+    #lossLab button { min-height:42px }
+}
+@media (max-width:890px) {
+    #lossLab .lossIntro { gap:3px }
+    #lossFocus { grid-template-columns:1.2fr 1fr; padding:10px; gap:6px 12px }
+    #lossFocus h2 { font-size:16px }
+    #lossFocus .lossWatch { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px }
+}
+@media (max-width:610px) {
+    #lossLab .lossIntro h2 { display:none }
+    #lossLab th:first-child { min-width:121px; max-width:121px; padding-inline:6px; white-space:normal; font-size:12px }
+    #lossFocus { grid-template-columns:1fr; gap:6px; padding:9px }
+    #lossFocus strong,#lossFocus span { font-size:12px }
+    #lossFocus .lossWatch { gap:0 10px }
+    #lossFocus .lossWatch>div { gap:12px }
+    #lossLab .lossTable { max-height:max(255px,calc(100dvh - 397px)) }
+}

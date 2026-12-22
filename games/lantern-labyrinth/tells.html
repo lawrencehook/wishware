@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attack tells · The Hollow Bell</title>
+<link rel="stylesheet" href="overview.css">
+<link rel="stylesheet" href="tells.css">
+<script defer src="../../libs/three-0.128.0/three.min.js"></script>
+<script defer src="maze.js"></script>
+<script defer src="patterns.js"></script>
+<script defer src="combat.js"></script>
+<script defer src="warehouse.js"></script>
+<script defer src="enemy-model.js"></script>
+<script defer src="design/sculpts-a.js"></script>
+<script defer src="design/sculpts-b.js"></script>
+<script defer src="design/sculpts-c.js"></script>
+<script defer src="design/sculpts-live.js"></script>
+<script defer src="frog-skin.js"></script>
+<script defer src="creature-surface.js"></script>
+<script defer src="design/studio.js"></script>
+<script defer src="field-models.js"></script>
+<script defer src="tells-capture.js"></script>
+<script defer src="tells-stage.js"></script>
+<script defer src="tells-sheet.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="overview.html"><svg width="30" height="34" viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M16 1v5M5 26h22C20 20 29 8 16 6 3 8 12 20 5 26ZM13 29q3 7 6 0M3 12l-2 4 2 4M29 12l2 4-2 4"/><path d="M16 11l3 6-3 5-3-5Z" fill="currentColor"/></svg>The Hollow Bell</a>
+  <nav><a href="overview.html" target="_top">Overview</a><a href="primary-roster.html">Roster</a><a href="studio.html">Monster Studio</a><a href="tells.html" aria-current="page">Attack tells</a><a href="./?warehouse">Warehouse</a></nav>
+  <a class="play" href="./">▶ &nbsp; Play</a>
+</div></header>
+<main class="wrap">
+  <div class="intro">
+    <div><h1>Attack tells</h1><p>Can you read the opening move from the creature alone?</p></div>
+    <div class="controls">
+      <label class="series">Compare
+        <select id="family" aria-label="Compare one stage or one family">
+          <option value="">One stage</option>
+        </select>
+      </label>
+      <div class="ranks" id="ranks" role="group" aria-label="Evolution stage">
+        <span>Evolution</span>
+        <button data-rank="1" aria-label="Stage 1">I</button><button data-rank="2" aria-label="Stage 2">II</button><button data-rank="3" aria-label="Stage 3">III</button><button data-rank="4" aria-label="Stage 4">IV</button><button data-rank="5" aria-label="Stage 5">V</button>
+      </div>
+      <button id="ink" aria-pressed="false">Silhouettes</button>
+      <button id="quiet" aria-pressed="false">Reduced motion</button>
+    </div>
+  </div>
+<nav class="practice" id="practice"><strong>Practice in the dungeon</strong>
+    <a href="./?opening=1&amp;moment=lookout#playtest">F1 · Lookout ↗</a>
+    <a href="./?opening=1&amp;moment=fissure#playtest">F1 · Fissure ↗</a>
+    <a href="./?drill=burst#playtest">F1 · Stone burst ↗</a>
+    <a href="./?opening=1&amp;moment=guardian#playtest">F1 · Bell strike ↗</a>
+    <a href="./?opening=2&amp;moment=embers#playtest">F2 · Embers ↗</a>
+    <a href="./?drill=echo#playtest">F5 · Reflect the echo ↗</a>
+</nav>
+  <div class="readings">
+    <b id="status" role="status">Preparing poses…</b>
+    <span id="fastest"></span><span id="smallest"></span>
+    <details><summary>How to read this</summary>
+      <div>
+        <p>Watch the shoulders, feet and wings. Compare one family across all five stages, or choose a stage to return to the roster. Select a strip to see the full attack through the Ranger’s eyes, including floor warnings. Try the same creature in a duel.</p>
+        <p>Each strip follows the body from 8 m, with a 1.6 m eye height and 68° vertical field of view. All crops use the same scale. The first three frames show the approach, three quarters of the first wind-up and 0.10 s after release. Recovery comes after the whole sequence.</p>
+        <p><strong>Outline shift</strong> measures the share of body pixels that appear or disappear between approach and wind-up, divided by all pixels covered in either frame. It includes changes of heading. A small shift is worth a closer look. It cannot tell us what a player noticed.</p>
+        <p>One isolated Warehouse sequence per form at 30 Hz. The Ranger stands still, except to enter sight of the floor 1 lookout. Its alarm only sounds on that floor. The attack timers come from combat code. Times count from the first release, which can precede contact. Dungeon formations and obstacles can change the encounter.</p>
+        <p>Reduced motion uses the game’s rigid models and hides the moving wave on the floor. Scrub or step through a replay without starting playback. The controls only change this view.</p>
+      </div>
+    </details>
+  </div>
+  <div class="head comparison">
+    <span>Family &amp; form</span>
+    <div class="phases"><span>Approach</span><span>Wind-up</span><span>Release</span><span>Recovery</span></div>
+    <span>Opening warning</span>
+  </div>
+  <section id="sheet" aria-label="Attack comparisons"></section>
+  <noscript>Enable JavaScript to load the game models.</noscript>
+  <footer><a href="primary-roster.html?size=48">Compare evolution silhouettes ↗</a><a href="roadmap.html?view=priorities">Progress ↗</a></footer>
+</main>
+<dialog id="viewer" aria-labelledby="caption">
+  <div class="row"><button id="close" autofocus>← Sheet</button><h2 id="caption"></h2><a id="duel">Duel ↗</a></div>
+  <div class="stage">
+    <canvas id="movie" aria-label="First-person attack replay"></canvas>
+    <span id="action"></span><span id="range"></span>
+  </div>
+  <div class="transport">
+    <div class="segments" id="segments"></div>
+    <input type="range" id="scrub" min="0" max="1" step="1" value="0" aria-label="Attack frame">
+    <div class="row">
+      <button id="play">Play</button><button id="back" aria-label="Previous frame">−1</button>
+      <button id="next" aria-label="Next frame">+1</button>
+      <button id="slow" aria-pressed="false">¼ speed</button>
+      <output id="clock" for="scrub"></output>
+      <button id="aim" aria-pressed="false">Hitboxes</button>
+      <button id="track" aria-pressed="false">Track at 8 m</button>
+    </div>
+    <p id="hitKey" hidden><strong>Gold</strong> marks the head. <b>Teal</b> outlines the body. The arrow has to reach the head for a critical hit. Cover can block either target.</p>
+    <p id="context"></p>
+  </div>
+</dialog>
+</body>
+</html>

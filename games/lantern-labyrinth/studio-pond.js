@@ -117,7 +117,7 @@ function create(canvas){
     canvas.onlostpointercapture=()=>drag=null;
     canvas.onpointermove=e=>{
         if(!drag){
-            if(facial&&rig.faces.length){
+            if(facial&&eyes.length&&!rig.pivot.userData.frog){
                 const bounds=canvas.getBoundingClientRect();
                 watch.lookX=2*(e.clientX-bounds.left)/bounds.width-1;
                 watch.lookY=1-2*(e.clientY-bounds.top)/bounds.height;
@@ -147,6 +147,12 @@ function create(canvas){
         }
         shadow.position.x=shadow.position.z=0;
         eyes=frog?frog.eyes:rig.faces;
+        // Threadlings scan behind fixed corneas. Their principal eyes have
+        // their own pose controller instead of the shared eyelid rig.
+        if(model===5){
+            eyes=[];
+            rig.pivot.traverse(globe=>{if(globe.name==='Gaze')eyes.push({globe})});
+        }
         if(eyes?.length){
             const first=eyes[0].globe,last=eyes[eyes.length-1].globe;
             const radius=first.getWorldScale(spot).x*(frog?.19:1);
@@ -157,7 +163,14 @@ function create(canvas){
         return !!eyes?.length;
     }
     const up=new T.Vector3(0,1,0);
-    function draw(t,action,phase,spin,dt,gait,word){
+    function draw(t,action,phase,spin,dt,gait,word,visible=true,strikeWindup=.72){
+        // Rotation and the gaze timer keep their timing beneath the audio
+        // panel. Pose the bones and upload the particles only when in view.
+        if(spin&&!drag)yaw+=dt*.56;
+        const frog=rig.pivot.userData.frog;
+        const watching=facial&&attention>0&&!frog&&action==='idle';
+        if(watching)attention=Math.max(0,attention-dt);
+        if(!visible)return;
         if(w!==canvas.clientWidth||h!==canvas.clientHeight||dpr!==devicePixelRatio){
             w=Math.max(1,canvas.clientWidth);h=Math.max(1,canvas.clientHeight);
             dpr=devicePixelRatio;
@@ -168,8 +181,6 @@ function create(canvas){
             renderer.setPixelRatio(scale);
             renderer.setSize(w,h,false);
         }
-        if(spin&&!drag)yaw+=dt*.56;
-        const frog=rig.pivot.userData.frog;
         const idle=frog&&(action==='idle'||action==='breathe');
         const range=facial?faceSpan*Math.max(1,h/w)/zoom:Math.max(idle?2.32:2.66,action==='hop'?3.38:0,action==='tongue'?5.45*Math.max(Math.abs(Math.sin(yaw))*h/w,Math.sin(pitch)):0,2.88*h/w)/zoom;
         camera.left=-range*w/h;camera.right=-camera.left;camera.top=range;camera.bottom=-range;
@@ -179,9 +190,10 @@ function create(canvas){
             watch.word=word;
             watch.blink=watch.lookX=watch.lookY=0;
             watch.focus=1;
-            if(t<.32||t>=1.4)rig.pose(t,'idle',phase);
-            else if(t<1.04)rig.pose(t,'cast',(t-.32)/.72,watch);
-            else rig.pose(t,'release',(t-1.04)/.36,watch);
+            const release=.32+strikeWindup;
+            if(t<.32||t>=release+.36)rig.pose(t,'idle',phase);
+            else if(t<release)rig.pose(t,'cast',(t-.32)/strikeWindup,watch);
+            else rig.pose(t,'release',(t-release)/.36,watch);
         }else if(action==='expressions'&&!frog){
             watch.word=word;
             // Drive the same poses as combat, with reproducible timing for scrubbing.
@@ -202,8 +214,7 @@ function create(canvas){
                 frog.body.position.applyAxisAngle(up,turn);
             }
         }else if(gait)rig.pose(t,'locomotion',gait.turn?(phase*4)%1:phase,gait);
-        else if(facial&&attention>0&&!frog&&action==='idle'){
-            attention=Math.max(0,attention-dt);
+        else if(watching){
             watch.blink=0;
             watch.focus=T.MathUtils.smoothstep(attention,0,.46);
             rig.pose(t,action,phase,watch);

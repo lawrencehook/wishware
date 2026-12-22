@@ -48,3 +48,17 @@ test('journal gives each campaign floor its own beat and preserves the ending de
     assert.ok(entries.every(text => text && text.length <= 140));
     assert.equal(Campaign.journal(16), Campaign.journal(15));
 });
+
+test('the dry well leads to the family story without giving away the crossing on the opening floors',()=>{
+    assert.match(Campaign.intro,/well ran dry/);
+    assert.match(Campaign.intro,/Waygate.*floor 1.*pump/);
+    assert.match(Campaign.dialogue('guide',1).hint,/chest.*guardian.*floor 2/i);
+    const opening=Array.from({length:5},(_,i)=>Campaign.journal(i+1)).join(' ');
+    assert.match(opening,/Rowan/);
+    assert.match(opening,/quilt/);
+    assert.doesNotMatch(opening,/Ascension|ancestors/);
+    assert.match(Campaign.journal(10),/chose Ascension/);
+    assert.match(Campaign.journal(11),/Those who stayed.*family name/);
+    assert.match(Campaign.journal(14),/ancestors/);
+    assert.ok(Campaign.journal(15).endsWith('would you go?'));
+});

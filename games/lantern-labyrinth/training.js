@@ -5,6 +5,10 @@ window.createTraining = function(params,world,visit){
     let selected=Math.max(0,families.findIndex(f=>f.model===Number(params.get('model'))));
     let rank=[1,2,3,4,5].includes(Number(params.get('rank')))?Number(params.get('rank')):3;
     const colors=['#70e8cf','#86caff','#dd9bff','#ff9072','#ffcb79'];
+    const portrait=(f,j)=>{
+        const slot=(f.model-1)*5+j;
+        return (slot%16)*100/15+'% '+Math.floor(slot/16)*100/11+'%';
+    };
     let aisle;
     families.forEach((f,i)=>{
         if(i%13===0){
@@ -21,8 +25,7 @@ window.createTraining = function(params,world,visit){
         row.className='shelf';label.textContent=f.name;row.append(label);
         f.names.forEach((name,j)=>{
             const b=document.createElement('button'), icon=document.createElement('i');
-            const slot=(f.model-1)*5+j;
-            b.style.setProperty('--cell',(slot%16)*100/15+'% '+Math.floor(slot/16)*100/11+'%');
+            b.style.setProperty('--cell',portrait(f,j));
             b.style.setProperty('--rank',colors[j]);
             b.setAttribute('aria-label',name+' · '+f.name+' rank '+(j+1));b.append(icon);
             b.onfocus=b.onpointerenter=()=>{$('specimenName').textContent=name+' · Rank '+(j+1)+' · '+f.type+' · '+f.movement};
@@ -110,7 +113,128 @@ window.createTraining = function(params,world,visit){
     }
     function point(maze){return maze.displays[selected][rank-1]}
     const gallery=displayAtlas(world);
-    return {reset,tick,shortcut,record,point,gallery};
+    // The wall map and the roster use the same pad order, even for the
+    // last, shorter aisle. Browsing a marker never changes a duel.
+    function mountPlan(maze,go,browse,bench){
+        const panel=$('mapPanel'),chart=$('exploredMap');
+        panel.classList.add('hallPlan');
+        panel.querySelector('.eyebrow').textContent='Practice hall';
+        $('mapTitle').textContent='Warehouse';
+        $('journalPages').setAttribute('aria-label','Specimen pads and movement courses');
+        chart.setAttribute('aria-label','Select a numbered pad to visit it. All monsters lists the same forms by name.');
+        const wrap=document.createElement('div'),marker=document.createElement('span');
+        wrap.id='hallChart';chart.before(wrap);wrap.append(chart,marker);
+        const callout=document.createElement('output');
+        callout.hidden=true;
+        wrap.append(callout);
+        const touch=window.matchMedia?.('(pointer: coarse)').matches;
+        const card=document.createElement('div');
+        card.id='hallStops';
+        card.innerHTML='<button id="padVisit"><i aria-hidden="true"></i><span><strong></strong><small></small></span><b aria-hidden="true">↗</b></button>'+
+            '<div><button id="padRoster">All monsters · B</button><button id="padKit">Loadout · P</button></div>'+
+            '<h3>Movement &amp; aim</h3><div><button data-stop="jump">Jump course</button>'+
+            '<button data-stop="slalom">Slalom</button><button data-stop="range">Targets</button></div>';
+        $('journal').before(card);
+        $('journalGoal').textContent='37 families · 185 forms';
+        $('journalHint').textContent=touch?'Slide over the numbers. Lift to visit.':'Click a pad or use the arrow keys and Enter.';
+        $('mapLegend').textContent='Each row holds one family · I to V';
+        $('journalStory').textContent=touch?'':'G to spar with the creature in your sights. H resets the hall.';
+        if(touch){
+            $('padRoster').textContent='All monsters';
+            $('padKit').textContent='Loadout';
+        }
+        for(const id of ['projects','trailToggle','homeTrail','chestTrail','mapJog','trailKey','roomNote','favorJournal'])
+            $(id).classList.add('hidden');
+        const button=$('padVisit');
+        button.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight ArrowUp ArrowDown Enter');
+        let row,col;
+        function preview(i,j){
+            if(i===row && j===col)return;
+            row=i;col=j;
+            const f=families[i],[x,z]=maze.displays[i][j];
+            marker.style.left=(x+.5)/maze.size*100+'%';
+            marker.style.top=(z+.5)/maze.size*100+'%';
+            button.style.setProperty('--cell',portrait(f,j));
+            button.style.setProperty('--rank',colors[j]);
+            button.querySelector('strong').textContent=f.names[j];
+            button.querySelector('small').textContent=f.name+' · Rank '+(j+1);
+        }
+        function pick(event){
+            const box=chart.getBoundingClientRect();
+            if(!box.width||!box.height)return false;
+            const x=(event.clientX-box.left)*maze.size/box.width-.5;
+            const z=(event.clientY-box.top)*maze.size/box.height-.5;
+            for(const [i,pads] of maze.displays.entries()){
+                if(Math.abs(z-pads[0][1])>.57)continue;
+                for(let j=0;j<pads.length;j++)if(Math.abs(x-pads[j][0])<.42){
+                    preview(i,j);
+                    return true;
+                }
+            }
+            return false;
+        }
+        // The name follows a finger above the pad, so the fingertip
+        // never has to land precisely on one of 185 small numbers.
+        let contact=null;
+        const end=()=>{contact=null;callout.hidden=true};
+        function follow(e){
+            if(!pick(e)){
+                callout.hidden=true;
+                return false;
+            }
+            callout.textContent=families[row].names[col]+' · '+(col+1);
+            callout.style.borderColor=colors[col];
+            callout.style.top='max(35px, calc('+marker.style.top+' - 35px))';
+            callout.hidden=false;
+            return true;
+        }
+        chart.onpointerdown=e=>{
+            if(e.pointerType==='mouse'||contact!=null||!e.isPrimary)return;
+            if(!follow(e))return;
+            contact=e.pointerId;
+            chart.setPointerCapture(e.pointerId);
+        };
+        chart.onpointermove=e=>{
+            if(e.pointerType==='mouse')chart.style.cursor=pick(e)?'pointer':'default';
+            else if(contact===e.pointerId)follow(e);
+        };
+        chart.onpointerup=e=>{
+            if(contact!==e.pointerId)return;
+            const visit=pick(e);
+            end();
+            if(visit)button.click();
+        };
+        chart.onlostpointercapture=chart.onpointercancel=end;
+        // Releasing a pad hides the entire map. Keep the browser's
+        // compatibility click off the fire and movement controls beneath it.
+        if(window.PointerEvent)chart.addEventListener('touchend',event=>{
+            if(event.cancelable)event.preventDefault();
+        },{passive:false});
+        chart.onclick=e=>{
+            if(!panel.classList.contains('hidden')&&pick(e))button.click();
+        };
+        button.onkeydown=e=>{
+            if(e.altKey||e.shiftKey||e.metaKey||e.ctrlKey||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))return;
+            e.preventDefault();
+            // Rows are stored south to north, centre aisle first.
+            const base=row-row%13,count=Math.min(13,families.length-base);
+            if(e.code==='ArrowUp'||e.code==='ArrowDown'){
+                const step=e.code==='ArrowUp'?1:-1;
+                preview(base+(row%13+step+count)%count,col);
+            }else{
+                const j=col+(e.code==='ArrowLeft'?-1:1);
+                const banks=[13,0,26].filter(b=>b+row%13<families.length);
+                const index=banks.indexOf(base)+(j<0?-1:j>4?1:0);
+                preview(banks[(index+banks.length)%banks.length]+row%13,(j+5)%5);
+            }
+        };
+        button.onclick=()=>{selected=row;rank=col+1;go('pad')};
+        for(const b of card.querySelectorAll('[data-stop]'))b.onclick=()=>go(b.dataset.stop);
+        $('padRoster').onclick=browse;
+        $('padKit').onclick=bench;
+        return ()=>{end();preview(selected,rank-1)};
+    }
+    return {reset,tick,shortcut,record,point,gallery,mountPlan};
 };
 
 // All distant exhibits use one draw. Nearby exhibits take over with animated meshes.
@@ -127,7 +251,7 @@ function displayAtlas(world){
             uv.setXY(j+k,(x+u)/16,1-(y+1-v)/12);
     }
     const image=new Image(),map=new T.Texture(image);
-    image.onload=()=>{map.needsUpdate=true};image.src='assets/warehouse.png';
+    image.onload=()=>{map.needsUpdate=true};image.src='assets/warehouse.png?v=49';
     map.encoding=T.sRGBEncoding;
     const geo=new T.BufferGeometry();
     geo.setAttribute('position',xyz);geo.setAttribute('uv',uv);geo.setIndex(indices);

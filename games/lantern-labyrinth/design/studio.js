@@ -118,11 +118,12 @@ function sculpt(id,rank,field=false){
         20:[0xffd560,0x35435c,.64,.34,.21,.59],
         23:[0x75faff,0x332c51,.48,.48,.38,.82],
         31:[0x8bdad6,0x40263d,.65,.71,.23,1.21],
-        35:[0xff9c41,0x23274a,.32,.65,.28,.65]
+        35:[0xff9c41,0x23274a,.32,.65,.28,.65],
+        37:[0xffd978,0x391832,.48,.72,.33,.81]
     }[id];
     function livingEye(socket,r,x){
         const [hue,lid,pw,ph]=lookStyle;
-        const optic=id===20||id===23||id===35;
+        const optic=id===20||id===23||id===35||id===37;
         const unit=group(0,0,.13*r,socket);
         unit.scale.setScalar(r);
         const globe=group(0,0,0,unit);
@@ -131,10 +132,12 @@ function sculpt(id,rank,field=false){
         const bead=(parent,radius,color)=>add(parent,new T.SphereGeometry(radius,field?9:32,field?5:20),color);
         const surround=bead(unit,1.038,optic?metal(0x18132b):0x22172a);
         surround.scale.set(1.09,1.09,.78);
-        bead(globe,1,optic?0x0c1621:id===12?0x775042:0x352439);
+        // Separate the coarse underlying globe from the iris between
+        // vertices. Otherwise dark shards poke through a lit eye at an angle.
+        bead(globe,field?.931:1,optic?0x0c1621:id===12?0x775042:0x352439);
         // A convex iris with radial fibers, a dark outer rim and a lower
         // crescent of reflected light. Keep the field iris under 100 faces.
-        const irisGeo=new T.SphereGeometry(1.018,field?10:112,field?5:26,0,Math.PI*2,0,optic?1.39:1.10);
+        const irisGeo=new T.SphereGeometry(1.018,field&&id===37?16:field?10:112,field&&id===37?7:field?5:26,0,Math.PI*2,0,optic?1.39:1.10);
         irisGeo.rotateX(Math.PI/2);
         const iris=add(globe,irisGeo,0xffffff);
         const points=irisGeo.attributes.position,ink=new Float32Array(points.count*3);
@@ -154,7 +157,7 @@ function sculpt(id,rank,field=false){
         iris.material.roughness=.23;
         // Curve the pupil along the iris. Dilation changes its aperture,
         // keeping the iris behind the clear surface even on a startled eye.
-        const pupilGeo=new T.SphereGeometry(1,field?9:40,field?4:10,0,2*Math.PI,0,Math.PI*.5);
+        const pupilGeo=new T.SphereGeometry(1,field&&id===37?16:field?9:40,field&&id===37?6:field?4:10,0,2*Math.PI,0,Math.PI*.5);
         pupilGeo.rotateX(Math.PI*.5);
         const pos=pupilGeo.attributes.position;
         for(let i=0;i<pos.count;i++){
@@ -266,7 +269,7 @@ function sculpt(id,rank,field=false){
     const bounds=new T.Box3();
     for(const t of (field?[0]:[0,.53,1.26,2.2])){pose(t);bounds.expandByObject(root)}
     const center=bounds.getCenter(new T.Vector3()), size=bounds.getSize(new T.Vector3());
-    if([4,6,9,12,17,18,20,23,31,35].includes(id)){
+    if([4,6,9,12,17,18,20,23,31,35].includes(id)||(id===37&&rank>1)){
         pose(0);root.updateMatrixWorld(true);
         stageTips(root,rank,center,size);
     }

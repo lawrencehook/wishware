@@ -102,7 +102,7 @@
         $('runAll').disabled=all||groups.every(g=>g.length===100);
     }
     function stop(){worker?.terminate();worker=null}
-    function show(depth){
+    function show(depth,hold=false){
         stop();
         active=depth;selection=0;outline='';
         $('pace').hidden=true;
@@ -114,6 +114,7 @@
         $('inspect').textContent='Waiting for the next pair…';
         data.forEach(result);
         if(data.length===100){status('100 pairs · 200 attempts');return}
+        if(hold){status('Saved comparison · Resume for live trials');return}
         const failed=()=>{stop();all=false;status('Trial stopped. Resume to retry.')};
         try{
             const task=worker=new Worker('dungeon-trials-worker.js');
@@ -152,5 +153,79 @@
         if(!worker)show(groups.findIndex(g=>g.length<100)+1);
         else status('Running all floors…');
     };
-    show(1);
+    // Read-only snapshots of the two alternative floor 1 routes. The
+    // ordinary floor worker above remains an independent direct-route test.
+    function detours() {
+        const check=new URLSearchParams(location.search).get('bank')==='check';
+        const rows=window.detourResults?.filter(r=>r.noBoss===noBoss).map(r=>check?r.check:r);
+        if(!rows?.length){ $('detours').hidden=true;return; }
+        const pick=$('detourSeed'),panel=$('detours'),pad=n=>String(n).padStart(2,'0');
+        const base=check?100:0;
+        for(let n=base;n<base+rows[0].seeds;n++)pick.append(new Option(pad(n),String(n)));
+        const variant=(off,second)=>{
+            const q=new URLSearchParams();
+            if(off)q.set('boss','off');
+            if(second)q.set('bank','check');
+            return 'dungeon-trials.html'+(q.toString()?'?'+q:'')+'#detours';
+        };
+        $('toggleDetour').href=variant(!noBoss,check);
+        if(noBoss)$('toggleDetour').textContent='Restore guardian ↗';
+        $('detourBank').href=variant(noBoss,!check);
+        $('detourBank').textContent=check?'Standard seeds 00–99 ↗':'Check seeds 100–199 ↗';
+        const url=(r,n)=>'./?opening=1&mission=detour&pilot='+r.policy+'&target='+r.target+'&trial='+n+(noBoss?'&boss=off':'')+'#playtest';
+        const spamCount=id=>rows.find(r=>r.target===id && r.policy==='spam').clear;
+        $('detourScore').textContent=(check?'Check set · ':'')+'Bow only · '+spamCount('nearest')+'% clear via unguarded · '+spamCount('guarded')+'% via ambush'+(noBoss?' · Guardian off':'');
+        const draw=()=>{
+            $('detourRows').innerHTML=rows.map(r=>{
+                const route=(r.target==='guarded'?'Ambush':'Unguarded')+' · '+title[r.policy];
+                const deaths=r.seeds-r.clear-r.timeout;
+                const link=(n,note,text,style='')=>n==null?String(text):
+                    '<a href="'+url(r,n)+'" class="'+style+'" aria-label="'+note+' '+route+' · Seed '+pad(n)+'">'+text+'</a>';
+                return '<tr><th scope="row" class="'+r.policy+'">'+route+'</th>'+
+                    '<td>'+link(pick.value,'Watch','▶ '+pad(pick.value))+'</td>'+
+                    '<td>'+r.first+'</td><td>'+r.both+'</td>'+
+                    '<td>'+(r.clear?link(r.win,r.clear+' clears ·',r.clear+' ↗'):0)+'</td>'+
+                    '<td>'+(deaths?link(r.loss,deaths+' deaths ·',deaths+' ↗','miss'):0)+'</td>'+
+                    '<td>'+r.timeout+'</td><td>'+r.seconds.toFixed(1)+'s</td></tr>';
+            }).join('');
+        };
+        pick.onchange=draw;
+        draw();
+        function reveal(){if(location.hash==='#detours')panel.open=true}
+        window.addEventListener('hashchange',reveal);
+        reveal();
+    }
+    function sightStudy(){
+        const rows=window.sightResults,view=window.DungeonSight;
+        if(!rows?.length||!view)return false;
+        const panel=$('sight'),pick=$('viewSeed'),pad=n=>String(n).padStart(2,'0');
+        panel.hidden=false;
+        const first=rows[0].cases;
+        $('viewScore').textContent='F1 · '+first.reference.wideMiss+' / 100 targeted outside a wide view · '+
+            first.wide.clean+' wide vs '+first.narrow.clean+' portrait untouched';
+        for(let i=0;i<100;i++)pick.append(new Option('Seed '+pad(i),String(i)));
+        const titles={...view.names};
+        for(const key of ['wide','narrow'])titles[key]+=' · '+Math.round(view.half(view.aspects[key])*360/Math.PI)+'°';
+        const watch=(d,seed,key)=>'./?opening='+d+'&pilot=ranger&trial='+seed+'&sight='+key+'#playtest';
+        function draw(){
+            $('viewRows').innerHTML=rows.map(({depth,seed,cases})=>{
+                const n=pick.value===''?seed:Number(pick.value);
+                return Object.entries(cases).map(([key,r])=>{
+                    const title='F'+depth+' · '+titles[key];
+                    return '<tr class="'+key+'"><th scope="row">'+title+'</th><td><a href="'+watch(depth,n,key)+
+                        '" aria-label="Watch '+title+', seed '+pad(n)+'">▶ '+pad(n)+'</a></td>'+
+                        '<td>'+r.clears+'</td><td>'+r.clean+'</td><td>'+r.damage.toFixed(1)+'</td><td>'+r.seconds.toFixed(1)+'s</td>'+
+                        '<td>'+r.timeouts+'</td><td>'+(key==='reference'?'—':r.turning.toFixed(1)+'s')+'</td>'+
+                        '<td>'+(key==='reference'?'—':r.holding.toFixed(1)+'s')+'</td><td>'+r.peak+'°/s</td>'+
+                        '<td>'+r.wideMiss+'</td><td>'+(r.shots/100).toFixed(1)+'</td></tr>';
+                }).join('');
+            }).join('');
+        }
+        function reveal(){if(location.hash==='#sight')panel.open=true}
+        pick.onchange=draw;draw();reveal();
+        window.addEventListener('hashchange',reveal);
+        return panel.open;
+    }
+    detours();
+    show(1,sightStudy());
 })();

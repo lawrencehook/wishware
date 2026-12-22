@@ -113,3 +113,14 @@ test('the Kiln follows its owner and the mantle halves the heat',()=>{
     };
     assert.equal(damage('ember'),Math.ceil(damage('none')/2));
 });
+
+test('each opening challenge faces the Ranger on the first marked frame',()=>{
+    for(const id of Object.keys(trials)){
+        const depth=Number(id),run=new Run(Floor.create('threshold',depth),depth);
+        const keeper=run.enemies.find(e=>e.tier==='guardian');
+        const player={x:keeper.x+2,z:keeper.z+3,y:0};
+        keeper.heading=0;
+        assert.ok(run.supportFire(keeper,player,Math.sqrt(13)));
+        assert.ok(Math.abs(keeper.heading-Math.atan2(-2,-3))<1e-10);
+    }
+});

@@ -1,6 +1,32 @@
 (() => {
 'use strict';
 let last;
+// Captured before the fixed Ranger's lane-return experiment. Runs use
+// playerProfile(0..99), then playerProfile(100..199) for independent checks.
+// Reproduce with node design/support-study.js and repeat with --check-set.
+function placementStudy(){
+    const entries=[
+        // floor, deployment, with a note, took damage, clean retreats at first note
+        [2,'Resident patrol',[0,0],[53,59],[0,0]],
+        [2,'Open posts',[22,31],[8,10],[18,30]],
+        [2,'Sheltered flank',[88,78],[23,23],[70,59]],
+        [4,'Resident patrol',[0,0],[48,53],[0,0]],
+        [4,'Open posts',[63,75],[47,55],[39,44]],
+        [4,'Sheltered flank',[42,52],[40,46],[31,40]]
+    ];
+    const rows=entries.map(([depth,name,notes,hurt,clean])=>{
+        const retreats=notes.map((n,i)=>n?clean[i]+'/'+n:'–').join(' · ');
+        return '<tr><th scope="row">F'+depth+' · '+name+'</th><td>'+notes.join(' · ')+'</td><td>'+
+            hurt.join(' · ')+'</td><td>'+retreats+'</td></tr>';
+    }).join('');
+    return '<details id="support"'+(location.hash==='#support'?' open':'')+'>'+
+        '<summary>How cover changes a support pair · F2 and F4</summary>'+
+        '<p>Pond Pip, Tin Pilgrim and Sentinel won 0 of 100 Rank I fights against the Ranger. What happens when the frog can call from cover? We tried the frog and Sentinel in two actual passages, with starter gear.</p>'+
+        '<p>The first number covers 100 players. The second covers 100 more. Notes show how often the frog called. Hit shows how many Rangers took damage. Clean retreats cover three metres without taking a hit for 1.8 seconds after the first note.</p>'+
+        '<div><table><thead><tr><th>Formation</th><th>Notes</th><th>Hit</th><th>Clean retreats</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+        '<p>Cover helped the caller in the Drowned Harp and hindered it in Antler Wood. Keep the resident patrols here. Pond Pip still debuts on floor 6.</p>'+
+        '<small>Isolated passages · Initial December 21 study · <a href="design/support-study.js">Reproduction script ↗</a></small></details>';
+}
 function show(content,watch){
     const view=document.createElement('section');
     content.append(view);
@@ -9,6 +35,7 @@ function show(content,watch){
     view.innerHTML='<div class="row"><select aria-label="Mob rank">'+[1,2,3,4,5].map(i=>'<option value="'+i+'">Rank '+i+'</option>').join('')+
         '</select><label><input type="checkbox"> Show close fights first</label></div>'+
         '<p>Your ten primary families make 120 distinct trios. Each fights the Bellwick Ranger 100 times on matching seeds, rotating all six starting orders. Wins belong to the mob. For ties, lower Ranger health and more time spent evading rank higher. The Ranger replay shows its hardest win.</p><div id="results"></div>';
+    view.insertAdjacentHTML('afterbegin',placementStudy());
     const out=view.querySelector('#results'),rank=view.querySelector('select'),close=view.querySelector('input');
     rank.value=last?.tier||3;
     let worker;
