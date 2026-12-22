@@ -654,7 +654,7 @@
     // Allocate the loaned equipment while the fight is stopped. The
     // first Guard input needs to land within a fraction of a second.
     function prepareMirror(){
-        if(drill?.exercise.id!=='mirror'||!window.MirrorShield||shieldArt)return;
+        if((drill?.exercise.id!=='mirror'&&!combat?.mirror)||!window.MirrorShield||shieldArt)return;
         shieldArt=MirrorShield.create(THREE,camera);
         shieldArt.compile?.(renderer);
     }
@@ -1021,10 +1021,10 @@
         }
         if (!hero && (districtPreview || surveyFloor)) {
             const count=districtPreview||VillageLedger.districtFor(surveyFloor)-5;
-            const plan=params.get('built');
+            const plan=params.get('built'), council=params.get('council');
             combat.highestDepth=surveyFloor||15+5*count;
             combat.heritage=count
-                ?DistrictBook.preview(count,plan,districtPreview?params.get('council'):'0'.repeat(count))
+                ?DistrictBook.preview(count,plan,districtPreview||/^[01]{1,3}$/.test(council)?council:'0'.repeat(count))
                 :VillageLedger.preview(5,/^[01]{5}$/.test(plan)?plan:'01011');
             roomTrial=ferryPreview && /^[01]{5}$/.test(plan) && params.has('room') && Backroom.ferryTrial(combat.heritage,params.get('room'));
             if(roomTrial)combat.heritage=roomTrial.record;
@@ -1066,8 +1066,9 @@
                 ? VillageLedger.discover(combat.heritage,depth-1,find)
                 : VillageLedger.survey(combat.heritage,depth,find);
         }
-        if (!depth && VillageLedger.pending(combat.heritage) >= 0 && moments.homecoming===undefined) {
-            if (phase==='playing' && returnFloor) recordMoment('walkHome');
+        const homePending = VillageLedger.pending(combat.heritage);
+        if (!depth && phase==='playing' && homePending >= 0 && homePending < 5 && moments.homecoming===undefined) {
+            if (returnFloor) recordMoment('walkHome');
             recordMoment('homecoming');
         }
         const unlocked = hero && depth > hero.highestDepth && Campaign.projects.find(p => p.floor === depth);
@@ -1075,7 +1076,7 @@
             const pending = VillageLedger.pending(combat.heritage);
             const survey = districtTask();
             const copy = !depth && window.LastTicket?.ready(combat.heritage) ? squareInvitation+' Press H in Bellwick.'
-                : survey ? survey.goal+' · '+survey.hint : pending >= 0 ? 'The ' + VillagePanel.names[pending].toLowerCase() + ' is safe. Press H in Bellwick to decide how to use it.'
+                : survey ? survey.goal+' · '+survey.hint : pending >= 0 && pending < 5 ? 'The ' + VillagePanel.names[pending].toLowerCase() + ' is safe. Press H in Bellwick to decide how to use it.'
                 : combat.heritage.works.length ? 'You’ve built ' + combat.heritage.works.length + ' of 5 discoveries into Bellwick. ' + milestoneGoal() + '.'
                 : deepest > 1 ? Campaign.journal(deepest) + ' ' + Campaign.status(deepest).goal + '.' : Campaign.intro;
             writeLabel('menuCopy', copy);
@@ -3446,10 +3447,10 @@
                     }
                     const i=VillageLedger.districtFor(depth);
                     const title=DistrictBook.book(i).name;
-                    const n=VillageLedger.pages(record,i);
-                    writeLabel('revelation',title+(n===2?' complete · Take both pages home':' · First page secured. Find another on a different floor.'));
+                    const n=VillageLedger.pages(record,i), ready=VillageLedger.ready(record,i);
+                    writeLabel('revelation',title+(n===2?(ready?' · 2/2 pages · Return home':' · 2/2 pages · Earlier works first'):' · 1/2 pages'));
                     revelationUntil=combat.time+6;
-                    score?.cue('homeBell');
+                    if(ready||n<2)score?.cue('homeBell');
                     persistProgress();
                 }
             }
@@ -4219,9 +4220,10 @@
         if (!pilotMode && depth <= 5) {
             const s = combat.heritage;
             if (!depth) {
-                if (VillageLedger.pending(s) >= 0) return 'Put your discovery to work';
+                const pending = VillageLedger.pending(s);
+                if (pending >= 0 && pending < 5) return 'Put your discovery to work';
                 if (deepest === 1 && !s.found) return 'Recover the brass pump';
-                if (s.works.length && !s.pack && s.credit) return 'Pack a free provision';
+                if (pending < 5 && s.works.length && !s.pack && s.credit) return 'Pack a free provision';
             } else {
                 const i = depth-1;
                 if (!VillageLedger.found(s,i)) return 'Find the ' + VillagePanel.names[i].toLowerCase();
@@ -4295,28 +4297,28 @@
             const f=combat.fire;
             const wait=Math.max(combat.actionWait||0,(f.kind==='Briars'?combat.sweepWait:combat.pulseWait)||0);
             let tip=f.hint;
-            if(f.kind==='Briars')tip=wait?'Briars · Sweep in '+wait.toFixed(1)+'s':'V / right click · Cut the briars';
-            if(f.kind==='Soulfire')tip=wait?(f.attached?'Soulfire attached':'Run clear')+' · Chime in '+wait.toFixed(1)+'s':
-                f.attached?'Soulfire caught · R to extinguish':'R · Return Soulfire with Chime';
+            if(f.kind==='Briars')tip=wait?'Briars · Sweep in '+wait.toFixed(1)+'s':'V / RMB · Sweep briars';
+            if(f.kind==='Soulfire')tip=combat.mirror?(f.attached?'Soulfire · No Chime':'Soulfire · Leave circle'):wait?(f.attached?'Soulfire':'Leave circle')+' · Chime '+wait.toFixed(1)+'s':
+                f.attached?'Soulfire · R to clear':'Soulfire · R · Chime';
             return tip+' · '+Math.max(0,f.next-combat.time).toFixed(1)+'s';
         }
-        if (combat.bronzeToll?.echoClock>0 && !combat.pulseWait && !combat.actionWait && Arts.canDispel(combat,position))
-            return 'Bell echo · R to reflect or step out of the ring';
-        if(!combat.pulseWait&&!combat.actionWait&&Arts.canDispel(combat,position))
-            return (combat.fire&&combat.inFire(position)?combat.fire.kind:'Spell')+' · R · Chime to dispel and reflect';
+        if (!combat.mirror && combat.bronzeToll?.echoClock>0 && !combat.pulseWait && !combat.actionWait && Arts.canDispel(combat,position))
+            return 'Bell echo · R to reflect';
+        if(!combat.mirror&&!combat.pulseWait&&!combat.actionWait&&Arts.canDispel(combat,position))
+            return (combat.fire&&combat.inFire(position)?combat.fire.kind:'Spell')+' · R · Chime';
         if(combat.fire?.kind==='Undertow'&&combat.inFire(position))
-            return 'Undertow · Longbow hit on the caster or leave the blue ring!';
-        if(combat.inFire(position))return combat.fire.kind+' · '+(combat.fire.length?'Dodge sideways!':'Leave the circle!')+' ×'+combat.fire.pulses;
+            return 'Undertow · Longbow or leave ring';
+        if(combat.inFire(position))return combat.fire.kind+' · '+(combat.fire.length?'Dodge sideways':'Leave circle')+' ×'+combat.fire.pulses;
         const echo = combat.enemies.find(e => e.echoClock > 0);
         if (echo) return Math.hypot(position.x-echo.echoX,position.z-echo.echoZ) <= DungeonCombat.BELL_RADIUS
-            ? (echo.aftershock?'Second peal · Leave the circle!':'Bell echo · Move out of the red circle!')
-            : 'Clear of the echo · Stay outside';
-        if (combat.enemies.some(e => e.markClock > 0)) return 'Cinder mark · Move or hit the moth';
-        if (combat.enemies.some(e => e.bellClock > 0)) return 'Dodge the bell strike · Leave the red circle';
-        if (combat.enemies.some(e => e.chargePhase === 'windup')) return 'Dodge sideways · Incoming charge';
-        if(combat.encounterSite?.warning&&!combat.encounterSite.ended)return 'The pup is running for help · Hit it before it reaches the den';
-        if (combat.intro&&combat.enemies.some(e=>e.health>0&&e.signal))return 'Gold signal · Stop the Wanderer before it calls a Sentinel';
-        if (combat.enemies.some(e => e.ward && e.alert > 0 && combat.clearLine(position,e))) return 'Gold ward · Use a headshot, Sweep or Chime';
+            ? (echo.aftershock?'Second peal · Leave circle':'Bell echo · Leave circle')
+            : '';
+        if (combat.enemies.some(e => e.markClock > 0)) return 'Cinder mark · Move or hit moth';
+        if (combat.enemies.some(e => e.bellClock > 0)) return 'Bell strike · Leave circle';
+        if (combat.enemies.some(e => e.chargePhase === 'windup')) return 'Charge · Dodge sideways';
+        if(combat.encounterSite?.warning&&!combat.encounterSite.ended)return 'Pup fleeing · Stop it';
+        if (combat.intro&&combat.enemies.some(e=>e.health>0&&e.signal))return 'Lookout calling · Interrupt';
+        if (combat.enemies.some(e => e.ward && e.alert > 0 && combat.clearLine(position,e))) return combat.mirror?'Gold ward · Headshot or Sweep':'Gold ward · Headshot, Sweep or Chime';
         if(drillAttempt){
             if(drill.exercise.id==='den' && !combat.singleShot)return 'Green brackets mark side shots';
             return touchDevice?drill.exercise.tap:drill.exercise.keys;
@@ -4333,23 +4335,26 @@
         if (chest && !combat.relics && relicTrade[chest.relic] && prompt.startsWith('F · Claim '))
             return relicTrade[chest.relic].join(' · ');
         const turn = floorGuide?.turn(position,yaw,Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect)) || '';
-        if (homeTrail && jogHome) return turn + (jogHome.active ? 'Jogging home · Follow the teal trail' : 'Hold forward to jog on clear stretches');
-        if (homeTrail) return turn + 'Follow the teal trail back to town';
-        if (chestTrail) return turn + 'Follow the rose trail · F to claim';
+        if (homeTrail && jogHome) return turn + (jogHome.active ? 'Jogging home' : 'Hold forward to jog');
+        if (homeTrail) return turn + 'Follow teal trail';
+        if (chestTrail) return turn + 'Follow rose trail';
+        if(onLanding&&rackStatus()===''&&shotClock<0)
+            return combat.mirror?(touchDevice?'Mirror equipped · Guard throw, then Fire':'Mirror equipped · R to guard'):
+                (touchDevice?'Skills':'P · Skills')+' · Borrow mirror shield';
         // The favor badge can announce Kit's reward without sending the
         // player straight back to town before they find the invention.
         if (depth>5 && combat.time < favorUntil) {
             const task=Requests.status(combat);
-            if(task?.ready && $('favorAlert').textContent===task.label)return 'M · Trail home to collect your reward';
+            if(task?.ready && $('favorAlert').textContent===task.label)return 'M · Trail home';
         }
         if (districtTask()) return districtTask().hint;
-        if (depth<=5 && VillageLedger.ready(combat.heritage,depth-1)) return 'H for a trail home or keep exploring';
+        if (depth<=5 && VillageLedger.ready(combat.heritage,depth-1)) return 'H · Trail home';
         if (hasTreasureRoute()) return 'Open a chest or defeat the guardian · H for a trail';
         if (depth===1 && VillageLedger.found(combat.heritage,0)) {
-            if (trailOn) return turn + (combat.sealed ? 'Follow gold to the guardian' : 'Follow gold to the far stairs');
+            if (trailOn) return turn + (combat.sealed ? 'Follow gold to guardian' : 'Follow gold to far stairs');
             return firstExitTip(combat) + ' · H for a trail';
         }
-        if (depth===1&&combat.intro&&combat.time<16)return 'Gold ring · Silence the lookout. Red lane · Dodge the Sentinel.';
+        if (depth===1&&combat.intro&&combat.time<16)return 'Silence lookout · Dodge red lane';
         if(combat.gate&&!combat.gate.open&&!combat.sealed)return combat.gate.hint;
         if (combat.sealed) return 'Defeat the guardian or open 2 chests · ' + combat.seals + '/2';
         return 'Find the far stairs to floor ' + (depth + 1);
@@ -4496,6 +4501,24 @@
             }
         }
     }
+    // A loan belongs to the current floor only. clearWorld returns the
+    // buckler before storing the hero or restoring a previously visited floor.
+    function rackStatus(){
+        if(!window.FieldWarden||drill||pilotMode||warehouse||depth<4||depth>5)return;
+        return FieldWarden.rack(combat,near(maze.start)&&jumpHeight===0);
+    }
+    function changeArt(){
+        if(phase!=='arts'||rackStatus()!==''||shotClock>=0)return;
+        if(combat.mirror)releaseMirror();
+        else {
+            const m=FieldWarden.equip(combat);
+            m.face(position,yaw);
+            m.touch=touchDevice;
+            prepareMirror();
+        }
+        renderArts();
+        $('switchArt').focus({preventScroll:true});
+    }
     function openArts() {
         if(warehouse)return openBench();
         if (phase !== 'playing') return;
@@ -4504,7 +4527,8 @@
         $('arts').classList.remove('hidden');
         expandRanks(false);
         renderArts(); $('arts').scrollTop = 0;
-        ($('paths').querySelector('button:not(:disabled)') || $('closeArts')).focus({preventScroll:true});
+        (!$('wardenRack').hidden&&!$('switchArt').disabled ? $('switchArt') :
+            $('paths').querySelector('button:not(:disabled)') || $('closeArts')).focus({preventScroll:true});
     }
     function expandRanks(all) {
         $('paths').classList.toggle('allRanks', all);
@@ -4512,9 +4536,20 @@
         writeLabel('toggleRanks', all ? 'Show next ranks' : 'View all ranks');
     }
     function renderArts() {
+        const status=rackStatus(),held=!!combat.mirror;
+        setHidden($('wardenRack'),status==null);
+        if(status!=null){
+            writeLabel('rackTitle',held?'Mirror shield equipped':'Warden’s loan · Floor '+depth);
+            writeLabel('rackHint',status||(shotClock>=0?'Finish your shot to switch.':
+                held?'Active on this floor · Replaces Chime.':'Free for this floor · Replaces Chime.'));
+            writeLabel('switchArt',held?'Use Chime':'Borrow mirror');
+            $('switchArt').disabled=!!status||shotClock>=0;
+        }
+        writeLabel('artsTip',held?(touchDevice?'Face throw · Tap Guard, then Fire · Dodge circles.':'Face throw · Press R, then Fire · Dodge circles.'):
+            'Chime dispels warnings · Sweep cuts briars.');
         const relic = DungeonCombat.RELICS[combat.relic];
-        writeLabel('relicStatus', relic ? relic.name + ' · ' + relic.text + ' Switch or remove it for free at the Workshop in Bellwick.' : combat.relics ?
-            'Relic slot empty · Equip one for free at the Workshop.' : 'Treasure chests hold relics. The first one equips automatically.');
+        writeLabel('relicStatus', relic ? relic.name + ' · ' + relic.text + ' Switch or remove it for free at the Workshop.' : combat.relics ?
+            'Relic slot empty · Equip at Workshop.' : 'Relics drop from chests.');
         setHidden($('relicStatus'), warehouse);
         setHidden($('markWorkshop'), depth > 0 || warehouse || pilotMode || !combat.relics);
         const budget = Arts.points(combat), available = Math.max(0,budget);
@@ -4525,7 +4560,7 @@
         const controls = [
             (touchDevice ? 'Drag Fire' : 'Hold J or left click') + ' · ' + combat.damage + ' damage',
             (touchDevice ? 'Sweep' : 'RMB or V') + ' · ' + sweep.radius + ' m arc',
-            (touchDevice ? 'Chime' : 'R · Chime') + ' · ' + chime.radius + ' m stun'
+            held?'Chime stored':(touchDevice ? 'Chime' : 'R · Chime') + ' · ' + chime.radius + ' m stun'
         ];
         Arts.paths.forEach(([name,,...nodes],i) => {
             const branch = document.createElement('div'), title = document.createElement('h2'), desc = document.createElement('small');
@@ -4633,8 +4668,9 @@
             const label=mirror?(touchDevice?'Guard':'R · Guard'):name;
             const wait = combat[id+'Wait'];
             const ready = !(wait > 0 || combat.actionWait > 0);
-            const counter=id==='pulse'?Arts.canDispel(combat,position):combat.fire?.kind==='Briars'&&combat.inFire(position);
-            const inRange = ready && (mirror?combat.enemies.some(e=>e.health>0&&mirror.covers(e)):
+            const counter=id==='pulse'?!mirror&&Arts.canDispel(combat,position):combat.fire?.kind==='Briars'&&combat.inFire(position);
+            const inRange = ready && (mirror?combat.enemies.some(e=>e.health>0&&mirror.timing(combat,e)&&
+                    DungeonPatterns.inside(e.tell,position)&&combat.clearLine(position,e)):
                 counter||combat.enemies.some(e => Arts.reaches(combat,id,position,yaw,e)));
             const button=$(id);
             if(button.classList.contains('inRange')!==inRange)button.classList.toggle('inRange',inRange);
@@ -6119,6 +6155,7 @@
         });
         for (const style of Object.keys(DungeonCombat.BOWS)) $('bow-' + style).addEventListener('click', () => { if (phase === 'shop' && shopService === 'bowyer') { if (combat.buy(style)) score?.cue('purchase'); renderShop(); updateHud(); } });
         $('openArts').onclick = openArts; $('closeArts').onclick = setPlaying;
+        $('switchArt').onclick = changeArt;
         $('markWorkshop').onclick = () => markTownStop('bowyer');
         $('toggleRanks').onclick = () => expandRanks(!$('paths').classList.contains('allRanks'));
         $('respec').onclick = () => {
